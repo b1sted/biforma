@@ -57,7 +57,7 @@
                 {{ end }}
             </div>
         {{ else }}
-            <div class="section-articles">
+            <div class="section-articles" data-count="{{ $count }}">
                 {{ range .Pages.ByDate.Reverse }}
                     {{ partial "article-card.html" . }}
                 {{ end }}

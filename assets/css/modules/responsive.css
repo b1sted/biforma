@@ -1,9 +1,3 @@
-@media (max-width: 1024px) {
-    .section-articles:not([data-count="1"]):not([data-count="2"]) {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 /* International Mobile Standards (Apple HIG & Material Design 3) */
 @media (max-width: 768px) {
     .section-toolbar {
@@ -66,14 +60,6 @@
 
     .section-expand-all-icon {
         font-size: 11px;
-    }
-
-    .section-articles,
-    .section-articles[data-count="2"],
-    .section-articles:not([data-count="1"]):not([data-count="2"]) {
-        grid-template-columns: 1fr;
-        gap: 12px;
-        margin-top: 10px;
     }
 
     .article-card {

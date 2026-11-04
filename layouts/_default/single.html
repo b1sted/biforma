@@ -70,5 +70,7 @@
 
 {{ partial "page-nav.html" . }}
 
+{{- if not .Params.hideSectionNavbox }}
 {{ partial "section-navbox.html" . }}
+{{- end }}
 {{ end }}

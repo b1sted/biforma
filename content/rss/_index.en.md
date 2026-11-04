@@ -31,5 +31,6 @@ feed and get notified about new notes automatically.
 
 ---
 
-💡 **Tip:** Subscribe only to the sections you care about to keep your feed
-focused.
+{{< admonition type="tip" title="Tip" >}}
+Subscribe only to the sections you care about to keep your feed focused.
+{{< /admonition >}}

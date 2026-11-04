@@ -329,9 +329,29 @@ group_description: "Installation, configuration and first steps"
 ---
 ```
 
-The section filter bar, collapsible groups and the section navbox are rendered
-for every section regardless of `themeMode`; no assembly-specific markup is
-required.
+The section filter bar and collapsible groups are rendered for every section
+regardless of `themeMode`. The section navbox is **opt-in**: it is disabled by
+default so article pages stay free of duplicated navigation.
+
+Enable it for a single page:
+
+```yaml
+---
+title: "Installation"
+sectionNav: true
+---
+```
+
+Or globally in the site configuration:
+
+```yaml
+params:
+  sectionNav: true
+```
+
+A page-level `sectionNav: false` overrides a global `true`. The navbox still
+requires the section to contain more than one regular page; otherwise there is
+nothing to navigate to.
 
 ---
 

@@ -200,23 +200,132 @@
     text-decoration: none !important;
 }
 
+/*
+ * Adaptive article grid.
+ *
+ * Mobile (<768px): a single column.
+ * Tablet (768-1023px): a 6-column grid where rows follow 1 -> 2 -> 2.
+ * Desktop (>=1024px): a 6-column grid where rows follow 1 -> 2 -> 3.
+ *
+ * The short-list layouts (1-5 items) use :has() quantity queries so each
+ * total count gets a balanced distribution without extra template classes.
+ * Lists with 6+ items follow the cyclic pattern, and the final row stretches
+ * when it would otherwise leave an orphan card and a gap.
+ */
 .section-articles {
     display: grid;
+    grid-template-columns: 1fr;
     gap: var(--spacing-md);
     margin-top: 12px;
     contain: layout style;
 }
 
-.section-articles[data-count="1"] {
-    grid-template-columns: 1fr;
+@media (min-width: 768px) {
+    .section-articles {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    /* N = 1: one full-width card. */
+    .section-articles:has(> :last-child:nth-child(1)) > * {
+        grid-column: span 6;
+    }
+
+    /* N = 2: two full-width cards. */
+    .section-articles:has(> :last-child:nth-child(2)) > * {
+        grid-column: span 6;
+    }
+
+    /* N = 3: one full-width card followed by two half-width cards. */
+    .section-articles:has(> :last-child:nth-child(3)) > :first-child {
+        grid-column: span 6;
+    }
+
+    .section-articles:has(> :last-child:nth-child(3)) > :nth-child(n + 2) {
+        grid-column: span 3;
+    }
+
+    /* N = 4: full, half, half, full. */
+    .section-articles:has(> :last-child:nth-child(4)) > :first-child {
+        grid-column: span 6;
+    }
+
+    .section-articles:has(> :last-child:nth-child(4)) > :nth-child(2),
+    .section-articles:has(> :last-child:nth-child(4)) > :nth-child(3) {
+        grid-column: span 3;
+    }
+
+    .section-articles:has(> :last-child:nth-child(4)) > :nth-child(4) {
+        grid-column: span 6;
+    }
+
+    /* N = 5: full-width lead card followed by two half-width rows. */
+    .section-articles:has(> :last-child:nth-child(5)) > :first-child {
+        grid-column: span 6;
+    }
+
+    .section-articles:has(> :last-child:nth-child(5)) > :nth-child(n + 2) {
+        grid-column: span 3;
+    }
 }
 
-.section-articles[data-count="2"] {
-    grid-template-columns: repeat(2, 1fr);
+/* Tablet: turn every 3-card row into a 2-card row. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .section-articles > *:nth-child(n) {
+        grid-column: span 3;
+    }
+
+    .section-articles > *:nth-child(5n + 1) {
+        grid-column: span 6;
+    }
+
+    /* A lone card that would start a 2-card row fills the width. */
+    .section-articles > *:last-child:nth-child(5n + 2),
+    .section-articles > *:last-child:nth-child(5n + 4) {
+        grid-column: span 6;
+    }
+
+    /* Two cards in the final row share the width evenly. */
+    .section-articles > *:last-child:nth-child(5n + 3),
+    .section-articles > *:last-child:nth-child(5n + 5) {
+        grid-column: span 3;
+    }
 }
 
-.section-articles:not([data-count="1"]):not([data-count="2"]) {
-    grid-template-columns: repeat(3, 1fr);
+/* Desktop: cyclic 1 -> 2 -> 3 pattern with orphan-aware last rows. */
+@media (min-width: 1024px) {
+    .section-articles > *:nth-child(6n + 1) {
+        grid-column: span 6;
+    }
+
+    .section-articles > *:nth-child(6n + 2),
+    .section-articles > *:nth-child(6n + 3) {
+        grid-column: span 3;
+    }
+
+    .section-articles > *:nth-child(6n + 4),
+    .section-articles > *:nth-child(6n + 5),
+    .section-articles > *:nth-child(6n + 6) {
+        grid-column: span 2;
+    }
+
+    /* A lone card that would start a 2- or 3-card row fills the width. */
+    .section-articles > *:last-child:nth-child(6n + 2),
+    .section-articles > *:last-child:nth-child(6n + 4) {
+        grid-column: span 6;
+    }
+
+    /* Two cards left in a 3-card row share the row evenly. */
+    .section-articles > *:nth-last-child(2):nth-child(6n + 4),
+    .section-articles > *:last-child:nth-child(6n + 5) {
+        grid-column: span 3;
+    }
+}
+
+@media (max-width: 767px) {
+    .section-articles {
+        gap: 12px;
+        margin-top: 10px;
+    }
 }
 
 .article a.article-card,

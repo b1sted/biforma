@@ -159,7 +159,7 @@
                 {{ end }}
             </div>
         {{ else }}
-            <div class="section-articles">
+            <div class="section-articles" data-count="{{ $totalCount }}">
                 {{ range $pages }}
                     {{ partial "article-card.html" . }}
                 {{ end }}

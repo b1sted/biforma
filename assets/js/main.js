@@ -4,6 +4,7 @@ import { initEmailProtection } from './modules/email-protection.js';
 import { initDefine } from './modules/define.js';
 import { initSearch } from './modules/search.js';
 import { initLicenseModal } from './modules/license.js';
+import { initModalAnchors } from './modules/modal-anchors.js';
 import { initServiceWorker } from './modules/service-worker.js';
 import { initPrefetch } from './modules/prefetch.js';
 import { initLazyLoading } from './modules/lazy-loading.js';
@@ -63,6 +64,7 @@ export function boot(tasks = []) {
         initDefine();
         initSearch();
         initLicenseModal();
+        initModalAnchors();
         initScrollTop();
         initErrorPage();
         initPrefetch();

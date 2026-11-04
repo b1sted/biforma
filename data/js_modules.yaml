@@ -13,6 +13,7 @@ core:
   - define
   - search
   - license
+  - modal-anchors
   - service-worker
   - prefetch
   - lazy-loading

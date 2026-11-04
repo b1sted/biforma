@@ -75,7 +75,11 @@
     {{- $hasImages := or (strings.Contains $content "<img") .Params.screenshot -}}
     {{- $hasProjectInfobox := or (.HasShortcode "project-infobox") (strings.Contains $content "project-infobox") -}}
     {{- $hasMermaid := or .Params.mermaid site.Params.mermaid (.HasShortcode "mermaid") (strings.Contains $content "class=\"mermaid") (.Scratch.Get "hasMermaid") -}}
-    {{- $hasSectionNavbox := and .IsPage .Section (gt (len .CurrentSection.RegularPagesRecursive) 1) -}}
+    {{- /* Keep the CSS module in sync with the opt-in gate in single.html. */ -}}
+    {{- $sectionNavEnabled := false -}}
+    {{- if site.Params.sectionNav -}}{{- $sectionNavEnabled = true -}}{{- end -}}
+    {{- if isset .Params "sectionnav" -}}{{- $sectionNavEnabled = .Params.sectionNav -}}{{- end -}}
+    {{- $hasSectionNavbox := and $sectionNavEnabled .IsPage .Section (gt (len .CurrentSection.RegularPagesRecursive) 1) -}}
 
     {{- if $hasCodeBlocks -}}
         {{- $pageModules = $pageModules | append "chroma" -}}

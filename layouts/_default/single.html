@@ -70,7 +70,16 @@
 
 {{ partial "page-nav.html" . }}
 
-{{- if not .Params.hideSectionNavbox }}
+{{- /*
+    Section navigation is strictly opt-in. It stays disabled unless the page
+    explicitly sets `sectionNav: true` in its front matter or the site enables
+    it globally with `params.sectionNav: true` in the configuration. A page
+    value always wins, so a site-wide switch can be overridden per page.
+*/ -}}
+{{- $sectionNavEnabled := false -}}
+{{- if site.Params.sectionNav -}}{{- $sectionNavEnabled = true -}}{{- end -}}
+{{- if isset .Params "sectionnav" -}}{{- $sectionNavEnabled = .Params.sectionNav -}}{{- end -}}
+{{- if $sectionNavEnabled }}
 {{ partial "section-navbox.html" . }}
 {{- end }}
 {{ end }}

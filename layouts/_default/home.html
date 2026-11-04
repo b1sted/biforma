@@ -19,7 +19,7 @@
 
     <div class="blog-home-wrapper">
         <h1 class="visually-hidden">{{ site.Title }}</h1>
-        <div class="blog-bento-grid">
+        <div class="section-articles blog-home-feed" data-count="{{ len $paginator.Pages }}">
             {{ range $index, $page := $paginator.Pages }}
                 {{ $secTitle := "" }}
                 {{ $secObj := site.GetPage .Section }}

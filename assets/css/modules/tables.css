@@ -1,3 +1,27 @@
+/*
+ * Table headers are always centered across the theme. `!important` is
+ * intentional: the Markdown renderer writes column alignment as an inline
+ * `text-align` style on header cells, which cannot be overridden otherwise.
+ * The `table` prefix also outranks generic `th` resets.
+ */
+table thead th,
+table thead td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+/*
+ * Align block and flex wrappers inside header cells (sort controls, links,
+ * icons) to the horizontal and vertical center as well.
+ */
+table thead th > *,
+table thead td > * {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
 .article table {
     width: 100%;
     border-collapse: collapse;

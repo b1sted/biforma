@@ -90,6 +90,10 @@ function openMermaid(targetEl) {
     const activeSvg = findActiveMermaidSvg(targetEl);
     if (activeSvg) {
         const clone = activeSvg.cloneNode(true);
+        // Keep the class so .mermaid-diagram-svg rules (and the wrapping
+        // overrides in mermaid.css) still apply after the clone leaves the
+        // .mermaid wrapper and lands in #lightbox-media.
+        clone.classList.add('mermaid-diagram-svg');
         fixMermaidForeignObjects(clone);
         show(clone, caption, () => svgIntrinsicSize(clone));
         return;
@@ -160,7 +164,12 @@ function fixMermaidForeignObjects(svgEl) {
             div.style.height = '100%';
             div.style.textAlign = 'center';
             div.style.overflow = 'visible';
-            div.style.whiteSpace = 'nowrap';
+            // Mermaid relies on normal wrapping inside the fixed-width
+            // foreignObject. `nowrap` here collapsed multi-line labels into a
+            // single line that then got clipped by the node rectangle.
+            div.style.whiteSpace = 'normal';
+            div.style.wordBreak = 'normal';
+            div.style.overflowWrap = 'break-word';
             div.style.background = 'transparent';
         }
     });

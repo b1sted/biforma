@@ -42,6 +42,35 @@
     background: transparent !important;
 }
 
+/*
+ * Mermaid renders flowchart/state labels as HTML inside <foreignObject>.
+ * Wrapping can break in the lightbox for two reasons:
+ *   1. `white-space` (e.g. nowrap) is inherited from the surrounding modal;
+ *   2. CSS scoped to `.mermaid` stops matching once the <svg> is cloned into
+ *      #lightbox-media, outside its original wrapper.
+ * Enforce wrapping on the SVG itself so it works both inline and in the
+ * lightbox, regardless of the container it ends up in.
+ */
+.mermaid-diagram-svg foreignObject,
+.mermaid-diagram-svg foreignObject div,
+.mermaid-diagram-svg .label,
+.mermaid-diagram-svg .node div,
+#lightbox-media foreignObject,
+#lightbox-media foreignObject div,
+#lightbox-media .label,
+#lightbox-media .node div {
+    white-space: normal !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+}
+
+/* Prevent foreignObject clipping glitches when labels are wider than the box. */
+.mermaid-diagram-svg foreignObject,
+#lightbox-media foreignObject {
+    overflow: visible;
+}
+
 /* Clear background artifacts on transition labels and edge descriptions across all diagram types */
 .mermaid-diagram-svg .edgeLabel,
 .mermaid-diagram-svg .labelBkg,

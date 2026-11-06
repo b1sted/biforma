@@ -257,6 +257,12 @@
     overflow: visible !important;
 }
 
+/* Keep SVG media responsive inside the modal without clipping labels. */
+#lightbox-media svg {
+    max-width: 100%;
+    height: auto;
+}
+
 #lightbox .node foreignObject > div,
 #lightbox .statediagram-state foreignObject > div {
     display: flex !important;
@@ -266,7 +272,15 @@
     height: 100% !important;
     text-align: center !important;
     overflow: visible !important;
-    white-space: nowrap !important;
+    /*
+     * Must be `normal`, not `nowrap`: Mermaid writes multi-line labels as a
+     * single string inside <foreignObject>/<div>, relying on the container
+     * width to wrap it. `nowrap` collapsed those labels onto one line, which
+     * then overflowed and got clipped by the fixed-width node rectangle.
+     */
+    white-space: normal !important;
+    word-break: normal;
+    overflow-wrap: break-word;
 }
 
 #lightbox .edgeLabel,

@@ -6,7 +6,16 @@
 {{- $lineNos := eq (printf "%v" (.Get "linenos")) "true" -}}
 {{- $options := dict "lineNos" $lineNos "lineNumbersInTable" false "noClasses" false -}}
 
-{{- $code := trim .Inner "\n\r " -}}
+{{- /*
+  Preserve horizontal whitespace: code indentation is significant for terminal
+  output, listings, assembly and configuration snippets. Only remove leading
+  and trailing blank lines, including the indentation that may precede the
+  closing shortcode tag when the block is nested in a list.
+*/ -}}
+{{- $code := .Inner -}}
+{{- $code = strings.Trim $code "\r\n" -}}
+{{- $code = replaceRE `^(?:[ \t]*\r?\n)+` "" $code -}}
+{{- $code = replaceRE `(?:\r?\n[ \t]*)+$` "" $code -}}
 {{- $highlighted := transform.Highlight $code $lang $options -}}
 
 <div class="code-block-wrapper{{ if $noHeader }} no-header{{ end }}{{ if $isCentered }} code-centered-wrapper{{ end }}">

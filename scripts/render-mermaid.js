@@ -88,11 +88,16 @@ function buildMermaidConfig(variant) {
     themeVariables: THEME_VARIABLES[variant],
     securityLevel: "strict",
     fontFamily: FONT_FAMILY,
-    // Must match the client config: htmlLabels: false renders labels as
-    // vector <text> instead of a fixed-width <foreignObject> box, which
-    // would clip the last character if the rendered font is a px wider
-    // at display time than it measured at build time.
-    flowchart: { htmlLabels: false },
+    // Keep the build-time SSR config identical to configureMermaid() in
+    // assets/js/modules/mermaid.js: HTML labels preserve inline markup, and
+    // wrappingWidth gives function calls enough room to stay on one line.
+    look: "classic",
+    flowchart: {
+      htmlLabels: true,
+      useMaxWidth: true,
+      curve: "basis",
+      wrappingWidth: 500,
+    },
     state: { htmlLabels: false },
     class: { htmlLabels: false },
   };

@@ -90,7 +90,17 @@ function configureMermaid(mermaid, force = false) {
         themeVariables,
         securityLevel: 'strict',
         fontFamily: 'Inter, -apple-system, sans-serif',
-        flowchart: { htmlLabels: false },
+        // Keep the client fallback identical to the build-time SSR config.
+        look: 'classic',
+        // HTML labels keep inline markup such as <code> readable, while
+        // wrappingWidth gives Mermaid enough room to lay out function calls
+        // on one line instead of breaking them into narrow 2-3 line stacks.
+        flowchart: {
+            htmlLabels: true,
+            useMaxWidth: true,
+            curve: 'basis',
+            wrappingWidth: 500
+        },
         state: { htmlLabels: false },
         class: { htmlLabels: false }
     });

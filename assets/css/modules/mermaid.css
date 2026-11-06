@@ -2,9 +2,11 @@
     margin: var(--spacing-xl, 24px) 0;
     text-align: center;
     width: 100%;
-    overflow: hidden;
+    max-width: 100%;
+    overflow: visible;
 }
 
+.mermaid-container,
 .mermaid {
     display: flex;
     justify-content: center;
@@ -43,6 +45,64 @@
 }
 
 /*
+ * The article's inline-code badge styling (background, border, radius,
+ * padding) leaks into Mermaid's HTML labels through <foreignObject>. When a
+ * label wraps — or contains an explicit <br> / \n — every line box paints its
+ * own background, producing disjointed pills. Mermaid's node rectangle is
+ * already the visual box, so keep only the monospace typography here.
+ *
+ * Scoped to .mermaid-diagram-svg as well as #lightbox-media because
+ * lightbox.js clones the <svg> out of the .mermaid wrapper.
+ */
+.mermaid code,
+.mermaid foreignObject code,
+.mermaid-diagram-svg code,
+#lightbox-media code {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-family: var(--font-mono, 'JetBrains Mono', 'SF Mono', 'Consolas', monospace);
+    font-size: 0.9em !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    box-shadow: none !important;
+    line-height: inherit;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+/*
+ * Mermaid measures labels at 16px. Inside the article, `.article p` renders
+ * them at 15px, but a lightbox clone leaves the article and falls back to
+ * 16px — which is why the same label can wrap differently in the modal.
+ * Pin the label root to the site's base size so both contexts match.
+ */
+.mermaid-diagram-svg foreignObject,
+#lightbox-media foreignObject {
+    font-size: var(--font-size-base, 15px);
+}
+
+/*
+ * Mermaid sizes each node from a measurement pass. Let the label use the full
+ * node width and let the node box grow with its content instead of clipping.
+ */
+.mermaid .node foreignObject,
+.mermaid-diagram-svg .node foreignObject,
+#lightbox-media .node foreignObject {
+    overflow: visible;
+}
+
+.mermaid .node .label,
+.mermaid-diagram-svg .node .label,
+#lightbox-media .node .label {
+    line-height: 1.4;
+}
+
+/*
  * Mermaid renders flowchart/state labels as HTML inside <foreignObject>.
  * Wrapping can break in the lightbox for two reasons:
  *   1. `white-space` (e.g. nowrap) is inherited from the surrounding modal;
@@ -63,6 +123,85 @@
     word-break: normal;
     overflow-wrap: break-word;
     text-align: center;
+}
+
+/*
+ * Mermaid measures label boxes using its own 1.5 line-height. The article's
+ * typography (`.article p` sets 1.65) otherwise leaks into the nested
+ * <p>/<span> inside <foreignObject>, making multiline labels taller than the
+ * box Mermaid drew and pushing the last line onto the bottom border.
+ * Reset the label typography explicitly, including Mermaid's inner nodes.
+ */
+.mermaid-diagram-svg foreignObject,
+.mermaid-diagram-svg foreignObject div,
+.mermaid-diagram-svg foreignObject span,
+.mermaid-diagram-svg foreignObject p,
+.mermaid-diagram-svg .label,
+.mermaid-diagram-svg .node div,
+.mermaid-diagram-svg .node span,
+.mermaid-diagram-svg .node p,
+#lightbox-media foreignObject,
+#lightbox-media foreignObject div,
+#lightbox-media foreignObject span,
+#lightbox-media foreignObject p,
+#lightbox-media .label,
+#lightbox-media .node div,
+#lightbox-media .node span,
+#lightbox-media .node p {
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/*
+ * Center the shorter text block inside the box Mermaid measured. Without
+ * this the block stays top-aligned and the reduced line-height just moves the
+ * extra space to the bottom, leaving uneven padding.
+ */
+.mermaid-diagram-svg .label div,
+.mermaid-diagram-svg .node div,
+#lightbox-media .label div,
+#lightbox-media .node div {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    text-align: center !important;
+}
+
+/* Keep short labels on one line; do not break words or hyphens eagerly. */
+.mermaid-diagram-svg .label,
+.mermaid-diagram-svg .label div,
+.mermaid-diagram-svg .label span,
+.mermaid-diagram-svg .label p,
+#lightbox-media .label,
+#lightbox-media .label div,
+#lightbox-media .label span,
+#lightbox-media .label p {
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+
+/*
+ * Mermaid gives single-line labels a 24px-high foreignObject (16px font at
+ * 1.5 line-height). Let those use the node's horizontal padding instead of
+ * wrapping a short phrase just because the rendered font is a pixel wider
+ * than the build-time measurement. Multiline labels still wrap normally.
+ */
+.mermaid-diagram-svg .label [height="24"] div,
+.mermaid-diagram-svg .label [height="24"] span,
+.mermaid-diagram-svg .label [height="24"] p,
+.mermaid-diagram-svg .node [height="24"] div,
+.mermaid-diagram-svg .node [height="24"] span,
+.mermaid-diagram-svg .node [height="24"] p,
+#lightbox-media .label [height="24"] div,
+#lightbox-media .label [height="24"] span,
+#lightbox-media .label [height="24"] p,
+#lightbox-media .node [height="24"] div,
+#lightbox-media .node [height="24"] span,
+#lightbox-media .node [height="24"] p {
+    white-space: nowrap !important;
 }
 
 /* Prevent foreignObject clipping glitches when labels are wider than the box. */
@@ -102,6 +241,10 @@
     font-style: italic;
     text-align: center;
     width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
 }
 
 /*

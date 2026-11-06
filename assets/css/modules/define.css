@@ -297,7 +297,8 @@ table .define-inline-content .define-text a {
 
 .define-modal-body th {
     padding: 10px 14px;
-    text-align: left;
+    text-align: center !important;
+    vertical-align: middle !important;
     font-weight: 600;
     color: var(--text-primary);
     background: var(--bg-secondary);
@@ -305,6 +306,20 @@ table .define-inline-content .define-text a {
     font-size: var(--font-size-xs, 12px);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+}
+
+.define-modal-body thead th,
+.define-modal-body thead td {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+
+.define-modal-body thead th > *,
+.define-modal-body thead td > * {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+    align-items: center !important;
 }
 
 .define-modal-body td {

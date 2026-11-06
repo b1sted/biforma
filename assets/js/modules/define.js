@@ -97,11 +97,15 @@ function openModal(title, htmlContent) {
     ensureModal();
     previousActiveElement = document.activeElement;
 
-    modalTitleEl.textContent = title || '';
+    modalTitleEl.innerHTML = title || '';
     modalBodyEl.innerHTML = htmlContent;
 
+    renderMath(modalTitleEl);
     renderMath(modalBodyEl);
-    requestAnimationFrame(() => renderMath(modalBodyEl));
+    requestAnimationFrame(() => {
+        renderMath(modalTitleEl);
+        renderMath(modalBodyEl);
+    });
 
     modalBackdrop.style.display = 'flex';
     modalBackdrop.offsetHeight;

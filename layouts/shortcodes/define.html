@@ -4,7 +4,16 @@
     {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
 {{- end -}}
 {{- $termHtml := $rawTerm | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-{{- $title := .Get "title" | default ($rawTerm | plainify) -}}
+{{- $titleParam := .Get "title" -}}
+{{- $titleHtml := "" -}}
+{{- if $titleParam -}}
+    {{- $titleHtml = $titleParam | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- if or (strings.Contains $titleParam "$") (strings.Contains $titleHtml "$") -}}
+        {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
+    {{- end -}}
+{{- else -}}
+    {{- $titleHtml = $termHtml -}}
+{{- end -}}
 {{- $kind := .Get "kind" | default "term" -}}
 {{- $modeParam := .Get "mode" | default "auto" -}}
 {{- $rawInner := trim .Inner " \n\r\t" -}}
@@ -31,6 +40,6 @@
 {{- else -}}
     {{- $renderedModal := $rawInner | $.Page.RenderString -}}
     {{- $encodedContent := $renderedModal | base64Encode -}}
-    {{- $res = printf `<span class="define-wrapper define-mode-modal"><span role="button" tabindex="0" class="define-trigger" data-define-mode="modal" aria-haspopup="dialog">%s</span><template class="define-modal-template" data-title="%s" data-content="%s"></template></span>` $termHtml ($title | htmlEscape) $encodedContent -}}
+    {{- $res = printf `<span class="define-wrapper define-mode-modal"><span role="button" tabindex="0" class="define-trigger" data-define-mode="modal" aria-haspopup="dialog">%s</span><template class="define-modal-template" data-title="%s" data-content="%s"></template></span>` $termHtml ($titleHtml | htmlEscape) $encodedContent -}}
 {{- end -}}
 {{- $res | safeHTML -}}

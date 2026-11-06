@@ -586,7 +586,8 @@ hugo new content projects/my-project.md --kind project
   - `mode` — `auto` (default), `inline`, or `modal`. In `auto` mode the theme
     uses a modal for multi-paragraph content, lists, code blocks, or text
     longer than 140 characters; otherwise the explanation is revealed inline.
-  - `title` — modal heading. Defaults to the plain-text term.
+  - `title` — modal heading. Markdown and KaTeX are rendered, so inline code
+    and math work: ``title="`RFLAGS` and $O(1)$"``. Defaults to the rendered term.
   - `kind` — optional semantic label (defaults to `term`).
 
   Inline definitions toggle on click, `Enter`, or `Space`. Modal definitions

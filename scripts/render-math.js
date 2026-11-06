@@ -81,6 +81,16 @@ function renderFile(filePath) {
     tmpl.setAttribute("data-content", encodeBase64(div.innerHTML));
   });
 
+  // Pre-render KaTeX inside define modal titles at build time
+  window.document.querySelectorAll("template.define-modal-template[data-title]").forEach((tmpl) => {
+    const rawTitle = tmpl.getAttribute("data-title");
+    if (!rawTitle) return;
+    const div = window.document.createElement("div");
+    div.innerHTML = rawTitle;
+    window.renderMathInElement(div, RENDER_OPTIONS);
+    tmpl.setAttribute("data-title", div.innerHTML);
+  });
+
   window.document.querySelectorAll('script[src*="katex.min.js"]').forEach((el) => el.remove());
   window.document.querySelectorAll('script[src*="auto-render.min.js"]').forEach((el) => el.remove());
   window.document.querySelectorAll('script[src*="math-fallback"]').forEach((el) => el.remove());

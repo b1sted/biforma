@@ -20,12 +20,31 @@ export function initTabs() {
             });
         };
 
+        const activateForHash = () => {
+            const hash = window.location.hash;
+            if (!hash) return;
+
+            let id = hash.slice(1);
+            try {
+                id = decodeURIComponent(id);
+            } catch (error) {}
+
+            const target = document.getElementById(id);
+            const panel = target?.closest('.tab-panel');
+            if (!panel) return;
+
+            const idx = panels.indexOf(panel);
+            if (idx !== -1) activate(idx);
+        };
+
         if (btns.length && panels.length) {
             activate(0);
+            activateForHash();
         }
 
         if (!container.dataset.tabsInitialized) {
             container.dataset.tabsInitialized = 'true';
+            window.addEventListener('hashchange', activateForHash);
             nav.addEventListener('click', (e) => {
                 const btn = e.target.closest('.tab-btn');
                 if (!btn) return;

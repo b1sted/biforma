@@ -37,7 +37,8 @@
         </svg>
     </summary>
     <nav class="toc-mobile-nav">
-        {{- $cleanToc := replace .TableOfContents "id=\"TableOfContents\"" "id=\"TableOfContentsMobile\"" -}}
+        {{- $cleanToc := replaceRE `(?s)<span[^>]*\bdefine-inline-content\b[^>]*>(?:<span[^>]*>.*?</span>|[^<])*</span>` "" .TableOfContents -}}
+        {{- $cleanToc = replace $cleanToc "id=\"TableOfContents\"" "id=\"TableOfContentsMobile\"" -}}
         {{- $cleanToc = replaceRE "(?i)-?hahahugoshortcode[0-9a-z]+hbhb-?" "" $cleanToc -}}
         {{ $cleanToc | safeHTML }}
     </nav>

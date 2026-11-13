@@ -237,6 +237,15 @@ other = "Уменьшить"
 [lightbox_zoom_reset]
 other = "Сбросить масштаб"
 
+[lightbox_rendering]
+other = "Отрисовка диаграммы…"
+
+[lightbox_load_error]
+other = "Не удалось загрузить диаграмму."
+
+[lightbox_render_error]
+other = "Не удалось отрисовать диаграмму."
+
 # 404 Error Page
 
 [error_404_title]

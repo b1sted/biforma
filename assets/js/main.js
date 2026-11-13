@@ -9,7 +9,6 @@ import { initServiceWorker } from './modules/service-worker.js';
 import { initPrefetch } from './modules/prefetch.js';
 import { initLazyLoading } from './modules/lazy-loading.js';
 import { initScrollTop } from './modules/scroll-top.js';
-import { initErrorPage } from './modules/error-page.js';
 
 
 function initTaskCheckboxA11y() {
@@ -66,7 +65,6 @@ export function boot(tasks = []) {
         initLicenseModal();
         initModalAnchors();
         initScrollTop();
-        initErrorPage();
         initPrefetch();
         initLazyLoading();
         initServiceWorker();

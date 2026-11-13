@@ -127,12 +127,12 @@ function openMermaid(targetEl) {
 async function openMermaidFallback(mermaidEl, captionHtml) {
     const placeholder = document.createElement('div');
     placeholder.className = 'lightbox-status';
-    placeholder.textContent = 'Rendering diagram…';
+    placeholder.textContent = window.i18n?.lightboxRendering || 'Rendering diagram…';
     show(placeholder, captionHtml, () => ({ width: 0, height: 0 }));
 
     const encoded = mermaidEl.dataset?.diagram;
     if (!encoded) {
-        placeholder.textContent = 'Failed to load diagram.';
+        placeholder.textContent = window.i18n?.lightboxLoadError || 'Failed to load diagram.';
         console.error('Lightbox: Missing SVG and data-diagram on .mermaid element.');
         return;
     }
@@ -149,7 +149,7 @@ async function openMermaidFallback(mermaidEl, captionHtml) {
         replaceMedia(svgEl, () => svgIntrinsicSize(svgEl));
     } catch (err) {
         console.error('Failed to render fallback diagram for lightbox:', err);
-        placeholder.textContent = 'Failed to render diagram.';
+        placeholder.textContent = window.i18n?.lightboxRenderError || 'Failed to render diagram.';
     }
 }
 

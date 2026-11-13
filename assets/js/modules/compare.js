@@ -6,37 +6,7 @@ function extractCleanCode(codeElement) {
 }
 
 export function initCompareBlocks() {
-    initCompareScrollSync();
     initCompareCopyButtons();
-}
-
-function initCompareScrollSync() {
-    const blocks = document.querySelectorAll('.code-compare');
-    blocks.forEach((compareBlock) => {
-        const leftContent = compareBlock.querySelector('.code-compare-left .code-compare-content');
-        const rightContent = compareBlock.querySelector('.code-compare-right .code-compare-content');
-        if (!leftContent || !rightContent) return;
-
-        let isSyncing = false;
-
-        const syncScroll = (source, target) => {
-            if (isSyncing) return;
-            isSyncing = true;
-
-            const maxSource = source.scrollHeight - source.clientHeight;
-            const maxTarget = target.scrollHeight - target.clientHeight;
-            if (maxSource > 0 && maxTarget > 0) {
-                target.scrollTop = (source.scrollTop / maxSource) * maxTarget;
-            }
-
-            requestAnimationFrame(() => {
-                isSyncing = false;
-            });
-        };
-
-        leftContent.addEventListener('scroll', () => syncScroll(leftContent, rightContent), { passive: true });
-        rightContent.addEventListener('scroll', () => syncScroll(rightContent, leftContent), { passive: true });
-    });
 }
 
 function initCompareCopyButtons() {

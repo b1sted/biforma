@@ -231,6 +231,15 @@ other = "Zoom out"
 [lightbox_zoom_reset]
 other = "Reset zoom"
 
+[lightbox_rendering]
+other = "Rendering diagram…"
+
+[lightbox_load_error]
+other = "Failed to load diagram."
+
+[lightbox_render_error]
+other = "Failed to render diagram."
+
 # 404 Error Page
 
 [error_404_title]

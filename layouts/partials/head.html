@@ -26,6 +26,9 @@
     "lightboxZoomIn" (i18n "lightbox_zoom_in")
     "lightboxZoomOut" (i18n "lightbox_zoom_out")
     "lightboxZoomReset" (i18n "lightbox_zoom_reset")
+    "lightboxRendering" (i18n "lightbox_rendering")
+    "lightboxLoadError" (i18n "lightbox_load_error")
+    "lightboxRenderError" (i18n "lightbox_render_error")
     "permCan" (i18n "perm_can")
     "permCannot" (i18n "perm_cannot")
     "permMust" (i18n "perm_must")
@@ -174,7 +177,9 @@
 {{- end }}
 <meta name="application-name" content="{{ site.Title }}">
 
-{{- if or .Params.noindex (eq .Params.searchHidden true) -}}
+{{- if eq .Kind "404" -}}
+<meta name="robots" content="noindex, nofollow">
+{{- else if or .Params.noindex (eq .Params.searchHidden true) -}}
 <meta name="robots" content="noindex, nofollow">
 {{- else if hugo.IsProduction -}}
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -274,6 +279,7 @@
         {{ $schema | jsonify (dict "indent" "  ") | safeJS }}
     </script>
 
+    {{- if ne .Kind "404" -}}
     {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" (i18n "nav_home") "item" site.Home.Permalink) -}}
     {{- $position := 1 -}}
     {{- range .Ancestors.Reverse -}}
@@ -287,6 +293,7 @@
     <script type="application/ld+json">
         {{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs | jsonify (dict "indent" "  ") | safeJS }}
     </script>
+    {{- end -}}
 {{- else -}}
     {{- $sameAs := slice -}}
     {{- with site.Params.github -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}

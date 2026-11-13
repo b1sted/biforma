@@ -8,7 +8,7 @@ function scrollToElement(targetElement, smooth = true) {
 
     if (isMobile || !scrollContainer) {
         const headerOffset = 70;
-        const top = targetElement.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+        const top = targetElement.getBoundingClientRect().top + window.scrollY - headerOffset;
         window.scrollTo({ top, behavior });
     } else {
         const offset = 24;

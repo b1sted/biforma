@@ -13,14 +13,8 @@ export function initAboutFilter() {
 
     function applyFilter() {
         const showAcademic = Boolean(toggle.checked);
-        const cards = showcase.querySelectorAll('.project-showcase-card');
 
-        cards.forEach((card) => {
-            const isAcademic = card.dataset.academic === 'true' || card.classList.contains('project-academic');
-            if (isAcademic) {
-                card.style.display = showAcademic ? 'flex' : 'none';
-            }
-        });
+        showcase.classList.toggle('show-academic', showAcademic);
 
         if (toggleText) toggleText.textContent = showAcademic ? txtHide : txtShow;
         if (label) label.title = showAcademic ? titleHide : titleShow;

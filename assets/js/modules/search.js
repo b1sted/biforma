@@ -52,6 +52,7 @@ export function initSearch() {
         const overlay = document.getElementById('overlay');
         sidebar?.classList.remove('open');
         overlay?.classList.remove('show');
+        if (sidebar) sidebar.inert = window.innerWidth <= 1024;
         document.querySelector('.menu-toggle')?.setAttribute('aria-expanded', 'false');
     };
 

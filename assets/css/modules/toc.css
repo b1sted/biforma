@@ -134,7 +134,7 @@
     font-size: var(--font-size-2xs);
     padding: 5px 8px;
     min-height: 32px;
-    color: var(--text-tertiary);
+    color: var(--text-muted);
     font-weight: 400;
 }
 
@@ -186,7 +186,7 @@
 #TableOfContents a {
     display: block;
     padding: 5px var(--spacing-md);
-    color: var(--text-muted);
+    color: var(--text-tertiary);
     text-decoration: none;
     font-size: var(--font-size-2xs);
     line-height: 1.4;
@@ -220,7 +220,7 @@
 }
 
 #TableOfContents ul ul a {
-    color: var(--text-tertiary);
+    color: var(--text-muted);
     font-weight: 400;
 }
 

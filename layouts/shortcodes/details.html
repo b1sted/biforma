@@ -1,0 +1,12 @@
+{{- $summary := .Get "summary" | default (.Get "title") | default (.Get 0) | default "" -}}
+{{- $isOpen := eq (printf "%v" (.Get "open")) "true" -}}
+{{- $summaryHTML := "" -}}
+{{- with $summary -}}
+    {{- $summaryHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- end -}}
+{{- $innerHTML := .Inner | $.Page.RenderString -}}
+
+<details{{ if $isOpen }} open{{ end }}>
+    <summary>{{ $summaryHTML | safeHTML }}</summary>
+    {{ $innerHTML | safeHTML }}
+</details>

@@ -5,6 +5,10 @@
 {{- $caption := .Get "caption" | default (.Get "title") -}}
 {{- $loading := .Get "loading" | default "lazy" -}}
 {{- $fetchpriority := .Get "fetchpriority" | default "auto" -}}
+{{- $captionHTML := "" -}}
+{{- with $caption -}}
+    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- end -}}
 
 {{- $width := "" -}}
 {{- $height := "" -}}
@@ -84,10 +88,10 @@
     {{- end -}}
 
     <figure class="article-figure article-figure-adaptive">
-        <img src="{{ $srcLight }}" alt="{{ $alt }}" class="img-light-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimLight | safeHTMLAttr }}>
-        <img src="{{ $srcDark }}" alt="{{ $alt }}" class="img-dark-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimDark | safeHTMLAttr }}>
+        <img src="{{ $srcLight }}" alt="{{ $alt | plainify }}" class="img-light-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimLight | safeHTMLAttr }}>
+        <img src="{{ $srcDark }}" alt="{{ $alt | plainify }}" class="img-dark-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimDark | safeHTMLAttr }}>
         {{- with $caption -}}
-        <figcaption class="figure-caption">{{ . }}</figcaption>
+        <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
         {{- end -}}
     </figure>
 {{- else -}}
@@ -126,10 +130,10 @@
 
     {{- if $caption -}}
     <figure class="article-figure">
-        <img src="{{ $src }}" alt="{{ $alt }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
-        <figcaption class="figure-caption">{{ $caption }}</figcaption>
+        <img src="{{ $src }}" alt="{{ $alt | plainify }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+        <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
     </figure>
     {{- else -}}
-    <img src="{{ $src }}" alt="{{ $alt }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+    <img src="{{ $src }}" alt="{{ $alt | plainify }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
     {{- end -}}
 {{- end -}}

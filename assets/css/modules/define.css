@@ -13,45 +13,30 @@
     margin: 0;
     cursor: pointer;
     vertical-align: baseline;
-    text-decoration: underline dotted var(--text-muted);
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
+    border-bottom: 1px dotted var(--text-muted);
+    padding-bottom: 1px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     outline: none;
     -webkit-tap-highlight-color: transparent;
-    transition: text-decoration-color 0.12s ease;
+    transition: border-bottom-color 0.12s ease, border-bottom-style 0.12s ease;
     user-select: text;
 }
 
 .define-trigger:hover,
 .define-trigger[aria-expanded="true"] {
     color: inherit;
-    text-decoration-style: solid;
-    text-decoration-color: currentColor;
-}
-
-.define-trigger .katex {
-    display: inline-block;
-    border-bottom: 1px dotted var(--text-muted);
-    padding-bottom: 1px;
-    line-height: 1.1;
-    transition: border-bottom-color 0.12s ease;
-}
-
-.define-trigger:hover .katex,
-.define-trigger[aria-expanded="true"] .katex {
     border-bottom-style: solid;
     border-bottom-color: currentColor;
 }
 
-.define-trigger code {
-    border-bottom: 1.5px dotted var(--text-muted) !important;
-    transition: border-bottom-color 0.12s ease;
+/* Math and code inherit the trigger underline; avoid a second line at another height. */
+.define-trigger .katex {
+    border-bottom: none;
 }
 
-.define-trigger:hover code,
-.define-trigger[aria-expanded="true"] code {
-    border-bottom-style: solid !important;
-    border-bottom-color: var(--accent-primary) !important;
+.define-trigger code {
+    border-bottom: none;
 }
 
 .define-trigger:focus-visible {
@@ -113,7 +98,14 @@ a:has(.define-wrapper):focus:not(:focus-visible) {
 
 a .define-trigger {
     color: var(--accent-primary);
-    text-decoration: underline dotted var(--accent-primary) !important;
+    text-decoration: none !important;
+    border-bottom: 1px dotted var(--accent-primary);
+}
+
+a .define-trigger:hover,
+a .define-trigger[aria-expanded="true"] {
+    border-bottom-style: solid;
+    border-bottom-color: currentColor;
 }
 
 a .define-inline-content.is-open {
@@ -167,7 +159,7 @@ table .define-inline-content .define-text a {
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    z-index: 9999;
+    z-index: 10050;
     display: none;
     align-items: center;
     justify-content: center;

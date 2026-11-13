@@ -3,11 +3,11 @@
 {{- if or (strings.Contains $rawTerm "$") (strings.Contains $rawInnerForMath "$") -}}
     {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
 {{- end -}}
-{{- $termHtml := $rawTerm | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- $termHtml := $rawTerm | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
 {{- $titleParam := .Get "title" -}}
 {{- $titleHtml := "" -}}
 {{- if $titleParam -}}
-    {{- $titleHtml = $titleParam | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $titleHtml = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
     {{- if or (strings.Contains $titleParam "$") (strings.Contains $titleHtml "$") -}}
         {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
     {{- end -}}
@@ -34,7 +34,7 @@
     {{- else if in (slice "—" "–" "-" "(" "[" "{" "«" "\"") $firstChar -}}
         {{- $glue = " " -}}
     {{- end -}}
-    {{- $cleanHtml := $rawInner | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $cleanHtml := $rawInner | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
     {{- $cleanHtml = replace (replace $cleanHtml "\r" "") "\n" " " -}}
     {{- $res = printf `<span class="define-wrapper define-mode-inline"><span role="button" tabindex="0" class="define-trigger" data-define-mode="inline" aria-expanded="false">%s</span><span class="define-inline-content" aria-hidden="true"><span class="define-glue">%s</span><span class="define-text">%s</span></span></span>` $termHtml $glue $cleanHtml -}}
 {{- else -}}

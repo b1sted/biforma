@@ -9,6 +9,16 @@
 {{- with $caption -}}
     {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
 {{- end -}}
+{{- if not $caption -}}
+    {{- $inner := trim .Inner " \n\r\t" -}}
+    {{- if $inner -}}
+        {{- $caption = $inner -}}
+        {{- $captionHTML = $inner | $.Page.RenderString | strings.TrimSpace -}}
+        {{- if and (hasPrefix $captionHTML "<p>") (hasSuffix $captionHTML "</p>") (eq (len (findRE "<p>" $captionHTML)) 1) -}}
+            {{- $captionHTML = replaceRE "^<p>|</p>$" "" $captionHTML -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 
 {{- $width := "" -}}
 {{- $height := "" -}}

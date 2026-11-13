@@ -8,6 +8,7 @@
             { left: '\\[', right: '\\]', display: true }
         ],
         throwOnError: false,
-        trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass'
+        trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass',
+        strict: (errorCode) => (errorCode === 'htmlExtension' ? 'ignore' : 'warn')
     });
 })();

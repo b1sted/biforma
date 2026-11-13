@@ -33,6 +33,10 @@ function htmlToText(html) {
 
 export function setupLightboxTriggers() {
     document.addEventListener('click', (e) => {
+        if (e.target.closest('figcaption, .figure-caption, a, button, .define-trigger, [role="button"]')) {
+            return;
+        }
+
         const trigger = e.target.closest('.js-lightbox-trigger');
         if (trigger) {
             e.preventDefault();
@@ -42,7 +46,7 @@ export function setupLightboxTriggers() {
         }
 
         const img = e.target.closest('.article img');
-        if (img && !img.closest('a')) {
+        if (img) {
             e.preventDefault();
             const figure = img.closest('figure');
             const captionHtml = figure?.querySelector('.figure-caption, figcaption')?.innerHTML
@@ -51,10 +55,10 @@ export function setupLightboxTriggers() {
             return;
         }
 
-        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox, .mermaid-wrapper, .mermaid-diagram-svg');
+        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
         if (mermaidTarget) {
             e.preventDefault();
-            openMermaid(e.target);
+            openMermaid(mermaidTarget);
         }
     });
 
@@ -365,7 +369,8 @@ function setCaption(captionHtml) {
                     { left: '\\[', right: '\\]', display: true }
                 ],
                 throwOnError: false,
-                trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass'
+                trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass',
+                strict: (errorCode) => (errorCode === 'htmlExtension' ? 'ignore' : 'warn')
             });
         } catch (e) {
             console.warn('Lightbox: failed to render caption math.', e);

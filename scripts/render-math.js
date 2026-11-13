@@ -40,6 +40,7 @@ const RENDER_OPTIONS = {
   ],
   throwOnError: false,
   trust: (context) => context.command === "\\htmlData" || context.command === "\\htmlClass",
+  strict: (errorCode) => (errorCode === "htmlExtension" ? "ignore" : "warn"),
 };
 
 function walk(dir, out = []) {

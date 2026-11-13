@@ -123,6 +123,14 @@
     .footer {
         padding-left: 20px;
         padding-right: 20px;
+        padding-bottom: calc(var(--spacing-xl) + 48px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .footer-content {
+        flex-direction: column-reverse;
+        align-items: center;
+        text-align: center;
+        gap: var(--spacing-md);
     }
 }
 
@@ -157,14 +165,6 @@
         min-height: 44px;
         padding: 0 4px;
         justify-content: center;
-    }
-
-    .footer-text a,
-    .footer-license a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 4px;
     }
 
     .about-profile-link,
@@ -224,12 +224,7 @@
 
     .footer {
         padding: var(--spacing-xl) 16px;
-    }
-
-    .footer-content {
-        flex-direction: column-reverse;
-        gap: var(--spacing-lg);
-        text-align: center;
+        padding-bottom: calc(var(--spacing-xl) + 48px + env(safe-area-inset-bottom, 0px));
     }
 
     .footer-links {
@@ -304,6 +299,7 @@
 
     .footer {
         padding: var(--spacing-lg) 12px;
+        padding-bottom: calc(var(--spacing-lg) + 48px + env(safe-area-inset-bottom, 0px));
     }
 
     .header-logo-text {

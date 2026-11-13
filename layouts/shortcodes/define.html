@@ -1,6 +1,7 @@
 {{- $rawTerm := .Get "term" | default (.Get 0) -}}
 {{- $rawInnerForMath := trim .Inner " \n\r\t" -}}
-{{- if or (strings.Contains $rawTerm "$") (strings.Contains $rawInnerForMath "$") -}}
+{{- $mathDollarRE := `(?:^|[^\\])\$` -}}
+{{- if or (gt (len (findRE $mathDollarRE $rawTerm)) 0) (gt (len (findRE $mathDollarRE $rawInnerForMath)) 0) -}}
     {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
 {{- end -}}
 {{- $termHtml := $rawTerm | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
@@ -8,7 +9,7 @@
 {{- $titleHtml := "" -}}
 {{- if $titleParam -}}
     {{- $titleHtml = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-    {{- if or (strings.Contains $titleParam "$") (strings.Contains $titleHtml "$") -}}
+    {{- if gt (len (findRE $mathDollarRE $titleParam)) 0 -}}
         {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
     {{- end -}}
 {{- else -}}

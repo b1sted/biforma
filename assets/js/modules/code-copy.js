@@ -37,7 +37,7 @@ export function initCopyButtons() {
             text = btn.closest('.rss-feed-card').dataset.rssUrl;
         } else {
             const wrapper = btn.closest('.code-block-wrapper, .code-tabs, .content-tabs');
-            const code = wrapper ? (wrapper.querySelector('.tab-panel.active code') || wrapper.querySelector('code')) : null;
+            const code = wrapper ? (wrapper.querySelector('.tab-panel.active pre code') || wrapper.querySelector('.tab-panel.active code') || wrapper.querySelector('code')) : null;
             text = extractCleanCode(code);
         }
 

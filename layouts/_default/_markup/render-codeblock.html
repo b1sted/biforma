@@ -34,8 +34,8 @@
     {{- if $showHeader -}}
     <div class="code-block-header" data-pagefind-ignore>
         <span class="code-language">{{ $title }}</span>
-        <button class="copy-code-button" aria-label="{{ i18n "copy_code" }}">
-            <span>📋</span>
+        <button type="button" class="copy-code-button" aria-label="{{ i18n "copy_code" }}">
+            <span aria-hidden="true">📋</span>
             <span>{{ i18n "copy_text" }}</span>
         </button>
     </div>

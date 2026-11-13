@@ -1,6 +1,6 @@
 (function () {
     if (typeof renderMathInElement !== 'function') return;
-    renderMathInElement(document.querySelector('.article') || document.body, {
+    renderMathInElement(document.querySelector('.main-content-body') || document.querySelector('.main-content') || document.body, {
         delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '$', right: '$', display: false },

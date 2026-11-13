@@ -48,7 +48,13 @@
 {{- if $rendersContent -}}{{- $content = .Content -}}{{- end -}}
 {{- $hasCodeBlocks := and $rendersContent (or (.HasShortcode "code") (strings.Contains $content "<pre") (.Scratch.Get "hasCode")) -}}
 {{- $hasDefineMath := .Scratch.Get "hasDefineMath" -}}
-{{- $hasMath := or .Params.math $hasDefineMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.Scratch.Get "hasMath"))) -}}
+{{- $contentForMath := "" -}}
+{{- if $rendersContent -}}
+    {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
+    {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
+{{- end -}}
+{{- $contentHasMath := and $rendersContent (gt (len (findRE `(?:^|[^\\])\$(?:\$)?[^$]+\$(?:\$)?|\\\(|\\\[` $contentForMath)) 0) -}}
+{{- $hasMath := or .Params.math $hasDefineMath $contentHasMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.Scratch.Get "hasMath"))) -}}
 
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- if $hasCodeBlocks }}
@@ -219,7 +225,6 @@
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 
 {{- if not .IsHome -}}
-    {{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
     {{- $schemaType := "WebPage" -}}
     {{- if eq $kind "about" -}}
         {{- $schemaType = "AboutPage" -}}

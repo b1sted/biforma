@@ -20,14 +20,6 @@
         display: none;
     }
 
-    .sidebar-toc-section {
-        display: block;
-    }
-
-    .nav-toc-inline {
-        display: block;
-    }
-
     .main-content {
         border-right: none;
     }

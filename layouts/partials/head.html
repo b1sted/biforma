@@ -80,6 +80,7 @@
     {{- $hasTables := strings.Contains $content "<table" -}}
     {{- $hasImages := or (strings.Contains $content "<img") .Params.screenshot -}}
     {{- $hasProjectInfobox := or (.HasShortcode "project-infobox") (strings.Contains $content "project-infobox") -}}
+    {{- $hasAdmonition := or (.HasShortcode "admonition") (strings.Contains $content "admonition") -}}
     {{- $hasMermaid := or .Params.mermaid site.Params.mermaid (.HasShortcode "mermaid") (strings.Contains $content "class=\"mermaid") (.Scratch.Get "hasMermaid") -}}
     {{- /* Keep the CSS module in sync with the opt-in gate in single.html. */ -}}
     {{- $sectionNavEnabled := false -}}
@@ -97,6 +98,7 @@
     {{- if or $hasImages $hasProjectInfobox $hasMermaid -}}{{- $pageModules = $pageModules | append "lightbox" -}}{{- end -}}
     {{- if $hasProjectInfobox -}}{{- $pageModules = $pageModules | append "project-infobox" -}}{{- end -}}
     {{- if .Params.projectMeta -}}{{- $pageModules = $pageModules | append "project-meta" -}}{{- end -}}
+    {{- if $hasAdmonition -}}{{- $pageModules = $pageModules | append "admonition" -}}{{- end -}}
     {{- if $hasSectionNavbox -}}{{- $pageModules = $pageModules | append "section-navbox" -}}{{- end -}}
     {{- if $hasMath -}}{{- $pageModules = $pageModules | append "math" -}}{{- end -}}
     {{- if $hasMermaid -}}{{- $pageModules = $pageModules | append "mermaid" -}}{{- end -}}
@@ -104,8 +106,6 @@
         {{- $pageModules = $pageModules | append "donation" -}}
     {{- end -}}
 {{- end -}}
-
-{{- $pageModules = $pageModules | append "responsive" -}}
 
 {{- $bundleFiles := slice -}}
 {{- with resources.Get "css/fonts.css" -}}{{- $bundleFiles = $bundleFiles | append . -}}{{- end -}}

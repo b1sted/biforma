@@ -21,19 +21,23 @@
         {{- $cleanLight := strings.TrimPrefix "/" $srcLight -}}
         {{- $pageResLight := or (.Page.Resources.GetMatch $cleanLight) (.Page.Resources.GetMatch $srcLight) -}}
         {{- if $pageResLight -}}
-            {{- $widthLight = $pageResLight.Width -}}
-            {{- $heightLight = $pageResLight.Height -}}
+            {{- if ne $pageResLight.MediaType.SubType "svg" -}}
+                {{- $widthLight = $pageResLight.Width -}}
+                {{- $heightLight = $pageResLight.Height -}}
+            {{- end -}}
             {{- $srcLight = $pageResLight.RelPermalink -}}
         {{- else -}}
             {{- $staticLight := printf "static/%s" $cleanLight -}}
             {{- if fileExists $staticLight -}}
-                {{- $cfgLight := imageConfig $staticLight -}}
-                {{- $widthLight = $cfgLight.Width -}}
-                {{- $heightLight = $cfgLight.Height -}}
+                {{- if ne (lower (path.Ext $staticLight)) ".svg" -}}
+                    {{- $cfgLight := imageConfig $staticLight -}}
+                    {{- $widthLight = $cfgLight.Width -}}
+                    {{- $heightLight = $cfgLight.Height -}}
+                {{- end -}}
                 {{- $srcLight = $srcLight | relURL -}}
             {{- else if .Page.File -}}
                 {{- $contentLight := path.Join "content" .Page.File.Dir $cleanLight -}}
-                {{- if fileExists $contentLight -}}
+                {{- if and (fileExists $contentLight) (ne (lower (path.Ext $contentLight)) ".svg") -}}
                     {{- $cfgLight := imageConfig $contentLight -}}
                     {{- $widthLight = $cfgLight.Width -}}
                     {{- $heightLight = $cfgLight.Height -}}
@@ -50,19 +54,23 @@
         {{- $cleanDark := strings.TrimPrefix "/" $srcDark -}}
         {{- $pageResDark := or (.Page.Resources.GetMatch $cleanDark) (.Page.Resources.GetMatch $srcDark) -}}
         {{- if $pageResDark -}}
-            {{- $widthDark = $pageResDark.Width -}}
-            {{- $heightDark = $pageResDark.Height -}}
+            {{- if ne $pageResDark.MediaType.SubType "svg" -}}
+                {{- $widthDark = $pageResDark.Width -}}
+                {{- $heightDark = $pageResDark.Height -}}
+            {{- end -}}
             {{- $srcDark = $pageResDark.RelPermalink -}}
         {{- else -}}
             {{- $staticDark := printf "static/%s" $cleanDark -}}
             {{- if fileExists $staticDark -}}
-                {{- $cfgDark := imageConfig $staticDark -}}
-                {{- $widthDark = $cfgDark.Width -}}
-                {{- $heightDark = $cfgDark.Height -}}
+                {{- if ne (lower (path.Ext $staticDark)) ".svg" -}}
+                    {{- $cfgDark := imageConfig $staticDark -}}
+                    {{- $widthDark = $cfgDark.Width -}}
+                    {{- $heightDark = $cfgDark.Height -}}
+                {{- end -}}
                 {{- $srcDark = $srcDark | relURL -}}
             {{- else if .Page.File -}}
                 {{- $contentDark := path.Join "content" .Page.File.Dir $cleanDark -}}
-                {{- if fileExists $contentDark -}}
+                {{- if and (fileExists $contentDark) (ne (lower (path.Ext $contentDark)) ".svg") -}}
                     {{- $cfgDark := imageConfig $contentDark -}}
                     {{- $widthDark = $cfgDark.Width -}}
                     {{- $heightDark = $cfgDark.Height -}}
@@ -87,19 +95,23 @@
         {{- $cleanSrc := strings.TrimPrefix "/" $src -}}
         {{- $pageRes := or (.Page.Resources.GetMatch $cleanSrc) (.Page.Resources.GetMatch $src) -}}
         {{- if $pageRes -}}
-            {{- $width = $pageRes.Width -}}
-            {{- $height = $pageRes.Height -}}
+            {{- if ne $pageRes.MediaType.SubType "svg" -}}
+                {{- $width = $pageRes.Width -}}
+                {{- $height = $pageRes.Height -}}
+            {{- end -}}
             {{- $src = $pageRes.RelPermalink -}}
         {{- else -}}
             {{- $staticPath := printf "static/%s" $cleanSrc -}}
             {{- if fileExists $staticPath -}}
-                {{- $cfg := imageConfig $staticPath -}}
-                {{- $width = $cfg.Width -}}
-                {{- $height = $cfg.Height -}}
+                {{- if ne (lower (path.Ext $staticPath)) ".svg" -}}
+                    {{- $cfg := imageConfig $staticPath -}}
+                    {{- $width = $cfg.Width -}}
+                    {{- $height = $cfg.Height -}}
+                {{- end -}}
                 {{- $src = $src | relURL -}}
             {{- else if .Page.File -}}
                 {{- $contentPath := path.Join "content" .Page.File.Dir $cleanSrc -}}
-                {{- if fileExists $contentPath -}}
+                {{- if and (fileExists $contentPath) (ne (lower (path.Ext $contentPath)) ".svg") -}}
                     {{- $cfg := imageConfig $contentPath -}}
                     {{- $width = $cfg.Width -}}
                     {{- $height = $cfg.Height -}}

@@ -53,8 +53,13 @@
                         </h2>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 220) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="blog-hero-desc">{{ . }}</p>
+                            <p class="blog-hero-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">
@@ -100,8 +105,13 @@
                         </h3>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="card-desc">{{ . }}</p>
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">
@@ -138,8 +148,13 @@
                         </h3>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 110) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="card-desc">{{ . }}</p>
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">

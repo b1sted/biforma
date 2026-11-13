@@ -22,6 +22,11 @@
 {{- end -}}
 
 {{- $description := $page.Description | default ($page.Summary | plainify | truncate $descLength) -}}
+{{- $descriptionHTML := false -}}
+{{- with $page.Description -}}
+    {{- $description = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $descriptionHTML = true -}}
+{{- end -}}
 {{- $icon := $page.Params.icon | default "📚" -}}
 
 <article class="{{ $class }} blog-series-card">
@@ -39,7 +44,7 @@
     </h2>
 
     {{ with $description }}
-        <p class="{{ $descClass }}">{{ . }}</p>
+        <p class="{{ $descClass }}">{{ if $descriptionHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
     {{ end }}
 
     <div class="card-footer">

@@ -41,8 +41,13 @@
                             </h3>
 
                             {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                            {{- $descHTML := false -}}
+                            {{- with .Description -}}
+                                {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                                {{- $descHTML = true -}}
+                            {{- end -}}
                             {{ with $desc }}
-                                <p class="blog-item-desc">{{ . }}</p>
+                                <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                             {{ end }}
 
                             {{ with .Params.tags }}

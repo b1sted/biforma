@@ -12,8 +12,13 @@
     <h3 class="article-card-title">{{ .Title }}</h3>
 
     {{- $desc := .Description | default (.Summary | plainify | truncate 130) -}}
+    {{- $descHTML := false -}}
+    {{- with .Description -}}
+        {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | replaceRE "</?a[^>]*>" "" -}}
+        {{- $descHTML = true -}}
+    {{- end -}}
     {{ with $desc }}
-        <p class="article-card-desc">{{ . }}</p>
+        <p class="article-card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
     {{ end }}
 
     <div class="card-footer">

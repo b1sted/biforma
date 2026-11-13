@@ -8,7 +8,7 @@
     <h1 class="page-title">{{ .Title }}</h1>
 
     {{ with .Params.subtitle | default .Description }}
-        <p class="page-subtitle">{{ . }}</p>
+        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
 
     <div class="single-meta-info">

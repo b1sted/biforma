@@ -5,7 +5,7 @@
 <header class="page-header">
     <h1 class="page-title">{{ site.Title }}</h1>
     {{ with .Description | default site.Params.description }}
-        <p class="page-subtitle">{{ . }}</p>
+        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
 </header>
 

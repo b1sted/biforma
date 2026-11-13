@@ -39,6 +39,7 @@ const RENDER_OPTIONS = {
     { left: "\\[", right: "\\]", display: true },
   ],
   throwOnError: false,
+  trust: (context) => context.command === "\\htmlData" || context.command === "\\htmlClass",
 };
 
 function walk(dir, out = []) {

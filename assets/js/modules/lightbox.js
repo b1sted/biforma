@@ -364,7 +364,8 @@ function setCaption(captionHtml) {
                     { left: '\\(', right: '\\)', display: false },
                     { left: '\\[', right: '\\]', display: true }
                 ],
-                throwOnError: false
+                throwOnError: false,
+                trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass'
             });
         } catch (e) {
             console.warn('Lightbox: failed to render caption math.', e);

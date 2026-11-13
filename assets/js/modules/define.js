@@ -77,7 +77,8 @@ function renderMath(container) {
                     { left: '\\(', right: '\\)', display: false },
                     { left: '\\[', right: '\\]', display: true }
                 ],
-                throwOnError: false
+                throwOnError: false,
+                trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass'
             });
         } catch (e) {}
     }
@@ -141,11 +142,34 @@ function normalizeDefineSpacing() {
     });
 }
 
+function initDefineMathTriggers() {
+    document.querySelectorAll('.define-math-trigger').forEach((trigger) => {
+        if (!trigger.hasAttribute('role')) trigger.setAttribute('role', 'button');
+        if (!trigger.hasAttribute('tabindex')) trigger.setAttribute('tabindex', '0');
+        if (!trigger.hasAttribute('aria-haspopup')) trigger.setAttribute('aria-haspopup', 'dialog');
+    });
+}
+
 function handleTriggerAction(trigger, e) {
     if (e) {
         e.preventDefault();
         e.stopPropagation();
     }
+
+    if (trigger.classList.contains('define-math-trigger') || !trigger.dataset.defineMode) {
+        const id = trigger.dataset.define ||
+            trigger.querySelector('[data-define]')?.dataset.define ||
+            trigger.closest('[data-define]')?.dataset.define;
+        if (!id) return;
+
+        const tmpl = document.querySelector(`template.define-modal-template[data-define-id="${id}"]`);
+        if (!tmpl) return;
+
+        const htmlContent = tmpl.dataset.content ? decodeBase64Utf8(tmpl.dataset.content) : tmpl.innerHTML;
+        openModal(tmpl.dataset.title, htmlContent);
+        return;
+    }
+
     const wrapper = trigger.closest('.define-wrapper');
     if (!wrapper) return;
 
@@ -183,6 +207,7 @@ function handleTriggerAction(trigger, e) {
 
 export function initDefine() {
     normalizeDefineSpacing();
+    initDefineMathTriggers();
 
     document.addEventListener('click', (e) => {
         const trigger = e.target.closest('.define-trigger');
@@ -192,8 +217,10 @@ export function initDefine() {
     });
 
     document.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('define-trigger')) {
-            handleTriggerAction(e.target, e);
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const trigger = e.target.closest('.define-trigger');
+        if (trigger && (trigger.classList.contains('define-math-trigger') || e.target.classList.contains('define-trigger'))) {
+            handleTriggerAction(trigger, e);
         }
     });
 }

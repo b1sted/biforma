@@ -39,6 +39,27 @@
     border-bottom: none;
 }
 
+.katex .define-math-trigger {
+    border-bottom: 1px dotted var(--text-muted);
+    padding-bottom: 1px;
+    cursor: pointer;
+}
+
+.katex .define-math-trigger:hover {
+    border-bottom-style: solid;
+    border-bottom-color: currentColor;
+}
+
+.katex .define-math-trigger:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.katex .define-math-trigger:focus:not(:focus-visible) {
+    outline: none;
+}
+
 .define-trigger:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;

@@ -1,7 +1,7 @@
 .katex-display {
     overflow-x: auto;
     overflow-y: hidden;
-    padding: var(--spacing-sm) 0;
+    padding: var(--spacing-sm) 2px;
     margin: var(--spacing-xl) 0 !important;
     max-width: 100%;
     -webkit-overflow-scrolling: touch;
@@ -38,7 +38,7 @@
 
 .equation-body .katex-display {
     margin: 0 !important;
-    padding: 0;
+    padding: 6px 2px;
 }
 
 .equation-number {

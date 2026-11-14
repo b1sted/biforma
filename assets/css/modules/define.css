@@ -4,7 +4,8 @@
 }
 
 .define-trigger,
-.katex .define-math-trigger {
+.katex .define-math-trigger,
+.katex .enclosing.define-math-trigger {
     --define-underline-color: color-mix(in srgb, var(--text-tertiary) 85%, transparent);
 }
 
@@ -44,24 +45,39 @@
     padding: 1px 5px;
 }
 
-.katex .define-math-trigger {
+/*
+ * KaTeX wraps \htmlClass output in `.enclosing`, which is styled after the
+ * theme bundle. Match it with an extra class so KaTeX cannot drop the underline.
+ * `inline-block` aligns on the text baseline without shifting surrounding math.
+ */
+.katex .enclosing.define-math-trigger,
+.katex .define-math-trigger.define-trigger {
+    display: inline-block;
     border-bottom: 1.5px dotted var(--define-underline-color);
-    padding-bottom: 3px;
+    padding: 0 0 2px;
+    line-height: 1.15;
+    vertical-align: baseline;
     cursor: pointer;
+    transition: border-bottom-color 0.12s ease, border-bottom-style 0.12s ease;
 }
 
-.katex .define-math-trigger:hover {
+.katex .enclosing.define-math-trigger:hover,
+.katex .enclosing.define-math-trigger[aria-expanded="true"],
+.katex .define-math-trigger.define-trigger:hover,
+.katex .define-math-trigger.define-trigger[aria-expanded="true"] {
     border-bottom-style: solid;
     border-bottom-color: var(--accent-primary);
 }
 
-.katex .define-math-trigger:focus-visible {
+.katex .enclosing.define-math-trigger:focus-visible,
+.katex .define-math-trigger.define-trigger:focus-visible {
     outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+    outline-offset: 1px;
     border-radius: 2px;
 }
 
-.katex .define-math-trigger:focus:not(:focus-visible) {
+.katex .enclosing.define-math-trigger:focus:not(:focus-visible),
+.katex .define-math-trigger.define-trigger:focus:not(:focus-visible) {
     outline: none;
 }
 

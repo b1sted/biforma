@@ -36,10 +36,40 @@ export function initHeadingAnchors() {
     });
 }
 
+function unwrapElement(element) {
+    const parent = element.parentNode;
+    if (!parent) return;
+    while (element.firstChild) {
+        parent.insertBefore(element.firstChild, element);
+    }
+    parent.removeChild(element);
+}
+
 function getCleanHeadingText(header) {
     const clone = header.cloneNode(true);
     clone.querySelectorAll('.heading-anchor-link, .define-inline-content, template').forEach((el) => el.remove());
     return clone.textContent.replace(/\s+/g, ' ').trim();
+}
+
+function getCleanHeadingTocHtml(header) {
+    const clone = header.cloneNode(true);
+    clone.querySelectorAll('.heading-anchor-link, .define-inline-content, template').forEach((el) => el.remove());
+
+    clone.querySelectorAll('.define-wrapper').forEach((wrapper) => {
+        const trigger = wrapper.querySelector('.define-trigger, .define-math-trigger');
+        if (!trigger) {
+            unwrapElement(wrapper);
+            return;
+        }
+        while (trigger.firstChild) {
+            wrapper.parentNode.insertBefore(trigger.firstChild, wrapper);
+        }
+        wrapper.remove();
+    });
+
+    clone.querySelectorAll('.define-trigger, .define-math-trigger, a').forEach(unwrapElement);
+
+    return clone.innerHTML.replace(/\s+/g, ' ').trim();
 }
 
 function slugify(text) {
@@ -70,8 +100,8 @@ export function initTocAndScroll() {
         const canonicalId = slugify(cleanText);
         const oldId = h.id;
 
-        // Sync truncated Goldmark heading IDs caused by inline shortcodes with full canonical slug
-        if (canonicalId && canonicalId !== oldId && canonicalId.startsWith(oldId)) {
+        // Sync Goldmark heading IDs that lost inline shortcode content with the full canonical slug
+        if (canonicalId && canonicalId !== oldId && (canonicalId.startsWith(oldId) || h.querySelector('.define-wrapper, .define-math-trigger'))) {
             h.id = canonicalId;
             const anchorLink = h.querySelector('.heading-anchor-link');
             if (anchorLink) {
@@ -109,8 +139,13 @@ export function initTocAndScroll() {
 
         if (header) {
             const cleanText = getCleanHeadingText(header);
-            if (cleanText && /hahahugoshortcode/i.test(link.textContent)) {
-                link.textContent = cleanText;
+            const cleanTocHtml = getCleanHeadingTocHtml(header);
+
+            if (/hahahugoshortcode/i.test(link.textContent) || header.querySelector('.define-wrapper, .define-math-trigger')) {
+                const tocContent = cleanTocHtml || cleanText;
+                if (tocContent) {
+                    link.innerHTML = tocContent;
+                }
             }
 
             link.setAttribute('href', '#' + header.id);

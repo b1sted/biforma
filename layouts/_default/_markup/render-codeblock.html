@@ -26,7 +26,7 @@
 {{- $options := merge (dict "lineNos" false "lineNumbersInTable" false "noClasses" false) (.Options | default dict) -}}
 {{- $options = merge $options (dict "noClasses" false) -}}
 {{- $title := .Attributes.title | default .Attributes.filename | default $lang -}}
-{{- $highlighted := transform.Highlight .Inner $lang $options -}}
+{{- $highlighted := partial "highlight-code.html" (dict "code" .Inner "lang" $lang "lineNos" (or $options.lineNos $options.linenos) "options" $options "title" $title) -}}
 {{- $noHeader := or (in $class "no-header") .Attributes.noHeader -}}
 {{- $showHeader := not $noHeader -}}
 

@@ -1,0 +1,164 @@
+{{- $code := .code | default "" -}}
+{{- $lang := lower (.lang | default "asm") -}}
+{{- $lineNos := .lineNos | default false -}}
+{{- $armLangs := slice "armasm" "arm-asm" "armdisasm" "arm-disasm" "objdump-arm" "aarch64" -}}
+{{- $arm := in $armLangs $lang -}}
+
+{{- $code = replace $code "\r\n" "\n" -}}
+{{- $code = strings.Trim $code "\r\n" -}}
+{{- $lines := split $code "\n" -}}
+
+{{- $pattern := `(?i)<[^>\n]+>|\b(?:BYTE|WORD|DWORD|QWORD|TBYTE|XMMWORD|YMMWORD|ZMMWORD|FWORD|OWORD)\s+PTR\b|\bPTR\b|#-?(?:0x[0-9a-fA-F]+|[0-9]+)|\b0x[0-9a-fA-F]+\b|\b[0-9][0-9a-fA-F]*[a-f][0-9a-fA-F]*\b|\b[0-9]+\b|st\([0-7]\)|\b(?:r(?:ax|bx|cx|dx|si|di|bp|sp|ip|[0-9]|1[0-5])[dwb]?|e(?:ax|bx|cx|dx|si|di|bp|sp|ip)|[abcd][hlx]|[sb]pl|[sd]il|[cdefgs]s|[xyz]mm(?:[0-9]|[12][0-9]|3[01])|[wx](?:[0-9]|[12][0-9]|30|zr|sp)|[qds](?:[0-9]|[12][0-9]|3[01])|r(?:[0-9]|1[0-5])|sp|lr|pc|fp|ip|cpsr|spsr)\b|[\[\]\{\},+\-*!:]|[a-zA-Z_][a-zA-Z0-9_.]*|\s+|.` -}}
+{{- $symRe := `^<[^>]+>$` -}}
+{{- $qualRe := `(?i)^(?:(?:BYTE|WORD|DWORD|QWORD|TBYTE|XMMWORD|YMMWORD|ZMMWORD|FWORD|OWORD)\s+PTR|PTR)$` -}}
+{{- $numRe := `(?i)^(?:#-?(?:0x[0-9a-fA-F]+|[0-9]+)|0x[0-9a-fA-F]+|[0-9][0-9a-f]*[a-f][0-9a-f]*|[0-9]+)$` -}}
+{{- $regRe := `(?i)^(?:st\([0-7]\)|r(?:ax|bx|cx|dx|si|di|bp|sp|ip|[0-9]|1[0-5])[dwb]?|e(?:ax|bx|cx|dx|si|di|bp|sp|ip)|[abcd][hlx]|[sb]pl|[sd]il|[cdefgs]s|[xyz]mm(?:[0-9]|[12][0-9]|3[01])|[wx](?:[0-9]|[12][0-9]|30|zr|sp)|[qds](?:[0-9]|[12][0-9]|3[01])|r(?:[0-9]|1[0-5])|sp|lr|pc|fp|ip|cpsr|spsr)$` -}}
+{{- $punctRe := `^[\[\]\{\},+\-*!:]$` -}}
+{{- $identRe := `^[a-zA-Z_][a-zA-Z0-9_.]*$` -}}
+
+{{- $out := slice -}}
+{{- range $i, $line := $lines -}}
+    {{- $lineHTML := "" -}}
+    {{- $body := "" -}}
+    {{- $comment := "" -}}
+    {{- $chars := split $line "" -}}
+    {{- $n := len $chars -}}
+    {{- $inComment := false -}}
+    {{- $quote := "" -}}
+    {{- $skip := false -}}
+    {{- $prev := "" -}}
+    {{- range $j, $ch := $chars -}}
+        {{- if $inComment -}}
+            {{- $comment = printf "%s%s" $comment $ch -}}
+        {{- else -}}
+            {{- $isComment := false -}}
+            {{- if $quote -}}
+                {{- if $skip -}}
+                    {{- $skip = false -}}
+                {{- else if eq $ch "\\" -}}
+                    {{- $skip = true -}}
+                {{- else if eq $ch $quote -}}
+                    {{- $quote = "" -}}
+                {{- end -}}
+            {{- else if or (eq $ch "\"") (eq $ch "'") -}}
+                {{- $quote = $ch -}}
+            {{- else if eq $ch "/" -}}
+                {{- if and (lt (add $j 1) $n) (eq (index $chars (add $j 1)) "/") -}}
+                    {{- $isComment = true -}}
+                {{- end -}}
+            {{- else if and (eq $ch ";") (not $arm) -}}
+                {{- $isComment = true -}}
+            {{- else if and (eq $ch "@") (or $arm (eq $j 0) (eq $prev " ") (eq $prev "\t")) -}}
+                {{- $isComment = true -}}
+            {{- else if and (eq $ch "#") (not $arm) (or (eq $j 0) (eq $prev " ") (eq $prev "\t")) -}}
+                {{- $isNum := false -}}
+                {{- if lt (add $j 1) $n -}}
+                    {{- $next := index $chars (add $j 1) -}}
+                    {{- if findRE `^[0-9]$` $next 1 -}}
+                        {{- $isNum = true -}}
+                    {{- else if and (eq $next "-") (lt (add $j 2) $n) (findRE `^[0-9]$` (index $chars (add $j 2)) 1) -}}
+                        {{- $isNum = true -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- if not $isNum -}}
+                    {{- $isComment = true -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if $isComment -}}
+                {{- $inComment = true -}}
+                {{- $comment = printf "%s%s" $comment $ch -}}
+            {{- else -}}
+                {{- $body = printf "%s%s" $body $ch -}}
+                {{- $prev = $ch -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if eq (trim $body " \t") "..." -}}
+        {{- $lineHTML = `<span class="da-muted">...</span>` -}}
+    {{- else if $body -}}
+        {{- $rest := $body -}}
+        {{- $addr := "" -}}
+        {{- with findRE `^\s*[0-9a-fA-F]+:` $rest 1 -}}
+            {{- $addr = index . 0 -}}
+        {{- else -}}
+            {{- with findRE `^\s*[0-9a-fA-F]+` $rest 1 -}}
+                {{- $candidate := index . 0 -}}
+                {{- $after := strings.TrimPrefix $candidate $rest -}}
+                {{- if findRE `^\s+<[^>]+>:` $after 1 -}}
+                    {{- $addr = $candidate -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $addr -}}
+            {{- $addrCore := replaceRE `^\s+` "" $addr -}}
+            {{- $addrLead := strings.TrimSuffix $addrCore $addr -}}
+            {{- $lineHTML = printf `%s<span class="da-addr">%s</span>` (htmlEscape $addrLead) (htmlEscape $addrCore) -}}
+            {{- $rest = strings.TrimPrefix $addr $rest -}}
+        {{- end -}}
+
+        {{- $bytes := "" -}}
+        {{- with findRE `^\s*(?:[0-9a-fA-F]{2}\s+)+` $rest 1 -}}
+            {{- $bytes = index . 0 -}}
+            {{- $rest = strings.TrimPrefix $bytes $rest -}}
+            {{- $lineHTML = printf `%s%s` $lineHTML (htmlEscape $bytes) -}}
+        {{- end -}}
+
+        {{- $work := replaceRE `^[ \t]+` "" $rest -}}
+        {{- $indent := strings.TrimSuffix $work $rest -}}
+        {{- $prefix := "" -}}
+        {{- with findRE `(?i)^(?:lock|repz|repne|rep)\s+` $work 1 -}}
+            {{- $prefix = index . 0 -}}
+            {{- $work = strings.TrimPrefix $prefix $work -}}
+        {{- end -}}
+        {{- $op := "" -}}
+        {{- with findRE `^[a-zA-Z][a-zA-Z0-9_.]*` $work 1 -}}
+            {{- $op = index . 0 -}}
+        {{- end -}}
+        {{- if $op -}}
+            {{- $afterOp := strings.TrimPrefix $op $work -}}
+            {{- if findRE `^:` $afterOp 1 -}}
+                {{- $op = "" -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $lineHTML = printf `%s%s` $lineHTML (htmlEscape $indent) -}}
+        {{- if $prefix -}}
+            {{- $lineHTML = printf `%s<span class="da-op">%s</span>` $lineHTML (htmlEscape $prefix) -}}
+        {{- end -}}
+        {{- $operands := $work -}}
+        {{- if $op -}}
+            {{- $lineHTML = printf `%s<span class="da-op">%s</span>` $lineHTML (htmlEscape $op) -}}
+            {{- $operands = strings.TrimPrefix $op $work -}}
+        {{- end -}}
+        {{- range $tok := findRE $pattern $operands -}}
+            {{- $cls := "" -}}
+            {{- if findRE $symRe $tok 1 -}}
+                {{- $cls = "da-sym" -}}
+            {{- else if findRE $qualRe $tok 1 -}}
+                {{- $cls = "da-qual" -}}
+            {{- else if findRE $numRe $tok 1 -}}
+                {{- $cls = "da-num" -}}
+            {{- else if findRE $regRe $tok 1 -}}
+                {{- $cls = "da-reg" -}}
+            {{- else if findRE $punctRe $tok 1 -}}
+                {{- $cls = "da-punct" -}}
+            {{- else if findRE $identRe $tok 1 -}}
+                {{- $cls = "da-ident" -}}
+            {{- end -}}
+            {{- if $cls -}}
+                {{- $lineHTML = printf `%s<span class="%s">%s</span>` $lineHTML $cls (htmlEscape $tok) -}}
+            {{- else -}}
+                {{- $lineHTML = printf `%s%s` $lineHTML (htmlEscape $tok) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $comment -}}
+        {{- $lineHTML = printf `%s<span class="da-comment">%s</span>` $lineHTML (htmlEscape .) -}}
+    {{- end -}}
+    {{- if $lineNos -}}
+        {{- $out = $out | append (printf `<span class="line"><span class="ln">%d</span><span class="cl">%s</span></span>` (add $i 1) $lineHTML) -}}
+    {{- else -}}
+        {{- $out = $out | append (printf `<span class="line"><span class="cl">%s</span></span>` $lineHTML) -}}
+    {{- end -}}
+{{- end -}}
+<div class="highlight"><pre tabindex="0" class="chroma"><code>{{ delimit $out "\n" | safeHTML }}</code></pre></div>{{- /**/ -}}

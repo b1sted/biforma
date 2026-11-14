@@ -24,7 +24,7 @@
 
 .equation {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(3em, 1fr) minmax(0, auto) minmax(3em, 1fr);
     align-items: center;
     gap: 12px;
     margin: var(--spacing-xl) 0;
@@ -32,7 +32,9 @@
 }
 
 .equation-body {
+    grid-column: 2;
     min-width: 0;
+    max-width: 100%;
     overflow-x: auto;
 }
 
@@ -42,6 +44,8 @@
 }
 
 .equation-number {
+    grid-column: 3;
+    justify-self: end;
     color: var(--text-muted);
     font-size: var(--font-size-base);
     font-variant-numeric: tabular-nums;
@@ -67,6 +71,7 @@
 
 @media (max-width: 640px) {
     .equation {
+        grid-template-columns: minmax(2.5em, 1fr) minmax(0, auto) minmax(2.5em, 1fr);
         gap: 8px;
     }
 }

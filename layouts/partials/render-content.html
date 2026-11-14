@@ -1,0 +1,18 @@
+{{- $content := .Content -}}
+{{- $labels := .Scratch.Get "equation-labels" | default dict -}}
+{{- $pendingPattern := `<a class="equation-ref" href="#eq-[^"]*" data-eqref-pending="[^"]*">\([^<]*\)</a>` -}}
+{{- $pending := uniq (findRE $pendingPattern $content) -}}
+{{- range $pending -}}
+    {{- $match := . -}}
+    {{- $label := replaceRE `(?s)^.*data-eqref-pending="([^"]*)".*$` "$1" $match | htmlUnescape -}}
+    {{- $number := index $labels $label -}}
+    {{- if $number -}}
+        {{- $replacement := printf `<a class="equation-ref" href="#eq-%s">(%d)</a>` (anchorize $label) $number -}}
+        {{- $content = replace $content $match $replacement -}}
+    {{- else -}}
+        {{- warnf "eqref: equation with label %q not found in %s" $label $.RelPermalink -}}
+        {{- $replacement := printf `<span class="equation-ref">(%s)</span>` (htmlEscape $label) -}}
+        {{- $content = replace $content $match $replacement -}}
+    {{- end -}}
+{{- end -}}
+{{- $content | safeHTML -}}

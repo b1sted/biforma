@@ -54,7 +54,7 @@
 {{ end }}
 
 <article class="article" data-pagefind-body>
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
     {{ partial "sources.html" . }}
 </article>
 

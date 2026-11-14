@@ -14,7 +14,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ with .Data.Terms }}
         <div class="tags-list term-cloud">

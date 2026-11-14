@@ -14,7 +14,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ with .Sections }}
     <div class="sections-grid">

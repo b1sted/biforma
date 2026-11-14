@@ -56,7 +56,7 @@
         <div class="about-main">
             {{ with .Content }}
             <section class="about-content">
-                {{ . }}
+                {{ partial "render-content.html" $ }}
             </section>
             {{ end }}
 

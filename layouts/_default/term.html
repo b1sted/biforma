@@ -15,7 +15,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ if .Pages }}
         {{ if $isBlog }}

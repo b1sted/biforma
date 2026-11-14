@@ -60,7 +60,7 @@
       <dc:creator>{{ . | transform.XMLEscape }}</dc:creator>
       {{ end }}
       <guid>{{ .Permalink }}</guid>
-      <description>{{ if $fullContent }}{{ .Content | transform.XMLEscape | safeHTML }}{{ else }}{{ with .Description }}{{ . | transform.XMLEscape }}{{ else }}{{ .Summary | transform.XMLEscape }}{{ end }}{{ end }}</description>
+      <description>{{ if $fullContent }}{{ (partial "render-content.html" .) | transform.XMLEscape | safeHTML }}{{ else }}{{ with .Description }}{{ . | transform.XMLEscape }}{{ else }}{{ .Summary | transform.XMLEscape }}{{ end }}{{ end }}</description>
       {{ with .Params.tags }}
       {{ range . }}
       <category>{{ . | transform.XMLEscape }}</category>

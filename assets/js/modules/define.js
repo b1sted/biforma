@@ -102,6 +102,21 @@ function openModal(title, htmlContent) {
     modalTitleEl.innerHTML = title || '';
     modalBodyEl.innerHTML = htmlContent;
 
+    modalBodyEl.querySelectorAll('a[data-eqref-pending]').forEach((el) => {
+        const hrefId = (el.getAttribute('href') || '').replace(/^#/, '');
+        const target = hrefId ? document.getElementById(hrefId) : null;
+        const numberEl = target ? target.querySelector('.equation-number') : null;
+        if (numberEl) {
+            el.textContent = numberEl.textContent;
+            el.removeAttribute('data-eqref-pending');
+        } else {
+            const span = document.createElement('span');
+            span.className = 'equation-ref';
+            span.textContent = el.textContent;
+            el.replaceWith(span);
+        }
+    });
+
     renderMath(modalTitleEl);
     renderMath(modalBodyEl);
     requestAnimationFrame(() => {

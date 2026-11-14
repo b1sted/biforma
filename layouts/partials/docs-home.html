@@ -10,7 +10,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ if $sections }}
         <h2 id="sections">{{ i18n "home_sections_title" }}</h2>

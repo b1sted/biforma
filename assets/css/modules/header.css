@@ -263,5 +263,25 @@ button.header-link {
     display: block;
     height: 28px;
     width: auto;
+    max-width: 200px;
     object-fit: contain;
+}
+
+/* Dual theme logo: only one image is visible per theme, no layout jump. */
+[data-theme="dark"] .header-logo-img.img-light-only,
+:root:not([data-theme="light"]) .header-logo-img.img-light-only {
+    display: none !important;
+}
+
+[data-theme="dark"] .header-logo-img.img-dark-only,
+:root:not([data-theme="light"]) .header-logo-img.img-dark-only {
+    display: block !important;
+}
+
+[data-theme="light"] .header-logo-img.img-dark-only {
+    display: none !important;
+}
+
+[data-theme="light"] .header-logo-img.img-light-only {
+    display: block !important;
 }

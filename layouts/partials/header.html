@@ -7,14 +7,27 @@
         </button>
 
         <a href="{{ site.Home.RelPermalink }}" class="header-logo">
-            {{ with site.Params.logo }}
-                {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
-                    <img src="{{ . | relURL }}" alt="{{ site.Title }}" class="header-logo-img" width="28" height="28" decoding="async">
+            {{- $logo := site.Params.logo -}}
+            {{- $logoDark := site.Params.logoDark -}}
+            {{- $logoLight := site.Params.logoLight -}}
+            {{- if reflect.IsMap $logo -}}
+                {{- $logoDark = $logoDark | default $logo.dark -}}
+                {{- $logoLight = $logoLight | default $logo.light -}}
+                {{- $logo = "" -}}
+            {{- end -}}
+            {{- if and $logoDark $logoLight -}}
+                <img src="{{ $logoDark | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-dark-only" height="28" decoding="async">
+                <img src="{{ $logoLight | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-light-only" height="28" decoding="async">
+            {{- else if $logo -}}
+                {{- if or (strings.HasPrefix $logo "/") (strings.HasPrefix $logo "http") -}}
+                    <img src="{{ $logo | relURL }}" alt="{{ site.Title }}" class="header-logo-img" width="28" height="28" decoding="async">
                 {{- else -}}
-                    <span class="header-logo-icon">{{ . }}</span>
+                    <span class="header-logo-icon">{{ $logo }}</span>
                 {{- end -}}
-            {{ end }}
-            <span class="header-logo-text">{{ site.Title }}</span>
+            {{- end -}}
+            {{- if not site.Params.hideLogoText -}}
+                <span class="header-logo-text">{{ site.Title }}</span>
+            {{- end -}}
         </a>
 
         <div class="header-search">

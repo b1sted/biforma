@@ -27,7 +27,7 @@
     grid-template-columns: minmax(3em, 1fr) minmax(0, auto) minmax(3em, 1fr);
     align-items: center;
     gap: 12px;
-    margin: var(--spacing-xl) 0;
+    margin: 18px 0;
     scroll-margin-top: var(--anchor-scroll-offset, calc(var(--header-height) + 1.5rem));
 }
 
@@ -40,7 +40,11 @@
 
 .equation-body .katex-display {
     margin: 0 !important;
-    padding: 6px 2px;
+    padding: 2px 2px;
+}
+
+.equation + .equation {
+    margin-top: -8px;
 }
 
 .equation-number {
@@ -73,13 +77,14 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    margin: var(--spacing-sm) 0 var(--spacing-xl);
+    margin: 0 0 18px;
     font-size: var(--font-size-base);
     line-height: 1.6;
 }
 
 .equation + .equation-where {
-    margin-top: calc(-1 * var(--spacing-sm));
+    margin-top: -6px;
+    margin-bottom: 18px;
 }
 
 .equation-where-label {

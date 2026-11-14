@@ -57,7 +57,7 @@
     {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
 {{- end -}}
 {{- $contentHasMath := and $rendersContent (gt (len (findRE `(?:^|[^\\])\$(?:\$)?[^$]+\$(?:\$)?|\\\(|\\\[` $contentForMath)) 0) -}}
-{{- $hasMath := or .Params.math $hasDefineMath $contentHasMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.Scratch.Get "hasMath"))) -}}
+{{- $hasMath := or .Params.math $hasDefineMath $contentHasMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.HasShortcode "where") (.Scratch.Get "hasMath") (.Scratch.Get "hasWhere"))) -}}
 
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- if $hasCodeBlocks }}

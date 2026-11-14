@@ -118,6 +118,11 @@ other = "Sources"
 [source_missing]
 other = "Source not found"
 
+# Equations & Notation
+
+[equation_where]
+other = "where"
+
 # Donation Block
 
 [donate_title]

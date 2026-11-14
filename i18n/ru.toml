@@ -120,6 +120,11 @@ other = "Источники"
 [source_missing]
 other = "Источник не найден"
 
+# Equations & Notation
+
+[equation_where]
+other = "где"
+
 # Donation Block
 
 [donate_title]

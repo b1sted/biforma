@@ -67,11 +67,11 @@
         transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         background: var(--bg-secondary);
         z-index: 120;
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
         height: 100vh;
         height: 100dvh;
         max-height: 100dvh;
-        width: min(290px, 84vw);
+        width: min(280px, 84vw);
         border-right: 1px solid var(--border-primary);
         padding: 0;
         display: flex;
@@ -79,31 +79,27 @@
         overscroll-behavior: contain;
     }
 
+    [data-theme="light"] .sidebar {
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.08);
+    }
+
     .sidebar-drawer-header {
+        height: var(--header-height);
+        min-height: var(--header-height);
+        padding: 0 var(--spacing-md) 0 var(--spacing-lg);
+        border-bottom: 1px solid var(--border-primary);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        min-height: var(--header-height);
-        padding: 0 var(--spacing-md);
-        border-bottom: 1px solid var(--border-primary);
         flex-shrink: 0;
     }
 
-    .sidebar[data-theme-mode="blog"] .sidebar-drawer-header {
-        min-height: 44px;
-        padding: 8px 12px 0;
-        border-bottom: none;
-        justify-content: flex-end;
-    }
-
-    .sidebar[data-theme-mode="docs"] .sidebar-drawer-header {
-        min-height: var(--header-height);
-        padding: 0 var(--spacing-md);
-        border-bottom: 1px solid var(--border-primary);
-    }
-
-    .sidebar[data-theme-mode="blog"] .sidebar-nav {
-        padding-top: var(--spacing-sm);
+    .sidebar-drawer-label {
+        font-size: var(--font-size-3xs);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
     }
 
     .sidebar-drawer-title {
@@ -145,7 +141,7 @@
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
         scrollbar-gutter: stable;
-        padding: var(--spacing-lg) var(--spacing-md);
+        padding: var(--spacing-lg);
         padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     }
 
@@ -287,6 +283,10 @@
     .profile-social-link {
         width: 44px;
         height: 44px;
+    }
+
+    .profile-socials {
+        margin-left: -10px;
     }
 
     .breadcrumb {

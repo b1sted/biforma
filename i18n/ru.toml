@@ -17,6 +17,9 @@ other = "Закрыть"
 
 # Sidebar & Breadcrumbs
 
+[sidebar_menu]
+other = "Меню"
+
 [sidebar_general]
 other = "Общее"
 

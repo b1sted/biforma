@@ -286,7 +286,8 @@
     }
 
     .profile-socials {
-        margin-left: -10px;
+        margin: -6px 0 -10px -10px;
+        gap: 2px;
     }
 
     .breadcrumb {

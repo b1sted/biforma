@@ -16,11 +16,11 @@
                 {{- $logo = "" -}}
             {{- end -}}
             {{- if and $logoDark $logoLight -}}
-                <img src="{{ $logoDark | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-dark-only" height="28" decoding="async">
-                <img src="{{ $logoLight | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-light-only" height="28" decoding="async">
+                <img src="{{ $logoDark | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-dark-only" decoding="async">
+                <img src="{{ $logoLight | relURL }}" alt="{{ site.Title }}" class="header-logo-img img-light-only" decoding="async">
             {{- else if $logo -}}
                 {{- if or (strings.HasPrefix $logo "/") (strings.HasPrefix $logo "http") -}}
-                    <img src="{{ $logo | relURL }}" alt="{{ site.Title }}" class="header-logo-img" width="28" height="28" decoding="async">
+                    <img src="{{ $logo | relURL }}" alt="{{ site.Title }}" class="header-logo-img" decoding="async">
                 {{- else -}}
                     <span class="header-logo-icon">{{ $logo }}</span>
                 {{- end -}}

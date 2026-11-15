@@ -261,6 +261,10 @@ button.header-link {
 }
 
 @media (min-width: 769px) and (max-width: 1024px) {
+    .header-search {
+        max-width: none;
+    }
+
     .header-link.header-link-donate {
         display: flex;
         align-items: center;

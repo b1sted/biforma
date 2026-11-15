@@ -111,8 +111,8 @@
 
 @media (max-width: 1024px) {
     .footer {
-        padding: var(--spacing-lg) 20px;
-        padding-bottom: calc(var(--spacing-xl) + 40px + env(safe-area-inset-bottom, 0px));
+        padding: var(--spacing-xl) 20px;
+        padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
     }
 
     .footer-content {
@@ -145,8 +145,8 @@
 
 @media (max-width: 767px) {
     .footer {
-        padding: var(--spacing-lg) 20px;
-        padding-bottom: calc(var(--spacing-xl) + 40px + env(safe-area-inset-bottom, 0px));
+        padding: var(--spacing-lg) 16px;
+        padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     }
 
     .footer-content {

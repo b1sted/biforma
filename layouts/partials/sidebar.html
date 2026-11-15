@@ -4,7 +4,9 @@
 
 <aside class="sidebar" id="sidebar" data-theme-mode="{{ $themeMode }}" tabindex="-1">
     <div class="sidebar-drawer-header">
-        <span class="sidebar-drawer-title">{{ site.Title }}</span>
+        {{ if not $isBlog }}
+            <span class="sidebar-drawer-title">{{ site.Title }}</span>
+        {{ end }}
         <button type="button" class="sidebar-close" aria-label="{{ i18n "close" }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -200,12 +202,12 @@
             {{ end }}
         {{ end }}
 
-        {{- $contactLinks := partial "contact-links.html" . -}}
-        {{- $aboutPage := site.GetPage "about" -}}
-        {{- $showAbout := true -}}
-        {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
-        <div class="sidebar-drawer-footer">
-            {{- if not $isBlog }}
+        {{- if not $isBlog -}}
+            {{- $contactLinks := partial "contact-links.html" . -}}
+            {{- $aboutPage := site.GetPage "about" -}}
+            {{- $showAbout := true -}}
+            {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
+            <div class="sidebar-drawer-footer">
                 {{- with site.Params.mainSite }}
                     <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
                         <svg width="18" height="18" aria-hidden="true">
@@ -214,29 +216,23 @@
                         <span>{{ i18n "nav_home" }}</span>
                     </a>
                 {{- end }}
-            {{- end }}
-            {{- if and $showAbout $aboutPage }}
-                <a href="{{ $aboutPage.RelPermalink }}" class="sidebar-drawer-link">
-                    <svg width="18" height="18" aria-hidden="true">
-                        <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
-                    </svg>
-                    <span>{{ $aboutPage.Title | default (i18n "nav_about" | default "About") }}</span>
-                </a>
-            {{- end }}
-            {{- with $contactLinks.donate }}
-                <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
-                    <svg width="18" height="18" aria-hidden="true">
-                        <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
-                    </svg>
-                    <span>{{ i18n "nav_donate" | default "Donate" }}</span>
-                </a>
-            {{- end }}
-            <a href="{{ "rss/" | relLangURL }}" class="sidebar-drawer-link">
-                <svg width="18" height="18" aria-hidden="true">
-                    <use href="{{ "icons.svg#icon-rss" | relURL }}"></use>
-                </svg>
-                <span>{{ i18n "rss_feed" }}</span>
-            </a>
-        </div>
+                {{- if and $showAbout $aboutPage }}
+                    <a href="{{ $aboutPage.RelPermalink }}" class="sidebar-drawer-link">
+                        <svg width="18" height="18" aria-hidden="true">
+                            <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
+                        </svg>
+                        <span>{{ $aboutPage.Title | default (i18n "nav_about" | default "About") }}</span>
+                    </a>
+                {{- end }}
+                {{- with $contactLinks.donate }}
+                    <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
+                        <svg width="18" height="18" aria-hidden="true">
+                            <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
+                        </svg>
+                        <span>{{ i18n "nav_donate" | default "Donate" }}</span>
+                    </a>
+                {{- end }}
+            </div>
+        {{- end -}}
     </nav>
 </aside>

@@ -46,7 +46,7 @@
 
     .docs-container {
         height: auto;
-        overflow: visible;
+        overflow: clip;
         width: 100%;
         box-sizing: border-box;
         flex-direction: column;

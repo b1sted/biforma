@@ -113,6 +113,8 @@
     .footer {
         padding: var(--spacing-xl) 20px;
         padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
+        border-bottom-left-radius: calc(var(--radius-md) - 1px);
+        border-bottom-right-radius: calc(var(--radius-md) - 1px);
     }
 
     .footer-content {

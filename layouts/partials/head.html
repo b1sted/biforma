@@ -40,7 +40,9 @@
     "sectionCollapseAll" (i18n "section_collapse_all")
     "ariaTaskCheckbox" (i18n "aria_task_checkbox")
 -}}
-{{- $i18nScript := printf "window.i18n = %s;" ($i18nMessages | jsonify) -}}
+{{- $enableServiceWorker := and (ne site.Params.enableServiceWorker false) (or (fileExists "static/sw.js") (fileExists "themes/biforma/static/sw.js")) -}}
+{{- $searchLimit := site.Params.searchLimit | default 10 -}}
+{{- $i18nScript := printf "window.i18n = %s; window.searchLimit = %d; window.enableServiceWorker = %t;" ($i18nMessages | jsonify) (int $searchLimit) $enableServiceWorker -}}
 {{- $i18nResource := resources.FromString "js/i18n.js" $i18nScript | minify | fingerprint -}}
 <script src="{{ $i18nResource.RelPermalink }}" integrity="{{ $i18nResource.Data.Integrity }}"></script>
 
@@ -256,11 +258,17 @@
 {{- if fileExists "static/icons/icon-512.png" }}
 <link rel="icon" type="image/png" sizes="512x512" href="{{ "icons/icon-512.png" | relURL }}">
 {{- end }}
-{{- if fileExists "static/manifest.json" }}
-<link rel="manifest" href="{{ "manifest.json" | relURL }}">
+{{- $manifest := site.Params.manifest -}}
+{{- if not $manifest -}}
+    {{- if or (fileExists "static/manifest.json") (fileExists "themes/biforma/static/manifest.json") -}}
+        {{- $manifest = "manifest.json" -}}
+    {{- end -}}
+{{- end -}}
+{{- with $manifest }}
+<link rel="manifest" href="{{ . | relURL }}">
 {{- end }}
-<meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{{ site.Params.themeColorDark | default "#0d0d0d" }}" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{{ site.Params.themeColorLight | default "#fafafa" }}" media="(prefers-color-scheme: light)">
 
 {{- if not .IsHome -}}
     {{- $schemaType := "WebPage" -}}

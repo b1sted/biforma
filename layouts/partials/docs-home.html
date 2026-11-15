@@ -1,6 +1,6 @@
 {{- $sections := where site.Sections.ByWeight "Section" "ne" "rss" -}}
 {{- $docsPages := where site.RegularPages "Params.searchHidden" "!=" true -}}
-{{- $recent := first 6 ($docsPages.ByLastmod.Reverse) -}}
+{{- $recent := first (site.Params.docsRecentLimit | default 6) ($docsPages.ByLastmod.Reverse) -}}
 
 <header class="page-header">
     <h1 class="page-title">{{ site.Title }}</h1>

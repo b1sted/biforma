@@ -57,11 +57,13 @@
 
         {{- $contactLinks := partial "contact-links.html" . -}}
         <div class="footer-links">
+            {{- if ne site.Params.showFooterRss false }}
             <a href="{{ "rss/" | relLangURL }}" class="footer-link footer-link-rss" aria-label="{{ i18n "rss_feed" }}">
                 <svg width="20" height="20" aria-hidden="true">
                     <use href="{{ "icons.svg#icon-rss" | relURL }}"></use>
                 </svg>
             </a>
+            {{- end }}
 
             {{- with $contactLinks.donate -}}
             <a href="{{ . }}" class="footer-link footer-link-heart" target="_blank" rel="noopener noreferrer" aria-label="{{ i18n "nav_donate" }}">

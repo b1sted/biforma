@@ -73,7 +73,7 @@
                             {{ if or .Params.tags .Params.difficulty }}
                                 <div class="card-tags">
                                     {{ with .Params.tags }}
-                                        {{ range first 3 . }}
+                                        {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                             <span class="tag-chip">#{{ . }}</span>
                                         {{ end }}
                                     {{ end }}
@@ -117,7 +117,7 @@
                         <div class="card-footer">
                             {{ with .Params.tags }}
                                 <div class="card-tags">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>
@@ -160,7 +160,7 @@
                         <div class="card-footer">
                             {{ with .Params.tags }}
                                 <div class="card-tags">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>

@@ -265,7 +265,8 @@ function postProcessSvg(rawSvg, scaleAttr, captionId, lang) {
   if (captionId) {
     svgEl.setAttribute("aria-labelledby", captionId);
   } else if (!svgEl.hasAttribute("aria-label")) {
-    svgEl.setAttribute("aria-label", lang && lang.startsWith("ru") ? "Диаграмма" : "Diagram");
+    const defaultAriaLabel = (lang || "").toLowerCase().startsWith("ru") ? "Диаграмма" : "Diagram";
+    svgEl.setAttribute("aria-label", defaultAriaLabel);
   }
 
   return svgEl.outerHTML;

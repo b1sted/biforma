@@ -156,9 +156,9 @@
 
                 {{ $allRegular := (partial "blog-pages.html" .).ByDate.Reverse }}
 
-                {{ $featuredCandidates := where $allRegular "Params.featured" true | first 3 }}
+                {{ $featuredCandidates := where $allRegular "Params.featured" true | first (site.Params.blogFeaturedLimit | default 3) }}
                 {{ if not $featuredCandidates }}
-                    {{ $featuredCandidates = $allRegular | first 3 }}
+                    {{ $featuredCandidates = $allRegular | first (site.Params.blogFeaturedLimit | default 3) }}
                 {{ end }}
 
                 {{ if $featuredCandidates }}

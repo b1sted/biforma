@@ -52,7 +52,7 @@
 
                             {{ with .Params.tags }}
                                 <div class="blog-tag-list">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>

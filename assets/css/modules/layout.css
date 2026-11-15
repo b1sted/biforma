@@ -32,7 +32,7 @@
 .sidebar {
     width: var(--sidebar-width);
     flex-shrink: 0;
-    overflow-y: scroll;
+    overflow-y: auto;
     scrollbar-gutter: stable;
     overflow-x: hidden;
     padding: var(--spacing-xl) 0;
@@ -48,7 +48,8 @@
     padding: 0 var(--spacing-lg);
 }
 
-.sidebar-mobile-links {
+.sidebar-drawer-header,
+.sidebar-drawer-footer {
     display: none;
 }
 
@@ -188,7 +189,7 @@
 /*
  * Keyboard-only focus.
  *
- * The sidebar is a scroll container (overflow-y: scroll) and collapsible
+ * The sidebar is a scroll container (overflow-y: auto) and collapsible
  * groups use overflow: hidden, so an offset outline is clipped and becomes
  * invisible. Draw the indicator as an inset ring instead: it is never clipped
  * by a parent and stays inside the row's own radius.

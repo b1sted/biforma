@@ -249,8 +249,36 @@ button.header-link {
         min-height: 44px;
     }
 
-    .header-link:not(.search-trigger-mobile):not(.lang-toggle) {
+    .header-link:not(.search-trigger-mobile):not(.lang-toggle):not(.header-link-donate) {
         display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-link.header-link-donate {
+        display: none;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .header-link.header-link-donate {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+    }
+
+    .header-link.header-link-donate span {
+        display: none;
+    }
+
+    .header-link.header-link-donate:hover {
+        color: #e91e63;
+        background: rgba(233, 30, 99, 0.1);
     }
 }
 

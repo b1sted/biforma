@@ -85,6 +85,14 @@
     justify-content: center;
 }
 
+.header-logo-svg {
+    display: block;
+    height: 36px;
+    width: auto;
+    max-width: 220px;
+    color: var(--text-primary);
+}
+
 .header-logo-text {
     font-size: 15px;
     font-weight: 700;
@@ -255,6 +263,10 @@ button.header-link {
 }
 
 @media (max-width: 768px) {
+    .header-logo-svg {
+        height: 30px;
+    }
+
     .header-link.header-link-donate {
         display: none;
     }

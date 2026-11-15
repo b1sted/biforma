@@ -221,11 +221,44 @@
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink | safeURL }}">
 {{- end }}
 
-<link rel="icon" type="image/x-icon" href="{{ "favicon.ico" | relURL }}">
-<link rel="apple-touch-icon" href="{{ "icons/icon-192.png" | relURL }}">
+{{- $faviconSvg := site.Params.faviconSvg -}}
+{{- if not $faviconSvg -}}
+    {{- if fileExists "static/favicon.svg" -}}
+        {{- $faviconSvg = "favicon.svg" -}}
+    {{- else if fileExists "static/icons/favicon.svg" -}}
+        {{- $faviconSvg = "icons/favicon.svg" -}}
+    {{- end -}}
+{{- end -}}
+{{- $appleIcon := site.Params.appleTouchIcon -}}
+{{- $appleIconDefaultSize := true -}}
+{{- if not $appleIcon -}}
+    {{- if fileExists "static/apple-touch-icon.png" -}}
+        {{- $appleIcon = "apple-touch-icon.png" -}}
+    {{- else if fileExists "static/icons/apple-touch-icon.png" -}}
+        {{- $appleIcon = "icons/apple-touch-icon.png" -}}
+    {{- else if fileExists "static/icons/icon-192.png" -}}
+        {{- $appleIcon = "icons/icon-192.png" -}}
+        {{- $appleIconDefaultSize = false -}}
+    {{- end -}}
+{{- end -}}
+{{- if fileExists "static/favicon.ico" }}
+<link rel="icon" href="{{ "favicon.ico" | relURL }}" sizes="any">
+{{- end }}
+{{- with $faviconSvg }}
+<link rel="icon" type="image/svg+xml" href="{{ . | relURL }}">
+{{- end }}
+{{- with $appleIcon }}
+<link rel="apple-touch-icon"{{ if $appleIconDefaultSize }} sizes="180x180"{{ end }} href="{{ . | relURL }}">
+{{- end }}
+{{- if fileExists "static/icons/icon-192.png" }}
 <link rel="icon" type="image/png" sizes="192x192" href="{{ "icons/icon-192.png" | relURL }}">
+{{- end }}
+{{- if fileExists "static/icons/icon-512.png" }}
 <link rel="icon" type="image/png" sizes="512x512" href="{{ "icons/icon-512.png" | relURL }}">
+{{- end }}
+{{- if fileExists "static/manifest.json" }}
 <link rel="manifest" href="{{ "manifest.json" | relURL }}">
+{{- end }}
 <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
 

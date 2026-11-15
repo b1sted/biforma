@@ -55,7 +55,9 @@
             {{ $aboutPage := site.GetPage "about" }}
             {{- $showAbout := true -}}
             {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
-            {{ if and $showAbout $aboutPage }}
+            {{- $showHeaderAbout := not $isBlog -}}
+            {{- if ne site.Params.showHeaderAbout nil -}}{{- $showHeaderAbout = site.Params.showHeaderAbout -}}{{- end -}}
+            {{ if and $showAbout $showHeaderAbout $aboutPage }}
                 <a href="{{ $aboutPage.RelPermalink }}" class="header-link">
                     <svg width="18" height="18" aria-hidden="true">
                         <use href="{{ "icons.svg#icon-user" | relURL }}"></use>

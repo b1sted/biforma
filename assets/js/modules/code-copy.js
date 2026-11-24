@@ -37,7 +37,9 @@ export function initCopyButtons() {
             text = btn.closest('.rss-feed-card').dataset.rssUrl;
         } else {
             const wrapper = btn.closest('.code-block-wrapper, .code-tabs, .content-tabs');
-            const code = wrapper ? (wrapper.querySelector('.tab-panel.active pre code') || wrapper.querySelector('.tab-panel.active code') || wrapper.querySelector('code')) : null;
+            const activePanel = wrapper?.querySelector(':scope > .tabs-content > .tab-panel.active');
+            const scope = activePanel || wrapper;
+            const code = scope ? (scope.querySelector('pre code') || scope.querySelector('code')) : null;
             text = extractCleanCode(code);
         }
 

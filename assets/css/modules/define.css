@@ -131,6 +131,22 @@
     color: var(--accent-secondary) !important;
 }
 
+/*
+ * Code pills inside define links need the same treatment as regular article
+ * links: a cloned border below the pill instead of a clipped text underline.
+ */
+.define-inline-content .define-text a:has(code:not(pre code)) {
+    text-decoration: none !important;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.define-inline-content .define-text a:has(code:not(pre code)) code:not(pre code) {
+    padding: 1px 5px;
+}
+
 /* Prevent styling leakage when define-wrapper is inside or wrapping an anchor link */
 .article a:has(.define-wrapper),
 a:has(.define-wrapper) {

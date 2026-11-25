@@ -196,6 +196,16 @@
     padding: var(--spacing-lg) 0;
 }
 
+.code-tabs--rich > .tabs-content.rich-tabs > .tab-panel > :first-child,
+.content-tabs > .tabs-content.rich-tabs > .tab-panel > :first-child {
+    margin-top: 0;
+}
+
+.code-tabs--rich > .tabs-content.rich-tabs > .tab-panel > :last-child,
+.content-tabs > .tabs-content.rich-tabs > .tab-panel > :last-child {
+    margin-bottom: 0;
+}
+
 .code-tabs--rich > .tabs-content > .tab-panel p:not(.code-tabs *),
 .code-tabs--rich > .tabs-content > .tab-panel li:not(.code-tabs *),
 .content-tabs > .tabs-content > .tab-panel p:not(.code-tabs *),

@@ -1,9 +1,13 @@
 {{- $kind := "fallback" -}}
+{{- $isAboutPage := or (eq .Type "about") (eq .Layout "about") (eq .Section "about") -}}
+{{- if and (not $isAboutPage) .File (eq .File.ContentBaseName "about") (eq .Section "") -}}
+    {{- $isAboutPage = true -}}
+{{- end -}}
 {{- if .IsHome -}}
     {{- $kind = "home" -}}
 {{- else if eq .Kind "404" -}}
     {{- $kind = "404" -}}
-{{- else if or (eq .Type "about") (eq .Layout "about") (in .RelPermalink "/about/") -}}
+{{- else if $isAboutPage -}}
     {{- $kind = "about" -}}
 {{- else if or (eq .Section "rss") (in .RelPermalink "/rss/") -}}
     {{- $kind = "feeds" -}}

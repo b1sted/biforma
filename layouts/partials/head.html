@@ -125,7 +125,10 @@
     {{- $bundleHash := md5 (delimit ($pageModules | uniq | sort) ",") -}}
     {{- $bundleName := printf "css/main.%s.bundle.css" (substr $bundleHash 0 8) -}}
     {{- $pageBundle := $bundleFiles | resources.Concat $bundleName | minify | fingerprint -}}
-    <link rel="stylesheet" href="{{ $pageBundle.RelPermalink }}">
+    <link rel="preload" href="{{ $pageBundle.RelPermalink }}" as="style" data-deferred-style>
+    <noscript><link rel="stylesheet" href="{{ $pageBundle.RelPermalink }}"></noscript>
+    {{- $cssLoader := resources.Get "js/css-async.js" | minify | fingerprint -}}
+    <script defer src="{{ $cssLoader.RelPermalink }}" integrity="{{ $cssLoader.Data.Integrity }}"></script>
 {{- end -}}
 
 {{- if $hasMath -}}

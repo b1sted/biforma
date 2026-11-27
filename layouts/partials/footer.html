@@ -12,12 +12,7 @@
                 {{- end }}
             </p>
             {{- $licenseConfig := site.Params.license -}}
-            {{- $showLicenses := true -}}
-            {{- with $licenseConfig -}}
-                {{- if isset . "enable" -}}
-                    {{- $showLicenses = .enable -}}
-                {{- end -}}
-            {{- end -}}
+            {{- $showLicenses := (partial "page-features.html" .).enableLicense -}}
             {{- if $showLicenses -}}
                 {{- $codeKey := "polyform" -}}
                 {{- $codeName := "PolyForm NC 1.0" -}}

@@ -1,0 +1,233 @@
+/*
+ * Built-in directory listing layout (`layout: "listing"`).
+ *
+ * The module is intentionally self-contained: a listing page does not need the
+ * section/list modules, and the table also has to survive a Markdown table in
+ * the page intro loading `tables.css` (whose global `thead th` rule centres
+ * every header with `!important`).
+ */
+
+.listing-index {
+    max-width: 100%;
+    color: var(--text-secondary);
+}
+
+.listing-intro {
+    margin-bottom: var(--spacing-xl);
+}
+
+.listing-intro > :first-child {
+    margin-top: 0;
+}
+
+.listing-intro > :last-child {
+    margin-bottom: 0;
+}
+
+.listing-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0 0 var(--spacing-lg);
+    font-size: clamp(22px, 3.2vw, var(--font-size-2xl));
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    word-break: break-word;
+}
+
+.listing-path-label {
+    flex: 0 0 auto;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.listing-path-value {
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", "Segoe UI Mono", monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.listing-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+}
+
+.listing-table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sub);
+}
+
+/* Beat the global `table thead th { text-align: center !important }` rule from
+   tables.css even when the Markdown intro pulls that module in. */
+.listing-table thead th {
+    padding: 10px 16px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-primary);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+}
+
+.listing-table thead th:first-child {
+    text-align: left !important;
+}
+
+.listing-table thead th:nth-child(2),
+.listing-table thead th:nth-child(3) {
+    text-align: right !important;
+}
+
+.listing-table tbody td {
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border-primary);
+    color: var(--text-tertiary);
+    vertical-align: middle;
+}
+
+.listing-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.listing-table tbody tr {
+    transition: background-color var(--transition);
+}
+
+.listing-table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.listing-name-cell {
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+}
+
+.listing-name-cell > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    max-width: 100%;
+    padding: 4px 0;
+    color: var(--accent-primary);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.listing-name-cell > a:hover {
+    color: var(--accent-secondary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.listing-name-cell > a:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.listing-entry-icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    color: var(--text-tertiary);
+}
+
+.listing-row-dir .listing-entry-icon {
+    color: var(--accent-primary);
+}
+
+.listing-row-parent .listing-entry-icon {
+    color: var(--text-tertiary);
+}
+
+.listing-entry-name {
+    min-width: 0;
+}
+
+.listing-size-cell,
+.listing-date-cell {
+    width: 1%;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.listing-size-cell {
+    color: var(--text-tertiary);
+}
+
+.listing-date-cell {
+    color: var(--text-tertiary);
+}
+
+.listing-date-cell time {
+    color: inherit;
+}
+
+.listing-row-parent .listing-entry-name {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.listing-row-parent .listing-name-cell > a {
+    color: var(--text-secondary);
+}
+
+.listing-empty {
+    margin: var(--spacing-lg) 0 0;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--bg-tertiary);
+    border: 1px dashed var(--border-secondary);
+    border-radius: var(--radius-md);
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+}
+
+/* Keep the name column readable on narrow screens: drop metadata columns
+   before the table starts to scroll horizontally. */
+@media (max-width: 640px) {
+    .listing-date-cell,
+    .listing-table thead th:nth-child(3) {
+        display: none;
+    }
+}
+
+@media (max-width: 420px) {
+    .listing-size-cell,
+    .listing-table thead th:nth-child(2) {
+        display: none;
+    }
+
+    .listing-path {
+        gap: 2px 8px;
+    }
+
+    .listing-table thead th,
+    .listing-table tbody td {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}

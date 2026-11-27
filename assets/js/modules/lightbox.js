@@ -61,10 +61,12 @@ export function setupLightboxTriggers() {
             return;
         }
 
-        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
-        if (mermaidTarget) {
-            e.preventDefault();
-            openMermaid(mermaidTarget);
+        if (__FEAT_MERMAID__) {
+            const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
+            if (mermaidTarget) {
+                e.preventDefault();
+                openMermaid(mermaidTarget);
+            }
         }
     });
 
@@ -92,11 +94,13 @@ function openTrigger(trigger) {
         return;
     }
 
-    const mermaidTarget = trigger.matches('.mermaid.js-mermaid-lightbox')
-        ? trigger
-        : trigger.querySelector('.mermaid.js-mermaid-lightbox');
-    if (mermaidTarget) {
-        openMermaid(mermaidTarget);
+    if (__FEAT_MERMAID__) {
+        const mermaidTarget = trigger.matches('.mermaid.js-mermaid-lightbox')
+            ? trigger
+            : trigger.querySelector('.mermaid.js-mermaid-lightbox');
+        if (mermaidTarget) {
+            openMermaid(mermaidTarget);
+        }
     }
 }
 

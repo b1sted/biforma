@@ -12,7 +12,11 @@
     {{- $isAboutPage = true -}}
 {{- end -}}
 
-{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) $isAboutPage -}}
+{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) $isAboutPage (eq .Layout "listing") -}}
+    {{- $enabled = false -}}
+{{- end -}}
+
+{{- if or (eq .Layout "landing") (eq (partial "page-kind.html" .) "landing") -}}
     {{- $enabled = false -}}
 {{- end -}}
 

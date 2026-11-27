@@ -1,0 +1,8 @@
+{{- /*
+ * Per-language sitemap (single-language sites use this file too).
+ *
+ * It intentionally shares the <urlset> renderer with sitemapindex.xml so every
+ * sitemap entry exposes the same hreflang/x-default metadata.
+ */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- partial "sitemap-urlset.html" (dict "sites" (slice site)) -}}

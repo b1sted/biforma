@@ -1,0 +1,180 @@
+{{ define "breadcrumbs" }}
+    {{- if and (not .IsHome) (ne .Params.breadcrumbs false) -}}
+        {{ partial "breadcrumbs.html" . }}
+    {{- end -}}
+{{ end }}
+
+{{ define "main" }}
+{{- /*
+    Built-in directory listing layout.
+
+    Enable it per page with `layout: "listing"` in the front matter. Entries
+    can be inline (`entries`), a full listing map (`listing`), or read from a
+    site data file (default: `data/listings.json`) keyed by the page path or
+    `listing_key`.
+*/ -}}
+
+{{- $dataName := .Params.listing_data | default site.Params.listingData | default "listings" -}}
+{{- $allListings := index hugo.Data $dataName | default dict -}}
+{{- if not (reflect.IsMap $allListings) -}}
+    {{- $allListings = dict -}}
+{{- end -}}
+
+{{- /* Accept `__root__` as an alias for the site root so both data layouts can
+       resolve a `parent_href: "/"` link and directory checks. */ -}}
+{{- with index $allListings "__root__" -}}
+    {{- if not (isset $allListings "/") -}}
+        {{- $allListings = merge $allListings (dict "/" .) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $pagePath := .Params.listing_path | default .RelPermalink -}}
+{{- $listing := dict -}}
+
+{{- /* 1. A complete listing map in the front matter. */ -}}
+{{- with .Params.listing -}}
+    {{- if reflect.IsMap . -}}
+        {{- $listing = . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 2. Inline entries in the front matter. */ -}}
+{{- if and (not $listing) (isset .Params "entries") -}}
+    {{- $listing = dict
+        "path" $pagePath
+        "parent_href" (.Params.parent_href | default "")
+        "entries" .Params.entries
+    -}}
+{{- end -}}
+
+{{- /* 3. A named/data-driven listing (default key: the page URL). */ -}}
+{{- if not $listing -}}
+    {{- $key := .Params.listing_key | default .RelPermalink -}}
+    {{- with index $allListings $key -}}
+        {{- if reflect.IsMap . -}}
+            {{- $listing = . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 4. Optional site-specific fallback partial. It may return a listing map
+       or a plain entries slice; rendered HTML is ignored. */ -}}
+{{- if and (not $listing) (templates.Exists "partials/listing-fallback.html") -}}
+    {{- $fallback := partial "listing-fallback.html" . -}}
+    {{- if reflect.IsMap $fallback -}}
+        {{- $listing = $fallback -}}
+    {{- else if reflect.IsSlice $fallback -}}
+        {{- $listing = dict
+            "path" $pagePath
+            "parent_href" (.Params.parent_href | default "")
+            "entries" $fallback
+        -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $entries := $listing.entries | default slice -}}
+{{- if not (reflect.IsSlice $entries) -}}
+    {{- $entries = slice -}}
+{{- end -}}
+{{- $path := $listing.path | default "/" -}}
+{{- $parentHref := $listing.parent_href | default "" -}}
+{{- $langPrefix := strings.TrimSuffix "/" (site.LanguagePrefix | default "") -}}
+
+{{- /* Directory and parent links stay inside the active language, but only when
+       the target exists as a listing key. File links always stay raw so direct
+       downloads and package-manager links keep working. */ -}}
+{{- $parentLink := $parentHref -}}
+{{- if $parentHref -}}
+    {{- if isset $allListings $parentHref -}}
+        {{- $parentLink = printf "%s%s" $langPrefix $parentHref -}}
+    {{- else if and $langPrefix (strings.HasPrefix $parentHref "/") -}}
+        {{- /* The parent may be a regular translated page whose listing key is
+               `__root__` (e.g. /repos/), so resolve it via the page tree. */ -}}
+        {{- with site.GetPage (strings.TrimSuffix "/" $parentHref) -}}
+            {{- $parentLink = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+<div class="listing-index">
+    {{- if strings.TrimSpace .Content }}
+    <div class="article listing-intro">{{ partial "render-content.html" . }}</div>
+    {{- end }}
+
+    <h1 class="listing-path">
+        <span class="listing-path-label">{{ i18n "listing_index_of" }}</span>
+        <span class="listing-path-value">{{ $path }}</span>
+    </h1>
+
+    {{- if or $parentHref $entries }}
+    <div class="listing-table-wrap">
+        <table class="listing-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ i18n "listing_name" }}</th>
+                    <th scope="col" class="listing-size-cell">{{ i18n "listing_size" }}</th>
+                    <th scope="col" class="listing-date-cell">{{ i18n "listing_modified" }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{- if $parentHref }}
+                <tr class="listing-row-parent">
+                    <td class="listing-name-cell">
+                        <a href="{{ $parentLink }}">
+                            <svg class="listing-entry-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                            <span class="listing-entry-name">..</span>
+                            <span class="visually-hidden">{{ i18n "listing_parent" }}</span>
+                        </a>
+                    </td>
+                    <td class="listing-size-cell" aria-hidden="true"></td>
+                    <td class="listing-date-cell" aria-hidden="true"></td>
+                </tr>
+                {{- end }}
+
+                {{- range $entries }}
+                    {{- $isDir := .is_dir | default false -}}
+                    {{- $href := .href | default .url | default "#" -}}
+                    {{- if and $isDir (isset $allListings $href) -}}
+                        {{- $href = printf "%s%s" $langPrefix $href -}}
+                    {{- end -}}
+                    {{- $name := .name | default $href -}}
+                    {{- $date := .date | default .datetime -}}
+                    <tr class="{{ if $isDir }}listing-row-dir{{ else }}listing-row-file{{ end }}">
+                        <td class="listing-name-cell">
+                            <a href="{{ $href }}">
+                                {{- if $isDir }}
+                                <svg class="listing-entry-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                </svg>
+                                {{- else }}
+                                <svg class="listing-entry-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                </svg>
+                                {{- end }}
+                                <span class="listing-entry-name">{{ $name }}</span>
+                            </a>
+                        </td>
+                        <td class="listing-size-cell">{{ with .size }}{{ . }}{{ end }}</td>
+                        <td class="listing-date-cell">
+                            {{- with .datetime -}}
+                            <time datetime="{{ . }}">{{ $date }}</time>
+                            {{- else -}}
+                            {{- with .date }}{{ . }}{{ end -}}
+                            {{- end -}}
+                        </td>
+                    </tr>
+                {{- end }}
+            </tbody>
+        </table>
+    </div>
+    {{- end }}
+
+    {{- if not $entries }}
+    <p class="listing-empty">{{ i18n "listing_empty" }}</p>
+    {{- end }}
+</div>
+{{ end }}

@@ -1,0 +1,46 @@
+{{- /*
+ * Resolve a landing value that may be either a plain value or a
+ * language-keyed map.
+ *
+ * Accepted inputs:
+ *   partial "landing-text.html" $value
+ *   partial "landing-text.html" (dict "value" $value "lang" "ru")
+ *
+ * Map resolution order:
+ *   1. the explicit "lang" argument (or the current language),
+ *   2. site.Language.Lang,
+ *   3. "en",
+ *   4. hugo.Sites.Default.Language.Lang,
+ *   5. the first non-empty value in the map.
+ *
+ * This keeps a single data/landing.yaml usable across languages while still
+ * supporting per-language front matter in regular content files.
+ */ -}}
+{{- $value := . -}}
+{{- $lang := "" -}}
+{{- if reflect.IsMap . -}}
+    {{- if isset . "value" -}}
+        {{- $value = index . "value" -}}
+        {{- with index . "lang" -}}{{- $lang = printf "%v" . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if reflect.IsMap $value -}}
+    {{- $candidates := slice -}}
+    {{- with $lang -}}{{- $candidates = $candidates | append . -}}{{- end -}}
+    {{- $candidates = $candidates | append site.Language.Lang "en" hugo.Sites.Default.Language.Lang -}}
+    {{- $resolved := "" -}}
+    {{- range $candidates -}}
+        {{- if not $resolved -}}
+            {{- with index $value . -}}{{- $resolved = . -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $resolved -}}
+        {{- range $key, $candidate := $value -}}
+            {{- if and (not $resolved) $candidate -}}{{- $resolved = $candidate -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $value = $resolved -}}
+{{- end -}}
+
+{{- return $value -}}

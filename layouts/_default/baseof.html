@@ -1,3 +1,4 @@
+{{- $features := partial "page-features.html" . -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Lang }}" data-theme="dark" data-base-url="{{ site.BaseURL | relURL }}">
 
@@ -5,22 +6,22 @@
     {{- partial "head.html" . -}}
 </head>
 
-<body>
-    {{- $pageMode := partial "page-mode.html" . -}}
+<body{{ if not $features.showSidebar }} class="no-sidebar"{{ end }}>
+    {{- $pageMode := $features.pageMode -}}
     {{- if hugo.IsMultilingual -}}<span class="pagefind-language" data-pagefind-filter="language">{{ site.Language.Lang }}</span>{{- end -}}
     {{- partial "header.html" . -}}
 
+    {{- if $features.showSidebar }}
     <div class="overlay" id="overlay"></div>
+    {{- end }}
 
     <div class="docs-wrapper">
-        <div class="docs-container">
-            {{- $drawerOnly := false -}}
-            {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly -}}
-                {{- $drawerOnly = partial "has-mobile-drawer.html" . -}}
+        <div class="docs-container{{ if not $features.showSidebar }} no-sidebar{{ else if $features.drawerOnly }} sidebar-drawer-only{{ end }}">
+            {{- if $features.showSidebar -}}
+                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $features.drawerOnly) -}}
             {{- end -}}
-            {{- partial "sidebar.html" (dict "page" . "drawerOnly" $drawerOnly) -}}
 
-            {{- $tocEnabled := partial "toc-enabled.html" . -}}
+            {{- $tocEnabled := $features.tocEnabled -}}
 
             <main class="main-content {{ if not $tocEnabled }}no-toc{{ end }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
@@ -35,7 +36,7 @@
                     </div>
                     {{- end -}}
                 </div>
-                {{- partialCached "footer.html" . (printf "%s-%s" site.Language.Lang $pageMode) -}}
+                {{- partialCached "footer.html" . (printf "%s-%s-%t" site.Language.Lang $pageMode $features.enableLicense) -}}
             </main>
 
             {{- if $tocEnabled -}}
@@ -44,8 +45,12 @@
         </div>
     </div>
 
-    {{- partialCached "search-modal.html" . site.Language.Lang -}}
-    {{- partialCached "license-modal.html" . site.Language.Lang -}}
+    {{- if $features.enableSearch -}}
+        {{- partialCached "search-modal.html" . site.Language.Lang -}}
+    {{- end -}}
+    {{- if $features.enableLicense -}}
+        {{- partialCached "license-modal.html" . site.Language.Lang -}}
+    {{- end -}}
     {{- partialCached "scroll-top.html" . -}}
 
     {{- partial "scripts.html" . -}}

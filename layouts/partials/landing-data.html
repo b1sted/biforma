@@ -1,0 +1,51 @@
+{{- /*
+ * Resolve the landing configuration for the current page.
+ *
+ * Priority:
+ *   1. `landing:` as a map in the page front matter.
+ *   2. One or more landing sections stored directly in front matter
+ *      (hero, stats, showcase, highlights, channels, split, faq, cta).
+ *   3. `hugo.Data` (default `landing`, optionally `landing_<lang>`),
+ *      configurable with `landing_data` / `params.landingData`.
+ *   4. A site-owned `partials/landing-fallback.html` that returns a map.
+ *
+ * Always returns a map (possibly empty).
+ */ -}}
+{{- $page := . -}}
+{{- $data := dict -}}
+{{- $sections := slice "hero" "stats" "showcase" "highlights" "channels" "split" "faq" "cta" -}}
+
+{{- /* 1. A complete landing map in the front matter. */ -}}
+{{- if reflect.IsMap .Params.landing -}}
+    {{- $data = .Params.landing -}}
+{{- else -}}
+    {{- /* 2. Inline landing sections in the front matter. */ -}}
+    {{- $inline := dict -}}
+    {{- range $sections -}}
+        {{- if isset $page.Params . -}}
+            {{- $inline = merge $inline (dict . (index $page.Params .)) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $inline -}}{{- $data = $inline -}}{{- end -}}
+
+    {{- /* 3. Data files: prefer the language-specific name, then the shared one. */ -}}
+    {{- if not $data -}}
+        {{- $dataName := .Params.landing_data | default site.Params.landingData | default "landing" -}}
+        {{- $localized := index hugo.Data (printf "%s_%s" $dataName site.Language.Lang) -}}
+        {{- if reflect.IsMap $localized -}}
+            {{- $data = $localized -}}
+        {{- else -}}
+            {{- $shared := index hugo.Data $dataName -}}
+            {{- if reflect.IsMap $shared -}}{{- $data = $shared -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 4. An optional site-owned fallback. Rendered HTML is ignored. */ -}}
+{{- if and (not $data) (templates.Exists "partials/landing-fallback.html") -}}
+    {{- $fallback := partial "landing-fallback.html" . -}}
+    {{- if reflect.IsMap $fallback -}}{{- $data = $fallback -}}{{- end -}}
+{{- end -}}
+
+{{- if not (reflect.IsMap $data) -}}{{- $data = dict -}}{{- end -}}
+{{- return $data -}}

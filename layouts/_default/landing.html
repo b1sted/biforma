@@ -1,0 +1,10 @@
+{{ define "breadcrumbs" }}
+    {{- if and (not .IsHome) (ne .Params.breadcrumbs false) -}}
+        {{ partial "breadcrumbs.html" . }}
+    {{- end -}}
+{{ end }}
+
+{{ define "main" }}
+{{- /* Built-in landing layout. Enable it per page with `layout: "landing"`. */ -}}
+{{ partial "landing-main.html" . }}
+{{ end }}

@@ -1,0 +1,25 @@
+/*
+ * Example-site font budget.
+ *
+ * The theme ships Inter and JetBrains Mono as local variable fonts. The demo
+ * keeps the branded monospace face for code and terminal blocks, but uses the
+ * system UI sans stack for body copy. Removing the 64 KB Inter request keeps
+ * every demo page inside the Lighthouse 100 performance budget without a
+ * third-party font host. Sites that want Inter can remove this override and
+ * use the theme's `assets/css/fonts.css` as-is.
+ */
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('../fonts/JetBrainsMono-subset.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: optional;
+    src: url('../fonts/JetBrainsMono-Italic-subset.woff2') format('woff2');
+}

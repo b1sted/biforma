@@ -1,0 +1,208 @@
+# Landing-page configuration for content/landing.md.
+#
+# The page sets `landing_data: "landing"`, so this file is resolved by the
+# landing layout. Every value below may also be a language-keyed map such as
+# { en: "...", ru: "..." }; the theme resolves it through landing-text.html.
+#
+# Sections are optional. Remove a key and the corresponding block disappears
+# without leaving an empty wrapper.
+
+hero:
+  eyebrow: "Standalone layout"
+  eyebrow_dot: true
+  title:
+    lead: "Ship a landing page"
+    accent: "without leaving Hugo."
+  tagline: >-
+    The built-in `landing` layout turns a Markdown file and an optional data file
+    into a complete product page, with the same header, footer, search, theme
+    toggle, and language switcher as the rest of the site.
+  badges:
+    - text: "Zero custom templates"
+      dot: true
+    - text: "Light and dark"
+    - text: "Mobile drawer included"
+  actions:
+    primary:
+      label: "Read the guides"
+      url: "/guides/"
+      arrow: true
+    secondary:
+      label: "Browse the listing"
+      url: "/files/"
+      style: "secondary"
+  note: "Every screenshot below is a real file from `exampleSite/static/`."
+  image:
+    src: "/project-screenshot.png"
+    alt: "Screenshot of the Biforma demo site"
+    caption: "The demo site in dark mode. Click the screenshot to open the lightbox."
+
+stats:
+  label: "What the built-in layout handles"
+  items:
+    - value: "3"
+      label: "layout modes: docs, blog, landing"
+    - value: "8"
+      label: "optional landing sections"
+    - value: "100"
+      label: "Lighthouse target per page"
+    - value: "0"
+      label: "warnings with --panicOnWarning"
+
+showcase:
+  kicker: "Showcase"
+  title: "Project cards with a screenshot, chips, and links"
+  description: >-
+    The showcase section reuses the theme's project card. Screenshots are
+    measured for width and height, lazy-loaded, and opened in the shared
+    lightbox when clicked.
+  items:
+    - id: "biforma-demo"
+      name: "Biforma Demo"
+      icon: "🧭"
+      version: "2026.11"
+      tagline: "Documentation and blog layouts in one content tree."
+      description: >-
+        The canonical example site. It mixes `docs` and `blog` sections, adds a
+        landing page, and keeps every page reachable from the header drawer.
+      screenshot:
+        src: "/cover.png"
+        alt: "Cover image used by the Biforma demo"
+        caption: "A real static asset from the example site."
+      chips: ["Hugo", "Markdown", "Pagefind"]
+      features:
+        - "Mixed docs and blog modes"
+        - "Standalone landing and listing layouts"
+        - "Multilingual-ready section data"
+      links:
+        - label: "Open the guides"
+          url: "/guides/"
+        - label: "View the listing"
+          url: "/files/"
+
+highlights:
+  kicker: "Why it works"
+  title: "Content stays in Markdown"
+  description: >-
+    The layout is a renderer, not a second site builder. Navigation, search,
+    license modals, and theme switching are shared with every other page.
+  items:
+    - icon: "🧩"
+      title: "Composable sections"
+      text: >-
+        Each block is optional. Start with a hero and a CTA, then add stats,
+        showcase cards, highlights, channels, a split block, or an FAQ.
+    - icon: "🌗"
+      title: "Theme-aware by default"
+      text: >-
+        Colors come from the same CSS variables as the docs and blog modes, so
+        light and dark themes need no extra configuration.
+    - icon: "⚡"
+      title: "Tree-shaken assets"
+      text: >-
+        `page-features.html` detects landing code blocks and screenshots, then
+        loads only the `code`, `chroma`, and `lightbox` modules that are needed.
+
+channels:
+  kicker: "Try it"
+  title: "Copy a command and go"
+  description: >-
+    Channels can mix linked endpoints with install cards. Every code block gets
+    the same syntax highlighting and copy button as a regular article.
+  endpoints:
+    - path: "/guides/"
+      title: "Documentation"
+      meta: "tree sidebar"
+    - path: "/blog/"
+      title: "Blog"
+      meta: "bento feed"
+    - path: "/files/"
+      title: "Listing"
+      meta: "table index"
+  endpoints_note: >-
+    All routes above are ordinary Hugo pages. The header menu moves into the
+    mobile drawer automatically at <= 1024px.
+  items:
+    - tag: "Build"
+      title: "Static production build"
+      subtitle: "Build with warnings as errors, then index the HTML for search."
+      steps:
+        - label: "1. Build the site"
+          code: "hugo --source exampleSite --gc --minify --panicOnWarning"
+          lang: "bash"
+          title: "terminal"
+          highlight: true
+        - label: "2. Build the Pagefind index"
+          code: "npx pagefind --site exampleSite/public"
+          lang: "bash"
+          title: "terminal"
+      note: "The search modal lazy-loads `/pagefind/pagefind.js` on first open."
+      links:
+        - label: "Installation guide"
+          url: "/guides/getting-started/installation/"
+    - tag: "Preview"
+      title: "Local development server"
+      code: "hugo server --source exampleSite"
+      lang: "bash"
+      code_title: "terminal"
+      note: "Drafts, live reload, and the same templates as the production build."
+    - tag: "Extend"
+      title: "Add a module without forking"
+      code: |
+        [params.cssModules]
+          core = ["lightbox"]
+          [params.cssModules.by_kind]
+            single = ["section-navbox"]
+      lang: "toml"
+      code_title: "hugo.toml"
+      note: "Site-level and front-matter module requests are merged with content detection."
+
+split:
+  kicker: "Mixed modes"
+  title: "One content tree, two reading experiences"
+  description: >-
+    A section can override the site-wide `themeMode`. The blog below renders its
+    own feed and profile sidebar while the guides keep the documentation tree.
+  note: "Page-level values win over section values, and section values win over the site default."
+  link:
+    label: "Read the customization guide"
+    url: "/guides/advanced/customization/"
+  blocks:
+    - title: "content/blog/_index.md"
+      lang: "yaml"
+      code: |
+        title: "Blog"
+        themeMode: "blog"
+    - title: "content/guides/_index.md"
+      lang: "yaml"
+      code: |
+        title: "Guides"
+        themeMode: "docs"
+
+faq:
+  kicker: "FAQ"
+  title: "Questions the demo answers"
+  items:
+    - q: "Where does the landing content come from?"
+      a: "This page sets `landing_data: \"landing\"`, so the layout reads `data/landing.yaml`. Front matter maps and a site-owned fallback partial work too."
+    - q: "Are the images and links real?"
+      a: "Yes. Screenshots point at `static/project-screenshot.png` and `static/cover.png`, and every internal link resolves to a page in this example site."
+    - q: "Does the page keep the site shell?"
+      a: "Yes. The header, search, theme toggle, footer, license modal, and mobile drawer are the regular theme partials. Landing pages simply default to a drawer-only sidebar."
+    - q: "How do I add the landing layout to a home page?"
+      a: "Set `params.themeMode = \"landing\"` in `hugo.toml`. The home template renders the same `landing-main.html` partial and reads the same data sources."
+
+cta:
+  title: "Ready to build your own page?"
+  text: >-
+    The landing layout is one front-matter key away. Copy `data/landing.yaml`,
+    replace the sections, and keep the theme's shell.
+  actions:
+    primary:
+      label: "Start with installation"
+      url: "/guides/getting-started/installation/"
+      arrow: true
+    secondary:
+      label: "See the directory listing"
+      url: "/files/"
+      style: "secondary"

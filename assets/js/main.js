@@ -56,19 +56,24 @@ function scheduleNext(callback) {
 
 export function boot(tasks = []) {
     const run = () => {
+        // Core behaviour: always available on every page.
         initTheme();
         initTaskCheckboxA11y();
-        initSidebar();
-        initEmailProtection();
-        initDefine();
-        initSearch();
-        initLicenseModal();
-        initModalAnchors();
         initScrollTop();
         initPrefetch();
         initLazyLoading();
-        initServiceWorker();
         trackLastPage();
+
+        // Optional modules: esbuild replaces these identifiers with literals,
+        // so the branch and its import disappear when the feature is off.
+        if (__FEAT_SIDEBAR__) initSidebar();
+        if (__FEAT_EMAIL__) initEmailProtection();
+        if (__FEAT_DEFINE__) initDefine();
+        if (__FEAT_SEARCH__) initSearch();
+        if (__FEAT_LICENSE__) initLicenseModal();
+        if (__FEAT_MODAL_ANCHORS__) initModalAnchors();
+        if (__FEAT_SW__) initServiceWorker();
+
         scheduleTasks(tasks);
     };
 

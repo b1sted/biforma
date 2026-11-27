@@ -31,7 +31,8 @@
 
 ## Features
 
-- **Dual Mode (`themeMode`)**: Switch between `docs` (tree navigation, Table of Contents, category filters) and `blog` (clean post feed, metadata).
+- **Dual Mode (`themeMode`)**: Switch between `docs` (tree navigation, Table of Contents, category filters) and `blog` (clean post feed, metadata). A section or page can override the site default, so docs and blog sections can coexist in one content tree.
+- **Standalone Layouts**: A configurable `landing` layout (hero, stats, showcase, highlights, channels, split, FAQ, CTA) and a responsive `listing` layout for directory indexes, both enabled from front matter.
 - **Documentation Landing**: An automatically generated docs index with section cards and recent updates, using the same card components and typography as the blog.
 - **Blog Series**: Collapse a multi-part guide into a single card on the blog home while keeping every article accessible from the section page.
 - **Manual Ordering**: Reorder social icons with `params.socialOrder`, pin blog entries with the `rank` front matter key, and weight About-page social links, projects and project links.
@@ -71,8 +72,11 @@ footnotes, shortcodes, Pagefind search, the About page, and PWA assets:
 hugo server --source exampleSite
 ```
 
-See `exampleSite/README.md` for the content map, build commands, and the
-`themeMode` switch.
+The demo mixes modes on one site: `/guides/` sets `themeMode: "docs"`, `/blog/`
+sets `themeMode: "blog"`, `/landing/` uses `layout: "landing"` with
+`data/landing.yaml`, and `/files/` uses `layout: "listing"` with
+`data/listings.json`. See `exampleSite/README.md` for the content map and build
+commands, and `docs/` for the template-level reference.
 
 ### Search Indexing
 
@@ -149,7 +153,8 @@ defaultContentLanguage = "ru"
     weight = 2
 
 [params]
-  # Select theme mode: "docs" or "blog"
+  # Select the default theme mode: "docs", "blog", or "landing" (home page).
+  # Sections and pages may override it with `themeMode` in front matter.
   themeMode = "docs"
 
   logo = "📝"          # Emoji or a path/URL to an SVG/PNG image
@@ -192,6 +197,7 @@ defaultContentLanguage = "ru"
 
   # Analytics (only rendered by production builds with real IDs)
   googleAnalytics = "G-XXXXXXXXXX"
+  googleTagManager = "GTM-XXXXXXX"
   yandexMetrika = 12345678
   yandexWebvisor = false
 
@@ -224,27 +230,33 @@ defaultContentLanguage = "ru"
   rssFullContent = true               # Include full rendered article HTML in <description>.
                                       # Set false to fall back to description/summary.
 
-  # Sidebar customization
+  # Sidebar customization. `hideOnHome` hides the desktop column on the home
+  # page only; `drawerOnly` keeps a mobile drawer everywhere. The top-level
+  # `params.sidebarDrawerOnly` and per-page `sidebarDrawerOnly: true` are
+  # aliases for drawer-only. A page may also set `sidebar: false` or
+  # `sidebar: true`; landing pages and the 404 page are drawer-only by default.
   [params.sidebar]
     generalTitle = "General"           # Rename root section (default: "Общее")
     hideGeneralTitle = false           # Set true to hide root section title
+    # hideOnHome = true
+    # drawerOnly = true
 
 # Optional header navigation. Entries are sorted by weight and shown in the
 # top bar on desktop and in the mobile drawer at <= 1024px. `icon` may be an
 # id from icons.svg ("file", "user", "icon-list") or an emoji; `iconName` is
 # an alias for sites that store the sprite id separately.
-[[menu.header]]
+[[menus.header]]
   name = "Docs"
   pageRef = "/docs"
   weight = 10
-  [menu.header.params]
+  [menus.header.params]
     icon = "file"
 
-[[menu.header]]
+[[menus.header]]
   name = "Blog"
   pageRef = "/blog"
   weight = 20
-  [menu.header.params]
+  [menus.header.params]
     icon = "📝"
 
 # The legacy params.mainSite, params.showAbout (with showHeaderAbout) and
@@ -289,12 +301,39 @@ lists in templates.
 - `data/js_modules.yaml` maps each page kind to an entry in
   `assets/js/entries/` and documents the core/page-specific module split. The
   entry imports only its own modules; `fallback` loads everything for
-  unknown page kinds.
+  unknown page kinds. `layouts/partials/scripts.html` turns the detected
+  features into esbuild `defines`, so unused imports are removed from each
+  page bundle. The defines are hashed into `targetPath`, which keeps pages
+  with the same entry but different features in separate bundle files.
 
 Site-level `data/css_modules.yaml` and `data/js_modules.yaml` files override
 the theme maps, so you can tune the module sets per site. Keep the same schema:
 `core`, `by_kind` and (for JS) `entries`. `by_kind` keys are `home`, `list`,
-`single`, `about`, `feeds`, `404` and `fallback`.
+`single`, `about`, `listing`, `landing`, `feeds`, `404` and `fallback`.
+
+You can also extend the module lists without copying the theme data files:
+
+```toml
+[params.cssModules]
+  core = ["lightbox"]
+  [params.cssModules.by_kind]
+    single = ["section-navbox"]
+
+[params.jsModules]
+  core = ["tables"]
+```
+
+Front matter can request modules for a single page:
+
+```yaml
+cssModules: ["code", "lightbox"]
+jsModules: ["toc", "tables"]
+```
+
+`layouts/partials/page-features.html` merges these requests with the rendered
+content, so `search-modal`/`license-modal` CSS and the corresponding JS are
+dropped when `enableSearch`/`license.enable` is false, and requesting `code`
+or `chroma` preloads the JetBrains Mono subset.
 
 ---
 
@@ -331,8 +370,119 @@ searchHidden: false   # Exclude page from Pagefind search & site search engines.
                       # (same effect as `noindex`, see below).
 noindex: false        # Add <meta name="robots" content="noindex, nofollow"> to the page
                       # without excluding it from the on-site Pagefind search.
+themeMode: "blog"     # Per-section/per-page override: "docs" or "blog".
+                      # Falls back to the nearest section, then params.themeMode.
+layout: "landing"     # Built-in standalone layouts: "landing" or "listing".
+sidebar: false        # false removes the sidebar and menu toggle on this page;
+                      # true forces the full sidebar. `sidebarDrawerOnly: true`
+                      # keeps it as a mobile drawer only.
 ---
 ```
+
+---
+
+## Landing Pages
+
+Any page can render the configurable landing layout with
+`layout: "landing"`. The content is resolved from, in order:
+
+1. a complete `landing` map in front matter;
+2. individual section keys in front matter (`hero`, `stats`, `showcase`,
+   `highlights`, `channels`, `split`, `faq`, `cta`);
+3. `data/<landing_data>` (`params.landingData`, default `landing`), preferring
+   `landing_<lang>` over the shared file;
+4. a site-owned `partials/landing-fallback.html` returning a map.
+
+```yaml
+---
+title: "Product"
+layout: "landing"
+landing_data: "landing"
+---
+```
+
+Every section is optional: `hero` (with `terminal` or a lightbox `image`),
+`stats`, `showcase` (screenshot, chips, links), `highlights`, `channels`
+(copyable code steps), `split`, `faq`, and `cta`. Values may be language-keyed
+maps (`{ en: "...", ru: "..." }`) resolved by `landing-text.html`. Code blocks
+and images enable `code`, `chroma`, and `lightbox` automatically through
+`page-features.html`. Landing pages default to a drawer-only sidebar.
+
+The live example is `/landing/` with `data/landing.yaml`. Full field reference:
+[`docs/landing-layout.md`](docs/landing-layout.md).
+
+---
+
+## Directory Listings
+
+Any regular page can render a table-based directory index with
+`layout: "listing"`. The built-in layout hides the table of contents and page
+navigation, uses `CollectionPage` structured data, and loads only the
+`listing.css` module plus whatever content modules the intro needs.
+
+### Inline entries
+
+```yaml
+---
+title: "Downloads"
+layout: "listing"
+listing_path: "/downloads/"   # Shown in the "Index of ..." heading
+parent_href: "/"              # Optional ".." row
+entries:
+  - name: "docs"
+    href: "/docs/"
+    is_dir: true
+    date: "2026-01-10"
+    datetime: "2026-01-10"
+  - name: "archive.zip"
+    href: "/files/archive.zip"
+    size: "12.4 MB"
+    date: "2025-12-20"
+    datetime: "2025-12-20"
+---
+```
+
+Entry fields: `name`, `href` (or `url`), `is_dir`, `size`, `date`, and
+`datetime`. The date cell renders a `<time>` element when `datetime` is set.
+Instead of `entries`, a page may provide a complete listing map via
+`listing: { path, parent_href, entries }`.
+
+### Data-driven listings
+
+Put shared indexes in `data/listings.json` (or another file selected with
+`listing_data` / `params.listingData`). A page looks up its listing by
+`listing_key`, falling back to its `RelPermalink`:
+
+```json
+{
+  "__root__": {
+    "path": "/",
+    "entries": [
+      { "name": "docs", "href": "/docs/", "is_dir": true },
+      { "name": "manual.pdf", "href": "/files/manual.pdf", "size": "2.1 MB" }
+    ]
+  },
+  "/docs/": {
+    "path": "/docs/",
+    "parent_href": "/",
+    "entries": [
+      { "name": "guide.pdf", "href": "/docs/guide.pdf", "size": "3.4 MB" }
+    ]
+  }
+}
+```
+
+`__root__` is treated as an alias for `/`, so root-level listings and parent
+links resolve consistently. Sites can generate entries dynamically with
+`layouts/partials/listing-fallback.html`: the partial may `return` either a
+listing map or an entries slice. Directory and parent links receive the active
+language prefix only when their target exists as a listing key, while file links
+stay unprefixed so direct downloads keep working.
+
+Listing pages are `CollectionPage` documents: the TOC and page navigation are
+disabled, and `noindex`/`searchHidden`/`sitemap.disable` keep them out of the
+sitemap. The live example is `/files/` with `data/listings.json`. Full reference:
+[`docs/listing-layout.md`](docs/listing-layout.md).
 
 ---
 
@@ -642,6 +792,23 @@ hugo new content projects/my-project.md --kind project
 
 - **RSS Feeds Grid (`rss-feeds.html`)**:  
   `{{< rss-feeds >}}` — renders an interactive grid of RSS links for all site sections.
+
+---
+
+## Further Documentation
+
+The `docs/` directory documents the template behaviour in detail:
+
+- [`docs/theme-modes.md`](docs/theme-modes.md) — mode resolution, mixed
+  docs/blog sections, `menus.header`, and the automatic mobile drawer;
+- [`docs/shell-options.md`](docs/shell-options.md) — `params.sidebar`,
+  `sidebarDrawerOnly`, `sidebar: false`, and the 404 page;
+- [`docs/landing-layout.md`](docs/landing-layout.md) — landing sources and every
+  supported section;
+- [`docs/listing-layout.md`](docs/listing-layout.md) — listing sources,
+  `__root__`, multilingual links, and indexing flags;
+- [`docs/assets-analytics-sitemap.md`](docs/assets-analytics-sitemap.md) — CSS/JS
+  modules, esbuild tree-shaking, Google Tag Manager, and the unified sitemap.
 
 ---
 

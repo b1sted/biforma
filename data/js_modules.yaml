@@ -5,6 +5,22 @@
 # imports the core boot module plus only the page-specific modules it needs.
 # `core` and `by_kind` document the composition; `entries` maps a page kind to
 # the entry file name (without the .js extension).
+#
+# Tree-shaking:
+#   page-features.html derives per-page feature gates from the rendered
+#   content, site.Params.jsModules and .Params.jsModules. scripts.html turns
+#   them into esbuild `defines` (__FEAT_*__) and hashes the defines into
+#   targetPath, so pages with the same entry but different features get
+#   separate bundles instead of overwriting one shared file.
+#
+# Extending without forking this file:
+#   [params.jsModules]
+#     core = ["lightbox"]
+#     [params.jsModules.by_kind]
+#       list = ["section-filter"]
+#
+#   # Front matter:
+#   jsModules: ["toc", "tables"]
 
 core:
   - theme
@@ -44,6 +60,10 @@ by_kind:
     - mermaid
     - section-navbox
     - about-filter
+  listing: []
+  landing:
+    - code-copy
+    - lightbox
   feeds:
     - code-copy
   "404": []
@@ -65,6 +85,8 @@ entries:
   list: list
   single: single
   about: about
+  listing: single
+  landing: home
   feeds: feeds
   "404": not-found
   fallback: fallback

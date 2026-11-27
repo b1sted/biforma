@@ -394,6 +394,9 @@ other = "Click to enlarge"
 [project_screenshot_alt]
 other = "Screenshot of %s"
 
+[landing_screenshot_open]
+other = "Open the %s screenshot"
+
 [project_infobox_actions]
 other = "Project links"
 
@@ -417,3 +420,23 @@ other = "Packages"
 
 [aria_tabs]
 other = "Tabs"
+
+# Directory Listings
+
+[listing_index_of]
+other = "Index of"
+
+[listing_name]
+other = "Name"
+
+[listing_size]
+other = "Size"
+
+[listing_modified]
+other = "Last Modified"
+
+[listing_parent]
+other = "Parent directory"
+
+[listing_empty]
+other = "This directory is empty."

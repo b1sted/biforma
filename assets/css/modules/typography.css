@@ -599,8 +599,10 @@
     margin-top: var(--spacing-sm);
     font-size: var(--font-size-2xs);
     color: var(--text-muted);
+    /* Synthesized oblique avoids fetching the full italic face just for
+       captions, which keeps image-heavy article pages lighter. */
+    font-style: oblique 10deg;
     line-height: 1.5;
-    font-style: italic;
     text-align: center;
 }
 

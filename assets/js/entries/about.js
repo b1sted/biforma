@@ -4,5 +4,5 @@ import { initContent } from './content.js';
 
 boot([
     initContent,
-    () => { if (document.getElementById('academic-toggle')) initAboutFilter(); }
+    () => { if (__FEAT_ABOUT_FILTER__ && document.getElementById('academic-toggle')) initAboutFilter(); }
 ]);

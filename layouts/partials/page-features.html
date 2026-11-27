@@ -1,0 +1,277 @@
+{{- /*
+ * Single source of truth for per-page feature detection.
+ *
+ * Both head.html (CSS) and scripts.html (JS tree-shaking) call this partial
+ * so that content detection and the cssModules/jsModules extension points can
+ * never drift apart.
+ *
+ * Extensibility:
+ *   site.Params.cssModules.core / by_kind and .Params.cssModules
+ *   site.Params.jsModules.core  / by_kind and .Params.jsModules
+ * are merged into $cssExtra / $jsExtra. The theme still owns the defaults in
+ * data/css_modules.yaml and data/js_modules.yaml, so sites can opt in to
+ * additional modules without forking the theme.
+ */ -}}
+
+{{- $kind := partial "page-kind.html" . -}}
+{{- $pageMode := partial "page-mode.html" . -}}
+{{- $isBlog := eq $pageMode "blog" -}}
+
+{{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
+{{- $content := "" -}}
+{{- if $rendersContent -}}{{- $content = .Content -}}{{- end -}}
+
+{{- /* Merge site-level and front-matter module requests. */ -}}
+{{- $cssExtra := slice -}}
+{{- with site.Params.cssModules -}}
+    {{- range .core -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+    {{- with .by_kind -}}
+        {{- range (index . $kind) -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with .Params.cssModules -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+{{- $cssExtra = $cssExtra | uniq -}}
+
+{{- $jsExtra := slice -}}
+{{- with site.Params.jsModules -}}
+    {{- range .core -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+    {{- with .by_kind -}}
+        {{- range (index . $kind) -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- with .Params.jsModules -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+{{- $jsExtra = $jsExtra | uniq -}}
+
+{{- /* Content-driven feature detection. */ -}}
+{{- $hasCodeBlocks := and $rendersContent (or
+    (.HasShortcode "code")
+    (strings.Contains $content "<pre")
+    (.Scratch.Get "hasCode")
+    (in $cssExtra "code")
+    (in $cssExtra "chroma")
+) -}}
+{{- $hasTabs := and $rendersContent (or
+    (.HasShortcode "tabs")
+    (strings.Contains $content "code-tabs")
+    (strings.Contains $content "content-tabs")
+    (.Scratch.Get "hasTabs")
+) -}}
+{{- $hasCompare := and $rendersContent (or
+    (.HasShortcode "compare")
+    (strings.Contains $content "code-compare")
+    (.Scratch.Get "hasCompare")
+) -}}
+{{- $hasTables := and $rendersContent (strings.Contains $content "<table") -}}
+{{- $hasImages := and $rendersContent (or (strings.Contains $content "<img") .Params.screenshot) -}}
+{{- $hasProjectInfobox := and $rendersContent (or
+    (.HasShortcode "project-infobox")
+    (strings.Contains $content "project-infobox")
+) -}}
+{{- $hasAdmonition := and $rendersContent (or
+    (.HasShortcode "admonition")
+    (strings.Contains $content "admonition")
+) -}}
+{{- $hasMermaid := and $rendersContent (or
+    .Params.mermaid
+    site.Params.mermaid
+    (.HasShortcode "mermaid")
+    (strings.Contains $content `class="mermaid`)
+    (.Scratch.Get "hasMermaid")
+) -}}
+{{- $hasDefineMath := .Scratch.Get "hasDefineMath" -}}
+{{- $hasDefine := and $rendersContent (or
+    (.HasShortcode "define")
+    (strings.Contains $content "define-trigger")
+    (strings.Contains $content "define-wrapper")
+    $hasDefineMath
+) -}}
+
+{{- /* Landing pages declare their features in data/front matter rather than in
+       rendered Markdown, so inspect the resolved landing configuration. */ -}}
+{{- $landingData := dict -}}
+{{- $hasLandingCode := false -}}
+{{- $hasLandingTerminal := false -}}
+{{- $hasLandingImages := false -}}
+{{- if eq $kind "landing" -}}
+    {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+    {{- with $landingData.channels -}}
+        {{- with .items -}}
+            {{- range . -}}
+                {{- if or .steps .code -}}{{- $hasLandingCode = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.split -}}
+        {{- with .blocks -}}
+            {{- if gt (len .) 0 -}}{{- $hasLandingCode = true -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.hero -}}
+        {{- with .terminal -}}{{- $hasLandingTerminal = true -}}{{- end -}}
+        {{- with .image -}}
+            {{- $lightbox := true -}}
+            {{- if reflect.IsMap . -}}
+                {{- if isset . "lightbox" -}}{{- $lightbox = .lightbox -}}{{- end -}}
+            {{- end -}}
+            {{- if $lightbox -}}{{- $hasLandingImages = true -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.showcase -}}
+        {{- with .items -}}
+            {{- range . -}}
+                {{- if .screenshot -}}{{- $hasLandingImages = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $hasLandingCode -}}{{- $hasCodeBlocks = true -}}{{- end -}}
+    {{- if $hasLandingImages -}}{{- $hasImages = true -}}{{- end -}}
+{{- end -}}
+
+{{- $contentForMath := "" -}}
+{{- if $rendersContent -}}
+    {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
+    {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
+{{- end -}}
+{{- $contentHasMath := and $rendersContent (gt (len (findRE `(?:^|[^\\])\$(?:\$)?[^$]+\$(?:\$)?|\\\(|\\\[` $contentForMath)) 0) -}}
+{{- $hasMath := and $rendersContent (or
+    .Params.math
+    $hasDefineMath
+    $contentHasMath
+    (.HasShortcode "equation")
+    (.HasShortcode "eqref")
+    (.HasShortcode "where")
+    (.Scratch.Get "hasMath")
+    (.Scratch.Get "hasWhere")
+) -}}
+
+{{- /* Keep the section nav gate in sync with the template that renders it. */ -}}
+{{- $sectionNavEnabled := false -}}
+{{- if site.Params.sectionNav -}}{{- $sectionNavEnabled = true -}}{{- end -}}
+{{- if isset .Params "sectionnav" -}}{{- $sectionNavEnabled = .Params.sectionNav -}}{{- end -}}
+{{- $hasSectionNavbox := and $rendersContent $sectionNavEnabled .IsPage .Section (gt (len .CurrentSection.RegularPagesRecursive) 1) -}}
+
+{{- $hasLightbox := and $rendersContent (or
+    $hasImages
+    $hasProjectInfobox
+    $hasMermaid
+    (in $cssExtra "lightbox")
+    (in $jsExtra "lightbox")
+) -}}
+
+{{- /* Shell feature gates. */ -}}
+{{- $showSidebar := true -}}
+{{- $drawerOnlyRequested := false -}}
+{{- $hideOnHome := false -}}
+{{- $drawerOnlyCfg := false -}}
+{{- with site.Params.sidebar -}}
+    {{- if isset . "show" -}}{{- $showSidebar = .show -}}{{- end -}}
+    {{- if isset . "hideonhome" -}}{{- $hideOnHome = .hideOnHome -}}{{- end -}}
+    {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
+{{- end -}}
+{{- /* Landing pages are full-width by default. Keep the mobile drawer when a
+       menu exists, but never reserve the desktop sidebar column. */ -}}
+{{- if and (eq $kind "landing") (not (isset .Params "sidebar")) -}}
+    {{- $drawerOnlyRequested = true -}}
+{{- end -}}
+{{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly $drawerOnlyCfg (and .IsHome $hideOnHome) (eq .Kind "404") -}}
+    {{- $drawerOnlyRequested = true -}}
+{{- end -}}
+{{- /* An explicit front-matter `sidebar` value outranks every config default. */ -}}
+{{- if isset .Params "sidebar" -}}
+    {{- if eq .Params.sidebar false -}}
+        {{- $showSidebar = false -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- else if eq .Params.sidebar true -}}
+        {{- $showSidebar = true -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- end -}}
+{{- end -}}
+{{- $drawerOnly := false -}}
+{{- if and $showSidebar $drawerOnlyRequested -}}
+    {{- if partial "has-mobile-drawer.html" . -}}
+        {{- $drawerOnly = true -}}
+    {{- else -}}
+        {{- /* Nothing to draw in a drawer: skip both #sidebar and .menu-toggle. */ -}}
+        {{- $showSidebar = false -}}
+    {{- end -}}
+{{- end -}}
+{{- $hasDrawer := and $showSidebar (partial "has-mobile-drawer.html" .) -}}
+
+{{- $enableSearch := true -}}
+{{- if ne site.Params.enableSearch nil -}}{{- $enableSearch = site.Params.enableSearch -}}{{- end -}}
+{{- if ne .Params.enableSearch nil -}}{{- $enableSearch = .Params.enableSearch -}}{{- end -}}
+
+{{- $enableLicense := true -}}
+{{- with site.Params.license -}}
+    {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
+{{- end -}}
+{{- with .Params.license -}}
+    {{- if reflect.IsMap . -}}
+        {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
+    {{- else if eq . false -}}
+        {{- $enableLicense = false -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $enableSW := and
+    (ne site.Params.enableServiceWorker false)
+    (or (fileExists "static/sw.js") (fileExists "themes/biforma/static/sw.js"))
+-}}
+
+{{- $tocEnabled := partial "toc-enabled.html" . -}}
+
+{{- /* Normalize every gate to a real boolean: templates may leave nil/empty
+     values behind when an `or` chain has no truthy input. */ -}}
+{{- $hasCodeBlocks = $hasCodeBlocks | default false -}}
+{{- $hasTabs = $hasTabs | default false -}}
+{{- $hasCompare = $hasCompare | default false -}}
+{{- $hasTables = $hasTables | default false -}}
+{{- $hasImages = $hasImages | default false -}}
+{{- $hasProjectInfobox = $hasProjectInfobox | default false -}}
+{{- $hasAdmonition = $hasAdmonition | default false -}}
+{{- $hasMermaid = $hasMermaid | default false -}}
+{{- $hasSectionNavbox = $hasSectionNavbox | default false -}}
+{{- $hasMath = $hasMath | default false -}}
+{{- $hasDefine = $hasDefine | default false -}}
+{{- $hasDefineMath = $hasDefineMath | default false -}}
+{{- $hasLightbox = $hasLightbox | default false -}}
+{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal -}}
+{{- $hasMonoFont = $hasMonoFont | default false -}}
+{{- $showSidebar = $showSidebar | default false -}}
+{{- $drawerOnly = $drawerOnly | default false -}}
+{{- $hasDrawer = $hasDrawer | default false -}}
+{{- $enableSearch = $enableSearch | default false -}}
+{{- $enableLicense = $enableLicense | default false -}}
+{{- $enableSW = $enableSW | default false -}}
+{{- $tocEnabled = $tocEnabled | default false -}}
+
+{{- return (dict
+    "kind" $kind
+    "pageMode" $pageMode
+    "isBlog" $isBlog
+    "rendersContent" $rendersContent
+    "content" $content
+    "cssExtra" $cssExtra
+    "jsExtra" $jsExtra
+    "hasCodeBlocks" $hasCodeBlocks
+    "hasMonoFont" $hasMonoFont
+    "hasTabs" $hasTabs
+    "hasCompare" $hasCompare
+    "hasTables" $hasTables
+    "hasImages" $hasImages
+    "hasProjectInfobox" $hasProjectInfobox
+    "hasAdmonition" $hasAdmonition
+    "hasMermaid" $hasMermaid
+    "hasSectionNavbox" $hasSectionNavbox
+    "hasMath" $hasMath
+    "hasDefine" $hasDefine
+    "hasDefineMath" $hasDefineMath
+    "hasLightbox" $hasLightbox
+    "showSidebar" $showSidebar
+    "drawerOnly" $drawerOnly
+    "hasDrawer" $hasDrawer
+    "enableSearch" $enableSearch
+    "enableLicense" $enableLicense
+    "enableSW" $enableSW
+    "tocEnabled" $tocEnabled
+) -}}

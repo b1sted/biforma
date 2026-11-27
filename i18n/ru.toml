@@ -400,6 +400,9 @@ other = "Нажмите для увеличения"
 [project_screenshot_alt]
 other = "Скриншот проекта %s"
 
+[landing_screenshot_open]
+other = "Открыть скриншот %s"
+
 [project_infobox_actions]
 other = "Ссылки проекта"
 
@@ -423,3 +426,23 @@ other = "Репозиторий пакетов"
 
 [aria_tabs]
 other = "Вкладки"
+
+# Directory Listings
+
+[listing_index_of]
+other = "Индекс"
+
+[listing_name]
+other = "Имя"
+
+[listing_size]
+other = "Размер"
+
+[listing_modified]
+other = "Последнее изменение"
+
+[listing_parent]
+other = "Родительская директория"
+
+[listing_empty]
+other = "Эта директория пуста."

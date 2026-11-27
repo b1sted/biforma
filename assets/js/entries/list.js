@@ -4,7 +4,7 @@ import { initSectionGroups } from '../modules/section-groups.js';
 import { initContent } from './content.js';
 
 boot([
-    () => { if (document.querySelector('.section-filter-bar')) initSectionFilter(); },
-    () => { if (document.getElementById('section-groups')) initSectionGroups(); },
+    () => { if (__FEAT_SECTION_FILTER__ && document.querySelector('.section-filter-bar')) initSectionFilter(); },
+    () => { if (__FEAT_SECTION_GROUPS__ && document.getElementById('section-groups')) initSectionGroups(); },
     initContent
 ]);

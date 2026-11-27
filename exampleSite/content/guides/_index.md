@@ -5,6 +5,7 @@ icon: "📚"
 date: 2026-09-01
 lastmod: 2026-10-20
 weight: 1
+themeMode: "docs"
 ---
 
 The **Guides** section demonstrates the multi-level documentation layout. It

@@ -394,6 +394,9 @@ other = "Click to enlarge"
 [project_screenshot_alt]
 other = "Screenshot of %s"
 
+[landing_screenshot_open]
+other = "Open the %s screenshot"
+
 [project_infobox_actions]
 other = "Project links"
 

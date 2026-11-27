@@ -400,6 +400,9 @@ other = "Нажмите для увеличения"
 [project_screenshot_alt]
 other = "Скриншот проекта %s"
 
+[landing_screenshot_open]
+other = "Открыть скриншот %s"
+
 [project_infobox_actions]
 other = "Ссылки проекта"
 

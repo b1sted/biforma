@@ -9,6 +9,8 @@
     {{- $kind = "about" -}}
 {{- else if eq .Layout "listing" -}}
     {{- $kind = "listing" -}}
+{{- else if or (eq .Layout "landing") (and .IsHome (eq (lower (printf "%v" (site.Params.themeMode | default "docs"))) "landing")) -}}
+    {{- $kind = "landing" -}}
 {{- else if .IsHome -}}
     {{- $kind = "home" -}}
 {{- else if or (eq .Section "rss") (in .RelPermalink "/rss/") -}}

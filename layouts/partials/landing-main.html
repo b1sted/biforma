@@ -1,0 +1,657 @@
+{{- /*
+ * Configurable landing page renderer.
+ *
+ * Data is resolved by landing-data.html, so the same template powers:
+ *   - `layout: "landing"` pages,
+ *   - a docs site whose `params.themeMode` is `"landing"`.
+ *
+ * Every section is optional and is skipped when it is missing or empty.
+ */ -}}
+{{- $page := . -}}
+{{- $lang := site.Language.Lang -}}
+{{- $data := partial "landing-data.html" . -}}
+
+<div class="landing">
+    {{- with $data.hero -}}
+    {{- $hero := . -}}
+    {{- $eyebrow := partial "landing-text.html" (dict "value" $hero.eyebrow "lang" $lang) -}}
+    {{- $eyebrowDot := false -}}
+    {{- if or $hero.eyebrow_dot $hero.dot -}}{{- $eyebrowDot = true -}}{{- end -}}
+    {{- $title := $hero.title -}}
+    {{- $tagline := partial "landing-text.html" (dict "value" $hero.tagline "lang" $lang) -}}
+    {{- $badges := $hero.badges -}}
+    {{- $note := partial "landing-text.html" (dict "value" $hero.note "lang" $lang) -}}
+    {{- $actions := $hero.actions | default $hero.cta -}}
+    {{- if reflect.IsMap $actions -}}
+        {{- if not (or (isset $actions "primary") (isset $actions "secondary") (isset $actions "link") (isset $actions "buttons")) -}}
+            {{- $actions = partial "landing-text.html" (dict "value" $actions "lang" $lang) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $actionItems := slice -}}
+    {{- if reflect.IsMap $actions -}}
+        {{- range $styleKey, $action := $actions -}}
+            {{- if reflect.IsMap $action -}}
+                {{- $actionItems = $actionItems | append (merge $action (dict "style" ($action.style | default $styleKey))) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else if reflect.IsSlice $actions -}}
+        {{- $actionItems = $actions -}}
+    {{- end -}}
+
+    <section class="landing-hero">
+        <div class="landing-hero-copy">
+            {{- with $eyebrow }}
+            <p class="landing-eyebrow">
+                {{- if $eyebrowDot }}<span class="landing-eyebrow-dot" aria-hidden="true"></span>{{ end -}}
+                {{ . }}
+            </p>
+            {{- end }}
+
+            {{- with $title }}
+                {{- if and (reflect.IsMap .) (or (isset . "lead") (isset . "accent")) -}}
+                    {{- $lead := partial "landing-text.html" (dict "value" .lead "lang" $lang) -}}
+                    {{- $accent := partial "landing-text.html" (dict "value" .accent "lang" $lang) -}}
+                    {{- if or $lead $accent }}
+                    <h1 class="landing-title">
+                        {{- with $lead }}<span class="landing-title-lead">{{ . }}</span> {{ end -}}
+                        {{- with $accent }}<span class="landing-title-accent">{{ . }}</span>{{ end -}}
+                    </h1>
+                    {{- end -}}
+                {{- else -}}
+                    {{- $titleText := partial "landing-text.html" (dict "value" . "lang" $lang) -}}
+                    {{- with $titleText }}<h1 class="landing-title">{{ . }}</h1>{{ end -}}
+                {{- end -}}
+            {{- end }}
+
+            {{- with $tagline }}
+            {{- $taglineHTML := . | markdownify | strings.TrimSpace -}}
+            {{- $taglineHTML = replaceRE "^<p>" "" $taglineHTML -}}
+            {{- $taglineHTML = replaceRE "</p>$" "" $taglineHTML -}}
+            <p class="landing-tagline">{{ $taglineHTML | safeHTML }}</p>
+            {{- end }}
+
+            {{- with $badges }}
+            <div class="landing-badges">
+                {{- range . -}}
+                    {{- $badgeText := . -}}
+                    {{- $badgeDot := false -}}
+                    {{- if reflect.IsMap . -}}
+                        {{- $badgeText = .text -}}
+                        {{- $badgeDot = .dot | default false -}}
+                    {{- end -}}
+                    {{- $badgeText = partial "landing-text.html" (dict "value" $badgeText "lang" $lang) -}}
+                    {{- with $badgeText }}
+                    <span class="landing-badge">
+                        {{- if $badgeDot }}<span class="landing-badge-dot" aria-hidden="true"></span>{{ end -}}
+                        {{ . }}
+                    </span>
+                    {{- end -}}
+                {{- end }}
+            </div>
+            {{- end }}
+
+            {{- with $actionItems }}
+            <div class="landing-actions">
+                {{- range . -}}
+                    {{- $action := . -}}
+                    {{- $label := partial "landing-text.html" (dict "value" (.label | default .text) "lang" $lang) -}}
+                    {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+                    {{- $style := .style | default "primary" -}}
+                    {{- if not (in (slice "primary" "secondary" "link") $style) -}}{{- $style = "primary" -}}{{- end -}}
+                    {{- $external := .external | default false -}}
+                    {{- $arrow := $action.arrow | default false -}}
+                    {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+                    {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+                    {{- with $label }}
+                    <a class="landing-btn {{ $style }}" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>
+                        {{- . -}}
+                        {{- if $arrow }}<span class="landing-btn-arrow" aria-hidden="true">→</span>{{ end -}}
+                        {{- if $external }}<span class="visually-hidden"> ({{ i18n "aria_opens_new_tab" }})</span>{{ end -}}
+                    </a>
+                    {{- end -}}
+                {{- end }}
+            </div>
+            {{- end }}
+
+            {{- with $note }}
+            {{- $noteHTML := . | markdownify | strings.TrimSpace -}}
+            {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
+            {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+            <p class="landing-note">{{ $noteHTML | safeHTML }}</p>
+            {{- end }}
+        </div>
+
+        {{- with $hero.terminal -}}
+        {{- $terminal := . -}}
+        {{- $host := partial "landing-text.html" (dict "value" $terminal.host "lang" $lang) | default "user@host" -}}
+        {{- $directory := partial "landing-text.html" (dict "value" $terminal.directory "lang" $lang) | default "~" -}}
+        {{- $terminalTitle := partial "landing-text.html" (dict "value" $terminal.title "lang" $lang) -}}
+        {{- $caption := partial "landing-text.html" (dict "value" $terminal.caption "lang" $lang) -}}
+        {{- $ariaLabel := partial "landing-text.html" (dict "value" $terminal.aria_label "lang" $lang) | default $terminalTitle | default "Terminal" -}}
+        {{- $sessions := $terminal.sessions | default slice -}}
+        {{- if not (reflect.IsSlice $sessions) -}}{{- $sessions = slice -}}{{- end -}}
+        {{- $cursor := true -}}
+        {{- if isset $terminal "cursor" -}}{{- $cursor = $terminal.cursor -}}{{- end -}}
+        <figure class="landing-hero-terminal">
+            <div class="landing-terminal" role="group" aria-label="{{ $ariaLabel }}">
+                <div class="terminal-bar" aria-hidden="true">
+                    <span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span>
+                    {{- with $terminalTitle }}<span class="terminal-title">{{ . }}</span>{{ end }}
+                </div>
+                <pre class="terminal-body" aria-label="{{ $ariaLabel }}"><code>{{ range $i, $session := $sessions }}{{ $command := partial "landing-text.html" (dict "value" $session.command "lang" $lang) }}{{ if $i }}
+{{ end }}<span class="terminal-prompt">{{ $host }}{{ with $directory }}:{{ . }}{{ end }} $</span> <span class="terminal-command">{{ $command }}</span>
+{{ range $session.output }}{{ partial "landing-text.html" (dict "value" . "lang" $lang) }}
+{{ end }}{{ end }}{{ if $cursor }}<span class="terminal-cursor" aria-hidden="true"></span>{{ end }}</code></pre>
+            </div>
+            {{- with $caption }}<figcaption class="landing-media-caption">{{ . }}</figcaption>{{ end }}
+        </figure>
+        {{- else -}}
+        {{- with $hero.image -}}
+        {{- $image := . -}}
+        {{- $src := "" -}}
+        {{- $alt := "" -}}
+        {{- $caption := "" -}}
+        {{- if reflect.IsMap $image -}}
+            {{- $src = $image.src | default "" -}}
+            {{- $alt = partial "landing-text.html" (dict "value" $image.alt "lang" $lang) -}}
+            {{- $caption = partial "landing-text.html" (dict "value" $image.caption "lang" $lang) -}}
+        {{- else -}}
+            {{- $src = printf "%v" $image -}}
+        {{- end -}}
+        {{- if $src -}}
+            {{- $imageURL := partial "image-url.html" (dict "src" $src "page" $page) -}}
+            {{- $dims := partial "image-dimensions.html" (dict "src" $src "page" $page) -}}
+            {{- $alt = $alt | default $caption | default "Landing page preview" -}}
+            {{- $caption = $caption | default $alt -}}
+            {{- $lightbox := true -}}
+            {{- if reflect.IsMap $image -}}
+                {{- if isset $image "lightbox" -}}{{- $lightbox = $image.lightbox -}}{{- end -}}
+            {{- end -}}
+            <figure class="landing-hero-figure">
+                <div class="landing-hero-image-wrap{{ if $lightbox }} js-lightbox-trigger{{ end }}"
+                    {{- if $lightbox }} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ $alt }}" data-image="{{ $imageURL }}" data-caption="{{ $caption }}"{{ end }}>
+                    <img src="{{ $imageURL }}" alt="{{ $alt }}" loading="eager" fetchpriority="high" decoding="async"
+                        {{- if and $dims.width $dims.height }} width="{{ $dims.width }}" height="{{ $dims.height }}"{{ end }}>
+                </div>
+                {{- with $caption }}<figcaption class="landing-media-caption">{{ . }}</figcaption>{{ end }}
+            </figure>
+        {{- end -}}
+        {{- end -}}
+        {{- end -}}
+    </section>
+    {{- end }}
+
+    {{- with $data.stats -}}
+    {{- $stats := . -}}
+    {{- $items := $stats -}}
+    {{- $statsLabel := "" -}}
+    {{- if reflect.IsMap $stats -}}
+        {{- $items = $stats.items | default slice -}}
+        {{- $statsLabel = partial "landing-text.html" (dict "value" $stats.label "lang" $lang) -}}
+    {{- end -}}
+    {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+    {{- if $items }}
+    <section class="landing-stats-section" aria-label="{{ $statsLabel | default "Key metrics" }}">
+        {{- with $statsLabel }}<p class="landing-stats-label">{{ . }}</p>{{ end }}
+        <div class="landing-stats" style="--landing-stats-cols: {{ len $items }}">
+            {{- range $items -}}
+            {{- $value := . -}}
+            {{- $label := "" -}}
+            {{- if reflect.IsMap . -}}
+                {{- $value = .value -}}
+                {{- $label = partial "landing-text.html" (dict "value" .label "lang" $lang) -}}
+            {{- end -}}
+            {{- $value = partial "landing-text.html" (dict "value" $value "lang" $lang) -}}
+            <div class="landing-stat">
+                <div class="landing-stat-value">{{ $value }}</div>
+                {{- with $label }}<div class="landing-stat-label">{{ . }}</div>{{ end }}
+            </div>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.showcase -}}
+    {{- $showcase := . -}}
+    {{- $items := $showcase.items | default slice -}}
+    {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+    {{- if $items }}
+    {{- $kicker := partial "landing-text.html" (dict "value" $showcase.kicker "lang" $lang) -}}
+    {{- $title := partial "landing-text.html" (dict "value" $showcase.title "lang" $lang) -}}
+    {{- $description := partial "landing-text.html" (dict "value" $showcase.description "lang" $lang) -}}
+    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
+    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
+    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    <section class="landing-showcase">
+        <div class="landing-section-head">
+            {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
+            {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
+            {{- with $description }}<p class="landing-section-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
+        </div>
+        <div class="landing-projects">
+            {{- range $items -}}
+            {{- $project := . -}}
+            {{- $name := partial "landing-text.html" (dict "value" $project.name "lang" $lang) | default $project.id | default "Project" -}}
+            {{- $icon := partial "landing-text.html" (dict "value" $project.icon "lang" $lang) | default "🚀" -}}
+            {{- $version := partial "landing-text.html" (dict "value" $project.version "lang" $lang) -}}
+            {{- $tagline := partial "landing-text.html" (dict "value" $project.tagline "lang" $lang) -}}
+            {{- $taglineHTML := $tagline | markdownify | strings.TrimSpace -}}
+            {{- $taglineHTML = replaceRE "^<p>" "" $taglineHTML -}}
+            {{- $taglineHTML = replaceRE "</p>$" "" $taglineHTML -}}
+            {{- $descriptionText := partial "landing-text.html" (dict "value" $project.description "lang" $lang) -}}
+            {{- $descriptionText = $descriptionText | default (partial "landing-text.html" (dict "value" $project.desc "lang" $lang)) -}}
+            {{- $descriptionHTML := $descriptionText | markdownify | strings.TrimSpace -}}
+            {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
+            {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+            {{- $screenshot := $project.screenshot -}}
+            {{- $shotSrc := "" -}}
+            {{- $shotAlt := "" -}}
+            {{- $shotCaption := "" -}}
+            {{- if reflect.IsMap $screenshot -}}
+                {{- $shotSrc = $screenshot.src | default "" -}}
+                {{- $shotAlt = partial "landing-text.html" (dict "value" $screenshot.alt "lang" $lang) -}}
+                {{- $shotCaption = partial "landing-text.html" (dict "value" $screenshot.caption "lang" $lang) -}}
+            {{- else if $screenshot -}}
+                {{- $shotSrc = printf "%v" $screenshot -}}
+            {{- end -}}
+            {{- $shotURL := "" -}}
+            {{- $shotDims := dict "width" 0 "height" 0 -}}
+            {{- if $shotSrc -}}
+                {{- $shotURL = partial "image-url.html" (dict "src" $shotSrc "page" $page) -}}
+                {{- $shotDims = partial "image-dimensions.html" (dict "src" $shotSrc "page" $page) -}}
+            {{- end -}}
+            {{- $shotAlt = $shotAlt | default (printf (i18n "project_screenshot_alt") $name) -}}
+            {{- $shotCaption = $shotCaption | default $shotAlt -}}
+            {{- $shotLightbox := true -}}
+            {{- if isset $project "screenshot_lightbox" -}}{{- $shotLightbox = $project.screenshot_lightbox -}}{{- end -}}
+            {{- $chips := $project.chips | default slice -}}
+            {{- if not (reflect.IsSlice $chips) -}}{{- $chips = slice -}}{{- end -}}
+            {{- $links := $project.links | default slice -}}
+            {{- if not (reflect.IsSlice $links) -}}{{- $links = slice -}}{{- end -}}
+            {{- $features := $project.features | default slice -}}
+            {{- if not (reflect.IsSlice $features) -}}{{- $features = slice -}}{{- end -}}
+            <article class="project-card"{{ with $project.id }} data-project="{{ . }}"{{ end }}{{ with $project.accent }} style="--project-accent: {{ . }}"{{ end }}>
+                <header class="project-header">
+                    <div class="project-icon" aria-hidden="true">{{ $icon }}</div>
+                    <div class="project-title-group">
+                        <h3 class="project-name">
+                            {{- $name }}{{ with $version }} <span class="project-version">{{ . }}</span>{{ end -}}
+                        </h3>
+                        {{- with $tagline }}<p class="project-tagline">{{ $taglineHTML | safeHTML }}</p>{{ end }}
+                    </div>
+                </header>
+
+                {{- with $descriptionText }}<p class="project-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
+
+                {{- with $shotURL }}
+                <div class="project-shot{{ if $shotLightbox }} js-lightbox-trigger{{ end }}"
+                    {{- if $shotLightbox }} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ printf (i18n "landing_screenshot_open") $name }}" data-image="{{ . }}" data-caption="{{ $shotCaption }}"{{ end }}>
+                    <img src="{{ . }}" alt="{{ $shotAlt }}" loading="lazy" decoding="async"
+                        {{- if and $shotDims.width $shotDims.height }} width="{{ $shotDims.width }}" height="{{ $shotDims.height }}"{{ end }}>
+                    {{- if $shotLightbox }}<span class="project-shot-hint" aria-hidden="true">🔍 {{ i18n "project_screenshot_hint" }}</span>{{ end }}
+                </div>
+                {{- with $shotCaption }}<p class="project-shot-caption">{{ . }}</p>{{ end }}
+                {{- end }}
+
+                {{- with $features }}
+                <ul class="project-features">
+                    {{- range . -}}
+                    {{- $feature := partial "landing-text.html" (dict "value" . "lang" $lang) -}}
+                    {{- with $feature }}<li>{{ . }}</li>{{ end }}
+                    {{- end }}
+                </ul>
+                {{- end }}
+
+                {{- if or $chips $links }}
+                <footer class="project-footer">
+                    {{- with $chips }}
+                    <div class="project-chips">
+                        {{- range . -}}
+                        {{- $chip := partial "landing-text.html" (dict "value" . "lang" $lang) -}}
+                        {{- with $chip }}<span class="project-chip">{{ . }}</span>{{ end }}
+                        {{- end }}
+                    </div>
+                    {{- end }}
+                    {{- with $links }}
+                    <div class="project-links">
+                        {{- range . -}}
+                        {{- $label := partial "landing-text.html" (dict "value" (.label | default .text) "lang" $lang) -}}
+                        {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+                        {{- $external := .external | default false -}}
+                        {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+                        {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+                        {{- with $label }}
+                        <a class="project-link" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }}{{ if $external }}<span class="visually-hidden"> ({{ i18n "aria_opens_new_tab" }})</span>{{ end }}</a>
+                        {{- end -}}
+                        {{- end }}
+                    </div>
+                    {{- end }}
+                </footer>
+                {{- end }}
+            </article>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.highlights -}}
+    {{- $highlights := . -}}
+    {{- $items := $highlights.items | default slice -}}
+    {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+    {{- if $items }}
+    {{- $kicker := partial "landing-text.html" (dict "value" $highlights.kicker "lang" $lang) -}}
+    {{- $title := partial "landing-text.html" (dict "value" $highlights.title "lang" $lang) -}}
+    {{- $description := partial "landing-text.html" (dict "value" $highlights.description "lang" $lang) -}}
+    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
+    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
+    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    <section class="landing-highlights">
+        <div class="landing-section-head">
+            {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
+            {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
+            {{- with $description }}<p class="landing-section-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
+        </div>
+        <div class="landing-why">
+            {{- range $items -}}
+            {{- $card := . -}}
+            {{- $icon := partial "landing-text.html" (dict "value" $card.icon "lang" $lang) | default "✨" -}}
+            {{- $cardTitle := partial "landing-text.html" (dict "value" $card.title "lang" $lang) -}}
+            {{- $text := partial "landing-text.html" (dict "value" $card.text "lang" $lang) -}}
+            {{- $textHTML := "" -}}
+            {{- with $text -}}
+                {{- $textHTML = $page.RenderString . | strings.TrimSpace -}}
+                {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
+                {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+            {{- end }}
+            <article class="why-card">
+                <div class="why-icon" aria-hidden="true">{{ $icon }}</div>
+                {{- with $cardTitle }}<h3 class="why-title">{{ . }}</h3>{{ end }}
+                {{- with $text }}<p class="why-text">{{ $textHTML | safeHTML }}</p>{{ end }}
+            </article>
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.channels -}}
+    {{- $channels := . -}}
+    {{- $items := $channels.items | default slice -}}
+    {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+    {{- $endpoints := $channels.endpoints | default slice -}}
+    {{- if not (reflect.IsSlice $endpoints) -}}{{- $endpoints = slice -}}{{- end -}}
+    {{- $kicker := partial "landing-text.html" (dict "value" $channels.kicker "lang" $lang) -}}
+    {{- $title := partial "landing-text.html" (dict "value" $channels.title "lang" $lang) -}}
+    {{- $description := partial "landing-text.html" (dict "value" $channels.description "lang" $lang) -}}
+    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
+    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
+    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $endpointsNote := partial "landing-text.html" (dict "value" $channels.endpoints_note "lang" $lang) -}}
+    {{- $endpointsNoteHTML := $endpointsNote | markdownify | strings.TrimSpace -}}
+    {{- $endpointsNoteHTML = replaceRE "^<p>" "" $endpointsNoteHTML -}}
+    {{- $endpointsNoteHTML = replaceRE "</p>$" "" $endpointsNoteHTML -}}
+    {{- $endpointsLink := $channels.endpoints_link -}}
+    {{- $callout := $channels.callout -}}
+    {{- if or $items $endpoints $endpointsNote $endpointsLink $callout }}
+    <section class="landing-channels">
+        <div class="landing-section-head">
+            {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
+            {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
+            {{- with $description }}<p class="landing-section-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
+        </div>
+
+        {{- if or $endpoints $endpointsNote $endpointsLink }}
+        <div class="landing-endpoints">
+            {{- with $endpoints }}
+            <ul class="endpoints-list">
+                {{- range . -}}
+                {{- $path := partial "landing-text.html" (dict "value" .path "lang" $lang) -}}
+                {{- $endpointTitle := partial "landing-text.html" (dict "value" .title "lang" $lang) -}}
+                {{- $meta := partial "landing-text.html" (dict "value" .meta "lang" $lang) -}}
+                {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "") -}}
+                {{- $external := .external | default false -}}
+                {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+                {{- if and $url (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+                <li>
+                    {{- if $url }}<a class="endpoint-item endpoint-link" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ else }}<div class="endpoint-item">{{ end }}
+                        {{- with $path }}<code class="endpoint-path">{{ . }}</code>{{ end -}}
+                        {{- with $endpointTitle }}<span class="endpoint-title">{{ . }}</span>{{ end -}}
+                        {{- with $meta }}<span class="endpoint-meta">{{ . }}</span>{{ end -}}
+                    {{- if $url }}</a>{{ else }}</div>{{ end }}
+                </li>
+                {{- end }}
+            </ul>
+            {{- end }}
+            {{- with $endpointsNote }}<p class="endpoints-note">{{ $endpointsNoteHTML | safeHTML }}</p>{{ end }}
+            {{- with $endpointsLink }}
+            {{- $linkLabel := partial "landing-text.html" (dict "value" .label "lang" $lang) -}}
+            {{- $linkURL := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+            {{- $linkExternal := .external | default false -}}
+            {{- $linkPlain := or (hasPrefix $linkURL "#") (hasPrefix $linkURL "http://") (hasPrefix $linkURL "https://") (hasPrefix $linkURL "mailto:") (hasPrefix $linkURL "tel:") (hasPrefix $linkURL "//") -}}
+            {{- if and (not $linkExternal) (not $linkPlain) -}}{{- $linkURL = relLangURL $linkURL -}}{{- end -}}
+            {{- with $linkLabel }}<a class="landing-text-link" href="{{ $linkURL }}"{{ if $linkExternal }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }} <span aria-hidden="true">→</span></a>{{ end }}
+            {{- end }}
+        </div>
+        {{- end }}
+
+        {{- with $items }}
+        <div class="landing-install-grid">
+            {{- range . -}}
+            {{- $card := . -}}
+            {{- $tag := partial "landing-text.html" (dict "value" $card.tag "lang" $lang) -}}
+            {{- $cardTitle := partial "landing-text.html" (dict "value" $card.title "lang" $lang) -}}
+            {{- $subtitle := partial "landing-text.html" (dict "value" $card.subtitle "lang" $lang) -}}
+            {{- $note := partial "landing-text.html" (dict "value" $card.note "lang" $lang) -}}
+            {{- $noteHTML := $note | markdownify | strings.TrimSpace -}}
+            {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
+            {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+            {{- $steps := $card.steps | default slice -}}
+            {{- if not (reflect.IsSlice $steps) -}}{{- $steps = slice -}}{{- end -}}
+            {{- $links := $card.links | default slice -}}
+            {{- if not (reflect.IsSlice $links) -}}{{- $links = slice -}}{{- end -}}
+            <article class="install-card">
+                {{- with $tag }}<span class="install-tag">{{ . }}</span>{{ end }}
+                {{- with $cardTitle }}<h3 class="install-title">{{ . }}</h3>{{ end }}
+                {{- with $subtitle }}<p class="install-subtitle">{{ . }}</p>{{ end }}
+                {{- if $steps }}
+                <div class="install-steps">
+                    {{- range $steps -}}
+                    {{- $step := . -}}
+                    {{- $label := partial "landing-text.html" (dict "value" $step.label "lang" $lang) -}}
+                    {{- $code := partial "landing-text.html" (dict "value" $step.code "lang" $lang) -}}
+                    {{- $codeLang := partial "landing-text.html" (dict "value" $step.lang "lang" $lang) | default "text" -}}
+                    {{- $codeTitle := partial "landing-text.html" (dict "value" $step.title "lang" $lang) -}}
+                    {{- $highlight := $step.highlight | default false -}}
+                    {{- with $code }}
+                    <div class="install-step">
+                        {{- with $label }}<span class="install-step-label">{{ . }}</span>{{ end }}
+                        {{- partial "code-block.html" (dict "code" . "lang" $codeLang "title" $codeTitle "class" (cond $highlight "landing-code-block landing-code-install" "landing-code-block") "page" $page) }}
+                    </div>
+                    {{- end }}
+                    {{- end }}
+                </div>
+                {{- else -}}
+                {{- $code := partial "landing-text.html" (dict "value" $card.code "lang" $lang) -}}
+                {{- if $code -}}
+                {{- $codeLang := partial "landing-text.html" (dict "value" $card.lang "lang" $lang) | default "text" -}}
+                {{- $codeTitle := partial "landing-text.html" (dict "value" $card.code_title "lang" $lang) -}}
+                {{- $highlight := $card.highlight | default false -}}
+                {{- partial "code-block.html" (dict "code" $code "lang" $codeLang "title" $codeTitle "class" (cond $highlight "landing-code-block landing-code-install" "landing-code-block") "page" $page) }}
+                {{- end -}}
+                {{- end }}
+                {{- with $note }}<p class="install-note">{{ $noteHTML | safeHTML }}</p>{{ end }}
+                {{- with $links }}
+                <div class="install-links">
+                    {{- range . -}}
+                    {{- $label := partial "landing-text.html" (dict "value" (.label | default .text) "lang" $lang) -}}
+                    {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+                    {{- $external := .external | default false -}}
+                    {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+                    {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+                    {{- with $label }}<a class="landing-text-link" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }}</a>{{ end }}
+                    {{- end }}
+                </div>
+                {{- end }}
+            </article>
+            {{- end }}
+        </div>
+        {{- end }}
+
+        {{- with $callout -}}
+        {{- $icon := partial "landing-text.html" (dict "value" .icon "lang" $lang) | default "💡" -}}
+        {{- $text := partial "landing-text.html" (dict "value" .text "lang" $lang) -}}
+        {{- $textHTML := $text | markdownify | strings.TrimSpace -}}
+        {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
+        {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+        <div class="landing-callout">
+            <span class="landing-callout-icon" aria-hidden="true">{{ $icon }}</span>
+            <div class="landing-callout-text">{{ $textHTML | safeHTML }}</div>
+        </div>
+        {{- end }}
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.split -}}
+    {{- $split := . -}}
+    {{- $blocks := $split.blocks | default slice -}}
+    {{- if not (reflect.IsSlice $blocks) -}}{{- $blocks = slice -}}{{- end -}}
+    {{- $kicker := partial "landing-text.html" (dict "value" $split.kicker "lang" $lang) -}}
+    {{- $title := partial "landing-text.html" (dict "value" $split.title "lang" $lang) -}}
+    {{- $description := partial "landing-text.html" (dict "value" $split.description "lang" $lang) -}}
+    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
+    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
+    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $note := partial "landing-text.html" (dict "value" $split.note "lang" $lang) -}}
+    {{- $noteHTML := $note | markdownify | strings.TrimSpace -}}
+    {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
+    {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+    {{- if or $title $description $blocks }}
+    <section class="landing-split">
+        <div class="landing-split-copy">
+            {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
+            {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
+            {{- with $description }}<p class="landing-split-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
+            {{- with $note }}<p class="landing-note">{{ $noteHTML | safeHTML }}</p>{{ end }}
+            {{- with $split.link -}}
+            {{- $label := partial "landing-text.html" (dict "value" .label "lang" $lang) -}}
+            {{- $icon := partial "landing-text.html" (dict "value" .icon "lang" $lang) | default "→" -}}
+            {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+            {{- $external := .external | default false -}}
+            {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+            {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+            {{- with $label }}<a class="landing-split-link" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }} <span aria-hidden="true">{{ $icon }}</span></a>{{ end }}
+            {{- end }}
+        </div>
+        {{- with $blocks }}
+        <div class="landing-split-code">
+            {{- range . -}}
+            {{- $block := . -}}
+            {{- $code := partial "landing-text.html" (dict "value" $block.code "lang" $lang) -}}
+            {{- $codeLang := partial "landing-text.html" (dict "value" $block.lang "lang" $lang) | default "text" -}}
+            {{- $codeTitle := partial "landing-text.html" (dict "value" $block.title "lang" $lang) -}}
+            {{- with $code -}}
+                {{- partial "code-block.html" (dict "code" . "lang" $codeLang "title" $codeTitle "class" "landing-code-block landing-code-split" "page" $page) }}
+            {{- end -}}
+            {{- end }}
+        </div>
+        {{- end }}
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.faq -}}
+    {{- $faq := . -}}
+    {{- $items := slice -}}
+    {{- $kicker := "" -}}
+    {{- $title := "" -}}
+    {{- if reflect.IsMap $faq -}}
+        {{- $items = $faq.items | default slice -}}
+        {{- $kicker = partial "landing-text.html" (dict "value" $faq.kicker "lang" $lang) -}}
+        {{- $title = partial "landing-text.html" (dict "value" $faq.title "lang" $lang) -}}
+    {{- else if reflect.IsSlice $faq -}}
+        {{- $items = $faq -}}
+    {{- end -}}
+    {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+    {{- if $items }}
+    <section class="landing-faq-section">
+        <div class="landing-section-head">
+            {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
+            {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
+        </div>
+        <div class="landing-faq">
+            {{- range $items -}}
+            {{- $item := . -}}
+            {{- $question := "" -}}
+            {{- $answer := "" -}}
+            {{- if reflect.IsMap $item -}}
+                {{- $question = partial "landing-text.html" (dict "value" ($item.q | default $item.question) "lang" $lang) -}}
+                {{- $answer = partial "landing-text.html" (dict "value" ($item.a | default $item.answer) "lang" $lang) -}}
+            {{- else -}}
+                {{- $question = partial "landing-text.html" (dict "value" $item "lang" $lang) -}}
+            {{- end -}}
+            {{- with $question }}
+            <details class="landing-faq-item">
+                <summary>{{ . }}</summary>
+                {{- with $answer }}<div class="landing-faq-body">{{ $page.RenderString . }}</div>{{ end }}
+            </details>
+            {{- end }}
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- with $data.cta -}}
+    {{- $cta := . -}}
+    {{- $title := partial "landing-text.html" (dict "value" $cta.title "lang" $lang) -}}
+    {{- $text := partial "landing-text.html" (dict "value" $cta.text "lang" $lang) -}}
+    {{- $textHTML := $text | markdownify | strings.TrimSpace -}}
+    {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
+    {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+    {{- $actions := $cta.actions -}}
+    {{- if reflect.IsMap $actions -}}
+        {{- if not (or (isset $actions "primary") (isset $actions "secondary") (isset $actions "link") (isset $actions "buttons")) -}}
+            {{- $actions = partial "landing-text.html" (dict "value" $actions "lang" $lang) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $actionItems := slice -}}
+    {{- if reflect.IsMap $actions -}}
+        {{- range $styleKey, $action := $actions -}}
+            {{- if reflect.IsMap $action -}}
+                {{- $actionItems = $actionItems | append (merge $action (dict "style" ($action.style | default $styleKey))) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else if reflect.IsSlice $actions -}}
+        {{- $actionItems = $actions -}}
+    {{- end -}}
+    {{- if or $title $text $actionItems }}
+    <section class="landing-final">
+        {{- with $title }}<h2 class="landing-final-title">{{ . }}</h2>{{ end }}
+        {{- with $text }}<p class="landing-final-text">{{ $textHTML | safeHTML }}</p>{{ end }}
+        {{- with $actionItems }}
+        <div class="landing-actions">
+            {{- range . -}}
+                {{- $label := partial "landing-text.html" (dict "value" (.label | default .text) "lang" $lang) -}}
+                {{- $url := printf "%v" (partial "landing-text.html" (dict "value" .url "lang" $lang) | default "#") -}}
+                {{- $style := .style | default "primary" -}}
+                {{- if not (in (slice "primary" "secondary" "link") $style) -}}{{- $style = "primary" -}}{{- end -}}
+                {{- $external := .external | default false -}}
+                {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
+                {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
+                {{- with $label }}
+                <a class="landing-btn {{ $style }}" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }}{{ if $external }}<span class="visually-hidden"> ({{ i18n "aria_opens_new_tab" }})</span>{{ end }}</a>
+                {{- end -}}
+            {{- end }}
+        </div>
+        {{- end }}
+    </section>
+    {{- end }}
+    {{- end }}
+
+    {{- if strings.TrimSpace .Content }}
+    <article class="article landing-content">{{ partial "render-content.html" . }}</article>
+    {{- end }}
+</div>

@@ -16,6 +16,10 @@
     {{- $enabled = false -}}
 {{- end -}}
 
+{{- if or (eq .Layout "landing") (eq (partial "page-kind.html" .) "landing") -}}
+    {{- $enabled = false -}}
+{{- end -}}
+
 {{- $toc := .TableOfContents -}}
 {{- if or (not $toc) (lt (strings.Count "<li>" $toc) 2) -}}
     {{- $enabled = false -}}

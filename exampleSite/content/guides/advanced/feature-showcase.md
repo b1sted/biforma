@@ -296,7 +296,7 @@ the Hugo build.
 
 ## Images and figures
 
-{{< img src="/cover.png" alt="Biforma Demo cover image" caption="A placeholder cover image rendered by the img shortcode." loading="lazy" >}}
+{{< img src="/cover.png" alt="Biforma Demo cover image" caption="A placeholder cover image rendered by the img shortcode." loading="lazy" />}}
 
 ## Dividers
 

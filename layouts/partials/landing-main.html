@@ -29,7 +29,17 @@
     {{- end -}}
     {{- $actionItems := slice -}}
     {{- if reflect.IsMap $actions -}}
-        {{- range $styleKey, $action := $actions -}}
+        {{- $styleKeys := slice "primary" "secondary" "link" -}}
+        {{- $actionKeys := slice -}}
+        {{- range $styleKeys -}}
+            {{- if isset $actions . -}}{{- $actionKeys = $actionKeys | append . -}}{{- end -}}
+        {{- end -}}
+        {{- range $key, $_ := $actions -}}
+            {{- if not (in $styleKeys $key) -}}{{- $actionKeys = $actionKeys | append $key -}}{{- end -}}
+        {{- end -}}
+        {{- range $actionKeys -}}
+            {{- $styleKey := . -}}
+            {{- $action := index $actions $styleKey -}}
             {{- if reflect.IsMap $action -}}
                 {{- $actionItems = $actionItems | append (merge $action (dict "style" ($action.style | default $styleKey))) -}}
             {{- end -}}
@@ -619,7 +629,17 @@
     {{- end -}}
     {{- $actionItems := slice -}}
     {{- if reflect.IsMap $actions -}}
-        {{- range $styleKey, $action := $actions -}}
+        {{- $styleKeys := slice "primary" "secondary" "link" -}}
+        {{- $actionKeys := slice -}}
+        {{- range $styleKeys -}}
+            {{- if isset $actions . -}}{{- $actionKeys = $actionKeys | append . -}}{{- end -}}
+        {{- end -}}
+        {{- range $key, $_ := $actions -}}
+            {{- if not (in $styleKeys $key) -}}{{- $actionKeys = $actionKeys | append $key -}}{{- end -}}
+        {{- end -}}
+        {{- range $actionKeys -}}
+            {{- $styleKey := . -}}
+            {{- $action := index $actions $styleKey -}}
             {{- if reflect.IsMap $action -}}
                 {{- $actionItems = $actionItems | append (merge $action (dict "style" ($action.style | default $styleKey))) -}}
             {{- end -}}
@@ -639,10 +659,15 @@
                 {{- $style := .style | default "primary" -}}
                 {{- if not (in (slice "primary" "secondary" "link") $style) -}}{{- $style = "primary" -}}{{- end -}}
                 {{- $external := .external | default false -}}
+                {{- $arrow := .arrow | default false -}}
                 {{- $isPlain := or (hasPrefix $url "#") (hasPrefix $url "http://") (hasPrefix $url "https://") (hasPrefix $url "mailto:") (hasPrefix $url "tel:") (hasPrefix $url "//") -}}
                 {{- if and (not $external) (not $isPlain) -}}{{- $url = relLangURL $url -}}{{- end -}}
                 {{- with $label }}
-                <a class="landing-btn {{ $style }}" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ . }}{{ if $external }}<span class="visually-hidden"> ({{ i18n "aria_opens_new_tab" }})</span>{{ end }}</a>
+                <a class="landing-btn {{ $style }}" href="{{ $url }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>
+                    {{- . -}}
+                    {{- if $arrow }}<span class="landing-btn-arrow" aria-hidden="true">→</span>{{ end -}}
+                    {{- if $external }}<span class="visually-hidden"> ({{ i18n "aria_opens_new_tab" }})</span>{{ end -}}
+                </a>
                 {{- end -}}
             {{- end }}
         </div>

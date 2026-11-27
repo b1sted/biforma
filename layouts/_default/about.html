@@ -115,7 +115,9 @@
                                 {{ $linkUrl := .url }}
                                 {{ $emailData := .data_email }}
                                 {{ if and (not $emailData) (eq .icon "mail") }}
-                                    {{ $emailData = .label | base64Encode }}
+                                    {{ with (.label | default .text) }}
+                                        {{ $emailData = . | base64Encode }}
+                                    {{ end }}
                                 {{ end }}
 
                                 <a href="{{ if $emailData }}#{{ else }}{{ $linkUrl }}{{ end }}"

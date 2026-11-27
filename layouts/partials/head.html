@@ -282,7 +282,19 @@
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="{{ i18n "og_locale" | default site.Language.Lang }}">
 
-{{- $ogImage := .Params.image | default site.Params.defaultImage | default site.Params.ogImage | default site.Params.avatar -}}
+{{- $ogImage := .Params.image | default site.Params.defaultImage | default site.Params.ogImage -}}
+{{- /* site.Params.avatar may hold an emoji used as an inline profile picture.
+     It is only usable as og:image when it points at an actual image asset. */ -}}
+{{- if not $ogImage -}}
+    {{- with site.Params.avatar -}}
+        {{- $avatar := printf "%v" . -}}
+        {{- $imageExts := slice ".png" ".jpg" ".jpeg" ".gif" ".webp" ".avif" ".svg" ".bmp" ".ico" ".tif" ".tiff" -}}
+        {{- $ext := lower (path.Ext $avatar) -}}
+        {{- if or (strings.Contains $avatar "/") (hasPrefix $avatar "http://") (hasPrefix $avatar "https://") (in $imageExts $ext) -}}
+            {{- $ogImage = $avatar -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- with $ogImage -}}
     {{- $ogImageURL := . -}}
     {{- if not (or (hasPrefix $ogImageURL "http://") (hasPrefix $ogImageURL "https://")) -}}

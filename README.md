@@ -296,8 +296,11 @@ lists in templates.
   navbox and donation. Content modules are detected on `single`, `home`,
   `section`, `taxonomy` and `term` pages. Shortcodes set page-scratch flags so
   nested content (for example math inside `define`) is detected reliably. The
-  `responsive` module is always appended last so its media queries override
-  page-specific styles.
+  responsive shell rules (header, mobile drawer, sidebar overlays, breakpoints)
+  live in the `sidebar-overlay` module, which is part of `core` in
+  `data/css_modules.yaml`. Core modules are concatenated first, so page-specific
+  modules (`by_kind` and content-detected ones) come later in the bundle and can
+  override the shared breakpoint rules.
 - `data/js_modules.yaml` maps each page kind to an entry in
   `assets/js/entries/` and documents the core/page-specific module split. The
   entry imports only its own modules; `fallback` loads everything for

@@ -6,21 +6,26 @@
 </head>
 
 <body>
-    {{- $pageMode := partial "page-mode.html" . -}}
+    {{- $features := partial "page-features.html" . -}}
+    {{- $pageMode := $features.pageMode -}}
     {{- if hugo.IsMultilingual -}}<span class="pagefind-language" data-pagefind-filter="language">{{ site.Language.Lang }}</span>{{- end -}}
     {{- partial "header.html" . -}}
 
+    {{- if $features.showSidebar }}
     <div class="overlay" id="overlay"></div>
+    {{- end }}
 
     <div class="docs-wrapper">
         <div class="docs-container">
-            {{- $drawerOnly := false -}}
-            {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly -}}
-                {{- $drawerOnly = partial "has-mobile-drawer.html" . -}}
+            {{- if $features.showSidebar -}}
+                {{- $drawerOnly := false -}}
+                {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly -}}
+                    {{- $drawerOnly = partial "has-mobile-drawer.html" . -}}
+                {{- end -}}
+                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $drawerOnly) -}}
             {{- end -}}
-            {{- partial "sidebar.html" (dict "page" . "drawerOnly" $drawerOnly) -}}
 
-            {{- $tocEnabled := partial "toc-enabled.html" . -}}
+            {{- $tocEnabled := $features.tocEnabled -}}
 
             <main class="main-content {{ if not $tocEnabled }}no-toc{{ end }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
@@ -35,7 +40,7 @@
                     </div>
                     {{- end -}}
                 </div>
-                {{- partialCached "footer.html" . (printf "%s-%s" site.Language.Lang $pageMode) -}}
+                {{- partialCached "footer.html" . (printf "%s-%s-%t" site.Language.Lang $pageMode $features.enableLicense) -}}
             </main>
 
             {{- if $tocEnabled -}}
@@ -44,8 +49,12 @@
         </div>
     </div>
 
-    {{- partialCached "search-modal.html" . site.Language.Lang -}}
-    {{- partialCached "license-modal.html" . site.Language.Lang -}}
+    {{- if $features.enableSearch -}}
+        {{- partialCached "search-modal.html" . site.Language.Lang -}}
+    {{- end -}}
+    {{- if $features.enableLicense -}}
+        {{- partialCached "license-modal.html" . site.Language.Lang -}}
+    {{- end -}}
     {{- partialCached "scroll-top.html" . -}}
 
     {{- partial "scripts.html" . -}}

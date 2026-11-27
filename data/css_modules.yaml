@@ -1,10 +1,23 @@
 # Single source of truth for which CSS modules load on which page kind.
-# Used in layouts/partials/head.html.
+# Used in layouts/partials/head.html together with page-features.html.
 #
 # core — always loaded (skeleton layout, header, footer, typography, modals).
 # by_kind — extra modules per page kind. Content-specific modules are appended
 # at build time based on the rendered page content (admonition, code, tables,
 # tabs, compare, mermaid, images, project blocks).
+#
+# Extending without forking this file:
+#   [params.cssModules]
+#     core = ["my-core"]          # merged into every page
+#     [params.cssModules.by_kind]
+#       single = ["my-single"]    # merged for that page kind
+#
+#   # Front matter:
+#   cssModules: ["code", "lightbox"]
+#
+# Requesting "code" (or "chroma") adds both modules and preloads the
+# JetBrains Mono subset. `search-modal` and `license-modal` are dropped from
+# core when search/license are disabled on the page.
 
 core:
   - variables

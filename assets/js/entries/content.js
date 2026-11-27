@@ -8,13 +8,13 @@ import { initMermaid } from '../modules/mermaid.js';
 import { initSectionNavbox } from '../modules/section-navbox.js';
 
 export function initContent() {
-    if (document.getElementById('TableOfContents') || document.querySelector('.toc-nav')) initTocAndScroll();
-    if (document.querySelector('.heading-anchor-link')) initHeadingAnchors();
-    if (document.querySelector('.code-tabs, .content-tabs')) initTabs();
-    if (document.querySelector('.code-compare')) initCompareBlocks();
-    if (document.querySelector('.article table, .about-content table')) initResponsiveTables();
-    initCopyButtons();
-    setupLightboxTriggers();
-    if (document.querySelector('.mermaid')) initMermaid();
-    if (document.getElementById('section-navbox')) initSectionNavbox();
+    if (__FEAT_TOC__ && (document.getElementById('TableOfContents') || document.querySelector('.toc-nav'))) initTocAndScroll();
+    if (__FEAT_HEADING_ANCHORS__ && document.querySelector('.heading-anchor-link')) initHeadingAnchors();
+    if (__FEAT_TABS__ && document.querySelector('.code-tabs, .content-tabs')) initTabs();
+    if (__FEAT_COMPARE__ && document.querySelector('.code-compare')) initCompareBlocks();
+    if (__FEAT_TABLES__ && document.querySelector('.article table, .about-content table')) initResponsiveTables();
+    if (__FEAT_COPY__) initCopyButtons();
+    if (__FEAT_LIGHTBOX__) setupLightboxTriggers();
+    if (__FEAT_MERMAID__ && document.querySelector('.mermaid')) initMermaid();
+    if (__FEAT_NAVBOX__ && document.getElementById('section-navbox')) initSectionNavbox();
 }

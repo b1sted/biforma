@@ -1,15 +1,73 @@
+{{- $features := partial "page-features.html" . -}}
+{{- $kind := $features.kind -}}
+{{- $jsExtra := $features.jsExtra -}}
+{{- $isFallback := eq $kind "fallback" -}}
+
+{{- /* A fallback entry intentionally contains every module, so all gates are
+     true for it. Every other page gets only the modules it can actually use. */ -}}
+{{- $featSidebar := or $isFallback $features.showSidebar (in $jsExtra "sidebar") -}}
+{{- $featSearch := or $isFallback $features.enableSearch (in $jsExtra "search") -}}
+{{- $featLicense := or $isFallback $features.enableLicense (in $jsExtra "license") -}}
+{{- $featDefine := or $isFallback $features.hasDefine (in $jsExtra "define") -}}
+{{- $featModalAnchors := or $isFallback $features.hasDefine $features.enableSearch $features.enableLicense (in $jsExtra "modal-anchors") -}}
+{{- $featSW := or $isFallback $features.enableSW (in $jsExtra "service-worker") -}}
+{{- $featEmail := true -}}
+{{- $featToc := or $isFallback $features.tocEnabled (in $jsExtra "toc") -}}
+{{- $featHeadingAnchors := or $isFallback $features.tocEnabled (in $jsExtra "toc") (in $jsExtra "heading-anchors") -}}
+{{- $featTabs := or $isFallback $features.hasTabs (in $jsExtra "tabs") -}}
+{{- $featCompare := or $isFallback $features.hasCompare (in $jsExtra "compare") -}}
+{{- $featTables := or $isFallback $features.hasTables (in $jsExtra "tables") -}}
+{{- $featCopy := or $isFallback $features.hasCodeBlocks (in $jsExtra "code-copy") -}}
+{{- $featLightbox := or $isFallback $features.hasLightbox (in $jsExtra "lightbox") -}}
+{{- $featMermaid := or $isFallback $features.hasMermaid (in $jsExtra "mermaid") -}}
+{{- $featNavbox := or $isFallback $features.hasSectionNavbox (in $jsExtra "section-navbox") -}}
+{{- $featSectionFilter := or $isFallback (in (slice "list") $kind) (in $jsExtra "section-filter") -}}
+{{- $featSectionGroups := or $isFallback (in (slice "list") $kind) (in $jsExtra "section-groups") -}}
+{{- $featAboutFilter := or $isFallback (and (eq $kind "about") (isset .Params "projects")) (in $jsExtra "about-filter") -}}
+{{- $featErrorPage := or $isFallback (eq $kind "404") (in $jsExtra "error-page") -}}
+
+{{- /* Hugo's js.Build `defines` values must be JS expressions as strings.
+     `printf "%t"` keeps every flag a literal `true` or `false`. */ -}}
+{{- $defines := dict
+    "__FEAT_SIDEBAR__" (printf "%t" (not (not $featSidebar)))
+    "__FEAT_SEARCH__" (printf "%t" (not (not $featSearch)))
+    "__FEAT_LICENSE__" (printf "%t" (not (not $featLicense)))
+    "__FEAT_DEFINE__" (printf "%t" (not (not $featDefine)))
+    "__FEAT_MODAL_ANCHORS__" (printf "%t" (not (not $featModalAnchors)))
+    "__FEAT_SW__" (printf "%t" (not (not $featSW)))
+    "__FEAT_EMAIL__" (printf "%t" (not (not $featEmail)))
+    "__FEAT_TOC__" (printf "%t" (not (not $featToc)))
+    "__FEAT_HEADING_ANCHORS__" (printf "%t" (not (not $featHeadingAnchors)))
+    "__FEAT_TABS__" (printf "%t" (not (not $featTabs)))
+    "__FEAT_COMPARE__" (printf "%t" (not (not $featCompare)))
+    "__FEAT_TABLES__" (printf "%t" (not (not $featTables)))
+    "__FEAT_COPY__" (printf "%t" (not (not $featCopy)))
+    "__FEAT_LIGHTBOX__" (printf "%t" (not (not $featLightbox)))
+    "__FEAT_MERMAID__" (printf "%t" (not (not $featMermaid)))
+    "__FEAT_NAVBOX__" (printf "%t" (not (not $featNavbox)))
+    "__FEAT_SECTION_FILTER__" (printf "%t" (not (not $featSectionFilter)))
+    "__FEAT_SECTION_GROUPS__" (printf "%t" (not (not $featSectionGroups)))
+    "__FEAT_ABOUT_FILTER__" (printf "%t" (not (not $featAboutFilter)))
+    "__FEAT_ERROR_PAGE__" (printf "%t" (not (not $featErrorPage)))
+-}}
+
+{{- $entry := index hugo.Data.js_modules.entries $kind | default "fallback" -}}
+{{- $entryAsset := resources.Get (printf "js/entries/%s.js" $entry) -}}
+{{- if not $entryAsset -}}
+    {{- $entry = "fallback" -}}
+    {{- $entryAsset = resources.Get "js/entries/fallback.js" -}}
+{{- end -}}
+
+{{- $featSignature := jsonify $defines -}}
+{{- $targetPath := printf "js/%s.%s.bundle.js" $entry (substr (md5 $featSignature) 0 8) -}}
+
 {{- $esbuildOpts := dict
     "target" "es2020"
     "format" "iife"
     "minify" (not hugo.IsServer)
+    "defines" $defines
+    "targetPath" $targetPath
 -}}
-
-{{- $kind := partial "page-kind.html" . -}}
-{{- $entry := index hugo.Data.js_modules.entries $kind | default "fallback" -}}
-{{- $entryAsset := resources.Get (printf "js/entries/%s.js" $entry) -}}
-{{- if not $entryAsset -}}
-    {{- $entryAsset = resources.Get "js/entries/fallback.js" -}}
-{{- end -}}
 
 {{- with $entryAsset -}}
     {{- $bundle := . | js.Build $esbuildOpts | fingerprint -}}

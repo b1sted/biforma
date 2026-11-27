@@ -60,6 +60,7 @@ by_kind:
     - mermaid
     - section-navbox
     - about-filter
+  listing: []
   feeds:
     - code-copy
   "404": []
@@ -81,6 +82,7 @@ entries:
   list: list
   single: single
   about: about
+  listing: fallback
   feeds: feeds
   "404": not-found
   fallback: fallback

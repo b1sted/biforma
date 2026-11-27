@@ -363,6 +363,74 @@ noindex: false        # Add <meta name="robots" content="noindex, nofollow"> to 
 
 ---
 
+## Directory Listings
+
+Any regular page can render a table-based directory index with
+`layout: "listing"`. The built-in layout hides the table of contents and page
+navigation, uses `CollectionPage` structured data, and loads only the
+`listing.css` module plus whatever content modules the intro needs.
+
+### Inline entries
+
+```yaml
+---
+title: "Downloads"
+layout: "listing"
+listing_path: "/downloads/"   # Shown in the "Index of ..." heading
+parent_href: "/"              # Optional ".." row
+entries:
+  - name: "docs"
+    href: "/docs/"
+    is_dir: true
+    date: "2026-01-10"
+    datetime: "2026-01-10"
+  - name: "archive.zip"
+    href: "/files/archive.zip"
+    size: "12.4 MB"
+    date: "2025-12-20"
+    datetime: "2025-12-20"
+---
+```
+
+Entry fields: `name`, `href` (or `url`), `is_dir`, `size`, `date`, and
+`datetime`. The date cell renders a `<time>` element when `datetime` is set.
+Instead of `entries`, a page may provide a complete listing map via
+`listing: { path, parent_href, entries }`.
+
+### Data-driven listings
+
+Put shared indexes in `data/listings.json` (or another file selected with
+`listing_data` / `params.listingData`). A page looks up its listing by
+`listing_key`, falling back to its `RelPermalink`:
+
+```json
+{
+  "__root__": {
+    "path": "/",
+    "entries": [
+      { "name": "docs", "href": "/docs/", "is_dir": true },
+      { "name": "manual.pdf", "href": "/files/manual.pdf", "size": "2.1 MB" }
+    ]
+  },
+  "/docs/": {
+    "path": "/docs/",
+    "parent_href": "/",
+    "entries": [
+      { "name": "guide.pdf", "href": "/docs/guide.pdf", "size": "3.4 MB" }
+    ]
+  }
+}
+```
+
+`__root__` is treated as an alias for `/`, so root-level listings and parent
+links resolve consistently. Sites can generate entries dynamically with
+`layouts/partials/listing-fallback.html`: the partial may `return` either a
+listing map or an entries slice. Directory and parent links receive the active
+language prefix only when their target exists as a listing key, while file links
+stay unprefixed so direct downloads keep working.
+
+---
+
 ## Section Components
 
 Section pages group articles by the `group` front matter value. Groups are

@@ -75,9 +75,6 @@
 {{- $hasMath := or .Params.math $hasDefineMath $contentHasMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.HasShortcode "where") (.Scratch.Get "hasMath") (.Scratch.Get "hasWhere"))) -}}
 
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- if $hasCodeBlocks }}
-<link rel="preload" href="{{ "fonts/JetBrainsMono-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- end }}
 
 {{ partial "critical.html" . }}
 

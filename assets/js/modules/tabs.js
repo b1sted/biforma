@@ -1,10 +1,10 @@
 export function initTabs() {
     document.querySelectorAll('.code-tabs, .content-tabs').forEach((container) => {
-        const content = container.querySelector('.tabs-content');
-        const nav = container.querySelector('.tabs-nav');
+        const content = container.querySelector(':scope > .tabs-content');
+        const nav = container.querySelector(':scope > .tabs-header > .tabs-nav');
         if (!content || !nav) return;
 
-        const btns = Array.from(nav.querySelectorAll('.tab-btn'));
+        const btns = Array.from(nav.querySelectorAll(':scope > .tab-btn'));
         const panels = Array.from(content.children).filter((el) => el.classList.contains('tab-panel'));
 
         const activate = (idx, focus = false) => {
@@ -20,12 +20,34 @@ export function initTabs() {
             });
         };
 
+        const activateForHash = () => {
+            const hash = window.location.hash;
+            if (!hash) return;
+
+            let id = hash.slice(1);
+            try {
+                id = decodeURIComponent(id);
+            } catch (error) {}
+
+            const target = document.getElementById(id);
+            if (!target) return;
+
+            // A hash can point into a nested tab group. Pick the panel that
+            // belongs to this container so every enclosing group opens too.
+            const panel = panels.find((candidate) => candidate.contains(target));
+            if (!panel) return;
+
+            activate(panels.indexOf(panel));
+        };
+
         if (btns.length && panels.length) {
             activate(0);
+            activateForHash();
         }
 
         if (!container.dataset.tabsInitialized) {
             container.dataset.tabsInitialized = 'true';
+            window.addEventListener('hashchange', activateForHash);
             nav.addEventListener('click', (e) => {
                 const btn = e.target.closest('.tab-btn');
                 if (!btn) return;

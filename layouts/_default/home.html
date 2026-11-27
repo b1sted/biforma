@@ -53,8 +53,13 @@
                         </h2>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 220) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="blog-hero-desc">{{ . }}</p>
+                            <p class="blog-hero-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">
@@ -68,7 +73,7 @@
                             {{ if or .Params.tags .Params.difficulty }}
                                 <div class="card-tags">
                                     {{ with .Params.tags }}
-                                        {{ range first 3 . }}
+                                        {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                             <span class="tag-chip">#{{ . }}</span>
                                         {{ end }}
                                     {{ end }}
@@ -100,14 +105,19 @@
                         </h3>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="card-desc">{{ . }}</p>
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">
                             {{ with .Params.tags }}
                                 <div class="card-tags">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>
@@ -138,14 +148,19 @@
                         </h3>
 
                         {{- $desc := .Description | default (.Summary | plainify | truncate 110) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
                         {{ with $desc }}
-                            <p class="card-desc">{{ . }}</p>
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                         {{ end }}
 
                         <div class="card-footer">
                             {{ with .Params.tags }}
                                 <div class="card-tags">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>

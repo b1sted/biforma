@@ -10,11 +10,15 @@
 {{- with $caption -}}
     {{- $captionID = . | md5 | printf "mmd-cap-%s" -}}
 {{- end -}}
+{{- $captionHTML := "" -}}
+{{- with $caption -}}
+    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- end -}}
 
 <figure class="article-figure mermaid-wrapper" data-pagefind-ignore>
     <div class="mermaid js-mermaid-lightbox" data-diagram="{{ $raw | base64Encode }}"{{ with $scale }} data-scale="{{ . }}"{{ end }}{{ with $captionID }} data-caption-id="{{ . }}"{{ end }}></div>
     {{- with $caption -}}
-    <figcaption class="figure-caption" id="{{ $captionID }}">{{ . }}</figcaption>
+    <figcaption class="figure-caption" id="{{ $captionID }}">{{ $captionHTML | safeHTML }}</figcaption>
     {{- end -}}
 </figure>
 {{- else -}}
@@ -22,7 +26,7 @@
 {{- $options := merge (dict "lineNos" false "lineNumbersInTable" false "noClasses" false) (.Options | default dict) -}}
 {{- $options = merge $options (dict "noClasses" false) -}}
 {{- $title := .Attributes.title | default .Attributes.filename | default $lang -}}
-{{- $highlighted := transform.Highlight .Inner $lang $options -}}
+{{- $highlighted := partial "highlight-code.html" (dict "code" .Inner "lang" $lang "lineNos" (or $options.lineNos $options.linenos) "options" $options "title" $title) -}}
 {{- $noHeader := or (in $class "no-header") .Attributes.noHeader -}}
 {{- $showHeader := not $noHeader -}}
 
@@ -30,8 +34,8 @@
     {{- if $showHeader -}}
     <div class="code-block-header" data-pagefind-ignore>
         <span class="code-language">{{ $title }}</span>
-        <button class="copy-code-button" aria-label="{{ i18n "copy_code" }}">
-            <span>📋</span>
+        <button type="button" class="copy-code-button" aria-label="{{ i18n "copy_code" }}">
+            <span aria-hidden="true">📋</span>
             <span>{{ i18n "copy_text" }}</span>
         </button>
     </div>

@@ -2,6 +2,7 @@
  * Registers the theme service worker after page load without blocking rendering.
  */
 export function initServiceWorker() {
+    if (window.enableServiceWorker === false) return;
     if (!('serviceWorker' in navigator)) return;
 
     window.addEventListener('load', () => {

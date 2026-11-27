@@ -19,43 +19,68 @@ const MIN_SCALE = 1;
 const MAX_SCALE = 10;
 const ZOOM_STEP = 0.5;
 
+function escapeHtml(value) {
+    const el = document.createElement('div');
+    el.textContent = value || '';
+    return el.innerHTML;
+}
+
+function htmlToText(html) {
+    const el = document.createElement('div');
+    el.innerHTML = html || '';
+    return el.textContent.trim();
+}
+
 export function setupLightboxTriggers() {
     document.addEventListener('click', (e) => {
+        if (e.target.closest('figcaption, .figure-caption, a, button, .define-trigger, [role="button"]')) {
+            return;
+        }
+
         const trigger = e.target.closest('.js-lightbox-trigger');
         if (trigger) {
             e.preventDefault();
-            openImage(trigger.dataset.image, trigger.dataset.caption || '');
+            const captionHtml = trigger.dataset.captionHtml || escapeHtml(trigger.dataset.caption || '');
+            openImage(trigger.dataset.image, captionHtml);
             return;
         }
 
         const img = e.target.closest('.article img');
-        if (img && !img.closest('a')) {
+        if (img) {
             e.preventDefault();
             const figure = img.closest('figure');
-            const caption = figure?.querySelector('figcaption')?.textContent || img.alt || img.title || '';
-            openImage(img.src, caption);
+            const captionHtml = figure?.querySelector('.figure-caption, figcaption')?.innerHTML
+                || escapeHtml(img.alt || img.title || '');
+            openImage(img.src, captionHtml);
             return;
         }
 
-        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox, .mermaid-wrapper, .mermaid-diagram-svg');
+        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
         if (mermaidTarget) {
             e.preventDefault();
-            openMermaid(e.target);
+            openMermaid(mermaidTarget);
         }
     });
 
     window.closeLightbox = close;
 }
 
-function openImage(src, caption) {
+function openImage(src, captionHtml) {
     if (!src) return;
 
     const img = new Image();
+    img.className = 'lightbox-image';
     img.decoding = 'async';
-    img.alt = caption;
+    img.alt = htmlToText(captionHtml);
     img.src = src;
 
-    show(img, caption, () => ({ width: img.naturalWidth, height: img.naturalHeight }));
+    img.addEventListener('load', fitCurrentMedia, { once: true });
+
+    show(img, captionHtml, () => ({ width: img.naturalWidth, height: img.naturalHeight }));
+
+    if (img.complete && img.naturalWidth > 0) {
+        fitCurrentMedia();
+    }
 }
 
 function findActiveMermaidSvg(targetEl) {
@@ -85,7 +110,7 @@ function findActiveMermaidSvg(targetEl) {
 
 function openMermaid(targetEl) {
     const figure = targetEl.closest('.mermaid-wrapper, figure');
-    const caption = figure?.querySelector('.figure-caption, figcaption')?.textContent || '';
+    const captionHtml = figure?.querySelector('.figure-caption, figcaption')?.innerHTML || '';
 
     const activeSvg = findActiveMermaidSvg(targetEl);
     if (activeSvg) {
@@ -95,23 +120,23 @@ function openMermaid(targetEl) {
         // .mermaid wrapper and lands in #lightbox-media.
         clone.classList.add('mermaid-diagram-svg');
         fixMermaidForeignObjects(clone);
-        show(clone, caption, () => svgIntrinsicSize(clone));
+        show(clone, captionHtml, () => svgIntrinsicSize(clone));
         return;
     }
 
     const container = targetEl.closest('.mermaid') || targetEl;
-    openMermaidFallback(container, caption);
+    openMermaidFallback(container, captionHtml);
 }
 
-async function openMermaidFallback(mermaidEl, caption) {
+async function openMermaidFallback(mermaidEl, captionHtml) {
     const placeholder = document.createElement('div');
     placeholder.className = 'lightbox-status';
-    placeholder.textContent = 'Rendering diagram…';
-    show(placeholder, caption, () => ({ width: 0, height: 0 }));
+    placeholder.textContent = window.i18n?.lightboxRendering || 'Rendering diagram…';
+    show(placeholder, captionHtml, () => ({ width: 0, height: 0 }));
 
     const encoded = mermaidEl.dataset?.diagram;
     if (!encoded) {
-        placeholder.textContent = 'Failed to load diagram.';
+        placeholder.textContent = window.i18n?.lightboxLoadError || 'Failed to load diagram.';
         console.error('Lightbox: Missing SVG and data-diagram on .mermaid element.');
         return;
     }
@@ -128,7 +153,7 @@ async function openMermaidFallback(mermaidEl, caption) {
         replaceMedia(svgEl, () => svgIntrinsicSize(svgEl));
     } catch (err) {
         console.error('Failed to render fallback diagram for lightbox:', err);
-        placeholder.textContent = 'Failed to render diagram.';
+        placeholder.textContent = window.i18n?.lightboxRenderError || 'Failed to render diagram.';
     }
 }
 
@@ -230,6 +255,10 @@ function ensureLightbox() {
 
     // Close when clicking backdrop or empty space outside media
     lightboxEl.addEventListener('click', (e) => {
+        // Links and definitions inside the caption keep the viewer open.
+        if (e.target.closest('#lightbox-caption a, #lightbox-caption .define-trigger')) {
+            return;
+        }
         if (e.target.closest('.lightbox-toolbar, .lightbox-close, .lightbox-caption, #lightbox-media')) {
             return;
         }
@@ -325,12 +354,35 @@ function ensureLightbox() {
 
 let currentGetIntrinsicSize = () => ({ width: 0, height: 0 });
 
-function show(el, caption, getIntrinsicSize) {
+function setCaption(captionHtml) {
+    captionEl.innerHTML = captionHtml || '';
+    const hasCaption = Boolean(captionHtml && captionEl.textContent.trim());
+    captionEl.style.display = hasCaption ? 'block' : 'none';
+
+    if (hasCaption && typeof window.renderMathInElement === 'function') {
+        try {
+            window.renderMathInElement(captionEl, {
+                delimiters: [
+                    { left: '$$', right: '$$', display: true },
+                    { left: '$', right: '$', display: false },
+                    { left: '\\(', right: '\\)', display: false },
+                    { left: '\\[', right: '\\]', display: true }
+                ],
+                throwOnError: false,
+                trust: (context) => context.command === '\\htmlData' || context.command === '\\htmlClass',
+                strict: (errorCode) => (errorCode === 'htmlExtension' ? 'ignore' : 'warn')
+            });
+        } catch (e) {
+            console.warn('Lightbox: failed to render caption math.', e);
+        }
+    }
+}
+
+function show(el, captionHtml, getIntrinsicSize) {
     ensureLightbox();
     previousActiveElement = document.activeElement;
 
-    captionEl.textContent = caption || '';
-    captionEl.style.display = caption ? 'block' : 'none';
+    setCaption(captionHtml);
 
     replaceMedia(el, getIntrinsicSize);
 

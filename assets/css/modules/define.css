@@ -3,55 +3,87 @@
     vertical-align: baseline;
 }
 
+.define-trigger,
+.katex .define-math-trigger,
+.katex .enclosing.define-math-trigger {
+    --define-underline-color: color-mix(in srgb, var(--text-tertiary) 85%, transparent);
+}
+
 .define-trigger {
     display: inline;
     font: inherit;
     color: inherit;
     background: transparent;
     border: none;
-    padding: 0;
+    padding: 0 0 1px;
     margin: 0;
     cursor: pointer;
     vertical-align: baseline;
-    text-decoration: underline dotted var(--text-muted);
-    text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
+    border-bottom: 1.5px dotted var(--define-underline-color);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     outline: none;
     -webkit-tap-highlight-color: transparent;
-    transition: text-decoration-color 0.12s ease;
+    transition: border-bottom-color 0.12s ease, border-bottom-style 0.12s ease;
     user-select: text;
 }
 
 .define-trigger:hover,
 .define-trigger[aria-expanded="true"] {
     color: inherit;
-    text-decoration-style: solid;
-    text-decoration-color: currentColor;
-}
-
-.define-trigger .katex {
-    display: inline-block;
-    border-bottom: 1px dotted var(--text-muted);
-    padding-bottom: 1px;
-    line-height: 1.1;
-    transition: border-bottom-color 0.12s ease;
-}
-
-.define-trigger:hover .katex,
-.define-trigger[aria-expanded="true"] .katex {
     border-bottom-style: solid;
-    border-bottom-color: currentColor;
+    border-bottom-color: var(--accent-primary);
 }
 
-.define-trigger code {
-    border-bottom: 1.5px dotted var(--text-muted) !important;
-    transition: border-bottom-color 0.12s ease;
+/* Math inherits the trigger underline; avoid a second line at another height. */
+.define-trigger .katex {
+    border-bottom: none;
 }
 
-.define-trigger:hover code,
-.define-trigger[aria-expanded="true"] code {
-    border-bottom-style: solid !important;
-    border-bottom-color: var(--accent-primary) !important;
+/* Extra room only for code pills; plain text stays snug. */
+.define-trigger:has(code) {
+    padding-bottom: 3px;
+}
+
+/* Compact code pill so the trigger underline sits below it with a visible gap. */
+.define-trigger code:not(pre code) {
+    padding: 1px 5px;
+}
+
+/*
+ * KaTeX wraps \htmlClass output in `.enclosing`, which is styled after the
+ * theme bundle. Match it with an extra class so KaTeX cannot drop the underline.
+ * `inline-block` aligns on the text baseline without shifting surrounding math.
+ */
+.katex .enclosing.define-math-trigger,
+.katex .define-math-trigger.define-trigger {
+    display: inline-block;
+    border-bottom: 1.5px dotted var(--define-underline-color);
+    padding: 0 0 2px;
+    line-height: 1.15;
+    vertical-align: baseline;
+    cursor: pointer;
+    transition: border-bottom-color 0.12s ease, border-bottom-style 0.12s ease;
+}
+
+.katex .enclosing.define-math-trigger:hover,
+.katex .enclosing.define-math-trigger[aria-expanded="true"],
+.katex .define-math-trigger.define-trigger:hover,
+.katex .define-math-trigger.define-trigger[aria-expanded="true"] {
+    border-bottom-style: solid;
+    border-bottom-color: var(--accent-primary);
+}
+
+.katex .enclosing.define-math-trigger:focus-visible,
+.katex .define-math-trigger.define-trigger:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 1px;
+    border-radius: 2px;
+}
+
+.katex .enclosing.define-math-trigger:focus:not(:focus-visible),
+.katex .define-math-trigger.define-trigger:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .define-trigger:focus-visible {
@@ -99,6 +131,22 @@
     color: var(--accent-secondary) !important;
 }
 
+/*
+ * Code pills inside define links need the same treatment as regular article
+ * links: a cloned border below the pill instead of a clipped text underline.
+ */
+.define-inline-content .define-text a:has(code:not(pre code)) {
+    text-decoration: none !important;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.define-inline-content .define-text a:has(code:not(pre code)) code:not(pre code) {
+    padding: 1px 5px;
+}
+
 /* Prevent styling leakage when define-wrapper is inside or wrapping an anchor link */
 .article a:has(.define-wrapper),
 a:has(.define-wrapper) {
@@ -113,7 +161,14 @@ a:has(.define-wrapper):focus:not(:focus-visible) {
 
 a .define-trigger {
     color: var(--accent-primary);
-    text-decoration: underline dotted var(--accent-primary) !important;
+    text-decoration: none !important;
+    border-bottom: 1.5px dotted var(--accent-primary);
+}
+
+a .define-trigger:hover,
+a .define-trigger[aria-expanded="true"] {
+    border-bottom-style: solid;
+    border-bottom-color: currentColor;
 }
 
 a .define-inline-content.is-open {
@@ -167,7 +222,7 @@ table .define-inline-content .define-text a {
     background: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    z-index: 9999;
+    z-index: 10050;
     display: none;
     align-items: center;
     justify-content: center;

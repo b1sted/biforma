@@ -17,6 +17,9 @@ other = "Закрыть"
 
 # Sidebar & Breadcrumbs
 
+[sidebar_menu]
+other = "Меню"
+
 [sidebar_general]
 other = "Общее"
 
@@ -119,6 +122,11 @@ other = "Источники"
 
 [source_missing]
 other = "Источник не найден"
+
+# Equations & Notation
+
+[equation_where]
+other = "где"
 
 # Donation Block
 
@@ -236,6 +244,15 @@ other = "Уменьшить"
 
 [lightbox_zoom_reset]
 other = "Сбросить масштаб"
+
+[lightbox_rendering]
+other = "Отрисовка диаграммы…"
+
+[lightbox_load_error]
+other = "Не удалось загрузить диаграмму."
+
+[lightbox_render_error]
+other = "Не удалось отрисовать диаграмму."
 
 # 404 Error Page
 

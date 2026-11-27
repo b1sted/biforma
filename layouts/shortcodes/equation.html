@@ -7,6 +7,9 @@
 {{- with $label -}}
     {{- $anchor = . | anchorize | printf "eq-%s" -}}
     {{- $.Page.Scratch.Set (printf "equation-label-%s" .) $number -}}
+    {{- $labels := $.Page.Scratch.Get "equation-labels" | default dict -}}
+    {{- $labels = merge $labels (dict . $number) -}}
+    {{- $.Page.Scratch.Set "equation-labels" $labels -}}
 {{- end -}}
 {{- $body := trim .Inner " \n\r\t" -}}
 

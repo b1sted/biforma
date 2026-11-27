@@ -8,7 +8,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ if .Pages }}
     <div class="article-list">

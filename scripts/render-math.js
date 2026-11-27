@@ -39,6 +39,8 @@ const RENDER_OPTIONS = {
     { left: "\\[", right: "\\]", display: true },
   ],
   throwOnError: false,
+  trust: (context) => context.command === "\\htmlData" || context.command === "\\htmlClass",
+  strict: (errorCode) => (errorCode === "htmlExtension" ? "ignore" : "warn"),
 };
 
 function walk(dir, out = []) {
@@ -69,7 +71,10 @@ function renderFile(filePath) {
   window.eval(KATEX_JS);
   window.eval(AUTO_RENDER_JS);
 
-  const target = window.document.querySelector(".article") || window.document.body;
+  const target =
+    window.document.querySelector(".main-content-body") ||
+    window.document.querySelector(".main-content") ||
+    window.document.body;
   window.renderMathInElement(target, RENDER_OPTIONS);
 
   // Pre-render KaTeX inside Base64-encoded define modal templates at build time

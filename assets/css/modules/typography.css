@@ -105,6 +105,23 @@
     margin-bottom: 16px;
 }
 
+.page-subtitle code,
+.blog-hero-desc code,
+.card-desc code,
+.blog-item-desc code,
+.article-card-desc code {
+    font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    font-size: 0.88em;
+    font-weight: 500;
+    padding: 1px 5px;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-tertiary));
+    border: 1px solid color-mix(in srgb, var(--accent-primary) 16%, var(--border-primary));
+    color: var(--text-secondary);
+    white-space: normal;
+    word-break: break-word;
+}
+
 .single-meta-info {
     display: flex;
     align-items: center;
@@ -351,6 +368,24 @@
 
 .article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):hover {
     color: var(--accent-secondary);
+}
+
+/*
+ * Inline code pills paint their own background and border over the ancestor's
+ * text decoration, so a plain underline stops at the pill edges. Use a cloned
+ * bottom border instead and keep it below the pill with a visible gap.
+ */
+.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):has(code:not(pre code)) {
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 4px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Compact pill keeps the link border close to the text without touching it. */
+.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):has(code:not(pre code)) code:not(pre code) {
+    padding: 1px 5px;
 }
 
 .article blockquote {

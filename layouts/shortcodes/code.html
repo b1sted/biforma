@@ -16,7 +16,7 @@
 {{- $code = strings.Trim $code "\r\n" -}}
 {{- $code = replaceRE `^(?:[ \t]*\r?\n)+` "" $code -}}
 {{- $code = replaceRE `(?:\r?\n[ \t]*)+$` "" $code -}}
-{{- $highlighted := transform.Highlight $code $lang $options -}}
+{{- $highlighted := partial "highlight-code.html" (dict "code" $code "lang" $lang "lineNos" $lineNos "options" $options "title" $title) -}}
 
 <div class="code-block-wrapper{{ if $noHeader }} no-header{{ end }}{{ if $isCentered }} code-centered-wrapper{{ end }}">
     {{- if not $noHeader -}}

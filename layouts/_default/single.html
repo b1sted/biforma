@@ -8,7 +8,7 @@
     <h1 class="page-title">{{ .Title }}</h1>
 
     {{ with .Params.subtitle | default .Description }}
-        <p class="page-subtitle">{{ . }}</p>
+        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
 
     <div class="single-meta-info">
@@ -37,8 +37,13 @@
         </svg>
     </summary>
     <nav class="toc-mobile-nav">
-        {{- $cleanToc := replace .TableOfContents "id=\"TableOfContents\"" "id=\"TableOfContentsMobile\"" -}}
-        {{- $cleanToc = replaceRE "(?i)-?hahahugoshortcode[0-9a-z]+hbhb-?" "" $cleanToc -}}
+        {{- $cleanToc := replaceRE `(?s)<span[^>]*\bdefine-inline-content\b[^>]*>(?:<span[^>]*>.*?</span>|[^<])*</span>` "" .TableOfContents -}}
+        {{- $cleanToc = replace $cleanToc "id=\"TableOfContents\"" "id=\"TableOfContentsMobile\"" -}}
+        {{- $cleanToc = replaceRE `(?i)(href="#[^"]*)-?hahahugoshortcode[0-9a-z]+hbhb-?([^"]*")` `${1}-${2}` $cleanToc -}}
+        {{- $cleanToc = replaceRE "(?i)hahahugoshortcode[0-9a-z]+hbhb" "" $cleanToc -}}
+        {{- $cleanToc = replaceRE "-{2,}" "-" $cleanToc -}}
+        {{- $cleanToc = replaceRE `-"` `"` $cleanToc -}}
+        {{- $cleanToc = strings.TrimRight "-" $cleanToc -}}
         {{ $cleanToc | safeHTML }}
     </nav>
 </details>
@@ -49,7 +54,7 @@
 {{ end }}
 
 <article class="article" data-pagefind-body>
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
     {{ partial "sources.html" . }}
 </article>
 

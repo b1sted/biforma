@@ -1,0 +1,74 @@
+.admonition {
+    margin: var(--spacing-xl) 0;
+    padding: 16px 20px;
+    border-left: 3px solid;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--bg-tertiary);
+}
+
+.admonition-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--font-size-base);
+    line-height: 1.4;
+}
+
+.admonition-title span:first-child {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.admonition-content {
+    font-size: var(--font-size-base);
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.admonition-content p {
+    margin-bottom: 8px;
+}
+
+.admonition-content p:last-child {
+    margin-bottom: 0;
+}
+
+.admonition.note {
+    border-left-color: var(--accent-info, #60a5fa);
+    background: color-mix(in srgb, var(--accent-info, #60a5fa) 12%, var(--bg-tertiary));
+}
+
+.admonition.note .admonition-title {
+    color: var(--accent-info, #60a5fa);
+}
+
+.admonition.tip {
+    border-left-color: var(--accent-success, #4ade80);
+    background: color-mix(in srgb, var(--accent-success, #4ade80) 12%, var(--bg-tertiary));
+}
+
+.admonition.tip .admonition-title {
+    color: var(--accent-success, #4ade80);
+}
+
+.admonition.warning {
+    border-left-color: var(--accent-warning, #facc15);
+    background: color-mix(in srgb, var(--accent-warning, #facc15) 12%, var(--bg-tertiary));
+}
+
+.admonition.warning .admonition-title {
+    color: var(--accent-warning, #facc15);
+}
+
+.admonition.danger,
+.admonition.error {
+    border-left-color: var(--accent-danger, #ff6b6b);
+    background: color-mix(in srgb, var(--accent-danger, #ff6b6b) 12%, var(--bg-tertiary));
+}
+
+.admonition.danger .admonition-title,
+.admonition.error .admonition-title {
+    color: var(--accent-danger, #ff6b6b);
+}

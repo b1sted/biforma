@@ -33,19 +33,23 @@
     {{- $cleanPath := strings.TrimPrefix "/" $u.Path -}}
     {{- $pageRes := or (.Page.Resources.GetMatch $cleanPath) (.Page.Resources.GetMatch $u.Path) -}}
     {{- if $pageRes -}}
-        {{- $width = $pageRes.Width -}}
-        {{- $height = $pageRes.Height -}}
+        {{- if ne $pageRes.MediaType.SubType "svg" -}}
+            {{- $width = $pageRes.Width -}}
+            {{- $height = $pageRes.Height -}}
+        {{- end -}}
         {{- $src = printf "%s%s" $pageRes.RelPermalink $fragmentSuffix -}}
     {{- else -}}
         {{- $staticPath := printf "static/%s" $cleanPath -}}
         {{- if fileExists $staticPath -}}
-            {{- $cfg := imageConfig $staticPath -}}
-            {{- $width = $cfg.Width -}}
-            {{- $height = $cfg.Height -}}
+            {{- if ne (lower (path.Ext $staticPath)) ".svg" -}}
+                {{- $cfg := imageConfig $staticPath -}}
+                {{- $width = $cfg.Width -}}
+                {{- $height = $cfg.Height -}}
+            {{- end -}}
             {{- $src = printf "%s%s" ($src | relURL) $fragmentSuffix -}}
         {{- else if .Page.File -}}
             {{- $contentPath := path.Join "content" .Page.File.Dir $cleanPath -}}
-            {{- if fileExists $contentPath -}}
+            {{- if and (fileExists $contentPath) (ne (lower (path.Ext $contentPath)) ".svg") -}}
                 {{- $cfg := imageConfig $contentPath -}}
                 {{- $width = $cfg.Width -}}
                 {{- $height = $cfg.Height -}}
@@ -73,15 +77,20 @@
     {{- $classAttr = printf ` class="%s"` $themeClass -}}
 {{- end -}}
 
+{{- $captionHTML := "" -}}
+{{- with $caption -}}
+    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- end -}}
+
 {{- if $caption -}}
 <figure class="article-figure{{ if $align }} align-{{ $align }}{{ end }}">
-    <img src="{{ $src }}" alt="{{ $alt }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
-    <figcaption class="figure-caption">{{ $caption }}</figcaption>
+    <img src="{{ $src }}" alt="{{ $alt | plainify }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+    <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
 </figure>
 {{- else if $align -}}
 <div class="article-image article-image-{{ $align }}">
-    <img src="{{ $src }}" alt="{{ $alt }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+    <img src="{{ $src }}" alt="{{ $alt | plainify }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
 </div>
 {{- else -}}
-<img src="{{ $src }}" alt="{{ $alt }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+<img src="{{ $src }}" alt="{{ $alt | plainify }}"{{ $classAttr | safeHTMLAttr }} loading="{{ $loading }}"{{ $priorityAttr | safeHTMLAttr }} decoding="async"{{ $dimAttr | safeHTMLAttr }}>
 {{- end -}}

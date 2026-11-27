@@ -95,7 +95,9 @@
                     <dd class="project-infobox-value">
                         <div class="project-infobox-tags">
                             {{- range split . "," }}
-                            <span class="project-infobox-tag">{{ trim . " " }}</span>
+                            {{- with (trim . " ") }}
+                            <span class="project-infobox-tag">{{ . }}</span>
+                            {{- end }}
                             {{- end }}
                         </div>
                     </dd>

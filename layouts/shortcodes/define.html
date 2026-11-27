@@ -1,14 +1,15 @@
 {{- $rawTerm := .Get "term" | default (.Get 0) -}}
 {{- $rawInnerForMath := trim .Inner " \n\r\t" -}}
-{{- if or (strings.Contains $rawTerm "$") (strings.Contains $rawInnerForMath "$") -}}
+{{- $mathDollarRE := `(?:^|[^\\])\$` -}}
+{{- if or (gt (len (findRE $mathDollarRE $rawTerm)) 0) (gt (len (findRE $mathDollarRE $rawInnerForMath)) 0) -}}
     {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
 {{- end -}}
-{{- $termHtml := $rawTerm | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- $termHtml := $rawTerm | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
 {{- $titleParam := .Get "title" -}}
 {{- $titleHtml := "" -}}
 {{- if $titleParam -}}
-    {{- $titleHtml = $titleParam | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-    {{- if or (strings.Contains $titleParam "$") (strings.Contains $titleHtml "$") -}}
+    {{- $titleHtml = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- if gt (len (findRE $mathDollarRE $titleParam)) 0 -}}
         {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
     {{- end -}}
 {{- else -}}
@@ -17,29 +18,50 @@
 {{- $kind := .Get "kind" | default "term" -}}
 {{- $modeParam := .Get "mode" | default "auto" -}}
 {{- $rawInner := trim .Inner " \n\r\t" -}}
-{{- $mode := $modeParam -}}
-{{- if eq $mode "auto" -}}
-    {{- if or (strings.Contains $rawInner "\n\n") (strings.Contains $rawInner "- ") (strings.Contains $rawInner "* ") (strings.Contains $rawInner "```") (gt (countrunes $rawInner) 140) -}}
-        {{- $mode = "modal" -}}
-    {{- else -}}
-        {{- $mode = "inline" -}}
-    {{- end -}}
-{{- end -}}
+{{- $isMath := or (eq (.Get "math") "true") (eq $modeParam "math") -}}
 {{- $res := "" -}}
-{{- if eq $mode "inline" -}}
-    {{- $firstChar := substr $rawInner 0 1 -}}
-    {{- $glue := " — " -}}
-    {{- if in (slice "," ":" ";" ".") $firstChar -}}
-        {{- $glue = "" -}}
-    {{- else if in (slice "—" "–" "-" "(" "[" "{" "«" "\"") $firstChar -}}
-        {{- $glue = " " -}}
+{{- if $isMath -}}
+    {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
+    {{- $current := .Page.Scratch.Get "define-math-counter" | default 0 -}}
+    {{- $number := add $current 1 -}}
+    {{- $_ := .Page.Scratch.Set "define-math-counter" $number -}}
+    {{- $mathId := printf "mdef-%d" $number -}}
+    {{- $modalTitle := "" -}}
+    {{- if $titleParam -}}
+        {{- $modalTitle = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- else -}}
+        {{- $modalTitle = printf "$%s$" $rawTerm -}}
     {{- end -}}
-    {{- $cleanHtml := $rawInner | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-    {{- $cleanHtml = replace (replace $cleanHtml "\r" "") "\n" " " -}}
-    {{- $res = printf `<span class="define-wrapper define-mode-inline"><span role="button" tabindex="0" class="define-trigger" data-define-mode="inline" aria-expanded="false">%s</span><span class="define-inline-content" aria-hidden="true"><span class="define-glue">%s</span><span class="define-text">%s</span></span></span>` $termHtml $glue $cleanHtml -}}
-{{- else -}}
     {{- $renderedModal := $rawInner | $.Page.RenderString -}}
     {{- $encodedContent := $renderedModal | base64Encode -}}
-    {{- $res = printf `<span class="define-wrapper define-mode-modal"><span role="button" tabindex="0" class="define-trigger" data-define-mode="modal" aria-haspopup="dialog">%s</span><template class="define-modal-template" data-title="%s" data-content="%s"></template></span>` $termHtml ($titleHtml | htmlEscape) $encodedContent -}}
+    {{- $templates := .Page.Scratch.Get "defineMathTemplates" | default (slice) -}}
+    {{- $templates = $templates | append (dict "id" $mathId "title" ($modalTitle | htmlEscape) "content" $encodedContent) -}}
+    {{- $_ := .Page.Scratch.Set "defineMathTemplates" $templates -}}
+    {{- $res = printf `\htmlClass{define-trigger define-math-trigger}{\htmlData{define=%s}{%s}}` $mathId (trim $rawTerm " \n\r\t") -}}
+{{- else -}}
+    {{- $mode := $modeParam -}}
+    {{- if eq $mode "auto" -}}
+        {{- if or (strings.Contains $rawInner "\n\n") (strings.Contains $rawInner "- ") (strings.Contains $rawInner "* ") (strings.Contains $rawInner "```") (gt (countrunes $rawInner) 140) -}}
+            {{- $mode = "modal" -}}
+        {{- else -}}
+            {{- $mode = "inline" -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if eq $mode "inline" -}}
+        {{- $firstChar := substr $rawInner 0 1 -}}
+        {{- $glue := " — " -}}
+        {{- if in (slice "," ":" ";" ".") $firstChar -}}
+            {{- $glue = "" -}}
+        {{- else if in (slice "—" "–" "-" "(" "[" "{" "«" "\"") $firstChar -}}
+            {{- $glue = " " -}}
+        {{- end -}}
+        {{- $cleanHtml := $rawInner | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $cleanHtml = replace (replace $cleanHtml "\r" "") "\n" " " -}}
+        {{- $res = printf `<span class="define-wrapper define-mode-inline"><span role="button" tabindex="0" class="define-trigger" data-define-mode="inline" aria-expanded="false">%s</span><span class="define-inline-content" aria-hidden="true"><span class="define-glue">%s</span><span class="define-text">%s</span></span></span>` $termHtml $glue $cleanHtml -}}
+    {{- else -}}
+        {{- $renderedModal := $rawInner | $.Page.RenderString -}}
+        {{- $encodedContent := $renderedModal | base64Encode -}}
+        {{- $res = printf `<span class="define-wrapper define-mode-modal"><span role="button" tabindex="0" class="define-trigger" data-define-mode="modal" aria-haspopup="dialog">%s</span><template class="define-modal-template" data-title="%s" data-content="%s"></template></span>` $termHtml ($titleHtml | htmlEscape) $encodedContent -}}
+    {{- end -}}
 {{- end -}}
 {{- $res | safeHTML -}}

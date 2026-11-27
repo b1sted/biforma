@@ -39,10 +39,6 @@ function handleAnchorClick(event) {
 
     event.preventDefault();
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-    if (window.history && typeof window.history.pushState === 'function') {
-        window.history.pushState(null, '', hash);
-    }
 }
 
 export function initModalAnchors() {

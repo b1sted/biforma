@@ -17,6 +17,9 @@ other = "Close"
 
 # Sidebar & Breadcrumbs
 
+[sidebar_menu]
+other = "Menu"
+
 [sidebar_general]
 other = "General"
 
@@ -117,6 +120,11 @@ other = "Sources"
 
 [source_missing]
 other = "Source not found"
+
+# Equations & Notation
+
+[equation_where]
+other = "where"
 
 # Donation Block
 
@@ -230,6 +238,15 @@ other = "Zoom out"
 
 [lightbox_zoom_reset]
 other = "Reset zoom"
+
+[lightbox_rendering]
+other = "Rendering diagram…"
+
+[lightbox_load_error]
+other = "Failed to load diagram."
+
+[lightbox_render_error]
+other = "Failed to render diagram."
 
 # 404 Error Page
 

@@ -271,6 +271,10 @@
     gap: 16px;
 }
 
+.projects-showcase:not(.show-academic) .project-academic {
+    display: none;
+}
+
 .projects-showcase .project-showcase-card {
     background: var(--bg-tertiary);
     border: 1px solid var(--border-primary);

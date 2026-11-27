@@ -85,6 +85,11 @@ export function initSidebar() {
 
     overlay.addEventListener('click', () => closeSidebar({ restoreFocus: true }));
 
+    const closeButton = sidebar.querySelector('.sidebar-close');
+    if (closeButton) {
+        closeButton.addEventListener('click', () => closeSidebar({ restoreFocus: true }));
+    }
+
     sidebar.querySelectorAll('a').forEach((link) => {
         link.addEventListener('click', () => {
             if (isOpen()) closeSidebar();

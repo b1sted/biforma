@@ -1,6 +1,7 @@
 {{- $maxLevel := site.Params.tocMaxLevel | default 3 -}}
 {{- $showAnchor := le .Level $maxLevel -}}
-{{- $cleanAnchor := replaceRE "(?i)-?hahahugoshortcode[0-9a-z]+hbhb-?" "" .Anchor -}}
+{{- $cleanAnchor := replaceRE "(?i)-?hahahugoshortcode[0-9a-z]+hbhb-?" "-" .Anchor -}}
+{{- $cleanAnchor = replaceRE "-{2,}" "-" $cleanAnchor -}}
 {{- $cleanAnchor = strings.TrimRight "-" $cleanAnchor -}}
 
 <h{{ .Level }} id="{{ $cleanAnchor }}" class="heading-with-anchor">

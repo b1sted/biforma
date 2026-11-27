@@ -1,0 +1,19 @@
+{{- $code := .code | default "" -}}
+{{- $lang := lower (.lang | default "text") -}}
+{{- $lineNos := .lineNos | default false -}}
+{{- if eq (printf "%v" $lineNos) "false" -}}
+    {{- $lineNos = false -}}
+{{- end -}}
+{{- $options := .options | default (dict "noClasses" false) -}}
+{{- $disasmLangs := slice "x86asm" "x86-asm" "x86disasm" "x86-disasm" "objdump-x86" "armasm" "arm-asm" "armdisasm" "arm-disasm" "objdump-arm" "disasm" "objdump" -}}
+{{- $isDisasm := in $disasmLangs $lang -}}
+{{- if and (not $isDisasm) (in (slice "asm" "gas" "nasm") $lang) -}}
+    {{- if findRE `(?m)^[ \t]*[0-9a-fA-F]{2,}:` $code 1 -}}
+        {{- $isDisasm = true -}}
+    {{- end -}}
+{{- end -}}
+{{- if $isDisasm -}}
+    {{- partial "highlight-disasm.html" (dict "code" $code "lang" $lang "lineNos" $lineNos) -}}
+{{- else -}}
+    {{- transform.Highlight $code $lang $options -}}
+{{- end -}}

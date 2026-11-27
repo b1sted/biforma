@@ -1,0 +1,53 @@
+{{- $_ := .Page.Scratch.Set "hasWhere" true -}}
+{{- $mathRE := `(?:^|[^\\])\$|\\\(|\\\[` -}}
+{{- if gt (len (findRE $mathRE .Inner)) 0 -}}
+    {{- $_ := .Page.Scratch.Set "hasMath" true -}}
+{{- end -}}
+
+{{- $label := i18n "equation_where" -}}
+{{- if .IsNamedParams -}}
+    {{- if isset .Params "label" -}}
+        {{- $label = .Get "label" -}}
+    {{- else if isset .Params "title" -}}
+        {{- $label = .Get "title" -}}
+    {{- end -}}
+{{- else if .Get 0 -}}
+    {{- $label = .Get 0 -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- range $line := split (trim .Inner "\r\n") "\n" -}}
+    {{- $line = replaceRE "^[ \t]*[-*][ \t]+" "" $line -}}
+    {{- $line = trim $line " \t\r" -}}
+    {{- if $line -}}
+        {{- $term := "" -}}
+        {{- $desc := $line -}}
+        {{- $match := slice -}}
+        {{- if strings.Contains $line " :: " -}}
+            {{- $match = findRESubmatch `^(.*?) :: (.*)$` $line 1 -}}
+        {{- else if strings.Contains $line " — " -}}
+            {{- $match = findRESubmatch `^(.*?) — (.*)$` $line 1 -}}
+        {{- end -}}
+        {{- with $match -}}
+            {{- $term = index (index . 0) 1 -}}
+            {{- $desc = index (index . 0) 2 -}}
+        {{- end -}}
+        {{- $term = $term | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $desc = $desc | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $items = $items | append (dict "term" $term "desc" $desc) -}}
+    {{- end -}}
+{{- end -}}
+
+<div class="equation-where">
+    {{- with $label -}}
+    <span class="equation-where-label">{{ . }}</span>
+    {{- end -}}
+    <dl class="equation-where-list">
+        {{- range $items -}}
+        <div class="equation-where-item">
+            <dt class="equation-where-term">{{ .term | safeHTML }}</dt>
+            <dd class="equation-where-desc">{{ .desc | safeHTML }}</dd>
+        </div>
+        {{- end -}}
+    </dl>
+</div>

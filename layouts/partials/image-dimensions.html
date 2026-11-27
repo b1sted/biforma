@@ -6,11 +6,13 @@
 {{- $u := urls.Parse $src -}}
 {{- if not $u.IsAbs -}}
     {{- with $page.Resources.GetMatch $clean -}}
-        {{- $width = .Width -}}
-        {{- $height = .Height -}}
+        {{- if ne .MediaType.SubType "svg" -}}
+            {{- $width = .Width -}}
+            {{- $height = .Height -}}
+        {{- end -}}
     {{- else -}}
         {{- $staticPath := printf "static/%s" $clean -}}
-        {{- if fileExists $staticPath -}}
+        {{- if and (fileExists $staticPath) (ne (lower (path.Ext $staticPath)) ".svg") -}}
             {{- $cfg := imageConfig $staticPath -}}
             {{- $width = $cfg.Width -}}
             {{- $height = $cfg.Height -}}

@@ -3,8 +3,8 @@
 #
 # core — always loaded (skeleton layout, header, footer, typography, modals).
 # by_kind — extra modules per page kind. Content-specific modules are appended
-# at build time based on the rendered page content (code, tables, tabs,
-# compare, mermaid, images, project blocks).
+# at build time based on the rendered page content (admonition, code, tables,
+# tabs, compare, mermaid, images, project blocks).
 
 core:
   - variables
@@ -37,6 +37,7 @@ by_kind:
     - error-page
   fallback:
     - about
+    - admonition
     - chroma
     - code
     - compare

@@ -228,7 +228,7 @@ function stripDeadMermaidCss(svgEl) {
   styleEl.textContent = css.trim();
 }
 
-function postProcessSvg(rawSvg, scaleAttr, captionId) {
+function postProcessSvg(rawSvg, scaleAttr, captionId, lang) {
   const namespaced = namespaceSvgIds(rawSvg);
   const dom = new JSDOM(`<div>${namespaced}</div>`);
   const svgEl = dom.window.document.querySelector("svg");
@@ -265,7 +265,8 @@ function postProcessSvg(rawSvg, scaleAttr, captionId) {
   if (captionId) {
     svgEl.setAttribute("aria-labelledby", captionId);
   } else if (!svgEl.hasAttribute("aria-label")) {
-    svgEl.setAttribute("aria-label", "Диаграмма");
+    const defaultAriaLabel = (lang || "").toLowerCase().startsWith("ru") ? "Диаграмма" : "Diagram";
+    svgEl.setAttribute("aria-label", defaultAriaLabel);
   }
 
   return svgEl.outerHTML;
@@ -389,6 +390,7 @@ async function main() {
     if (!elements.length) continue;
 
     let fileChanged = false;
+    const lang = document.documentElement.lang || "";
 
     for (const el of elements) {
       const source = decodeDiagram(el.getAttribute("data-diagram"));
@@ -403,8 +405,8 @@ async function main() {
           renderVariant(page, source, "dark"),
         ]);
 
-        const lightSvg = postProcessSvg(lightRaw, scaleAttr, captionId);
-        const darkSvg = postProcessSvg(darkRaw, scaleAttr, captionId);
+        const lightSvg = postProcessSvg(lightRaw, scaleAttr, captionId, lang);
+        const darkSvg = postProcessSvg(darkRaw, scaleAttr, captionId, lang);
 
         el.innerHTML =
           `<div class="mermaid-svg-light">${lightSvg}</div>` +

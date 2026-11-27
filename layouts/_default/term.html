@@ -15,7 +15,7 @@
 </header>
 
 <article class="article">
-    {{ .Content }}
+    {{ partial "render-content.html" . }}
 
     {{ if .Pages }}
         {{ if $isBlog }}
@@ -41,13 +41,18 @@
                             </h3>
 
                             {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                            {{- $descHTML := false -}}
+                            {{- with .Description -}}
+                                {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                                {{- $descHTML = true -}}
+                            {{- end -}}
                             {{ with $desc }}
-                                <p class="blog-item-desc">{{ . }}</p>
+                                <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                             {{ end }}
 
                             {{ with .Params.tags }}
                                 <div class="blog-tag-list">
-                                    {{ range first 3 . }}
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
                                         <span class="tag-chip">#{{ . }}</span>
                                     {{ end }}
                                 </div>

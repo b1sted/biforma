@@ -7,6 +7,7 @@ lastmod: 2026-10-20
 weight: 100
 toc: false
 searchHidden: true
+noindex: true
 ---
 
 ## Available feeds

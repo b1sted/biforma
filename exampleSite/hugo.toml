@@ -44,8 +44,13 @@ enableRobotsTXT = true
   # "docs" (default): tree-view sidebar, documentation landing page, section
   # cards and grouped article lists.
   # "blog": bento post feed on the home page plus a profile/category sidebar.
-  # The sample content is shared, so switching this value is enough to preview
-  # both layouts.
+  # "landing": render the configurable landing layout on the home page.
+  #
+  # The site-wide value below is the fallback. The sample also mixes modes:
+  # `content/blog/_index.md` sets `themeMode: "blog"` and
+  # `content/guides/_index.md` sets `themeMode: "docs"`, so a blog section and a
+  # docs section coexist on the same site. A page-level `themeMode` wins over
+  # its section, and the nearest parent section wins over the site default.
   themeMode = "docs"
 
   # Branding ------------------------------------------------------------------
@@ -123,9 +128,18 @@ enableRobotsTXT = true
   # packages = "https://example.org/packages"
 
   # Sidebar -------------------------------------------------------------------
+  # Shell options are opt-in; the demo keeps the desktop sidebar everywhere it
+  # is useful. Uncomment to preview the other behaviours:
+  #   hideOnHome = true   -> no desktop sidebar on the home page
+  #   drawerOnly = true   -> mobile-only drawer on every page
+  # `params.sidebarDrawerOnly = true` does the same as `drawerOnly`; a page can
+  # also set `sidebarDrawerOnly: true` or `sidebar: false` in front matter.
+  # Landing pages are drawer-only automatically, and the 404 page always is.
   [params.sidebar]
     generalTitle = "Start Here"
     hideGeneralTitle = false
+    # hideOnHome = true
+    # drawerOnly = true
 
   # Content licenses ----------------------------------------------------------
   # Keys must match data/licenses.yaml in the theme. The footer opens the
@@ -140,10 +154,23 @@ enableRobotsTXT = true
   # Analytics and verification ------------------------------------------------
   # Analytics scripts are only emitted in production builds with real IDs.
   # googleAnalytics = "G-XXXXXXXXXX"
+  # googleTagManager = "GTM-XXXXXXX"
   # yandexMetrika = 12345678
   # yandexWebvisor = false
   # googleVerification = "example-google-verification-code"
   # yandexVerification = "example-yandex-verification-code"
+
+  # Asset extension points ----------------------------------------------------
+  # Merge extra CSS/JS modules without copying the theme data files. Content
+  # modules are still detected automatically; these are additive.
+  # [params.cssModules]
+  #   core = ["lightbox"]
+  #   [params.cssModules.by_kind]
+  #     single = ["section-navbox"]
+  # [params.jsModules]
+  #   core = ["tables"]
+  #   [params.jsModules.by_kind]
+  #     listing = ["toc"]
 
   # Content Security Policy ---------------------------------------------------
   # Leave unset to use the theme's strict default policy. Override with a full
@@ -156,23 +183,55 @@ enableRobotsTXT = true
   # mermaid = false
 
 # Navigation menus ------------------------------------------------------------
-# The theme builds its sidebar and header navigation from content sections and
-# page metadata. This menu is included for sites that add custom menu partials
-# or use Hugo's menu API in their own templates.
-[menu]
-  [[menu.main]]
+# `menus.header` is the theme's optional top bar. Entries are sorted by weight
+# and rendered in the desktop header. At <= 1024px the same links move into the
+# mobile drawer automatically (the theme does not duplicate the configuration).
+#
+# `icon` may be a sprite id from icons.svg ("file", "list", "eye") or an emoji.
+# `iconName` is an alias for sites that keep the sprite id separately.
+[menus]
+  [[menus.header]]
+    name = "Guides"
+    pageRef = "/guides"
+    weight = 10
+    [menus.header.params]
+      icon = "file"
+
+  [[menus.header]]
+    name = "Blog"
+    pageRef = "/blog"
+    weight = 20
+    [menus.header.params]
+      icon = "📝"
+
+  [[menus.header]]
+    name = "Landing"
+    pageRef = "/landing"
+    weight = 30
+    [menus.header.params]
+      iconName = "eye"
+
+  [[menus.header]]
+    name = "Files"
+    pageRef = "/files"
+    weight = 40
+    [menus.header.params]
+      iconName = "list"
+
+  # Hugo's generic menu API is still available for custom templates.
+  [[menus.main]]
     identifier = "docs"
     name = "Documentation"
     pageRef = "/guides"
     weight = 10
 
-  [[menu.main]]
+  [[menus.main]]
     identifier = "blog"
     name = "Blog"
     pageRef = "/blog"
     weight = 20
 
-  [[menu.main]]
+  [[menus.main]]
     identifier = "about"
     name = "About"
     pageRef = "/about"

@@ -5,6 +5,7 @@ icon: "📝"
 date: 2026-09-01
 lastmod: 2026-10-20
 weight: 2
+themeMode: "blog"
 ---
 
 The blog section demonstrates the theme's article cards, date and reading-time

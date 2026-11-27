@@ -1,0 +1,47 @@
+{
+  "__root__": {
+    "path": "/",
+    "entries": [
+      { "name": "guides", "href": "/guides/", "is_dir": true },
+      { "name": "blog", "href": "/blog/", "is_dir": true },
+      { "name": "landing", "href": "/landing/", "is_dir": true }
+    ]
+  },
+  "/files/": {
+    "path": "/files/",
+    "parent_href": "/",
+    "entries": [
+      { "name": "guides", "href": "/guides/", "is_dir": true },
+      { "name": "blog", "href": "/blog/", "is_dir": true },
+      { "name": "landing", "href": "/landing/", "is_dir": true },
+      {
+        "name": "cover.png",
+        "href": "/cover.png",
+        "size": "38 KB",
+        "date": "2026-10-20",
+        "datetime": "2026-10-20"
+      },
+      {
+        "name": "project-screenshot.png",
+        "href": "/project-screenshot.png",
+        "size": "96 KB",
+        "date": "2026-10-20",
+        "datetime": "2026-10-20"
+      },
+      {
+        "name": "avatar.png",
+        "href": "/avatar.png",
+        "size": "24 KB",
+        "date": "2026-10-20",
+        "datetime": "2026-10-20"
+      },
+      {
+        "name": "og-default.png",
+        "href": "/og-default.png",
+        "size": "42 KB",
+        "date": "2026-10-20",
+        "datetime": "2026-10-20"
+      }
+    ]
+  }
+}

@@ -305,6 +305,9 @@ other = "Навигация по статьям"
 [aria_sidebar_nav]
 other = "Навигация по сайту"
 
+[aria_header_nav]
+other = "Основная навигация"
+
 [aria_task_checkbox]
 other = "Чекбокс задачи"
 

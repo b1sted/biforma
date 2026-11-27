@@ -3,6 +3,9 @@
 {{ end }}
 
 {{ define "main" }}
+{{ if eq (partial "page-mode.html" .) "blog" }}
+    {{ partial "blog-section.html" . }}
+{{ else }}
 <header class="page-header">
     <h1 class="page-title">
         {{- with .Params.icon -}}<span class="page-title-icon">{{ . }}</span> {{- end -}}
@@ -17,6 +20,7 @@
     {{ partial "render-content.html" . }}
 
     {{ with .Sections }}
+    <h2 class="visually-hidden">{{ i18n "home_sections_title" }}</h2>
     <div class="sections-grid">
         {{ range .ByWeight }}
             {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
@@ -128,8 +132,7 @@
                          role="button"
                          tabindex="0"
                          aria-expanded="true"
-                         aria-controls="section-group-content-{{ $index }}"
-                         aria-label="{{ i18n "section_toggle_group" }}">
+                         aria-controls="section-group-content-{{ $index }}">
                         <div class="section-group-title-wrapper">
                             {{ with $group.Icon }}
                             <span class="section-group-icon" aria-hidden="true">{{ . }}</span>
@@ -167,4 +170,5 @@
         {{ end }}
     {{ end }}
 </article>
+{{ end }}
 {{ end }}

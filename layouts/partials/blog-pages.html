@@ -1,9 +1,12 @@
-{{- $pages := site.RegularPages -}}
-{{- with site.Params.blogSections -}}
-    {{- $pages = where $pages "Section" "in" . -}}
-{{- else -}}
-    {{- $pages = where $pages "Section" "ne" "rss" -}}
-{{- end -}}
+{{- $pages := where site.RegularPages "Section" "ne" "rss" -}}
 {{- $pages = where $pages "Params.searchHidden" "!=" true -}}
 {{- $pages = where $pages "Type" "ne" "about" -}}
-{{- return $pages -}}
+
+{{- $blogPages := slice -}}
+{{- range $pages -}}
+    {{- if eq (partial "page-mode.html" .) "blog" -}}
+        {{- $blogPages = $blogPages | append . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $blogPages -}}

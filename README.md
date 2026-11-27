@@ -229,6 +229,28 @@ defaultContentLanguage = "ru"
     generalTitle = "General"           # Rename root section (default: "Общее")
     hideGeneralTitle = false           # Set true to hide root section title
 
+# Optional header navigation. Entries are sorted by weight and shown in the
+# top bar on desktop and in the mobile drawer at <= 1024px. `icon` may be an
+# id from icons.svg ("file", "user", "icon-list") or an emoji; `iconName` is
+# an alias for sites that store the sprite id separately.
+[[menu.header]]
+  name = "Docs"
+  pageRef = "/docs"
+  weight = 10
+  [menu.header.params]
+    icon = "file"
+
+[[menu.header]]
+  name = "Blog"
+  pageRef = "/blog"
+  weight = 20
+  [menu.header.params]
+    icon = "📝"
+
+# The legacy params.mainSite, params.showAbout (with showHeaderAbout) and
+# params.donate links keep working; entries that duplicate a menu URL are
+# skipped so the header and drawer stay free of repeated links.
+
 # Optional: customize how deep headings are collected into the sidebar TOC.
 # If you change this, update params.tocMaxLevel above to match — Hugo doesn't
 # expose this section to templates, so the theme can't read it directly.

@@ -1,0 +1,30 @@
+{{- /*
+ * Report whether the mobile drawer has navigation to show.
+ *
+ * Header links are hidden in the top bar at <= 1024px, so the drawer must
+ * stay available whenever there are navigation links that would otherwise
+ * become unreachable. One-page sites without any navigation can safely hide
+ * the menu toggle in a later step.
+ */ -}}
+{{- $page := . -}}
+{{- $isBlog := eq (partial "page-mode.html" $page) "blog" -}}
+{{- $hasHeaderMenu := gt (len site.Menus.header) 0 -}}
+
+{{- $aboutPage := site.GetPage "about" -}}
+{{- $showAbout := true -}}
+{{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
+
+{{- $contactLinks := partial "contact-links.html" $page -}}
+
+{{- $hasLegacyLinks := false -}}
+{{- if and (not $isBlog) site.Params.mainSite -}}
+    {{- $hasLegacyLinks = true -}}
+{{- end -}}
+{{- if and $showAbout $aboutPage -}}
+    {{- $hasLegacyLinks = true -}}
+{{- end -}}
+{{- if $contactLinks.donate -}}
+    {{- $hasLegacyLinks = true -}}
+{{- end -}}
+
+{{- return (or $hasHeaderMenu $hasLegacyLinks) -}}

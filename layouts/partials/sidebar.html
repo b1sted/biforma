@@ -1,8 +1,16 @@
-{{ $currentPage := . }}
-{{ $isBlog := eq (site.Params.themeMode | default "docs") "blog" }}
-{{ $themeMode := cond $isBlog "blog" "docs" }}
+{{- $context := . -}}
+{{- $drawerOnly := false -}}
+{{- if reflect.IsMap . -}}
+    {{- with .page }}{{ $context = . }}{{ end -}}
+    {{- with .context }}{{ $context = . }}{{ end -}}
+    {{- $drawerOnly = .drawerOnly | default false -}}
+{{- end -}}
+{{ $currentPage := $context }}
+{{ $pageMode := partial "page-mode.html" $context }}
+{{ $isBlog := eq $pageMode "blog" }}
+{{ $themeMode := $pageMode }}
 
-<aside class="sidebar" id="sidebar" data-theme-mode="{{ $themeMode }}" tabindex="-1">
+<aside class="sidebar{{ if $drawerOnly }} sidebar--drawer-only{{ end }}" id="sidebar" data-theme-mode="{{ $themeMode }}" tabindex="-1">
     <div class="sidebar-drawer-header">
         {{ if $isBlog }}
             <span class="sidebar-drawer-label">{{ i18n "sidebar_menu" | default "Menu" }}</span>
@@ -113,24 +121,49 @@
 
                 <hr class="sidebar-divider">
 
-                {{ $sections := where (where site.Sections "Section" "ne" "rss") "Section" "ne" "about" }}
+                {{ $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
+                {{ $blogSections := slice }}
+                {{ range $sections }}
+                    {{ if eq (partial "page-mode.html" .) "blog" }}
+                        {{ $blogSections = $blogSections | append . }}
+                    {{ end }}
+                {{ end }}
+
+                {{/* A single top-level blog root (e.g. /blog/) exposes its own
+                     subsections as categories; a flat blog keeps the top-level
+                     sections as categories for backward compatibility. */}}
+                {{ $categories := sort $blogSections "Weight" "asc" }}
+                {{ if eq (len $blogSections) 1 }}
+                    {{ $blogRoot := index $blogSections 0 }}
+                    {{ with $blogRoot.Sections }}
+                        {{ if . }}
+                            {{ $categories = .ByWeight }}
+                        {{ end }}
+                    {{ end }}
+                {{ end }}
+
+                {{ $blogRootURL := partial "blog-root-url.html" . }}
                 <div class="sidebar-block">
                     <p class="sidebar-block-title">{{ i18n "blog_categories" | default "CATEGORIES" }}</p>
                     <ul class="category-list">
                         {{ $validPosts := partial "blog-pages.html" . }}
                         {{ $allCount := len $validPosts }}
 
+                        {{ $allPostsActive := or
+                            (eq $currentPage.RelPermalink $blogRootURL)
+                            (and $currentPage.IsHome (eq (partial "page-mode.html" site.Home) "blog"))
+                        }}
                         <li class="category-item">
-                            <a href="{{ site.Home.RelPermalink }}" class="category-link{{ if $currentPage.IsHome }} active{{ end }}">
+                            <a href="{{ $blogRootURL }}" class="category-link{{ if $allPostsActive }} active{{ end }}">
                                 <span class="category-name">{{ i18n "blog_all_posts" | default "All posts" }}</span>
                                 <span class="category-count">{{ $allCount }}</span>
                             </a>
                         </li>
-                        {{ range $sections.ByWeight }}
-                            {{ $count := len (where .RegularPages "Params.searchHidden" "!=" true) }}
-                            {{ if gt $count 0 }}
+                        {{ range $categories }}
+                            {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
+                            {{ if and (gt $count 0) (ne .RelPermalink $blogRootURL) }}
                                 <li class="category-item">
-                                    <a href="{{ .RelPermalink }}" class="category-link{{ if or (eq $currentPage.RelPermalink .RelPermalink) (eq $currentPage.Section .Section) }} active{{ end }}">
+                                    <a href="{{ .RelPermalink }}" class="category-link{{ if or (eq $currentPage.RelPermalink .RelPermalink) ($currentPage.IsDescendant .) }} active{{ end }}">
                                         <span class="category-name">{{ .Title }}</span>
                                         <span class="category-count">{{ $count }}</span>
                                     </a>
@@ -166,60 +199,88 @@
             </div>
 
         {{ else }}
-            {{ $rootPages := where (where .Site.RegularPages "Section" "").ByWeight "Params.searchHidden" "!=" true }}
+            {{ $rootPages := where (where $context.Site.RegularPages "Section" "").ByWeight "Params.searchHidden" "!=" true }}
             {{ $rootPages = where $rootPages "Type" "ne" "about" }}
             {{ if $rootPages }}
                 <section class="nav-section nav-section-root">
                     {{ $hideTitle := false }}
-                    {{ with .Site.Params.sidebar }}{{ $hideTitle = .hideGeneralTitle }}{{ end }}
+                    {{ with $context.Site.Params.sidebar }}{{ $hideTitle = .hideGeneralTitle }}{{ end }}
 
                     {{ if not $hideTitle }}
                     <div class="nav-section-title">
-                        {{ with .Site.Params.sidebar.generalTitle }}{{ . }}{{ else }}{{ i18n "sidebar_general" }}{{ end }}
+                        {{ with $context.Site.Params.sidebar.generalTitle }}{{ . }}{{ else }}{{ i18n "sidebar_general" }}{{ end }}
                     </div>
                     {{ end }}
 
-                    {{ partial "nav-items.html" (dict "pages" $rootPages "currentPage" $currentPage "site" .Site) }}
+                    {{ partial "nav-items.html" (dict "pages" $rootPages "currentPage" $currentPage "site" $context.Site) }}
                 </section>
             {{ end }}
 
-            {{ $sections := where .Site.Sections.ByWeight "Section" "ne" "rss" }}
+            {{ $sections := where (where $context.Site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
             {{ range $sections }}
-                {{ if ne .Section "about" }}
+                {{ if eq (partial "page-mode.html" .) "docs" }}
                     {{ partial "nav-section.html" (dict "section" . "currentPage" $currentPage) }}
                 {{ end }}
             {{ end }}
         {{ end }}
 
+        {{- $headerMenu := site.Menus.header -}}
+        {{- $contactLinks := partial "contact-links.html" $context -}}
+        {{- $aboutPage := site.GetPage "about" -}}
+        {{- $showAbout := true -}}
+        {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
+
+        {{- /* Skip a legacy link when the header menu already points at the
+             same URL, so docs sites don't show duplicate drawer rows. */ -}}
+        {{- $menuURLs := slice -}}
+        {{- range $headerMenu -}}
+            {{- $menuURLs = $menuURLs | append (partial "menu-href.html" .) -}}
+        {{- end -}}
+
+        {{- $hasLegacyFooter := false -}}
         {{- if not $isBlog -}}
-            {{- $contactLinks := partial "contact-links.html" . -}}
-            {{- $aboutPage := site.GetPage "about" -}}
-            {{- $showAbout := true -}}
-            {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
+            {{- if site.Params.mainSite -}}{{- $hasLegacyFooter = true -}}{{- end -}}
+            {{- if and $showAbout $aboutPage -}}{{- $hasLegacyFooter = true -}}{{- end -}}
+            {{- if $contactLinks.donate -}}{{- $hasLegacyFooter = true -}}{{- end -}}
+        {{- end -}}
+
+        {{- if or $headerMenu $hasLegacyFooter }}
             <div class="sidebar-drawer-footer">
-                {{- with site.Params.mainSite }}
-                    <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
-                        <svg width="18" height="18" aria-hidden="true">
-                            <use href="{{ "icons.svg#icon-home" | relURL }}"></use>
-                        </svg>
-                        <span>{{ i18n "nav_home" }}</span>
-                    </a>
+                {{- range $headerMenu }}
+                    {{- partial "menu-link.html" (dict "page" $currentPage "item" . "class" "sidebar-drawer-link") }}
                 {{- end }}
-                {{- if and $showAbout $aboutPage }}
-                    <a href="{{ $aboutPage.RelPermalink }}" class="sidebar-drawer-link">
-                        <svg width="18" height="18" aria-hidden="true">
-                            <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
-                        </svg>
-                        <span>{{ $aboutPage.Title | default (i18n "nav_about" | default "About") }}</span>
-                    </a>
-                {{- end }}
-                {{- with $contactLinks.donate }}
-                    <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
-                        <svg width="18" height="18" aria-hidden="true">
-                            <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
-                        </svg>
-                        <span>{{ i18n "nav_donate" | default "Donate" }}</span>
-                    </a>
+                {{- if not $isBlog -}}
+                    {{- with site.Params.mainSite }}
+                        {{- if not (in $menuURLs .) }}
+                            <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
+                                <svg width="18" height="18" aria-hidden="true">
+                                    <use href="{{ "icons.svg#icon-home" | relURL }}"></use>
+                                </svg>
+                                <span>{{ i18n "nav_home" }}</span>
+                            </a>
+                        {{- end }}
+                    {{- end }}
+                    {{- if and $showAbout $aboutPage }}
+                        {{- if not (in $menuURLs $aboutPage.RelPermalink) }}
+                            {{- $aboutActive := $currentPage.Eq $aboutPage }}
+                            <a href="{{ $aboutPage.RelPermalink }}" class="sidebar-drawer-link{{ if $aboutActive }} active{{ end }}"{{ if $aboutActive }} aria-current="page"{{ end }}>
+                                <svg width="18" height="18" aria-hidden="true">
+                                    <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
+                                </svg>
+                                <span>{{ $aboutPage.Title | default (i18n "nav_about" | default "About") }}</span>
+                            </a>
+                        {{- end }}
+                    {{- end }}
+                    {{- with $contactLinks.donate }}
+                        {{- if not (in $menuURLs .) }}
+                            <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
+                                <svg width="18" height="18" aria-hidden="true">
+                                    <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
+                                </svg>
+                                <span>{{ i18n "nav_donate" | default "Donate" }}</span>
+                            </a>
+                        {{- end }}
+                    {{- end }}
                 {{- end }}
             </div>
         {{- end -}}

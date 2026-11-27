@@ -1,0 +1,21 @@
+{{- /* URL of the blog entry point, even when the home page is not in blog mode. */ -}}
+{{- $rootURL := site.Home.RelPermalink -}}
+
+{{- if ne (partial "page-mode.html" site.Home) "blog" -}}
+    {{- $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+    {{- $blogSections := slice -}}
+    {{- range $sections -}}
+        {{- if eq (partial "page-mode.html" .) "blog" -}}
+            {{- $blogSections = $blogSections | append . -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $canonicalBlog := where $blogSections "Section" "eq" "blog" -}}
+    {{- if $canonicalBlog -}}
+        {{- $rootURL = (index $canonicalBlog 0).RelPermalink -}}
+    {{- else if $blogSections -}}
+        {{- $rootURL = (index $blogSections 0).RelPermalink -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $rootURL -}}

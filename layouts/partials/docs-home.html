@@ -1,5 +1,17 @@
-{{- $sections := where site.Sections.ByWeight "Section" "ne" "rss" -}}
-{{- $docsPages := where (where site.RegularPages "Params.searchHidden" "!=" true) "Type" "ne" "about" -}}
+{{- $allSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+{{- $sections := slice -}}
+{{- range $allSections -}}
+    {{- if eq (partial "page-mode.html" .) "docs" -}}
+        {{- $sections = $sections | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $allDocsPages := where (where site.RegularPages "Params.searchHidden" "!=" true) "Type" "ne" "about" -}}
+{{- $docsPages := slice -}}
+{{- range $allDocsPages -}}
+    {{- if eq (partial "page-mode.html" .) "docs" -}}
+        {{- $docsPages = $docsPages | append . -}}
+    {{- end -}}
+{{- end -}}
 {{- $recent := first (site.Params.docsRecentLimit | default 6) ($docsPages.ByLastmod.Reverse) -}}
 
 <header class="page-header">

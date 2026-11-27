@@ -1,0 +1,50 @@
+{{- /* Resolve the layout mode for a page or section: "blog" or "docs". */ -}}
+{{- $mode := "" -}}
+
+{{- /* 1. An explicit mode on the page itself wins. */ -}}
+{{- with .Params.themeMode -}}
+    {{- $mode = lower (printf "%v" .) -}}
+{{- end -}}
+
+{{- /* 2. Inherit from the nearest parent section (never from the home page). */ -}}
+{{- if not $mode -}}
+    {{- $current := .CurrentSection -}}
+    {{- if and $current (not $current.IsHome) -}}
+        {{- with $current.Params.themeMode -}}
+            {{- $mode = lower (printf "%v" .) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $mode -}}
+    {{- range .Ancestors -}}
+        {{- if not $mode -}}
+            {{- if not .IsHome -}}
+                {{- with .Params.themeMode -}}
+                    {{- $mode = lower (printf "%v" .) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 3. Backward compatibility with params.blogSections. */ -}}
+{{- if not $mode -}}
+    {{- $blogSections := site.Params.blogSections -}}
+    {{- if $blogSections -}}
+        {{- if .IsHome -}}
+            {{- /* The home page has no section of its own and follows the site mode. */ -}}
+            {{- $mode = lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
+        {{- else if in $blogSections .Section -}}
+            {{- $mode = "blog" -}}
+        {{- else -}}
+            {{- $mode = "docs" -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 4. Fall back to the site-wide mode. */ -}}
+{{- if not $mode -}}
+    {{- $mode = lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
+{{- end -}}
+
+{{- return $mode -}}

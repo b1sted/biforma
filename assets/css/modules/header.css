@@ -143,6 +143,38 @@
     flex-shrink: 0;
 }
 
+.header-menu {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+/*
+ * Active header menu entry. The accent text on a faint accent-tinted surface
+ * keeps WCAG AA contrast in both themes (light #1d4ed8, dark #5ca1f1) without
+ * competing with the search field.
+ */
+.header-link.active {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+    box-shadow: inset 0 -2px 0 var(--accent-primary);
+    font-weight: 600;
+}
+
+.header-link.active:hover {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+}
+
+.header-link-icon {
+    font-size: 16px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 button.header-link {
     background: transparent;
     border: none;
@@ -256,6 +288,11 @@ button.header-link {
 @media (max-width: 1024px) {
     .menu-toggle {
         display: flex;
+    }
+
+    /* Header navigation moves into the drawer on phone and tablet widths. */
+    .header-menu {
+        display: none;
     }
 
     .header-link.lang-toggle {

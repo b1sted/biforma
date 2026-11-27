@@ -44,6 +44,17 @@
     box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
 }
 
+/*
+ * Drawer-only sidebars exist solely to host the mobile navigation. They are
+ * removed from the desktop layout and become a regular drawer at <= 1024px,
+ * where sidebar.js handles focus trapping and inert state.
+ */
+@media (min-width: 1025px) {
+    .sidebar.sidebar--drawer-only {
+        display: none;
+    }
+}
+
 .sidebar-nav {
     padding: 0 var(--spacing-lg);
 }

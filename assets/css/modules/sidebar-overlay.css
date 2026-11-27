@@ -170,12 +170,13 @@
         gap: 10px;
         min-height: 44px;
         padding: 8px 10px;
+        border: 1px solid transparent;
         border-radius: var(--radius-sm);
         color: var(--text-secondary);
         text-decoration: none;
         font-size: var(--font-size-sub);
         font-weight: 500;
-        transition: background-color var(--transition), color var(--transition);
+        transition: background-color var(--transition), color var(--transition), border-color var(--transition);
     }
 
     .sidebar-drawer-link:hover {
@@ -183,8 +184,33 @@
         color: var(--text-primary);
     }
 
+    /*
+     * Current section/page in the drawer. Uses the same accent pairing as the
+     * desktop header menu; the tinted surface and border keep the row clearly
+     * active while text contrast stays above WCAG AA in both themes.
+     */
+    .sidebar-drawer-link.active {
+        color: var(--accent-primary);
+        background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+        border-color: color-mix(in srgb, var(--accent-primary) 38%, transparent);
+        font-weight: 600;
+    }
+
+    .sidebar-drawer-link.active:hover {
+        color: var(--accent-primary);
+        background: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    }
+
     .sidebar-drawer-link svg {
         flex-shrink: 0;
+    }
+
+    .sidebar-drawer-link .header-link-icon {
+        font-size: 16px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
     .sidebar.open {

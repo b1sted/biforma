@@ -1,0 +1,21 @@
+{{- /*
+ * Resolve a menu entry URL.
+ *
+ * pageRef entries already carry the language and base-path prefix in .URL.
+ * Plain `url` entries are passed through relLangURL so multilingual and
+ * sub-path deployments keep working. External, anchor, mail and telephone
+ * targets are left untouched.
+ */ -}}
+{{- $item := . -}}
+{{- $url := $item.URL | default "" -}}
+{{- $special := or
+    (strings.HasPrefix $url "http")
+    (strings.HasPrefix $url "//")
+    (strings.HasPrefix $url "#")
+    (strings.HasPrefix $url "mailto:")
+    (strings.HasPrefix $url "tel:")
+-}}
+{{- if and $url (not $special) (not $item.Page) -}}
+    {{- $url = $url | relLangURL -}}
+{{- end -}}
+{{- return $url -}}

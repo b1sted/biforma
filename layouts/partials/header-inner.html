@@ -1,3 +1,6 @@
+{{- $currentPage := . -}}
+{{- $isBlog := eq (partial "page-mode.html" .) "blog" -}}
+{{- $headerMenu := site.Menus.header -}}
 <header class="header">
     <div class="header-container">
         <button type="button" class="menu-toggle" aria-label="{{ i18n "aria_open_menu" }}" aria-controls="sidebar" aria-expanded="false">
@@ -68,10 +71,19 @@
             </button>
         </div>
 
-        <div class="header-actions">
-            {{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
+        {{- with $headerMenu }}
+        <nav class="header-menu" aria-label="{{ i18n "aria_header_nav" | default "Main navigation" }}">
+            {{- range . }}
+                {{- partial "menu-link.html" (dict "page" $currentPage "item" . "class" "header-link") }}
+            {{- end }}
+        </nav>
+        {{- end }}
 
-            {{- if and (not $isBlog) site.Params.mainSite -}}
+        {{- $menuURLs := slice -}}
+        {{- range $headerMenu }}{{ $menuURLs = $menuURLs | append (partial "menu-href.html" .) }}{{ end -}}
+
+        <div class="header-actions">
+            {{- if and (not $isBlog) site.Params.mainSite (not (in $menuURLs site.Params.mainSite)) -}}
                 <a href="{{ site.Params.mainSite }}" class="header-link" target="_blank" rel="noopener noreferrer">
                     <svg width="18" height="18" aria-hidden="true">
                         <use href="{{ "icons.svg#icon-home" | relURL }}"></use>
@@ -85,23 +97,27 @@
             {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
             {{- $showHeaderAbout := not $isBlog -}}
             {{- if ne site.Params.showHeaderAbout nil -}}{{- $showHeaderAbout = site.Params.showHeaderAbout -}}{{- end -}}
-            {{ if and $showAbout $showHeaderAbout $aboutPage }}
-                <a href="{{ $aboutPage.RelPermalink }}" class="header-link">
-                    <svg width="18" height="18" aria-hidden="true">
-                        <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
-                    </svg>
-                    <span>{{ $aboutPage.Title | default (i18n "nav_about" | default "About") }}</span>
-                </a>
+            {{ with $aboutPage }}
+                {{ if and $showAbout $showHeaderAbout (not (in $menuURLs .RelPermalink)) }}
+                    <a href="{{ .RelPermalink }}" class="header-link">
+                        <svg width="18" height="18" aria-hidden="true">
+                            <use href="{{ "icons.svg#icon-user" | relURL }}"></use>
+                        </svg>
+                        <span>{{ .Title | default (i18n "nav_about" | default "About") }}</span>
+                    </a>
+                {{ end }}
             {{ end }}
 
             {{- $contactLinks := partial "contact-links.html" . -}}
             {{ with $contactLinks.donate }}
-                <a href="{{ . }}" class="header-link header-link-donate" aria-label="{{ i18n "nav_donate" | default "Donate" }}" target="_blank" rel="noopener noreferrer">
-                    <svg width="18" height="18" aria-hidden="true">
-                        <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
-                    </svg>
-                    <span>{{ i18n "nav_donate" | default "Donate" }}</span>
-                </a>
+                {{ if not (in $menuURLs .) }}
+                    <a href="{{ . }}" class="header-link header-link-donate" aria-label="{{ i18n "nav_donate" | default "Donate" }}" target="_blank" rel="noopener noreferrer">
+                        <svg width="18" height="18" aria-hidden="true">
+                            <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
+                        </svg>
+                        <span>{{ i18n "nav_donate" | default "Donate" }}</span>
+                    </a>
+                {{ end }}
             {{ end }}
 
             <button type="button" class="search-trigger-mobile header-link" aria-label="{{ i18n "aria_open_search" }}">

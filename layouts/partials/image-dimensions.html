@@ -1,22 +1,49 @@
-{{- $src := .src -}}
+{{- $src := .src | default "" -}}
 {{- $page := .page -}}
 {{- $width := 0 -}}
 {{- $height := 0 -}}
-{{- $clean := strings.TrimPrefix "/" $src -}}
 {{- $u := urls.Parse $src -}}
-{{- if not $u.IsAbs -}}
-    {{- with $page.Resources.GetMatch $clean -}}
-        {{- if ne .MediaType.SubType "svg" -}}
-            {{- $width = .Width -}}
-            {{- $height = .Height -}}
+{{- $isRemote := or $u.IsAbs $u.Host -}}
+{{- $imageExts := slice ".png" ".jpg" ".jpeg" ".gif" ".webp" ".bmp" ".tif" ".tiff" -}}
+
+{{- if and $src (not $isRemote) $u.Path -}}
+    {{- $clean := strings.TrimPrefix "/" $u.Path -}}
+    {{- $ext := lower (path.Ext $clean) -}}
+    {{- $measurable := in $imageExts $ext -}}
+    {{- $found := false -}}
+
+    {{- with $page -}}
+        {{- with .Resources.GetMatch $clean -}}
+            {{- if not (in (slice "svg" "svg+xml") (lower .MediaType.SubType)) -}}
+                {{- $width = .Width -}}
+                {{- $height = .Height -}}
+                {{- $found = true -}}
+            {{- end -}}
         {{- end -}}
-    {{- else -}}
+    {{- end -}}
+
+    {{- if and (not $found) $measurable -}}
         {{- $staticPath := printf "static/%s" $clean -}}
-        {{- if and (fileExists $staticPath) (ne (lower (path.Ext $staticPath)) ".svg") -}}
+        {{- if fileExists $staticPath -}}
             {{- $cfg := imageConfig $staticPath -}}
             {{- $width = $cfg.Width -}}
             {{- $height = $cfg.Height -}}
+            {{- $found = true -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if and (not $found) $measurable -}}
+        {{- with $page -}}
+            {{- with .File -}}
+                {{- $contentPath := path.Join "content" .Dir $clean -}}
+                {{- if fileExists $contentPath -}}
+                    {{- $cfg := imageConfig $contentPath -}}
+                    {{- $width = $cfg.Width -}}
+                    {{- $height = $cfg.Height -}}
+                {{- end -}}
+            {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
+
 {{- return (dict "width" $width "height" $height) -}}

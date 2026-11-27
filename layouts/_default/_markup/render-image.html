@@ -1,4 +1,4 @@
-{{- $src := .Destination -}}
+{{- $originalSrc := .Destination -}}
 {{- $alt := .Text -}}
 {{- $title := .Title -}}
 
@@ -11,7 +11,7 @@
     {{- $caption = "" -}}
 {{- end -}}
 
-{{- $u := urls.Parse $src -}}
+{{- $u := urls.Parse $originalSrc -}}
 {{- $fragment := lower $u.Fragment -}}
 {{- $themeClass := "" -}}
 
@@ -21,42 +21,16 @@
     {{- $themeClass = "img-dark-only" -}}
 {{- end -}}
 
-{{- $width := "" -}}
-{{- $height := "" -}}
-
-{{- $fragmentSuffix := "" -}}
-{{- if and $u.Fragment (not $themeClass) -}}
-    {{- $fragmentSuffix = printf "#%s" $u.Fragment -}}
+{{- $lookupSrc := $originalSrc -}}
+{{- if $themeClass -}}
+    {{- $lookupSrc = $u.Path -}}
+    {{- with $u.RawQuery -}}{{- $lookupSrc = printf "%s?%s" $lookupSrc . -}}{{- end -}}
 {{- end -}}
 
-{{- if not $u.IsAbs -}}
-    {{- $cleanPath := strings.TrimPrefix "/" $u.Path -}}
-    {{- $pageRes := or (.Page.Resources.GetMatch $cleanPath) (.Page.Resources.GetMatch $u.Path) -}}
-    {{- if $pageRes -}}
-        {{- if ne $pageRes.MediaType.SubType "svg" -}}
-            {{- $width = $pageRes.Width -}}
-            {{- $height = $pageRes.Height -}}
-        {{- end -}}
-        {{- $src = printf "%s%s" $pageRes.RelPermalink $fragmentSuffix -}}
-    {{- else -}}
-        {{- $staticPath := printf "static/%s" $cleanPath -}}
-        {{- if fileExists $staticPath -}}
-            {{- if ne (lower (path.Ext $staticPath)) ".svg" -}}
-                {{- $cfg := imageConfig $staticPath -}}
-                {{- $width = $cfg.Width -}}
-                {{- $height = $cfg.Height -}}
-            {{- end -}}
-            {{- $src = printf "%s%s" ($src | relURL) $fragmentSuffix -}}
-        {{- else if .Page.File -}}
-            {{- $contentPath := path.Join "content" .Page.File.Dir $cleanPath -}}
-            {{- if and (fileExists $contentPath) (ne (lower (path.Ext $contentPath)) ".svg") -}}
-                {{- $cfg := imageConfig $contentPath -}}
-                {{- $width = $cfg.Width -}}
-                {{- $height = $cfg.Height -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
+{{- $src := partial "image-url.html" (dict "src" $lookupSrc "page" .Page) -}}
+{{- $dims := partial "image-dimensions.html" (dict "src" $originalSrc "page" .Page) -}}
+{{- $width := $dims.width -}}
+{{- $height := $dims.height -}}
 
 {{- $dimAttr := "" -}}
 {{- if and $width $height -}}

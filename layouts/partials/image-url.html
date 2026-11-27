@@ -1,11 +1,42 @@
-{{- $src := .src -}}
+{{- $src := .src | default "" -}}
 {{- $page := .page -}}
-{{- $isResource := false -}}
-{{- with $page.Resources.GetMatch (strings.TrimPrefix "/" $src) -}}
-    {{- $src = .RelPermalink -}}
-    {{- $isResource = true -}}
+{{- $result := $src -}}
+{{- $u := urls.Parse $src -}}
+{{- $isRemote := or $u.IsAbs $u.Host -}}
+
+{{- if and $src (not $isRemote) $u.Path -}}
+    {{- $cleanPath := strings.TrimPrefix "/" $u.Path -}}
+    {{- $suffix := "" -}}
+    {{- with $u.RawQuery -}}{{- $suffix = printf "?%s" . -}}{{- end -}}
+    {{- with $u.Fragment -}}{{- $suffix = printf "%s#%s" $suffix . -}}{{- end -}}
+
+    {{- $resolved := "" -}}
+    {{- with $page -}}
+        {{- with .Resources.GetMatch $cleanPath -}}
+            {{- $resolved = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if not $resolved -}}
+        {{- $hasStatic := fileExists (printf "static/%s" $cleanPath) -}}
+        {{- $hasContent := false -}}
+        {{- with $page -}}
+            {{- with .File -}}
+                {{- $hasContent = fileExists (path.Join "content" .Dir $cleanPath) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $hasStatic -}}
+            {{- $resolved = $u.Path | relURL -}}
+        {{- else if $hasContent -}}
+            {{- with $page.File -}}
+                {{- $resolved = path.Join .Dir $cleanPath | relURL -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $resolved = $u.Path | relURL -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $result = printf "%s%s" (strings.TrimRight "/" $resolved) $suffix -}}
 {{- end -}}
-{{- if not $isResource -}}
-    {{- $src = $src | relURL -}}
-{{- end -}}
-{{- return $src -}}
+
+{{- return $result -}}

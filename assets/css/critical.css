@@ -107,6 +107,22 @@ body {
     margin: 0 0 18px 0;
 }
 
+/* Reserve the screenshot box before the deferred project CSS arrives. */
+.project-meta-screenshot {
+    width: 100%;
+    max-width: min(100%, 640px);
+    margin: 0 auto var(--spacing-lg);
+}
+
+.project-meta-screenshot img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 360px;
+    margin: 0 auto;
+}
+
 @media (max-width: 1024px) {
     .docs-wrapper {
         padding: 14px 16px;

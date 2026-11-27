@@ -1,0 +1,29 @@
+{{- $code := .code | default "" -}}
+{{- $lang := .lang | default "text" -}}
+{{- $title := .title | default $lang -}}
+{{- $class := .class | default "" -}}
+{{- $noHeader := .noHeader | default false -}}
+{{- $center := .center | default false -}}
+{{- $lineNos := .lineNos | default false -}}
+{{- $options := .options | default dict -}}
+{{- with .page -}}{{- $_ := .Scratch.Set "hasCode" true -}}{{- end -}}
+
+{{- $options = merge (dict "lineNos" $lineNos "lineNumbersInTable" false "noClasses" false) $options -}}
+{{- $options = merge $options (dict "noClasses" false) -}}
+{{- $highlighted := partial "highlight-code.html" (dict "code" $code "lang" $lang "lineNos" (or $lineNos $options.lineNos $options.linenos) "options" $options "title" $title) -}}
+
+<div class="code-block-wrapper{{ if $noHeader }} no-header{{ end }}{{ if $center }} code-centered-wrapper{{ end }}{{ with $class }} {{ . }}{{ end }}">
+    {{- if not $noHeader -}}
+    <div class="code-block-header" data-pagefind-ignore>
+        <span class="code-language">{{ $title }}</span>
+        <button class="copy-code-button" type="button" aria-label="{{ i18n "copy_code" }}">
+            <span aria-hidden="true">📋</span>
+            <span class="copy-text">{{ i18n "copy_text" }}</span>
+        </button>
+    </div>
+    {{- end -}}
+
+    <div class="code-content">
+        {{ $highlighted }}
+    </div>
+</div>

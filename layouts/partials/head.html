@@ -48,6 +48,19 @@
 
 {{- $kind := partial "page-kind.html" . -}}
 {{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
+{{- $articleSchemas := slice "BlogPosting" "TechArticle" "Article" -}}
+{{- $schemaType := .Params.schemaType | default "WebPage" -}}
+{{- if not .Params.schemaType -}}
+    {{- if eq $kind "about" -}}
+        {{- $schemaType = "AboutPage" -}}
+    {{- else if eq $kind "feeds" -}}
+        {{- $schemaType = "WebPage" -}}
+    {{- else if .IsPage -}}
+        {{- if $isBlog -}}{{- $schemaType = "BlogPosting" -}}{{- else -}}{{- $schemaType = "TechArticle" -}}{{- end -}}
+    {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
+        {{- $schemaType = "CollectionPage" -}}
+    {{- end -}}
+{{- end -}}
 {{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
 {{- $content := "" -}}
 {{- if $rendersContent -}}{{- $content = .Content -}}{{- end -}}
@@ -190,15 +203,19 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 {{- end }}
 
+{{- if ne .Kind "404" -}}
 <link rel="canonical" href="{{ $canonicalURL }}">
+{{- end }}
 
 {{- if hugo.IsMultilingual -}}
 {{- range .AllTranslations -}}
 <link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}">
 {{- end -}}
-{{- with hugo.Sites.Default -}}
-<link rel="alternate" hreflang="x-default" href="{{ .Home.Permalink }}">
+{{- $xDefaultURL := hugo.Sites.Default.Home.Permalink -}}
+{{- with (where .AllTranslations "Language.Lang" hugo.Sites.Default.Language.Lang) -}}
+    {{- with index . 0 -}}{{- $xDefaultURL = .Permalink -}}{{- end -}}
 {{- end -}}
+<link rel="alternate" hreflang="x-default" href="{{ $xDefaultURL }}">
 {{- end -}}
 
 {{- $pageTitle := .Title -}}
@@ -207,15 +224,22 @@
 
 <meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $description }}">
-<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:type" content="{{ if or (not .IsPage) (eq $kind "about") (in (slice "WebPage" "CollectionPage") $schemaType) }}website{{ else }}article{{ end }}">
+{{- if ne .Kind "404" }}
 <meta property="og:url" content="{{ $canonicalURL }}">
+{{- end }}
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="{{ i18n "og_locale" | default site.Language.Lang }}">
 
 {{- $ogImage := .Params.image | default site.Params.defaultImage | default site.Params.ogImage | default site.Params.avatar -}}
 {{- with $ogImage -}}
-<meta property="og:image" content="{{ . | absURL }}">
-<meta name="twitter:image" content="{{ . | absURL }}">
+    {{- $ogImageURL := . -}}
+    {{- if not (or (hasPrefix $ogImageURL "http://") (hasPrefix $ogImageURL "https://")) -}}
+        {{- $ogImageURL = partial "image-url.html" (dict "src" $ogImageURL "page" $) -}}
+    {{- end -}}
+    {{- $ogImageURL = $ogImageURL | absURL -}}
+<meta property="og:image" content="{{ $ogImageURL }}">
+<meta name="twitter:image" content="{{ $ogImageURL }}">
 {{- end -}}
 
 <meta name="twitter:card" content="{{ if $ogImage }}summary_large_image{{ else }}summary{{ end }}">
@@ -273,28 +297,17 @@
 <meta name="theme-color" content="{{ site.Params.themeColorDark | default "#0d0d0d" }}" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="{{ site.Params.themeColorLight | default "#fafafa" }}" media="(prefers-color-scheme: light)">
 
-{{- if not .IsHome -}}
-    {{- $schemaType := "WebPage" -}}
-    {{- if eq $kind "about" -}}
-        {{- $schemaType = "AboutPage" -}}
-    {{- else if eq $kind "feeds" -}}
-        {{- $schemaType = "WebPage" -}}
-    {{- else if .IsPage -}}
-        {{- if $isBlog -}}{{- $schemaType = "BlogPosting" -}}{{- else -}}{{- $schemaType = "TechArticle" -}}{{- end -}}
-    {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
-        {{- $schemaType = "CollectionPage" -}}
-    {{- end -}}
-
+{{- if and (not .IsHome) (ne .Kind "404") -}}
     {{- $schema := dict
         "@context" "https://schema.org"
         "@type" $schemaType
         "description" $description
         "url" .Permalink
     -}}
-    {{- if in (slice "WebSite" "WebPage" "CollectionPage" "AboutPage") $schemaType -}}
-        {{- $schema = merge $schema (dict "name" .Title) -}}
-    {{- else -}}
+    {{- if in $articleSchemas $schemaType -}}
         {{- $schema = merge $schema (dict "headline" .Title) -}}
+    {{- else -}}
+        {{- $schema = merge $schema (dict "name" .Title) -}}
     {{- end -}}
     {{- if eq $schemaType "AboutPage" -}}
         {{- with site.Params.author -}}
@@ -302,7 +315,7 @@
         {{- end -}}
     {{- end -}}
 
-    {{- if in (slice "BlogPosting" "TechArticle") $schemaType -}}
+    {{- if in $articleSchemas $schemaType -}}
         {{- with site.Params.author -}}
             {{- $schema = merge $schema (dict "author" (dict "@type" "Person" "name" .)) -}}
             {{- $schema = merge $schema (dict "publisher" (dict "@type" "Person" "name" .)) -}}
@@ -338,7 +351,7 @@
         {{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs | jsonify (dict "indent" "  ") | safeJS }}
     </script>
     {{- end -}}
-{{- else -}}
+{{- else if .IsHome -}}
     {{- $sameAs := slice -}}
     {{- with site.Params.github -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
     {{- with site.Params.telegram -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}

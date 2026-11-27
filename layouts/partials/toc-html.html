@@ -1,0 +1,14 @@
+{{- $toc := .toc | default "" -}}
+{{- $id := .id | default "TableOfContents" -}}
+
+{{- $toc = replaceRE `(?s)<span[^>]*\bdefine-inline-content\b[^>]*>(?:<span[^>]*>.*?</span>|[^<])*</span>` "" $toc -}}
+{{- if ne $id "TableOfContents" -}}
+    {{- $toc = replace $toc `id="TableOfContents"` (printf `id="%s"` $id) -}}
+{{- end -}}
+{{- $toc = replaceRE `(?i)(href="#[^"]*)-?hahahugoshortcode[0-9a-z]+hbhb-?([^"]*")` `${1}-${2}` $toc -}}
+{{- $toc = replaceRE "(?i)hahahugoshortcode[0-9a-z]+hbhb" "" $toc -}}
+{{- $toc = replaceRE "-{2,}" "-" $toc -}}
+{{- $toc = replaceRE `-"` `"` $toc -}}
+{{- $toc = strings.TrimRight "-" $toc -}}
+
+{{- return ($toc | safeHTML) -}}

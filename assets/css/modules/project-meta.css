@@ -11,7 +11,7 @@
 
 .project-meta-screenshot {
     position: relative;
-    width: fit-content;
+    width: 100%;
     max-width: min(100%, 640px);
     margin: 0 auto var(--spacing-lg);
     cursor: zoom-in;
@@ -19,10 +19,11 @@
 
 .project-meta-screenshot img {
     display: block;
-    width: auto;
+    width: 100%;
     max-width: 100%;
     height: auto;
     max-height: 360px;
+    margin: 0 auto;
     object-fit: contain;
     background: var(--bg-secondary);
     border: 1px solid var(--border-primary);

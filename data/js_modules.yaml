@@ -35,6 +35,14 @@ by_kind:
     - mermaid
     - section-navbox
   about:
+    - toc
+    - tabs
+    - compare
+    - tables
+    - code-copy
+    - lightbox
+    - mermaid
+    - section-navbox
     - about-filter
   feeds:
     - code-copy

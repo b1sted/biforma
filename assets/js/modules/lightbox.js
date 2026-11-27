@@ -5,6 +5,8 @@ let mediaContainer = null;
 let captionEl = null;
 let previousActiveElement = null;
 
+let closeTimer = null;
+
 let scale = 1;
 let translateX = 0;
 let translateY = 0;
@@ -33,19 +35,23 @@ function htmlToText(html) {
 
 export function setupLightboxTriggers() {
     document.addEventListener('click', (e) => {
-        if (e.target.closest('figcaption, .figure-caption, a, button, .define-trigger, [role="button"]')) {
+        const trigger = e.target.closest?.('.js-lightbox-trigger');
+
+        // Ignore clicks on captions, links, buttons and other interactive
+        // elements. A `role="button"` element is only ignored when it is not
+        // the lightbox trigger itself, so accessible triggers keep working.
+        const interactive = e.target.closest?.('figcaption, .figure-caption, a, button, .define-trigger, [role="button"]');
+        if (interactive && interactive !== trigger) {
             return;
         }
 
-        const trigger = e.target.closest('.js-lightbox-trigger');
         if (trigger) {
             e.preventDefault();
-            const captionHtml = trigger.dataset.captionHtml || escapeHtml(trigger.dataset.caption || '');
-            openImage(trigger.dataset.image, captionHtml);
+            openTrigger(trigger);
             return;
         }
 
-        const img = e.target.closest('.article img');
+        const img = e.target.closest('.article img, .about-content img');
         if (img) {
             e.preventDefault();
             const figure = img.closest('figure');
@@ -62,7 +68,36 @@ export function setupLightboxTriggers() {
         }
     });
 
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (!(e.target instanceof Element)) return;
+
+        const trigger = e.target.closest('.js-lightbox-trigger[role="button"], .js-lightbox-trigger[tabindex]');
+        if (!trigger) return;
+
+        // Space/Enter on a nested link or button keeps its native behaviour.
+        if (e.target.closest('a, button')) return;
+
+        e.preventDefault();
+        openTrigger(trigger);
+    });
+
     window.closeLightbox = close;
+}
+
+function openTrigger(trigger) {
+    if (trigger.dataset.image) {
+        const captionHtml = trigger.dataset.captionHtml || escapeHtml(trigger.dataset.caption || '');
+        openImage(trigger.dataset.image, captionHtml);
+        return;
+    }
+
+    const mermaidTarget = trigger.matches('.mermaid.js-mermaid-lightbox')
+        ? trigger
+        : trigger.querySelector('.mermaid.js-mermaid-lightbox');
+    if (mermaidTarget) {
+        openMermaid(mermaidTarget);
+    }
 }
 
 function openImage(src, captionHtml) {
@@ -380,6 +415,8 @@ function setCaption(captionHtml) {
 
 function show(el, captionHtml, getIntrinsicSize) {
     ensureLightbox();
+    clearTimeout(closeTimer);
+    closeTimer = null;
     previousActiveElement = document.activeElement;
 
     setCaption(captionHtml);
@@ -536,11 +573,14 @@ function touchDistance(touches) {
 
 function close() {
     if (!lightboxEl) return;
+    clearTimeout(closeTimer);
+    closeTimer = null;
     lightboxEl.classList.remove('active');
     document.body.style.overflow = '';
-    setTimeout(() => {
+    closeTimer = setTimeout(() => {
         if (mediaContainer) mediaContainer.innerHTML = '';
         resetZoom();
+        closeTimer = null;
     }, 250);
     if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
         previousActiveElement.focus();

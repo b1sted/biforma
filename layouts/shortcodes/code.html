@@ -1,4 +1,3 @@
-{{- $_ := .Page.Scratch.Set "hasCode" true -}}
 {{- $lang := .Get "lang" | default (.Get 0) | default "text" -}}
 {{- $title := .Get "title" | default (.Get "filename") | default $lang -}}
 {{- $noHeader := eq (printf "%v" (.Get "noheader")) "true" -}}
@@ -16,20 +15,14 @@
 {{- $code = strings.Trim $code "\r\n" -}}
 {{- $code = replaceRE `^(?:[ \t]*\r?\n)+` "" $code -}}
 {{- $code = replaceRE `(?:\r?\n[ \t]*)+$` "" $code -}}
-{{- $highlighted := partial "highlight-code.html" (dict "code" $code "lang" $lang "lineNos" $lineNos "options" $options "title" $title) -}}
 
-<div class="code-block-wrapper{{ if $noHeader }} no-header{{ end }}{{ if $isCentered }} code-centered-wrapper{{ end }}">
-    {{- if not $noHeader -}}
-    <div class="code-block-header" data-pagefind-ignore>
-        <span class="code-language">{{ $title }}</span>
-        <button class="copy-code-button" type="button" aria-label="{{ i18n "copy_code" }}">
-            <span aria-hidden="true">📋</span>
-            <span class="copy-text">{{ i18n "copy_text" }}</span>
-        </button>
-    </div>
-    {{- end -}}
-
-    <div class="code-content">
-        {{ $highlighted }}
-    </div>
-</div>
+{{- partial "code-block.html" (dict
+    "code" $code
+    "lang" $lang
+    "title" $title
+    "noHeader" $noHeader
+    "center" $isCentered
+    "lineNos" $lineNos
+    "options" $options
+    "page" .Page
+) -}}

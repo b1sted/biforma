@@ -10,7 +10,7 @@ featured: true
 difficulty: "Easy"
 ---
 
-{{< img src="/cover-blog-1.png" alt="Hello, Biforma cover image" caption="A placeholder cover image for the first blog post." loading="eager" fetchpriority="high" >}}
+{{< img src="/cover-blog-1.png" alt="Hello, Biforma cover image" caption="A placeholder cover image for the first blog post." loading="eager" fetchpriority="high" />}}
 
 **Biforma** is a dual-mode Hugo theme for documentation, knowledge bases, and
 personal blogs. It keeps the same content model in both modes: sections become

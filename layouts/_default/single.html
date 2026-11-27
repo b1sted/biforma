@@ -37,14 +37,7 @@
         </svg>
     </summary>
     <nav class="toc-mobile-nav">
-        {{- $cleanToc := replaceRE `(?s)<span[^>]*\bdefine-inline-content\b[^>]*>(?:<span[^>]*>.*?</span>|[^<])*</span>` "" .TableOfContents -}}
-        {{- $cleanToc = replace $cleanToc "id=\"TableOfContents\"" "id=\"TableOfContentsMobile\"" -}}
-        {{- $cleanToc = replaceRE `(?i)(href="#[^"]*)-?hahahugoshortcode[0-9a-z]+hbhb-?([^"]*")` `${1}-${2}` $cleanToc -}}
-        {{- $cleanToc = replaceRE "(?i)hahahugoshortcode[0-9a-z]+hbhb" "" $cleanToc -}}
-        {{- $cleanToc = replaceRE "-{2,}" "-" $cleanToc -}}
-        {{- $cleanToc = replaceRE `-"` `"` $cleanToc -}}
-        {{- $cleanToc = strings.TrimRight "-" $cleanToc -}}
-        {{ $cleanToc | safeHTML }}
+        {{- partial "toc-html.html" (dict "toc" .TableOfContents "id" "TableOfContentsMobile") -}}
     </nav>
 </details>
 {{- end -}}

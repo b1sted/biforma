@@ -1,0 +1,24 @@
+{{- /*
+ * Render one header menu entry as a link.
+ *
+ * Context: dict
+ *   page  - current page
+ *   item  - menu entry
+ *   class - link class ("header-link" or "sidebar-drawer-link")
+ */ -}}
+{{- $page := .page -}}
+{{- $item := .item -}}
+{{- $class := .class | default "header-link" -}}
+{{- $params := dict -}}
+{{- with $item.Params }}{{ $params = . }}{{ end -}}
+{{- $icon := index $params "icon" | default "" -}}
+{{- $iconName := index $params "iconName" | default "" -}}
+{{- $href := partial "menu-href.html" $item -}}
+{{- $state := partial "menu-active.html" (dict "page" $page "item" $item "href" $href) -}}
+{{- $external := or (strings.HasPrefix $href "http") (strings.HasPrefix $href "//") -}}
+<a href="{{ $href }}" class="{{ $class }}{{ if $state.active }} active{{ end }}"{{ if $state.exact }} aria-current="page"{{ end }}{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>
+    {{- with (or $icon $iconName) -}}
+        {{- partial "menu-link-icon.html" (dict "icon" $icon "iconName" $iconName) -}}
+    {{- end -}}
+    <span>{{ $item.Name | default $item.Title }}</span>
+</a>

@@ -1,0 +1,35 @@
+{{- /*
+ * Resolve the active state of a header menu entry.
+ *
+ * Returns a dict with:
+ *   - active: the entry is the current page or one of its ancestors
+ *   - exact:  the entry points at the current page itself
+ *
+ * IsMenuCurrent/HasMenuCurrent handle pageRef entries. The URL prefix check
+ * covers plain `url` entries (for example "/blog/") where Hugo has no Page
+ * associated with the menu item.
+ */ -}}
+{{- $page := .page -}}
+{{- $item := .item -}}
+{{- $href := .href | default $item.URL -}}
+{{- $active := false -}}
+{{- $exact := false -}}
+{{- with $page -}}
+    {{- $exact = .IsMenuCurrent "header" $item -}}
+    {{- if and (not $exact) (.HasMenuCurrent "header" $item) -}}
+        {{- $active = true -}}
+    {{- end -}}
+    {{- if not $exact -}}
+        {{- $url := $href | default "" -}}
+        {{- if and $url (not (strings.HasPrefix $url "http")) (not (strings.HasPrefix $url "//")) (not (strings.HasPrefix $url "#")) (not (strings.HasPrefix $url "mailto:")) (not (strings.HasPrefix $url "tel:")) -}}
+            {{- $current := strings.TrimSuffix "/" .RelPermalink -}}
+            {{- $target := strings.TrimSuffix "/" $url -}}
+            {{- if and $target (eq $current $target) -}}
+                {{- $exact = true -}}
+            {{- else if and $target (hasPrefix $current (printf "%s/" $target)) -}}
+                {{- $active = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict "active" (or $active $exact) "exact" $exact) -}}

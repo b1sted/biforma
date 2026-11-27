@@ -1,0 +1,28 @@
+{{- /*
+ * Render an optional icon for a header menu entry.
+ *
+ * Accepts either a dict (icon/iconName) or a plain icon string. An ASCII
+ * identifier such as "book", "home" or "icon-code" is resolved through the
+ * sprite, while emoji and arbitrary text are rendered as a plain span.
+ */ -}}
+{{- $icon := "" -}}
+{{- $iconName := "" -}}
+{{- if reflect.IsMap . -}}
+    {{- $icon = .icon | default "" -}}
+    {{- $iconName = .iconName | default "" -}}
+{{- else -}}
+    {{- $icon = printf "%v" . -}}
+{{- end -}}
+{{- if not $iconName -}}
+    {{- if or (strings.HasPrefix $icon "icon-") (findRE `^[A-Za-z0-9][A-Za-z0-9_-]*$` $icon 1) -}}
+        {{- $iconName = strings.TrimPrefix "icon-" $icon -}}
+    {{- end -}}
+{{- end -}}
+{{- $iconName = lower $iconName -}}
+{{- if and $iconName (partialCached "icon-exists.html" $iconName $iconName) -}}
+<svg width="18" height="18" aria-hidden="true" focusable="false">
+    <use href="{{ printf "icons.svg#icon-%s" $iconName | relURL }}"></use>
+</svg>
+{{- else if $icon -}}
+<span class="header-link-icon" aria-hidden="true">{{ $icon }}</span>
+{{- end -}}

@@ -2,14 +2,14 @@
 title: "Building a Documentation Site"
 description: "A practical structure for sections, nested sections, groups, and article ordering."
 date: 2026-10-05
-lastmod: 2026-10-18
+lastmod: 2026-11-16
 tags: ["documentation", "structure", "navigation"]
 categories: ["Guides"]
 image: "/cover-blog-2.png"
 difficulty: "Medium"
 ---
 
-{{< img src="/cover-blog-2.png" alt="Building a documentation site cover image" caption="A placeholder cover image for the documentation article." />}}
+{{< img src="/cover-blog-2.png" alt="A documentation tree sketched on a desk" caption="The filesystem is the navigation model: directories become sections and front matter fills in the details." />}}
 
 A documentation site is easiest to maintain when its structure is obvious from
 the filesystem. Biforma maps directories to navigation and front matter to the
@@ -27,7 +27,8 @@ the product:
 5. How do I deploy it?
 
 That list usually becomes your top-level sections and the `weight` values on
-their `_index.md` files.
+their `_index.md` files. If two pages compete for the same step, one of them is
+probably a reference page rather than a guide.
 
 ## Use nested sections for depth
 
@@ -46,6 +47,9 @@ guides/
     ├── _index.md
     └── deployment.md
 ```
+
+Two levels are usually enough. Three levels are still readable if the middle
+level is a real category rather than a single page with a long name.
 
 ## Group related articles
 

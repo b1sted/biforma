@@ -34,6 +34,7 @@ sources:
     year: 1997
     url: "https://www-cs-faculty.stanford.edu/~knuth/taocp.html"
 projectMeta: true
+sectionNav: true
 screenshot: "/project-screenshot.png"
 projectType: "Theme showcase"
 language: "Markdown"
@@ -244,6 +245,12 @@ The `equation` shortcode numbers formulas and creates an anchor:
 E = mc^2
 {{< /equation >}}
 
+{{< where label="Where" >}}
+$E$ :: total energy
+$m$ :: rest mass
+$c$ :: speed of light
+{{< /where >}}
+
 Equation {{< eqref "energy" >}} is the mass-energy equivalence. The next formula
 is the Gaussian integral:
 
@@ -294,9 +301,23 @@ the Hugo build.
 - Results are filtered by the page language.
 {{< /define >}}
 
+A mathematical definition uses `mode="math"`. The term is typeset as a formula,
+and the explanation opens in the same focus-trapped modal:
+
+\[
+{{< define term="O(\log n)" mode="math" title="Logarithmic time $O(\log n)$" >}}
+An algorithm runs in **logarithmic time** when doubling the input adds only a
+constant amount of work. Binary search over a sorted array is the canonical
+example: each comparison halves the remaining range.
+{{< /define >}}
+\]
+
 ## Images and figures
 
-{{< img src="/cover.png" alt="Biforma Demo cover image" caption="A placeholder cover image rendered by the img shortcode." loading="lazy" />}}
+The `img` shortcode can swap a light and a dark variant. Both files are ordinary
+images; the theme hides the one that does not match the active color scheme.
+
+{{< img src-light="/pipeline-light.svg" src-dark="/pipeline-dark.svg" alt="A four-stage publishing pipeline: Markdown, Hugo build, static output, and a Pagefind search index" caption="The same pipeline drawn for light and dark mode. Switch the theme to compare the two variants." loading="lazy" />}}
 
 ## Dividers
 

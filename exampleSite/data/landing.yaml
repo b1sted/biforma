@@ -112,8 +112,8 @@ showcase:
       links:
         - label: "Open Blog"
           url: "/blog/"
-        - label: "Publishing Series"
-          url: "/blog/"
+        - label: "Static Pipeline Series"
+          url: "/blog/static-pipeline/"
     - id: "listing"
       name: "Listing & Profile"
       icon: "🗂️"

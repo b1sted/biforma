@@ -2,14 +2,14 @@
 title: "A Markdown Workflow"
 description: "A lightweight writing workflow for technical notes, with front matter, footnotes, and a repeatable build."
 date: 2026-09-28
-lastmod: 2026-10-15
+lastmod: 2026-11-12
 tags: ["markdown", "writing", "workflow"]
 categories: ["Writing"]
 image: "/cover-blog-3.png"
 difficulty: "Easy"
 ---
 
-{{< img src="/cover-blog-3.png" alt="A Markdown workflow cover image" caption="A placeholder cover image for the writing workflow article." />}}
+{{< img src="/cover-blog-3.png" alt="A notebook and a terminal window" caption="A plain Markdown file plus a small front matter block is still the fastest route from an idea to a published page." />}}
 
 The best writing workflow is the one you actually use. For technical notes, a
 plain Markdown file with a small front matter block is hard to beat.

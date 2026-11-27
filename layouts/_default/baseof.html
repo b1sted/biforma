@@ -6,6 +6,7 @@
 </head>
 
 <body>
+    {{- $pageMode := partial "page-mode.html" . -}}
     {{- if hugo.IsMultilingual -}}<span class="pagefind-language" data-pagefind-filter="language">{{ site.Language.Lang }}</span>{{- end -}}
     {{- partial "header.html" . -}}
 
@@ -30,7 +31,7 @@
                     </div>
                     {{- end -}}
                 </div>
-                {{- partialCached "footer.html" . site.Language.Lang -}}
+                {{- partialCached "footer.html" . (printf "%s-%s" site.Language.Lang $pageMode) -}}
             </main>
 
             {{- if $tocEnabled -}}

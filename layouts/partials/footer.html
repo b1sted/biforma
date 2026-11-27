@@ -55,7 +55,10 @@
             {{- end -}}
         </div>
 
-        {{- $contactLinks := partial "contact-links.html" . -}}
+        {{- $socialLinks := partial "social-links.html" (dict
+            "context" .
+            "order" (slice "donate" "email" "github")
+        ) -}}
         <div class="footer-links">
             {{- if ne site.Params.showFooterRss false }}
             <a href="{{ "rss/" | relLangURL }}" class="footer-link footer-link-rss" aria-label="{{ i18n "rss_feed" }}">
@@ -65,30 +68,16 @@
             </a>
             {{- end }}
 
-            {{- with $contactLinks.donate -}}
-            <a href="{{ . }}" class="footer-link footer-link-heart" target="_blank" rel="noopener noreferrer" aria-label="{{ i18n "nav_donate" }}">
+            {{- range $socialLinks }}
+            <a href="{{ if .email }}#{{ else }}{{ .url }}{{ end }}"
+               class="footer-link{{ if eq .key "donate" }} footer-link-heart{{ end }}"
+               {{ if .email }}data-email="{{ .dataEmail }}"{{ else }}target="_blank" rel="noopener noreferrer"{{ end }}
+               aria-label="{{ .label }}">
                 <svg width="20" height="20" aria-hidden="true">
-                    <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
+                    <use href="{{ printf "icons.svg#icon-%s" .icon | relURL }}"></use>
                 </svg>
             </a>
-            {{- end -}}
-
-            {{- with $contactLinks.email -}}
-            {{ $encodedEmail := . | base64Encode }}
-            <a href="#" data-email="{{ $encodedEmail }}" class="footer-link" aria-label="{{ i18n "aria_email" }}">
-                <svg width="20" height="20" aria-hidden="true">
-                    <use href="{{ "icons.svg#icon-mail" | relURL }}"></use>
-                </svg>
-            </a>
-            {{- end -}}
-
-            {{- with $contactLinks.github -}}
-            <a href="{{ . }}" class="footer-link" target="_blank" rel="noopener noreferrer" aria-label="{{ i18n "aria_github" }}">
-                <svg width="20" height="20" aria-hidden="true">
-                    <use href="{{ "icons.svg#icon-github" | relURL }}"></use>
-                </svg>
-            </a>
-            {{- end -}}
+            {{- end }}
 
             {{- if and (not $isBlog) site.Params.mainSite -}}
             <a href="{{ site.Params.mainSite }}" class="footer-link" aria-label="{{ site.Params.author }} ({{ i18n "nav_home" }})">

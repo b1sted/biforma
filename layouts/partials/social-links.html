@@ -1,0 +1,60 @@
+{{- /*
+    Returns an ordered slice of contact/social link entries.
+
+    Accepted arguments (all optional):
+      context - page/site context passed to contact-links.html
+      order   - fallback order used when params.socialOrder is not set
+
+    params.socialOrder can reorder the links, e.g. ["packages", "github"].
+    Only keys supported by the caller are used; the rest keep their default
+    relative order.
+*/ -}}
+{{- $ctx := .context | default . -}}
+{{- $defaultOrder := .order | default (slice "github" "telegram" "email" "donate" "packages") -}}
+{{- $keys := slice -}}
+{{- with site.Params.socialOrder -}}
+    {{- range . -}}
+        {{- if and (in $defaultOrder .) (not (in $keys .)) -}}{{- $keys = $keys | append . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- range $defaultOrder -}}
+    {{- if not (in $keys .) -}}{{- $keys = $keys | append . -}}{{- end -}}
+{{- end -}}
+
+{{- $links := partial "contact-links.html" $ctx -}}
+{{- $entries := slice -}}
+{{- range $keys -}}
+    {{- $key := . -}}
+    {{- $url := index $links $key | default "" -}}
+    {{- if $url -}}
+        {{- $icon := $key -}}
+        {{- $label := $key -}}
+        {{- $isEmail := eq $key "email" -}}
+        {{- $dataEmail := "" -}}
+        {{- if $isEmail -}}
+            {{- $icon = "mail" -}}
+            {{- $label = i18n "aria_email" | default "Email" -}}
+            {{- $dataEmail = $url | base64Encode -}}
+        {{- else if eq $key "donate" -}}
+            {{- $icon = "heart" -}}
+            {{- $label = i18n "nav_donate" | default "Donate" -}}
+        {{- else if eq $key "github" -}}
+            {{- $label = i18n "aria_github" | default "GitHub" -}}
+        {{- else if eq $key "telegram" -}}
+            {{- $label = i18n "aria_telegram" | default "Telegram" -}}
+        {{- else if eq $key "packages" -}}
+            {{- $icon = "package" -}}
+            {{- $label = i18n "aria_packages" | default "Packages" -}}
+        {{- end -}}
+        {{- $entries = $entries | append (dict
+            "key" $key
+            "url" $url
+            "icon" $icon
+            "label" $label
+            "email" $isEmail
+            "dataEmail" $dataEmail
+            "external" (not $isEmail)
+        ) -}}
+    {{- end -}}
+{{- end -}}
+{{- return $entries -}}

@@ -26,23 +26,20 @@
 {{- $options := merge (dict "lineNos" false "lineNumbersInTable" false "noClasses" false) (.Options | default dict) -}}
 {{- $options = merge $options (dict "noClasses" false) -}}
 {{- $title := .Attributes.title | default .Attributes.filename | default $lang -}}
-{{- $highlighted := partial "highlight-code.html" (dict "code" .Inner "lang" $lang "lineNos" (or $options.lineNos $options.linenos) "options" $options "title" $title) -}}
-{{- $noHeader := or (in $class "no-header") .Attributes.noHeader -}}
-{{- $showHeader := not $noHeader -}}
+{{- $noHeader := or (in $class "no-header") (.Attributes.noHeader | default false) -}}
+{{- $classList := slice -}}
+{{- range split $class " " -}}
+    {{- if and . (ne . "no-header") -}}{{- $classList = $classList | append . -}}{{- end -}}
+{{- end -}}
 
-<div class="code-block-wrapper{{ if not $showHeader }} no-header{{ end }}">
-    {{- if $showHeader -}}
-    <div class="code-block-header" data-pagefind-ignore>
-        <span class="code-language">{{ $title }}</span>
-        <button type="button" class="copy-code-button" aria-label="{{ i18n "copy_code" }}">
-            <span aria-hidden="true">📋</span>
-            <span>{{ i18n "copy_text" }}</span>
-        </button>
-    </div>
-    {{- end -}}
-
-    <div class="code-content">
-        {{ $highlighted }}
-    </div>
-</div>
+{{- partial "code-block.html" (dict
+    "code" .Inner
+    "lang" $lang
+    "title" $title
+    "class" (delimit $classList " ")
+    "noHeader" $noHeader
+    "lineNos" (or $options.lineNos $options.linenos)
+    "options" $options
+    "page" .Page
+) -}}
 {{- end -}}

@@ -1,0 +1,8 @@
+{{- /* Report whether an icon id is present in the theme/user icons.svg. */ -}}
+{{- $name := . -}}
+{{- $exists := false -}}
+{{- if and $name (fileExists "static/icons.svg") -}}
+    {{- $svg := readFile "static/icons.svg" -}}
+    {{- $exists = strings.Contains $svg (printf `id="icon-%s"` $name) -}}
+{{- end -}}
+{{- return $exists -}}

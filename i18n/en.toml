@@ -299,6 +299,9 @@ other = "Article navigation"
 [aria_sidebar_nav]
 other = "Sidebar navigation"
 
+[aria_header_nav]
+other = "Main navigation"
+
 [aria_task_checkbox]
 other = "Task checkbox"
 

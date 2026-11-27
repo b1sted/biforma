@@ -47,7 +47,8 @@
 <script src="{{ $i18nResource.RelPermalink }}" integrity="{{ $i18nResource.Data.Integrity }}"></script>
 
 {{- $kind := partial "page-kind.html" . -}}
-{{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
+{{- $pageMode := partial "page-mode.html" . -}}
+{{- $isBlog := eq $pageMode "blog" -}}
 {{- $articleSchemas := slice "BlogPosting" "TechArticle" "Article" -}}
 {{- $schemaType := .Params.schemaType | default "WebPage" -}}
 {{- if not .Params.schemaType -}}
@@ -83,7 +84,13 @@
     {{- $pageModules = $pageModules | append . -}}
 {{- end -}}
 
-{{- if $isBlog -}}
+{{- /* Blog pages always need the blog module. Taxonomy pages inherit the
+     global blog theme because they have no section of their own. */ -}}
+{{- $useBlogCSS := $isBlog -}}
+{{- if and (not $useBlogCSS) (in (slice "taxonomy" "term") .Kind) (eq (site.Params.themeMode | default "docs") "blog") -}}
+    {{- $useBlogCSS = true -}}
+{{- end -}}
+{{- if $useBlogCSS -}}
     {{- $pageModules = $pageModules | append "blog" -}}
 {{- else if eq $kind "home" -}}
     {{- $pageModules = $pageModules | append "section-page" -}}

@@ -4,7 +4,7 @@
             <p class="footer-text footer-copyright">
                 &copy; {{ now.Year }}
                 {{ $author := site.Params.author }}
-                {{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
+                {{- $isBlog := eq (partial "page-mode.html" .) "blog" -}}
                 {{- if and (not $isBlog) site.Params.mainSite }}
                     <a href="{{ site.Params.mainSite }}">{{ $author }}</a>
                 {{- else }}

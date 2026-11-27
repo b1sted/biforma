@@ -3,6 +3,9 @@
 {{ end }}
 
 {{ define "main" }}
+{{ if eq (partial "page-mode.html" .) "blog" }}
+    {{ partial "blog-section.html" . }}
+{{ else }}
 <header class="page-header">
     <h1 class="page-title">
         {{- with .Params.icon -}}<span class="page-title-icon">{{ . }}</span> {{- end -}}
@@ -167,4 +170,5 @@
         {{ end }}
     {{ end }}
 </article>
+{{ end }}
 {{ end }}

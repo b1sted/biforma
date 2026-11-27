@@ -1,9 +1,12 @@
 {{- $currentPage := . -}}
 {{- $pages := slice -}}
-{{- $isBlog := eq (site.Params.themeMode | default "docs") "blog" -}}
+{{- $isBlog := eq (partial "page-mode.html" .) "blog" -}}
 
 {{- if eq $currentPage.Section "" -}}
-    {{- $pages = (where (where site.RegularPages "Section" "") "Params.searchHidden" "!=" true).ByWeight -}}
+    {{- $rootPages := where site.RegularPages "Section" "" -}}
+    {{- $rootPages = where $rootPages "Params.searchHidden" "!=" true -}}
+    {{- $rootPages = where $rootPages "Type" "ne" "about" -}}
+    {{- $pages = $rootPages.ByWeight -}}
 {{- else if $currentPage.CurrentSection -}}
     {{- $pages = (where $currentPage.CurrentSection.RegularPagesRecursive "Params.searchHidden" "!=" true).ByWeight -}}
 {{- end -}}

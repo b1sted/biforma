@@ -1,0 +1,266 @@
+{{- /*
+    Renders a section in blog mode: the shared blog root (e.g. /blog/) uses the
+    bento feed, while categories and series render their own posts as a stream.
+*/ -}}
+{{- $blogRootURL := partial "blog-root-url.html" . -}}
+{{- $isBlogRoot := eq .RelPermalink $blogRootURL -}}
+{{- $pageSize := site.Params.blogPageSize | default 14 -}}
+
+<header class="page-header blog-section-header">
+    <h1 class="page-title">
+        {{- with .Params.icon -}}<span class="page-title-icon">{{ . }}</span> {{- end -}}
+        {{- .Title -}}
+    </h1>
+    {{ with .Description | default .Params.description }}
+        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
+    {{ end }}
+</header>
+
+{{ with .Content }}
+<article class="article blog-section-intro">
+    {{ partial "render-content.html" $ }}
+</article>
+{{ end }}
+
+{{ if $isBlogRoot }}
+    {{ $feedPages := partial "blog-feed-pages.html" . }}
+    {{ $paginator := .Paginate $feedPages $pageSize }}
+
+    <div class="blog-home-wrapper blog-section-feed">
+        <div class="section-articles blog-home-feed" data-count="{{ len $paginator.Pages }}">
+            {{ range $index, $page := $paginator.Pages }}
+                {{ $secTitle := "" }}
+                {{ $secObj := site.GetPage .Section }}
+                {{ with $secObj }}{{ $secTitle = .Title }}{{ end }}
+
+                {{ $isHero := eq $index 0 }}
+                {{ $isWide := or (eq $index 1) (eq $index 7) }}
+                {{ $isSeries := and (eq .Kind "section") .Params.series }}
+
+                {{ if $isSeries }}
+                    {{ $variant := "card" }}
+                    {{ if $isHero }}
+                        {{ $variant = "hero" }}
+                    {{ else if $isWide }}
+                        {{ $variant = "wide" }}
+                    {{ end }}
+                    {{ partial "blog-series-card.html" (dict "page" . "variant" $variant) }}
+                {{ else if $isHero }}
+                    <article class="blog-bento-hero">
+                        <div class="blog-hero-top-row">
+                            <span class="blog-hero-badge">🔥 {{ i18n "blog_hero_badge" | default "Latest post" }}</span>
+                            {{ if not .Date.IsZero }}
+                                <time class="blog-hero-date" datetime="{{ .Date.Format "2006-01-02" }}">
+                                    {{ .Date | time.Format (i18n "date_format") }}
+                                </time>
+                            {{ end }}
+                        </div>
+
+                        <h2 class="blog-hero-title">
+                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                        </h2>
+
+                        {{- $desc := .Description | default (.Summary | plainify | truncate 220) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
+                        {{ with $desc }}
+                            <p class="blog-hero-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
+                        {{ end }}
+
+                        <div class="card-footer">
+                            <div class="card-meta-left">
+                                <span>⏱ {{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+                                {{ with $secTitle }}
+                                    <span class="card-meta-sep">•</span>
+                                    <a href="{{ $secObj.RelPermalink }}" class="card-category">📁 {{ . }}</a>
+                                {{ end }}
+                            </div>
+                            {{ if or .Params.tags .Params.difficulty }}
+                                <div class="card-tags">
+                                    {{ with .Params.tags }}
+                                        {{ range first (site.Params.cardTagsLimit | default 3) . }}
+                                            <span class="tag-chip">#{{ . }}</span>
+                                        {{ end }}
+                                    {{ end }}
+                                    {{ partial "difficulty-badge.html" . }}
+                                </div>
+                            {{ end }}
+                        </div>
+                    </article>
+
+                {{ else if $isWide }}
+                    <article class="blog-bento-wide">
+                        <div class="card-meta-top">
+                            <div class="card-meta-info">
+                                {{ if not .Date.IsZero }}
+                                    <time datetime="{{ .Date.Format "2006-01-02" }}" class="card-date">{{ .Date | time.Format (i18n "date_format") }}</time>
+                                    <span class="card-meta-sep">•</span>
+                                {{ end }}
+                                <span class="card-reading-time">⏱ {{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+                            </div>
+                            {{ with $secTitle }}
+                                <div class="card-category-row">
+                                    <a href="{{ $secObj.RelPermalink }}" class="card-category">📁 {{ . }}</a>
+                                </div>
+                            {{ end }}
+                        </div>
+
+                        <h3 class="card-title">
+                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                        </h3>
+
+                        {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
+                        {{ with $desc }}
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
+                        {{ end }}
+
+                        <div class="card-footer">
+                            {{ with .Params.tags }}
+                                <div class="card-tags">
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
+                                        <span class="tag-chip">#{{ . }}</span>
+                                    {{ end }}
+                                </div>
+                            {{ end }}
+                            {{ partial "difficulty-badge.html" . }}
+                        </div>
+                    </article>
+
+                {{ else }}
+                    <article class="blog-bento-card">
+                        <div class="card-meta-top">
+                            <div class="card-meta-info">
+                                {{ if not .Date.IsZero }}
+                                    <time datetime="{{ .Date.Format "2006-01-02" }}" class="card-date">{{ .Date | time.Format (i18n "date_format") }}</time>
+                                    <span class="card-meta-sep">•</span>
+                                {{ end }}
+                                <span class="card-reading-time">⏱ {{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+                            </div>
+                            {{ with $secTitle }}
+                                <div class="card-category-row">
+                                    <a href="{{ $secObj.RelPermalink }}" class="card-category">📁 {{ . }}</a>
+                                </div>
+                            {{ end }}
+                        </div>
+
+                        <h3 class="card-title">
+                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                        </h3>
+
+                        {{- $desc := .Description | default (.Summary | plainify | truncate 110) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
+                        {{ with $desc }}
+                            <p class="card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
+                        {{ end }}
+
+                        <div class="card-footer">
+                            {{ with .Params.tags }}
+                                <div class="card-tags">
+                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
+                                        <span class="tag-chip">#{{ . }}</span>
+                                    {{ end }}
+                                </div>
+                            {{ end }}
+                            {{ partial "difficulty-badge.html" . }}
+                        </div>
+                    </article>
+                {{ end }}
+            {{ end }}
+        </div>
+
+        {{ if gt $paginator.TotalPages 1 }}
+            <nav class="blog-pagination" aria-label="{{ i18n "aria_pagination" | default "Pagination" }}">
+                {{ if $paginator.HasPrev }}
+                    <a href="{{ $paginator.Prev.URL }}" class="blog-pagination-btn prev">
+                        <span>{{ i18n "blog_pagination_prev" | default "← Previous" }}</span>
+                    </a>
+                {{ else }}
+                    <span class="blog-pagination-btn disabled">{{ i18n "blog_pagination_prev" | default "← Previous" }}</span>
+                {{ end }}
+
+                <span class="blog-pagination-info">
+                    {{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}
+                </span>
+
+                {{ if $paginator.HasNext }}
+                    <a href="{{ $paginator.Next.URL }}" class="blog-pagination-btn next">
+                        <span>{{ i18n "blog_pagination_next" | default "Next →" }}</span>
+                    </a>
+                {{ else }}
+                    <span class="blog-pagination-btn disabled">{{ i18n "blog_pagination_next" | default "Next →" }}</span>
+                {{ end }}
+            </nav>
+        {{ end }}
+    </div>
+{{ else }}
+    {{ $pages := where .RegularPages "Params.searchHidden" "!=" true }}
+    {{ $pages = where $pages "Type" "ne" "about" }}
+
+    {{ if .Params.series }}
+        {{ $hasWeights := false }}
+        {{ range $pages }}
+            {{ if isset .Params "weight" }}{{ $hasWeights = true }}{{ end }}
+        {{ end }}
+        {{ if $hasWeights }}
+            {{ $pages = $pages.ByWeight }}
+        {{ else }}
+            {{ $pages = $pages.ByDate.Reverse }}
+        {{ end }}
+    {{ else }}
+        {{ $pages = $pages.ByDate.Reverse }}
+    {{ end }}
+    {{ $pages = partial "sort-pages-by-rank.html" $pages }}
+
+    {{ with $pages }}
+        <h2 class="visually-hidden">{{ i18n "tag_articles_title" }}</h2>
+        <div class="blog-stream-list">
+            {{ range . }}
+                <article class="blog-stream-item">
+                    <div class="blog-stream-body">
+                        <div class="blog-item-meta-top">
+                            {{ if not .Date.IsZero }}
+                                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format (i18n "date_format") }}</time>
+                                <span class="meta-sep">•</span>
+                            {{ end }}
+                            <span>⏱ {{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+                        </div>
+
+                        <h2 class="blog-item-title">
+                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                        </h2>
+
+                        {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
+                        {{- $descHTML := false -}}
+                        {{- with .Description -}}
+                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                            {{- $descHTML = true -}}
+                        {{- end -}}
+                        {{ with $desc }}
+                            <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
+                        {{ end }}
+
+                        {{ with .Params.tags }}
+                            <div class="blog-tag-list">
+                                {{ range first (site.Params.cardTagsLimit | default 3) . }}
+                                    <span class="tag-chip">#{{ . }}</span>
+                                {{ end }}
+                            </div>
+                        {{ end }}
+                    </div>
+                </article>
+            {{ end }}
+        </div>
+    {{ end }}
+{{ end }}

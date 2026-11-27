@@ -435,14 +435,27 @@
 }
 
 .blog-card-meta-top,
-.card-meta-top,
-.blog-item-meta-top {
+.card-meta-top {
     font-size: var(--font-size-2xs);
     color: var(--text-muted);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 3px;
+    font-weight: 500;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.blog-item-meta-top {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-2xs);
+    color: var(--text-muted);
     font-weight: 500;
     width: 100%;
     max-width: 100%;

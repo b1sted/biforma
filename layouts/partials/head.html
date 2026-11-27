@@ -60,6 +60,8 @@
         {{- $schemaType = "WebPage" -}}
     {{- else if eq $kind "listing" -}}
         {{- $schemaType = "CollectionPage" -}}
+    {{- else if eq $kind "landing" -}}
+        {{- $schemaType = "WebPage" -}}
     {{- else if .IsPage -}}
         {{- if $isBlog -}}{{- $schemaType = "BlogPosting" -}}{{- else -}}{{- $schemaType = "TechArticle" -}}{{- end -}}
     {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
@@ -117,7 +119,7 @@
 {{- $pageModules = $pageModules | uniq -}}
 
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- if or $features.hasCodeBlocks (in $pageModules "code") (in $pageModules "chroma") }}
+{{- if or $features.hasCodeBlocks $features.hasMonoFont (in $pageModules "code") (in $pageModules "chroma") }}
 <link rel="preload" href="{{ "fonts/JetBrainsMono-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- end }}
 
@@ -227,7 +229,7 @@
 
 <meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $description }}">
-<meta property="og:type" content="{{ if or (not .IsPage) (eq $kind "about") (in (slice "WebPage" "CollectionPage") $schemaType) }}website{{ else }}article{{ end }}">
+<meta property="og:type" content="{{ if or (not .IsPage) (eq $kind "about") (eq $kind "landing") (in (slice "WebPage" "CollectionPage") $schemaType) }}website{{ else }}article{{ end }}">
 {{- if ne .Kind "404" }}
 <meta property="og:url" content="{{ $canonicalURL }}">
 {{- end }}

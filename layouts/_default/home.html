@@ -1,14 +1,20 @@
 {{ define "breadcrumbs" }}
-    {{ $isBlog := eq (site.Params.themeMode | default "docs") "blog" }}
-    {{ if not $isBlog }}
+    {{ $themeMode := lower (printf "%v" (site.Params.themeMode | default "docs")) }}
+    {{ $isBlog := eq $themeMode "blog" }}
+    {{ $isLanding := eq $themeMode "landing" }}
+    {{ if and (not $isBlog) (not $isLanding) }}
         {{ partial "breadcrumbs.html" . }}
     {{ end }}
 {{ end }}
 
 {{ define "main" }}
-{{ $isBlog := eq (site.Params.themeMode | default "docs") "blog" }}
+{{ $themeMode := lower (printf "%v" (site.Params.themeMode | default "docs")) }}
+{{ $isBlog := eq $themeMode "blog" }}
+{{ $isLanding := eq $themeMode "landing" }}
 
-{{ if $isBlog }}
+{{ if $isLanding }}
+    {{ partial "landing-main.html" . }}
+{{ else if $isBlog }}
     {{ $feedPages := partial "blog-feed-pages.html" . }}
 
     {{/* Posts per page on the blog home. Override via params.blogPageSize in hugo.toml.

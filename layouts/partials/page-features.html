@@ -86,6 +86,47 @@
     $hasDefineMath
 ) -}}
 
+{{- /* Landing pages declare their features in data/front matter rather than in
+       rendered Markdown, so inspect the resolved landing configuration. */ -}}
+{{- $landingData := dict -}}
+{{- $hasLandingCode := false -}}
+{{- $hasLandingTerminal := false -}}
+{{- $hasLandingImages := false -}}
+{{- if eq $kind "landing" -}}
+    {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+    {{- with $landingData.channels -}}
+        {{- with .items -}}
+            {{- range . -}}
+                {{- if or .steps .code -}}{{- $hasLandingCode = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.split -}}
+        {{- with .blocks -}}
+            {{- if gt (len .) 0 -}}{{- $hasLandingCode = true -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.hero -}}
+        {{- with .terminal -}}{{- $hasLandingTerminal = true -}}{{- end -}}
+        {{- with .image -}}
+            {{- $lightbox := true -}}
+            {{- if reflect.IsMap . -}}
+                {{- if isset . "lightbox" -}}{{- $lightbox = .lightbox -}}{{- end -}}
+            {{- end -}}
+            {{- if $lightbox -}}{{- $hasLandingImages = true -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- with $landingData.showcase -}}
+        {{- with .items -}}
+            {{- range . -}}
+                {{- if .screenshot -}}{{- $hasLandingImages = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $hasLandingCode -}}{{- $hasCodeBlocks = true -}}{{- end -}}
+    {{- if $hasLandingImages -}}{{- $hasImages = true -}}{{- end -}}
+{{- end -}}
+
 {{- $contentForMath := "" -}}
 {{- if $rendersContent -}}
     {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
@@ -126,6 +167,11 @@
     {{- if isset . "show" -}}{{- $showSidebar = .show -}}{{- end -}}
     {{- if isset . "hideonhome" -}}{{- $hideOnHome = .hideOnHome -}}{{- end -}}
     {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
+{{- end -}}
+{{- /* Landing pages are full-width by default. Keep the mobile drawer when a
+       menu exists, but never reserve the desktop sidebar column. */ -}}
+{{- if and (eq $kind "landing") (not (isset .Params "sidebar")) -}}
+    {{- $drawerOnlyRequested = true -}}
 {{- end -}}
 {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly $drawerOnlyCfg (and .IsHome $hideOnHome) (eq .Kind "404") -}}
     {{- $drawerOnlyRequested = true -}}
@@ -189,6 +235,8 @@
 {{- $hasDefine = $hasDefine | default false -}}
 {{- $hasDefineMath = $hasDefineMath | default false -}}
 {{- $hasLightbox = $hasLightbox | default false -}}
+{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal -}}
+{{- $hasMonoFont = $hasMonoFont | default false -}}
 {{- $showSidebar = $showSidebar | default false -}}
 {{- $drawerOnly = $drawerOnly | default false -}}
 {{- $hasDrawer = $hasDrawer | default false -}}
@@ -206,6 +254,7 @@
     "cssExtra" $cssExtra
     "jsExtra" $jsExtra
     "hasCodeBlocks" $hasCodeBlocks
+    "hasMonoFont" $hasMonoFont
     "hasTabs" $hasTabs
     "hasCompare" $hasCompare
     "hasTables" $hasTables

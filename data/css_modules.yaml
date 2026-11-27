@@ -47,6 +47,8 @@ by_kind:
     - about
   listing:
     - listing
+  landing:
+    - landing
   feeds: []
   "404":
     - error-page
@@ -68,3 +70,4 @@ by_kind:
     - section-page
     - tables
     - tabs
+    - landing

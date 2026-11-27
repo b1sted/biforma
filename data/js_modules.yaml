@@ -61,6 +61,9 @@ by_kind:
     - section-navbox
     - about-filter
   listing: []
+  landing:
+    - code-copy
+    - lightbox
   feeds:
     - code-copy
   "404": []
@@ -83,6 +86,7 @@ entries:
   single: single
   about: about
   listing: single
+  landing: home
   feeds: feeds
   "404": not-found
   fallback: fallback

@@ -34,6 +34,7 @@
 - **Dual Mode (`themeMode`)**: Switch between `docs` (tree navigation, Table of Contents, category filters) and `blog` (clean post feed, metadata).
 - **Documentation Landing**: An automatically generated docs index with section cards and recent updates, using the same card components and typography as the blog.
 - **Blog Series**: Collapse a multi-part guide into a single card on the blog home while keeping every article accessible from the section page.
+- **Manual Ordering**: Reorder social icons with `params.socialOrder`, pin blog entries with the `rank` front matter key, and weight About-page social links, projects and project links.
 - **Multilingual & i18n**: Built-in internationalization with localized UI strings and an optional header language switcher for multi-language sites.
 - **Performance First**: Zero-FOUC dark/light theme toggle, local variable fonts (*Inter*, *JetBrains Mono*), lazy-loaded analytics, lazy license texts, and a strict script CSP without `unsafe-inline`.
 - **Instant Search**: Powered by Pagefind for zero-config, ultra-fast client-side search.
@@ -181,6 +182,10 @@ defaultContentLanguage = "ru"
   #     donateUrl = "https://..."
   #     packagesUrl = "https://..."  # fallback for params.social.packages
   # Header, footer, sidebar and donation blocks share the same fallback chain.
+  #
+  # Manual icon order (blog sidebar and footer). Unlisted icons keep their
+  # default relative order; keys not supported by a given area are ignored.
+  # socialOrder = ["packages", "github", "telegram", "email", "donate"]
 
   # Default Open Graph image (used when a page has no `image` param)
   defaultImage = "/images/og-default.png"
@@ -289,6 +294,12 @@ difficulty: "Easy"    # Difficulty level badge shown on article cards.
 tags: ["hugo", "css"] # Shown as chips on cards and at the bottom of the article
 featured: true        # Pins the article into the "Featured" block of the blog sidebar
                       # (up to 3 posts; if none are marked, the 3 most recent are shown instead)
+rank: 10              # Optional manual position in the blog feed, taxonomy lists
+                      # and "Featured" block. Lower values come first. Ranked
+                      # entries appear before unranked ones, which stay in
+                      # reverse-chronological order.
+                      # Sections with `Params.series` are ranked by `rank` on their
+                      # `_index.md`; the latest article date is still shown on the card.
 math: true            # Enable KaTeX math rendering ($E = mc^2$)
 toc: true             # Enable/disable Table of Contents sidebar
 tocDisable: false     # Alternative way to hide the TOC (either this or `hideToc`)
@@ -402,11 +413,13 @@ social:
   - name: "GitHub"
     icon: "github"          # Must match an id in icons.svg (icon-github)
     url: "https://github.com/you"
+    weight: 10              # Optional order; lower values come first
   - name: "Email"
     icon: "mail"
     url: "#"
     label: "you@example.com"
     data_email: "eW91QGV4YW1wbGUuY29t"  # Already base64-encoded
+    weight: 20
 bio:
   title: "About me"
   text: "Markdown is supported **here**."
@@ -430,6 +443,9 @@ Notes:
 
 - `social[].icon` must match an id from `static/icons.svg`; unknown icons render
   empty.
+- `social`, `projects.items` and project `links` accept an optional numeric
+  `weight`. Lower values come first; items without a weight keep their list
+  order after the weighted ones.
 - `social[].data_email` is expected to be base64-encoded already. In contrast,
   `params.email` used by the sidebar/footer is encoded automatically.
 - Academic projects are visible without JavaScript. The toggle hides them on

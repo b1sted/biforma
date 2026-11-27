@@ -149,6 +149,11 @@ button.header-link {
     cursor: pointer;
 }
 
+/* Hidden on desktop/tablet where the full search field is available. */
+.search-trigger-mobile {
+    display: none;
+}
+
 .theme-toggle {
     background: transparent;
     border: none;
@@ -257,6 +262,10 @@ button.header-link {
         min-height: 44px;
     }
 
+    .search-trigger {
+        min-height: 44px;
+    }
+
     .header-link:not(.search-trigger-mobile):not(.lang-toggle):not(.header-link-donate) {
         display: none;
     }
@@ -265,6 +274,19 @@ button.header-link {
 @media (max-width: 768px) {
     .header-logo-svg {
         height: 30px;
+    }
+
+    .header-search {
+        display: none;
+    }
+
+    .search-trigger-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 10px;
     }
 
     .header-link.header-link-donate {

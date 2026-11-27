@@ -7,6 +7,23 @@ function updateToggleState(toggleBtn) {
     toggleBtn.setAttribute('aria-pressed', String(isLight));
 }
 
+function getStoredTheme() {
+    try {
+        return localStorage.getItem('theme');
+    } catch (error) {
+        // Storage can be blocked by privacy settings or sandboxed iframes.
+        return null;
+    }
+}
+
+function storeTheme(theme) {
+    try {
+        localStorage.setItem('theme', theme);
+    } catch (error) {
+        // Keep the theme for the current page even when persistence is blocked.
+    }
+}
+
 export function initTheme() {
     const toggleBtn = document.querySelector('.theme-toggle');
     if (!toggleBtn) return;
@@ -20,7 +37,7 @@ export function initTheme() {
 
         html.classList.add('theme-transition');
         html.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        storeTheme(next);
         updateToggleState(toggleBtn);
         notifyThemeChange(next);
 
@@ -30,7 +47,7 @@ export function initTheme() {
     });
 
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem('theme')) {
+        if (!getStoredTheme()) {
             const newTheme = e.matches ? 'dark' : 'light';
             document.documentElement.setAttribute('data-theme', newTheme);
             updateToggleState(toggleBtn);

@@ -9,7 +9,7 @@ image: "/cover-blog-3.png"
 difficulty: "Easy"
 ---
 
-{{< img src="/cover-blog-3.png" alt="A Markdown workflow cover image" caption="A placeholder cover image for the writing workflow article." >}}
+{{< img src="/cover-blog-3.png" alt="A Markdown workflow cover image" caption="A placeholder cover image for the writing workflow article." />}}
 
 The best writing workflow is the one you actually use. For technical notes, a
 plain Markdown file with a small front matter block is hard to beat.

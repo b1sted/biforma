@@ -2,6 +2,7 @@ let modalBackdrop = null;
 let modalTitleEl = null;
 let modalBodyEl = null;
 let previousActiveElement = null;
+let closeTimer = null;
 
 const MODAL_ANIMATION_DURATION = 200;
 
@@ -97,6 +98,8 @@ function decodeBase64Utf8(base64Str) {
 
 function openModal(title, htmlContent) {
     ensureModal();
+    clearTimeout(closeTimer);
+    closeTimer = null;
     previousActiveElement = document.activeElement;
 
     modalTitleEl.innerHTML = title || '';
@@ -136,14 +139,17 @@ function openModal(title, htmlContent) {
 
 function closeModal() {
     if (!modalBackdrop) return;
+    clearTimeout(closeTimer);
+    closeTimer = null;
 
     modalBackdrop.classList.remove('visible');
-    setTimeout(() => {
+    closeTimer = setTimeout(() => {
         modalBackdrop.style.display = 'none';
         document.body.style.overflow = '';
         if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
             previousActiveElement.focus();
         }
+        closeTimer = null;
     }, MODAL_ANIMATION_DURATION);
 }
 

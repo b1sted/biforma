@@ -16,6 +16,7 @@ export function initLicenseModal() {
     let currentLang = docLang.startsWith('en') ? 'en' : 'ru';
     let currentView = 'permissions';
     let previousActiveElement = null;
+    let closeTimer = null;
 
     async function loadLicenseData() {
         if (licenseData) return licenseData;
@@ -39,6 +40,8 @@ export function initLicenseModal() {
     }
 
     async function openModal(licenseKey) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
         previousActiveElement = document.activeElement;
         currentLicense = licenseKey;
         try {
@@ -60,13 +63,16 @@ export function initLicenseModal() {
     }
 
     function closeModal() {
+        clearTimeout(closeTimer);
+        closeTimer = null;
         modal.classList.remove('visible');
-        setTimeout(() => {
+        closeTimer = setTimeout(() => {
             modal.style.display = 'none';
             document.body.style.overflow = '';
             if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
                 previousActiveElement.focus();
             }
+            closeTimer = null;
         }, 200);
     }
 

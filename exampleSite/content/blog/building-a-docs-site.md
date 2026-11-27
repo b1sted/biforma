@@ -9,7 +9,7 @@ image: "/cover-blog-2.png"
 difficulty: "Medium"
 ---
 
-{{< img src="/cover-blog-2.png" alt="Building a documentation site cover image" caption="A placeholder cover image for the documentation article." >}}
+{{< img src="/cover-blog-2.png" alt="Building a documentation site cover image" caption="A placeholder cover image for the documentation article." />}}
 
 A documentation site is easiest to maintain when its structure is obvious from
 the filesystem. Biforma maps directories to navigation and front matter to the

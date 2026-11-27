@@ -51,7 +51,7 @@ export function setupLightboxTriggers() {
             return;
         }
 
-        const img = e.target.closest('.article img');
+        const img = e.target.closest('.article img, .about-content img');
         if (img) {
             e.preventDefault();
             const figure = img.closest('figure');

@@ -287,6 +287,14 @@
     box-sizing: border-box;
 }
 
+/* Vertical stack used by tag (term) pages in blog mode. */
+.blog-stream-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
 .blog-bento-card,
 .blog-bento-wide,
 .blog-bento-hero,
@@ -314,6 +322,12 @@
     border-color: var(--accent-primary);
     transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Items in a vertical stream size to their content; the shared 100% height
+   is only needed for bento grid cells. */
+.blog-stream-list .blog-stream-item {
+    height: auto;
 }
 
 .blog-bento-card:hover .card-title a,
@@ -653,6 +667,14 @@
 }
 
 @media (max-width: 768px) {
+    .blog-stream-list {
+        gap: 12px;
+    }
+
+    .blog-stream-item {
+        padding: 16px;
+    }
+
     .blog-bento-hero,
     .blog-bento-wide,
     .blog-bento-card {

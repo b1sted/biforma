@@ -3,6 +3,11 @@
 {{ end }}
 
 {{ define "main" }}
+{{ if eq .Kind "term" }}
+    {{- /* Hugo 0.170 resolves _default/taxonomy.html for term pages before
+           _default/term.html, so both templates share the term body. */ -}}
+    {{ partial "term-main.html" . }}
+{{ else }}
 <header class="page-header">
     <h1 class="page-title">
         <span class="page-title-icon">{{ .Params.icon | default "📁" }}</span>
@@ -27,4 +32,5 @@
         </div>
     {{ end }}
 </article>
+{{ end }}
 {{ end }}

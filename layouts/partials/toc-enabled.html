@@ -7,7 +7,12 @@
     {{- $enabled = false -}}
 {{- end -}}
 
-{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) (eq .Type "about") (eq .Layout "about") (in .RelPermalink "/about/") -}}
+{{- $isAboutPage := or (eq .Type "about") (eq .Layout "about") (eq .Section "about") -}}
+{{- if and (not $isAboutPage) .File (eq .File.ContentBaseName "about") (eq .Section "") -}}
+    {{- $isAboutPage = true -}}
+{{- end -}}
+
+{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) $isAboutPage -}}
     {{- $enabled = false -}}
 {{- end -}}
 

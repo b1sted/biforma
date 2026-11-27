@@ -180,6 +180,9 @@ few = "%d заметки с этим тегом"
 many = "%d заметок с этим тегом"
 other = "%d заметок с этим тегом"
 
+[tag_articles_title]
+other = "Статьи с этим тегом"
+
 # Search & RSS
 
 [search_no_results]

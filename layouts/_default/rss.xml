@@ -8,9 +8,9 @@
         {{- $pages = where $pctx.RegularPages "Section" "in" $sections -}}
     {{- else -}}
         {{- $pages = where $pctx.RegularPages "Section" "ne" "rss" -}}
-        {{- $pages = where $pages "Params.searchHidden" "!=" true -}}
-        {{- $pages = where $pages "Type" "ne" "about" -}}
     {{- end -}}
+    {{- $pages = where $pages "Params.searchHidden" "!=" true -}}
+    {{- $pages = where $pages "Type" "ne" "about" -}}
 {{- else if $.IsSection -}}
     {{- $pages = $pctx.RegularPages -}}
 {{- else -}}

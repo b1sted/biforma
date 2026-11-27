@@ -6,6 +6,9 @@
         {{- $dimAttr := "" -}}
         {{- if and $dims.width $dims.height -}}{{- $dimAttr = printf ` width="%v" height="%v"` $dims.width $dims.height -}}{{- end -}}
         <div class="project-meta-screenshot js-lightbox-trigger"
+             role="button"
+             tabindex="0"
+             aria-haspopup="dialog"
              data-image="{{ $imageURL }}"
              data-caption="{{ $.Title }}">
             <img src="{{ $imageURL }}" alt="{{ printf (i18n "project_screenshot_alt") $.Title }}" loading="lazy" decoding="async"{{ $dimAttr | safeHTMLAttr }}>

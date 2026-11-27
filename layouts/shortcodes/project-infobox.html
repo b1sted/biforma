@@ -17,6 +17,9 @@
         {{- with $image }}
         <div class="project-infobox-media">
             <div class="project-infobox-image-wrapper js-lightbox-trigger"
+                 role="button"
+                 tabindex="0"
+                 aria-haspopup="dialog"
                  data-image="{{ $imageURL }}"
                  data-caption="{{ $title }}">
                 <img src="{{ $imageURL }}" alt="{{ $title }}" class="project-infobox-image" loading="lazy" decoding="async"{{ $dimAttr | safeHTMLAttr }}>

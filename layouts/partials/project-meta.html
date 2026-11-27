@@ -5,7 +5,10 @@
         {{- $imageURL := partial "image-url.html" (dict "src" $originalSrc "page" $) -}}
         {{- $dimAttr := "" -}}
         {{- if and $dims.width $dims.height -}}{{- $dimAttr = printf ` width="%v" height="%v"` $dims.width $dims.height -}}{{- end -}}
+        {{- $screenshotMaxWidth := 640 -}}
+        {{- if and $dims.width (lt $dims.width $screenshotMaxWidth) -}}{{- $screenshotMaxWidth = $dims.width -}}{{- end -}}
         <div class="project-meta-screenshot js-lightbox-trigger"
+             {{- if $dims.width }} style="max-width: {{ $screenshotMaxWidth }}px"{{ end }}
              role="button"
              tabindex="0"
              aria-haspopup="dialog"

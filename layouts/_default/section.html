@@ -38,18 +38,20 @@
     </div>
     {{ end }}
 
-    {{ if .RegularPages }}
-        {{ $visiblePages := where .RegularPages "Params.searchHidden" "!=" true }}
+    {{ $visiblePages := where .RegularPages "Params.searchHidden" "!=" true }}
+    {{ if $visiblePages }}
         {{ $weighted := ne $pageMode "blog" }}
         {{ range $visiblePages }}
             {{ if isset .Params "weight" }}{{ $weighted = true }}{{ end }}
         {{ end }}
-        {{ $pages := $visiblePages.ByWeight }}
+        {{ $basePages := $visiblePages.ByWeight }}
+        {{ $pages := $basePages }}
         {{ if and (eq $pageMode "blog") (not $weighted) }}
-            {{ $pages = partial "sort-pages-by-rank.html" $visiblePages.ByDate.Reverse }}
+            {{ $basePages = $visiblePages.ByDate.Reverse }}
+            {{ $pages = partial "sort-pages-by-rank.html" $basePages }}
         {{ end }}
         {{ $totalCount := len $pages }}
-        {{ $rawGrouped := $pages.GroupByParam "group" }}
+        {{ $rawGrouped := $basePages.GroupByParam "group" }}
         {{ $categories := hugo.Data.section_categories }}
 
         {{ $namedGroups := slice }}
@@ -57,6 +59,9 @@
             {{ if ne .Key "" }}
                 {{ $groupKey := .Key }}
                 {{ $groupPages := .Pages }}
+                {{ if and (eq $pageMode "blog") (not $weighted) }}
+                    {{ $groupPages = partial "sort-pages-by-rank.html" $groupPages }}
+                {{ end }}
                 {{ $firstPage := index $groupPages 0 }}
                 {{- $minWeight := 999999 -}}
                 {{- if isset $firstPage.Params "weight" -}}{{- $minWeight = $firstPage.Weight -}}{{- end -}}
@@ -87,10 +92,13 @@
         {{ $namedGroups = sort $namedGroups "Weight" "asc" }}
 
         {{ $ungroupedPages := slice }}
-        {{ range $pages }}
+        {{ range $basePages }}
             {{ if or (not .Params.group) (eq .Params.group "") }}
                 {{ $ungroupedPages = $ungroupedPages | append . }}
             {{ end }}
+        {{ end }}
+        {{ if and (eq $pageMode "blog") (not $weighted) }}
+            {{ $ungroupedPages = partial "sort-pages-by-rank.html" $ungroupedPages }}
         {{ end }}
 
         {{ $groups := $namedGroups }}

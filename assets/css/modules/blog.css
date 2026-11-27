@@ -727,3 +727,39 @@
     color: var(--accent-primary);
     white-space: nowrap;
 }
+
+/* Section pages rendered in blog mode (the /blog/ root, categories, series). */
+.blog-section-header {
+    margin-bottom: 20px;
+}
+
+.blog-section-intro {
+    margin-bottom: 28px;
+}
+
+.blog-section-intro > :last-child {
+    margin-bottom: 0 !important;
+}
+
+.blog-section-feed {
+    margin-top: 8px;
+}
+
+.blog-stream-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.blog-item-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+@media (max-width: 768px) {
+    .blog-item-title {
+        font-size: 17px;
+    }
+}

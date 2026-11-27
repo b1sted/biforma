@@ -14,7 +14,11 @@
 
     <div class="docs-wrapper">
         <div class="docs-container">
-            {{- partial "sidebar.html" . -}}
+            {{- $drawerOnly := false -}}
+            {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly -}}
+                {{- $drawerOnly = partial "has-mobile-drawer.html" . -}}
+            {{- end -}}
+            {{- partial "sidebar.html" (dict "page" . "drawerOnly" $drawerOnly) -}}
 
             {{- $tocEnabled := partial "toc-enabled.html" . -}}
 

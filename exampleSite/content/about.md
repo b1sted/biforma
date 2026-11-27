@@ -2,7 +2,6 @@
 title: "About"
 type: "about"
 layout: "about"
-searchHidden: true
 icon: "👤"
 weight: 30
 group: "Orientation"

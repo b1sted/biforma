@@ -31,8 +31,8 @@
     {{- if reflect.IsMap $actions -}}
         {{- $styleKeys := slice "primary" "secondary" "link" -}}
         {{- $actionKeys := slice -}}
-        {{- range $styleKeys -}}
-            {{- if isset $actions . -}}{{- $actionKeys = $actionKeys | append . -}}{{- end -}}
+        {{- range $styleKey := (slice "primary" "secondary" "link") -}}
+            {{- if isset $actions $styleKey -}}{{- $actionKeys = $actionKeys | append $styleKey -}}{{- end -}}
         {{- end -}}
         {{- range $key, $_ := $actions -}}
             {{- if not (in $styleKeys $key) -}}{{- $actionKeys = $actionKeys | append $key -}}{{- end -}}
@@ -631,8 +631,8 @@
     {{- if reflect.IsMap $actions -}}
         {{- $styleKeys := slice "primary" "secondary" "link" -}}
         {{- $actionKeys := slice -}}
-        {{- range $styleKeys -}}
-            {{- if isset $actions . -}}{{- $actionKeys = $actionKeys | append . -}}{{- end -}}
+        {{- range $styleKey := (slice "primary" "secondary" "link") -}}
+            {{- if isset $actions $styleKey -}}{{- $actionKeys = $actionKeys | append $styleKey -}}{{- end -}}
         {{- end -}}
         {{- range $key, $_ := $actions -}}
             {{- if not (in $styleKeys $key) -}}{{- $actionKeys = $actionKeys | append $key -}}{{- end -}}

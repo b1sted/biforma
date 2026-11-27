@@ -6,6 +6,7 @@
     {{- end -}}
 {{- end -}}
 {{- $allDocsPages := where (where site.RegularPages "Params.searchHidden" "!=" true) "Type" "ne" "about" -}}
+{{- $allDocsPages = where $allDocsPages "Layout" "not in" (slice "listing" "landing") -}}
 {{- $docsPages := slice -}}
 {{- range $allDocsPages -}}
     {{- if eq (partial "page-mode.html" .) "docs" -}}

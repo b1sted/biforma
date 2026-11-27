@@ -61,6 +61,34 @@ The header, footer, sidebar, and donation block share the same contact-link
 fallback chain. `packages` (or `externalLinks.packagesUrl`) adds an optional
 package-repository icon to the blog sidebar profile when `themeMode = "blog"`.
 
+## Manual ordering
+
+Reorder the profile and footer icons without changing the contact links:
+
+```toml
+[params]
+  socialOrder = ["packages", "github", "telegram", "email", "donate"]
+```
+
+Icons that are not listed keep their default relative order, and keys that a
+given area does not render (for example `packages` in the footer) are ignored.
+
+Blog entries can be pinned independently of their dates with the `rank` front
+matter key:
+
+```yaml
+---
+title: "Pinned article"
+date: 2026-10-12
+rank: 10   # lower values come first
+---
+```
+
+Ranked entries appear before unranked ones; unranked entries stay in
+reverse-chronological order. Series (`Params.series` on a section) are ranked
+with `rank` on the section's `_index.md`. The About page also sorts `social`,
+`projects.items` and project `links` by an optional `weight`.
+
 ## Search
 
 Pagefind is a separate build step. The theme only needs `searchPlaceholder`:

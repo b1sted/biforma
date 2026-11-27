@@ -18,9 +18,10 @@
     {{ partial "render-content.html" . }}
 
     {{ if .Pages }}
+        {{ $termPages := partial "sort-pages-by-rank.html" .Pages.ByDate.Reverse }}
         {{ if $isBlog }}
             <div class="blog-stream-list">
-                {{ range .Pages.ByDate.Reverse }}
+                {{ range $termPages }}
                     <article class="blog-stream-item">
                         <div class="blog-stream-body">
                             <div class="blog-item-meta-top">
@@ -63,7 +64,7 @@
             </div>
         {{ else }}
             <div class="section-articles" data-count="{{ $count }}">
-                {{ range .Pages.ByDate.Reverse }}
+                {{ range $termPages }}
                     {{ partial "article-card.html" . }}
                 {{ end }}
             </div>

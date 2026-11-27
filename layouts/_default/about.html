@@ -30,8 +30,9 @@
                     {{ with .role }}<p class="about-profile-role">{{ . }}</p>{{ end }}
 
                     {{ with $.Params.social }}
+                    {{ $socialItems := partial "sort-items-by-weight.html" . }}
                     <div class="about-profile-links">
-                        {{ range . }}
+                        {{ range $socialItems }}
                             {{- $iconName := .icon | default "link" -}}
                             {{- if eq $iconName "email" }}{{ $iconName = "mail" }}{{ end -}}
                             {{- $hasEmail := .data_email -}}
@@ -87,7 +88,8 @@
                 </div>
 
                 <div class="projects-showcase" id="projects-showcase">
-                    {{ range .items }}
+                    {{ $projectItems := partial "sort-items-by-weight.html" .items }}
+                    {{ range $projectItems }}
                     <div class="project-showcase-card{{ if .academic }} project-academic{{ end }}"{{ if .academic }} data-academic="true"{{ end }}>
                         <div class="project-showcase-header">
                             <div class="project-showcase-header-left">
@@ -108,7 +110,8 @@
                             <div class="project-showcase-tech">{{ .tech }}</div>
 
                             <div class="project-showcase-links">
-                                {{ range .links }}
+                                {{ $projectLinks := partial "sort-items-by-weight.html" .links }}
+                                {{ range $projectLinks }}
                                 {{ $linkUrl := .url }}
                                 {{ $emailData := .data_email }}
                                 {{ if and (not $emailData) (eq .icon "mail") }}

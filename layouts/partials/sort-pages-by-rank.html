@@ -1,0 +1,27 @@
+{{- /*
+    Puts manually ranked pages first.
+
+    A page is ranked when its front matter contains `rank` (lower values come
+    first). Pages without `rank` keep the order of the input slice, so callers
+    should pass pages already sorted by date when they want a dated fallback.
+*/ -}}
+{{- $pages := . -}}
+{{- $ranked := slice -}}
+{{- $unranked := slice -}}
+{{- range $index, $page := $pages -}}
+    {{- if isset $page.Params "rank" -}}
+        {{- $sortKey := printf "%010d-%06d" (add 1000000 (int $page.Params.rank)) $index -}}
+        {{- $ranked = $ranked | append (dict "page" $page "sortKey" $sortKey) -}}
+    {{- else -}}
+        {{- $unranked = $unranked | append $page -}}
+    {{- end -}}
+{{- end -}}
+{{- $ranked = sort $ranked "sortKey" "asc" -}}
+{{- $result := slice -}}
+{{- range $ranked -}}
+    {{- $result = $result | append .page -}}
+{{- end -}}
+{{- range $unranked -}}
+    {{- $result = $result | append . -}}
+{{- end -}}
+{{- return $result -}}

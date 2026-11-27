@@ -103,6 +103,8 @@ enableRobotsTXT = true
   # Contact links -------------------------------------------------------------
   # Nested tables must come after all bare [params] keys. The header, footer,
   # sidebar, and donation block share this fallback chain.
+  # Reorder the social icons in the blog sidebar and footer (optional):
+  # socialOrder = ["packages", "github", "telegram", "email", "donate"]
   [params.social]
     github = "https://github.com/example"
     telegram = "https://t.me/example"

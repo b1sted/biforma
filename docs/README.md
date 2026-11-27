@@ -14,10 +14,13 @@ the live examples in [`exampleSite/`](../exampleSite/).
 
 The example site now demonstrates the mixed mode and both standalone layouts:
 
+- `/` — the landing page via `themeMode = "landing"` with `data/landing.yaml`;
 - `/guides/` — `themeMode: "docs"`;
 - `/blog/` — `themeMode: "blog"`;
-- `/landing/` — `layout: "landing"` with `data/landing.yaml`;
 - `/files/` — `layout: "listing"` with `data/listings.json`.
+
+The landing renderer is not tied to the home page: any regular page can use
+`layout: "landing"` (see [Landing layout](landing-layout.md)).
 
 Build it with warnings as errors:
 

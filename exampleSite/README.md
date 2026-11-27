@@ -42,52 +42,59 @@ the index, the modal shows a short instruction instead of results.
 
 ## Mixed modes
 
-The site ships with `themeMode = "docs"` globally, then overrides individual
-sections:
+The site ships with `themeMode = "landing"`, so `/` is the product landing page,
+then overrides individual sections:
 
 - `content/guides/_index.md` sets `themeMode: "docs"`;
 - `content/blog/_index.md` sets `themeMode: "blog"`.
 
-Both modes are therefore visible on one site at the same time. To preview the
-blog home page instead of the docs home page, change the site default:
+All three modes are therefore visible on one site at the same time. To preview
+the blog home page or the docs home instead, change the site default:
 
 ```toml
 [params]
-  themeMode = "blog"
+  themeMode = "blog" # or "docs"
 ```
 
-The section overrides still keep `/blog/` in blog mode.
+The section overrides still keep `/guides/` in docs mode and `/blog/` in blog
+mode. A standalone landing page remains possible with `layout: "landing"` in
+front matter.
 
-`exampleSite/hugo.toml` also defines `[[menus.header]]` entries for the guides,
-blog, landing, and files pages. On desktop they render in the top bar; at
-1024px and below the same entries move into the mobile drawer.
+`exampleSite/hugo.toml` intentionally leaves `menus.header` empty: the header
+stays a clean `[logo] [search] ... [About] [Donate] [theme]` bar, and the
+landing page routes to every section. Adding `[[menus.header]]` entries brings
+the optional top navigation back; at 1024px and below those entries move into
+the mobile drawer.
 
 ## Standalone layouts
 
 | Path | Demonstrates |
 |:-----|:-------------|
-| `content/landing.md` + `data/landing.yaml` | `layout: "landing"`: hero image with lightbox, stats, showcase, highlights, copyable install channels, split block, FAQ, and CTA |
+| `content/_index.md` + `data/landing.yaml` | The home page in landing mode (`themeMode = "landing"`): hero terminal, stats, showcase, highlights, copyable install channels, split block, FAQ, and CTA |
 | `content/files.md` + `data/listings.json` | `layout: "listing"`: responsive table index, `__root__`, parent row, and file/directory links |
 | `content/utility.md` | `noindex` + `searchHidden`: excluded from the sitemap and Pagefind |
+
+`layout: "landing"` still works on any regular page with an optional
+`landing_data` file; the home page simply uses the same renderer without an
+extra route.
 
 ## Content map
 
 | Path | Demonstrates |
 |:-----|:-------------|
-| `content/_index.md` | Documentation home page |
-| `content/introduction.md`, `content/changelog.md` | Root-level pages in the sidebar |
+| `content/_index.md` | Landing home page driven by `data/landing.yaml` (`themeMode = "landing"`) |
+| `content/introduction.md`, `content/changelog.md` | Root-level pages in the docs sidebar |
 | `content/guides/` | Multi-level documentation section (`themeMode: "docs"`) |
 | `content/guides/getting-started/` | Nested section and collapsible groups |
 | `content/guides/advanced/` | Nested section with multiple groups |
 | `content/guides/advanced/feature-showcase.md` | Rich Markdown, math, footnotes, tables, and shortcodes |
 | `content/blog/` | Blog section (`themeMode: "blog"`) with tags, categories, and cover images |
-| `content/landing.md` | Standalone landing page driven by `data/landing.yaml` |
-| `content/files.md` | Standalone directory listing driven by `data/listings.json` |
+| `content/files.md` | Directory listing driven by `data/listings.json` |
 | `content/utility.md` | Search and sitemap exclusion flags |
 | `content/about.md` | About layout with profile, social links, and projects |
 | `content/rss/` | RSS directory built with the `rss-feeds` shortcode |
 | `data/section_categories.yaml` | Shared group icons and descriptions |
-| `data/landing.yaml` | Landing sections with real static images and internal links |
+| `data/landing.yaml` | Landing sections with real static images and internal links on `/` |
 | `data/listings.json` | Directory entries keyed by `listing_key` |
 
 ## Performance notes

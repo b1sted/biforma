@@ -1,114 +1,172 @@
-# Landing-page configuration for content/landing.md.
+# Landing-page configuration for the example site home page.
 #
-# The page sets `landing_data: "landing"`, so this file is resolved by the
-# landing layout. Every value below may also be a language-keyed map such as
-# { en: "...", ru: "..." }; the theme resolves it through landing-text.html.
+# `themeMode = "landing"` renders `landing-main.html` on `/`, and the layout
+# resolves this file through `landing-data.html`. Every value may also be a
+# language-keyed map such as { en: "...", ru: "..." }.
 #
-# Sections are optional. Remove a key and the corresponding block disappears
-# without leaving an empty wrapper.
+# Sections are optional. Remove a key and the matching block disappears without
+# leaving an empty wrapper.
 
 hero:
-  eyebrow: "Standalone layout"
+  eyebrow: "Hugo Theme · Dual-Mode"
   eyebrow_dot: true
   title:
-    lead: "Ship a landing page"
-    accent: "without leaving Hugo."
+    lead: "Docs, blog, and product pages"
+    accent: "in one Hugo site."
   tagline: >-
-    The built-in `landing` layout turns a Markdown file and an optional data file
-    into a complete product page, with the same header, footer, search, theme
-    toggle, and language switcher as the rest of the site.
+    One content tree for documentation, articles, and product pages. Switch
+    modes per site or per section, search statically with Pagefind, and ship
+    KaTeX and Mermaid as build-time HTML.
   badges:
-    - text: "Zero custom templates"
-      dot: true
-    - text: "Light and dark"
-    - text: "Mobile drawer included"
+    - "Hugo 0.156+"
+    - "Dark & Light themes"
+    - "Pagefind · KaTeX · Mermaid"
   actions:
     primary:
-      label: "Read the guides"
+      label: "Explore Documentation"
       url: "/guides/"
       arrow: true
     secondary:
-      label: "Browse the listing"
-      url: "/files/"
+      label: "Read the Blog"
+      url: "/blog/"
       style: "secondary"
-  note: "Every screenshot below is a real file from `exampleSite/static/`."
-  image:
-    src: "/project-screenshot.png"
-    alt: "Screenshot of the Biforma demo site"
-    caption: "The demo site in dark mode. Click the screenshot to open the lightbox."
+    link:
+      label: "Feature Showcase"
+      url: "/guides/advanced/feature-showcase/"
+      style: "link"
+  terminal:
+    title: "my-site — zsh"
+    host: "you@local"
+    directory: "my-site"
+    caption: "The example site in two commands: preview locally, then index the build."
+    sessions:
+      - command: "hugo server"
+        output:
+          - "Start building sites …"
+          - "Web Server is available at http://localhost:1313/"
+          - "Press Ctrl+C to stop"
+      - command: "npx pagefind --site public"
+        output:
+          - "Running Pagefind v1.4.0"
+          - "Indexed 42 pages"
+          - "Search index written to public/pagefind"
 
 stats:
-  label: "What the built-in layout handles"
+  label: "Biforma at a glance"
   items:
     - value: "3"
-      label: "layout modes: docs, blog, landing"
-    - value: "8"
-      label: "optional landing sections"
-    - value: "100"
-      label: "Lighthouse target per page"
+      label: "Layout modes"
     - value: "0"
-      label: "warnings with --panicOnWarning"
+      label: "Runtime JS for math and diagrams"
+    - value: "2"
+      label: "Built-in color schemes"
+    - value: "100"
+      label: "Lighthouse performance target"
 
 showcase:
-  kicker: "Showcase"
-  title: "Project cards with a screenshot, chips, and links"
+  kicker: "Live sections"
+  title: "Three modes, one content model"
   description: >-
-    The showcase section reuses the theme's project card. Screenshots are
-    measured for width and height, lazy-loaded, and opened in the shared
-    lightbox when clicked.
+    Every mode runs on the same pages, partials, and asset pipeline. Open a
+    section below to compare its navigation and page rhythm.
   items:
-    - id: "biforma-demo"
-      name: "Biforma Demo"
-      icon: "🧭"
-      version: "2026.11"
-      tagline: "Documentation and blog layouts in one content tree."
+    - id: "documentation"
+      name: "Documentation"
+      icon: "📚"
+      tagline: "A reference site with a tree sidebar, group toggles, and a page-level table of contents."
       description: >-
-        The canonical example site. It mixes `docs` and `blog` sections, adds a
-        landing page, and keeps every page reachable from the header drawer.
+        Long-form guides keep their structure in the filesystem. Nested sections
+        become collapsible groups, headings feed the TOC, and math, diagrams, and
+        code comparisons are rendered before the page ships.
       screenshot:
-        src: "/cover.png"
-        alt: "Cover image used by the Biforma demo"
-        caption: "A real static asset from the example site."
-      chips: ["Hugo", "Markdown", "Pagefind"]
+        src: "/project-screenshot.png"
+        alt: "The documentation layout with a tree sidebar and grouped cards"
+        caption: "The docs mode in the example site."
+      chips: ["Tree navigation", "KaTeX", "Mermaid", "TOC"]
       features:
-        - "Mixed docs and blog modes"
-        - "Standalone landing and listing layouts"
-        - "Multilingual-ready section data"
+        - "Collapsible sections and grouped article lists"
+        - "Build-time KaTeX formulas and Mermaid diagrams"
+        - "Side-by-side code comparisons and callouts"
       links:
-        - label: "Open the guides"
+        - label: "Open Guides"
           url: "/guides/"
-        - label: "View the listing"
+        - label: "Feature Showcase"
+          url: "/guides/advanced/feature-showcase/"
+    - id: "blog"
+      name: "Blog & Series"
+      icon: "📝"
+      tagline: "A bento feed for articles, categories, and multi-part series."
+      description: >-
+        Post cards carry dates, reading time, tags, and categories. The sidebar
+        adds an author profile, featured entries, and series navigation without
+        changing the Markdown workflow.
+      screenshot:
+        src: "/cover-blog-1.png"
+        alt: "Cover art from the Hello, Biforma article"
+        caption: "Cover art from a sample post."
+      chips: ["Bento feed", "Series", "Tags", "Reading time"]
+      features:
+        - "Bento grid with wide and featured cards"
+        - "Author profile, categories, and featured posts"
+        - "Series grouping across related articles"
+      links:
+        - label: "Open Blog"
+          url: "/blog/"
+        - label: "Publishing Series"
+          url: "/blog/"
+    - id: "listing"
+      name: "Listing & Profile"
+      icon: "🗂️"
+      tagline: "A directory index and an author page without custom templates."
+      description: >-
+        Point the listing layout at a JSON file to publish downloads, releases,
+        or a media library. The About layout combines a profile, contact links,
+        and project cards.
+      chips: ["File index", "Responsive table", "About profile"]
+      features:
+        - "Adaptive table that scrolls on narrow screens"
+        - "Parent rows, directories, and direct file links"
+        - "Profile page with projects and contact links"
+      links:
+        - label: "Browse Files"
           url: "/files/"
+        - label: "About Page"
+          url: "/about/"
 
 highlights:
-  kicker: "Why it works"
-  title: "Content stays in Markdown"
+  kicker: "Built for speed"
+  title: "A small theme that gets out of the way"
   description: >-
-    The layout is a renderer, not a second site builder. Navigation, search,
-    license modals, and theme switching are shared with every other page.
+    Biforma compiles one CSS bundle per page and loads only the JavaScript that
+    page actually uses. The rest is plain HTML.
   items:
-    - icon: "🧩"
-      title: "Composable sections"
+    - icon: "⚙️"
+      title: "Tree-shaken ESBuild and CSS bundles"
       text: >-
-        Each block is optional. Start with a hero and a CTA, then add stats,
-        showcase cards, highlights, channels, a split block, or an FAQ.
+        Modules are detected from content and merged into one minified bundle.
+        A docs page never downloads the lightbox it does not use.
+    - icon: "🔍"
+      title: "Static search and offline PWA"
+      text: >-
+        Pagefind indexes the built site, so search works from static files. A
+        service worker keeps visited pages available offline.
+    - icon: "🧮"
+      title: "Build-time KaTeX and Mermaid"
+      text: >-
+        Math and diagrams are rendered during `hugo` and shipped as HTML. No
+        client-side math runtime delays the first paint.
     - icon: "🌗"
-      title: "Theme-aware by default"
+      title: "Mixed modes in one content tree"
       text: >-
-        Colors come from the same CSS variables as the docs and blog modes, so
-        light and dark themes need no extra configuration.
-    - icon: "⚡"
-      title: "Tree-shaken assets"
-      text: >-
-        `page-features.html` detects landing code blocks and screenshots, then
-        loads only the `code`, `chroma`, and `lightbox` modules that are needed.
+        Set a site default, then let `guides/` stay in docs mode and `blog/`
+        switch to the bento feed. The Markdown files never move.
 
 channels:
-  kicker: "Try it"
-  title: "Copy a command and go"
+  kicker: "Quick start"
+  title: "Three commands to a running site"
   description: >-
-    Channels can mix linked endpoints with install cards. Every code block gets
-    the same syntax highlighting and copy button as a regular article.
+    Clone the theme, preview the example, and build a searchable production
+    site. Every card below is copyable.
   endpoints:
     - path: "/guides/"
       title: "Documentation"
@@ -117,92 +175,110 @@ channels:
       title: "Blog"
       meta: "bento feed"
     - path: "/files/"
-      title: "Listing"
-      meta: "table index"
+      title: "Files"
+      meta: "directory listing"
+    - path: "/rss/"
+      title: "RSS"
+      meta: "section feeds"
   endpoints_note: >-
-    All routes above are ordinary Hugo pages. The header menu moves into the
-    mobile drawer automatically at <= 1024px.
+    These are regular Hugo routes. Content, feeds, and the sitemap are generated
+    from the same content tree.
   items:
-    - tag: "Build"
-      title: "Static production build"
-      subtitle: "Build with warnings as errors, then index the HTML for search."
-      steps:
-        - label: "1. Build the site"
-          code: "hugo --source exampleSite --gc --minify --panicOnWarning"
-          lang: "bash"
-          title: "terminal"
-          highlight: true
-        - label: "2. Build the Pagefind index"
-          code: "npx pagefind --site exampleSite/public"
-          lang: "bash"
-          title: "terminal"
-      note: "The search modal lazy-loads `/pagefind/pagefind.js` on first open."
+    - tag: "Install"
+      title: "Add the theme as a submodule"
+      code: "git submodule add https://github.com/b1sted/biforma.git themes/biforma"
+      lang: "bash"
+      code_title: "terminal"
+      note: >-
+        Hugo Modules and a vendored copy work too; Hugo itself needs no npm
+        dependencies.
       links:
         - label: "Installation guide"
           url: "/guides/getting-started/installation/"
     - tag: "Preview"
-      title: "Local development server"
+      title: "Run the example locally"
       code: "hugo server --source exampleSite"
       lang: "bash"
       code_title: "terminal"
-      note: "Drafts, live reload, and the same templates as the production build."
-    - tag: "Extend"
-      title: "Add a module without forking"
-      code: |
-        [params.cssModules]
-          core = ["lightbox"]
-          [params.cssModules.by_kind]
-            single = ["section-navbox"]
-      lang: "toml"
-      code_title: "hugo.toml"
-      note: "Site-level and front-matter module requests are merged with content detection."
+      note: "Drafts and live reload use the same templates as the production build."
+    - tag: "Ship"
+      title: "Build and index for search"
+      steps:
+        - label: "1. Build the site"
+          code: "HUGO_ENV=production hugo --source exampleSite --gc --minify --panicOnWarning"
+          lang: "bash"
+          title: "terminal"
+          highlight: true
+        - label: "2. Index the output"
+          code: "npx pagefind --site exampleSite/public"
+          lang: "bash"
+          title: "terminal"
+      note: >-
+        Pagefind writes `/pagefind/` beside the generated HTML. The search modal
+        loads it only when opened.
+      links:
+        - label: "Deployment guide"
+          url: "/guides/advanced/deployment/"
 
 split:
   kicker: "Mixed modes"
-  title: "One content tree, two reading experiences"
+  title: "One content tree, three reading experiences"
   description: >-
-    A section can override the site-wide `themeMode`. The blog below renders its
-    own feed and profile sidebar while the guides keep the documentation tree.
-  note: "Page-level values win over section values, and section values win over the site default."
+    The home page opens as a landing page, `guides/` keeps the documentation
+    tree, and `blog/` renders the bento feed. Each section declares its mode once
+    in `_index.md`.
+  note: "The nearest section wins over the site default, and a page-level `themeMode` overrides both."
   link:
-    label: "Read the customization guide"
-    url: "/guides/advanced/customization/"
+    label: "See the configuration reference"
+    url: "/guides/getting-started/configuration/"
   blocks:
-    - title: "content/blog/_index.md"
-      lang: "yaml"
-      code: |
-        title: "Blog"
-        themeMode: "blog"
     - title: "content/guides/_index.md"
       lang: "yaml"
       code: |
         title: "Guides"
         themeMode: "docs"
+    - title: "content/blog/_index.md"
+      lang: "yaml"
+      code: |
+        title: "Blog"
+        themeMode: "blog"
 
 faq:
   kicker: "FAQ"
-  title: "Questions the demo answers"
+  title: "Questions worth asking before you install"
   items:
-    - q: "Where does the landing content come from?"
-      a: "This page sets `landing_data: \"landing\"`, so the layout reads `data/landing.yaml`. Front matter maps and a site-owned fallback partial work too."
-    - q: "Are the images and links real?"
-      a: "Yes. Screenshots point at `static/project-screenshot.png` and `static/cover.png`, and every internal link resolves to a page in this example site."
-    - q: "Does the page keep the site shell?"
-      a: "Yes. The header, search, theme toggle, footer, license modal, and mobile drawer are the regular theme partials. Landing pages simply default to a drawer-only sidebar."
-    - q: "How do I add the landing layout to a home page?"
-      a: "Set `params.themeMode = \"landing\"` in `hugo.toml`. The home template renders the same `landing-main.html` partial and reads the same data sources."
-
+    - q: "How do I switch the whole site between docs, blog, and landing?"
+      a: >-
+        Set `params.themeMode` in `hugo.toml`. The home template renders the docs
+        home, the bento feed, or `landing-main.html`. A section can override the
+        default with `themeMode` in its own `_index.md`.
+    - q: "Can I add or remove content modules without forking the theme?"
+      a: >-
+        Yes. `params.cssModules` and `params.jsModules` merge with the defaults in
+        `data/css_modules.yaml` and `data/js_modules.yaml`. Add a module globally
+        with `core`, or scope it to a page kind with `by_kind`.
+    - q: "Does search or math need a server at runtime?"
+      a: >-
+        No. Pagefind indexes the generated HTML into static files and loads only
+        when the search modal opens. KaTeX and Mermaid are rendered during the
+        Hugo build, so pages ship plain HTML with no math or diagram runtime.
+    - q: "How do I keep a page out of search and the sitemap?"
+      a: >-
+        Set `noindex: true` to remove a page from `sitemap.xml`, and
+        `searchHidden: true` to add `data-pagefind-ignore` and the noindex meta
+        tag. The utility page in this example site uses both flags.
 cta:
-  title: "Ready to build your own page?"
+  title: "Ship documentation and a blog from one repository."
   text: >-
-    The landing layout is one front-matter key away. Copy `data/landing.yaml`,
-    replace the sections, and keep the theme's shell.
+    Install the theme, copy the example configuration, and replace the sample
+    content. The feature showcase is the fastest way to see every component in
+    context.
   actions:
     primary:
       label: "Start with installation"
       url: "/guides/getting-started/installation/"
       arrow: true
     secondary:
-      label: "See the directory listing"
-      url: "/files/"
+      label: "Open the feature showcase"
+      url: "/guides/advanced/feature-showcase/"
       style: "secondary"

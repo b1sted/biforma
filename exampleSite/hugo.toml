@@ -16,7 +16,7 @@
 baseURL = "https://example.org/"
 themesDir = "../.."
 theme = "biforma"
-title = "Biforma Demo"
+title = "Biforma"
 
 # Content and URL behaviour ---------------------------------------------------
 defaultContentLanguage = "en"
@@ -36,7 +36,7 @@ enableRobotsTXT = true
     locale = "en-US"
     label = "English"
     weight = 1
-    title = "Biforma Demo"
+    title = "Biforma"
 
 # Theme parameters ------------------------------------------------------------
 [params]
@@ -51,11 +51,11 @@ enableRobotsTXT = true
   # `content/guides/_index.md` sets `themeMode: "docs"`, so a blog section and a
   # docs section coexist on the same site. A page-level `themeMode` wins over
   # its section, and the nearest parent section wins over the site default.
-  themeMode = "docs"
+  themeMode = "landing"
 
   # Branding ------------------------------------------------------------------
-  logo = "📘"                       # Emoji or a path/URL to an SVG/PNG image
-  description = "A canonical example site for the Biforma Hugo theme."
+  logo = "/logo.svg"                # SVG assets are inlined by the header
+  description = "Minimal, fast dual-mode Hugo theme for documentation, blogs, and product pages."
   author = "Demo Author"
   role = "Documentation Maintainer"
   avatar = "/avatar.png"            # Used by the blog profile and About page
@@ -66,9 +66,9 @@ enableRobotsTXT = true
   defaultImage = "/og-default.png"
 
   # Navigation and contact links ---------------------------------------------
-  # The docs header links to `mainSite`; the footer and sidebar use the same
-  # contact fallback chain as params.social / params.externalLinks.
-  mainSite = "https://example.org"
+  # The home page is the site entry point, so no external `mainSite` link is
+  # needed. The footer and sidebar use the same contact fallback chain as
+  # params.social / params.externalLinks.
   showAbout = true
 
   # Search --------------------------------------------------------------------
@@ -76,12 +76,12 @@ enableRobotsTXT = true
   # index by the page language. Build the index after Hugo:
   #   npx pagefind --site exampleSite/public
   # `searchPlaceholder` is shared by the header trigger and the search modal.
-  searchPlaceholder = "Search the demo..."
+  searchPlaceholder = "Search the docs..."
 
   # Footer --------------------------------------------------------------------
   showThemeCredit = true
   themeName = "Biforma"
-  themeURL = "https://example.com/theme"
+  themeURL = "https://github.com/b1sted/biforma"
 
   # Table of contents ---------------------------------------------------------
   # Keep this in sync with markup.tableOfContents.endLevel below. Hugo does not
@@ -103,18 +103,19 @@ enableRobotsTXT = true
   rssFullContent = true
 
   # Donation call-to-action ---------------------------------------------------
-  donateButtonText = "Support this demo"
+  donateButtonText = "Support this project"
 
   # Contact links -------------------------------------------------------------
   # Nested tables must come after all bare [params] keys. The header, footer,
   # sidebar, and donation block share this fallback chain.
   # Reorder the social icons in the blog sidebar and footer (optional):
-  # socialOrder = ["packages", "github", "telegram", "email", "donate"]
+  socialOrder = ["packages", "github", "telegram", "email", "donate"]
+
   [params.social]
     github = "https://github.com/example"
     telegram = "https://t.me/example"
     email = "hello@example.org"
-    # packages = "https://github.com/example/example/packages"  # optional
+    packages = "https://github.com/example/biforma/packages"
 
   [params.externalLinks]
     donateUrl = "https://example.com/donate"
@@ -183,41 +184,14 @@ enableRobotsTXT = true
   # mermaid = false
 
 # Navigation menus ------------------------------------------------------------
-# `menus.header` is the theme's optional top bar. Entries are sorted by weight
-# and rendered in the desktop header. At <= 1024px the same links move into the
-# mobile drawer automatically (the theme does not duplicate the configuration).
+# The demo deliberately keeps `menus.header` empty: the header stays a clean
+# [logo] [search] ... [About] [Donate] [theme] bar, and the landing page routes
+# to every section. Add `[[menus.header]]` entries if your own site needs a top
+# navigation; at <= 1024px they move into the mobile drawer automatically.
 #
 # `icon` may be a sprite id from icons.svg ("file", "list", "eye") or an emoji.
 # `iconName` is an alias for sites that keep the sprite id separately.
 [menus]
-  [[menus.header]]
-    name = "Guides"
-    pageRef = "/guides"
-    weight = 10
-    [menus.header.params]
-      icon = "file"
-
-  [[menus.header]]
-    name = "Blog"
-    pageRef = "/blog"
-    weight = 20
-    [menus.header.params]
-      icon = "📝"
-
-  [[menus.header]]
-    name = "Landing"
-    pageRef = "/landing"
-    weight = 30
-    [menus.header.params]
-      iconName = "eye"
-
-  [[menus.header]]
-    name = "Files"
-    pageRef = "/files"
-    weight = 40
-    [menus.header.params]
-      iconName = "list"
-
   # Hugo's generic menu API is still available for custom templates.
   [[menus.main]]
     identifier = "docs"

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
+  <title id="title">Static publishing pipeline (light)</title>
+  <desc id="desc">Markdown flows into a Hugo build, which produces HTML, SVG diagrams, and a Pagefind index.</desc>
+  <rect width="960" height="280" rx="18" fill="#f8fafc"/>
+  <rect x="1" y="1" width="958" height="278" rx="17" fill="none" stroke="#dbe3ee"/>
+  <text x="48" y="58" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#0f172a">Static publishing pipeline</text>
+  <text x="48" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#64748b">Content in, static files out. No runtime math or diagram service.</text>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="48" y="124" width="168" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="132" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Markdown</text>
+    <text x="132" y="178" text-anchor="middle" font-size="11" fill="#64748b">content/ tree</text>
+
+    <rect x="264" y="124" width="168" height="76" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="348" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#1d4ed8">Hugo build</text>
+    <text x="348" y="178" text-anchor="middle" font-size="11" fill="#3b82f6">templates + shortcodes</text>
+
+    <rect x="480" y="124" width="168" height="76" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="564" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Static output</text>
+    <text x="564" y="178" text-anchor="middle" font-size="11" fill="#64748b">HTML + SVG + assets</text>
+
+    <rect x="696" y="124" width="168" height="76" rx="12" fill="#f0fdf4" stroke="#86efac"/>
+    <text x="780" y="156" text-anchor="middle" font-size="14" font-weight="600" fill="#15803d">Pagefind</text>
+    <text x="780" y="178" text-anchor="middle" font-size="11" fill="#16a34a">search index</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 162 H258"/><path d="M250 155 L259 162 L250 169"/>
+    <path d="M432 162 H474"/><path d="M466 155 L475 162 L466 169"/>
+    <path d="M648 162 H690"/><path d="M682 155 L691 162 L682 169"/>
+  </g>
+
+  <text x="48" y="244" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" fill="#64748b">The same directory is uploaded to any static host.</text>
+</svg>

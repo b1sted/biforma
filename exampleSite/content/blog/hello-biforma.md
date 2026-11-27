@@ -1,8 +1,8 @@
 ---
 title: "Hello, Biforma"
-description: "A short introduction to the dual-mode Hugo theme and what this example site demonstrates."
+description: "Why a dual-mode Hugo theme is a practical choice when docs, release notes, and a blog share one repository."
 date: 2026-10-12
-lastmod: 2026-10-20
+lastmod: 2026-11-20
 tags: ["hugo", "theme", "documentation"]
 categories: ["Announcements"]
 image: "/cover-blog-1.png"
@@ -10,25 +10,33 @@ featured: true
 difficulty: "Easy"
 ---
 
-{{< img src="/cover-blog-1.png" alt="Hello, Biforma cover image" caption="A placeholder cover image for the first blog post." loading="eager" fetchpriority="high" />}}
+{{< img src="/cover-blog-1.png" alt="The Biforma example site cover" caption="One content tree, two reading experiences: the guides and the blog share the same Hugo site." loading="eager" fetchpriority="high" />}}
 
 **Biforma** is a dual-mode Hugo theme for documentation, knowledge bases, and
 personal blogs. It keeps the same content model in both modes: sections become
 navigation, pages become articles, and front matter controls the presentation.
 
-## Why a dual-mode theme?
+## Why not pick one mode?
 
-Documentation and blogging have different reading rhythms. A documentation
-site benefits from a persistent tree, a table of contents, and grouped article
-lists. A blog benefits from a feed, dates, reading times, and tags. Biforma lets
-you choose the home-page experience without maintaining two content trees.
+Documentation and blogging have different reading rhythms. A documentation site
+benefits from a persistent tree, a table of contents, and grouped article lists.
+A blog benefits from a feed, dates, reading times, and tags. Biforma lets you
+choose the home-page experience without maintaining two content trees or two
+sets of templates.
 
-## What is in this example
+Most teams end up needing both. Installation notes live next to the changelog,
+release announcements link to the guide that explains the change, and a tutorial
+series eventually grows into a reference section. Keeping those pages in one
+repository means one build, one search index, and one deployment.
+
+## What the demo covers
 
 - A multi-level **Guides** section with nested sections and collapsible groups.
-- A small **Blog** section with dated articles and cover images.
-- A **Feature Showcase** page that exercises the theme's components.
-- An **About** page, RSS directory, PWA manifest, and offline fallback.
+- A **Blog** section with a bento feed, a three-part series, categories, and
+  featured posts.
+- A **Feature Showcase** page that exercises every shortcode in the theme.
+- An **About** page, a file listing, RSS feeds, a PWA manifest, and an offline
+  fallback.
 
 ## Try it locally
 
@@ -36,9 +44,9 @@ you choose the home-page experience without maintaining two content trees.
 hugo server --source exampleSite
 ```
 
-Then open <http://localhost:1313/> and use the search trigger or
-<kbd>Ctrl</kbd> + <kbd>K</kbd> to open the search modal. Build the Pagefind index
-before testing search results:
+Open <http://localhost:1313/> and use the search trigger or
+<kbd>Ctrl</kbd> + <kbd>K</kbd> to open the search modal. Pagefind indexes the
+built site, so generate the index before testing search results:
 
 ```bash
 npx pagefind --site exampleSite/public

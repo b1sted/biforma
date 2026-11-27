@@ -1,0 +1,25 @@
+{{- /*
+    Sorts a slice of maps by an optional numeric `weight` key.
+
+    Items with a weight are placed first (ascending). Items without a weight
+    keep their original relative order after the weighted ones. This makes
+    manual ranking additive: adding one weight does not reshuffle the rest.
+*/ -}}
+{{- $items := . -}}
+{{- $decorated := slice -}}
+{{- range $index, $item := $items -}}
+    {{- $rank := add 2000000 $index -}}
+    {{- if reflect.IsMap $item -}}
+        {{- if isset $item "weight" -}}
+            {{- $rank = add 1000000 (int $item.weight) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $sortKey := printf "%010d-%06d" $rank $index -}}
+    {{- $decorated = $decorated | append (dict "item" $item "sortKey" $sortKey) -}}
+{{- end -}}
+{{- $decorated = sort $decorated "sortKey" "asc" -}}
+{{- $result := slice -}}
+{{- range $decorated -}}
+    {{- $result = $result | append .item -}}
+{{- end -}}
+{{- return $result -}}

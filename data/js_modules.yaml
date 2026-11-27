@@ -82,7 +82,7 @@ entries:
   list: list
   single: single
   about: about
-  listing: fallback
+  listing: single
   feeds: feeds
   "404": not-found
   fallback: fallback

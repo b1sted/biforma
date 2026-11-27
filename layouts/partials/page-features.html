@@ -119,10 +119,36 @@
 
 {{- /* Shell feature gates. */ -}}
 {{- $showSidebar := true -}}
+{{- $drawerOnlyRequested := false -}}
+{{- $hideOnHome := false -}}
+{{- $drawerOnlyCfg := false -}}
 {{- with site.Params.sidebar -}}
     {{- if isset . "show" -}}{{- $showSidebar = .show -}}{{- end -}}
+    {{- if isset . "hideonhome" -}}{{- $hideOnHome = .hideOnHome -}}{{- end -}}
+    {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
 {{- end -}}
-{{- if isset .Params "sidebar" -}}{{- $showSidebar = .Params.sidebar -}}{{- end -}}
+{{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly $drawerOnlyCfg (and .IsHome $hideOnHome) (eq .Kind "404") -}}
+    {{- $drawerOnlyRequested = true -}}
+{{- end -}}
+{{- /* An explicit front-matter `sidebar` value outranks every config default. */ -}}
+{{- if isset .Params "sidebar" -}}
+    {{- if eq .Params.sidebar false -}}
+        {{- $showSidebar = false -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- else if eq .Params.sidebar true -}}
+        {{- $showSidebar = true -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- end -}}
+{{- end -}}
+{{- $drawerOnly := false -}}
+{{- if and $showSidebar $drawerOnlyRequested -}}
+    {{- if partial "has-mobile-drawer.html" . -}}
+        {{- $drawerOnly = true -}}
+    {{- else -}}
+        {{- /* Nothing to draw in a drawer: skip both #sidebar and .menu-toggle. */ -}}
+        {{- $showSidebar = false -}}
+    {{- end -}}
+{{- end -}}
 {{- $hasDrawer := and $showSidebar (partial "has-mobile-drawer.html" .) -}}
 
 {{- $enableSearch := true -}}
@@ -164,6 +190,7 @@
 {{- $hasDefineMath = $hasDefineMath | default false -}}
 {{- $hasLightbox = $hasLightbox | default false -}}
 {{- $showSidebar = $showSidebar | default false -}}
+{{- $drawerOnly = $drawerOnly | default false -}}
 {{- $hasDrawer = $hasDrawer | default false -}}
 {{- $enableSearch = $enableSearch | default false -}}
 {{- $enableLicense = $enableLicense | default false -}}
@@ -192,6 +219,7 @@
     "hasDefineMath" $hasDefineMath
     "hasLightbox" $hasLightbox
     "showSidebar" $showSidebar
+    "drawerOnly" $drawerOnly
     "hasDrawer" $hasDrawer
     "enableSearch" $enableSearch
     "enableLicense" $enableLicense

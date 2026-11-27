@@ -1,3 +1,4 @@
+{{- $features := partial "page-features.html" . -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Lang }}" data-theme="dark" data-base-url="{{ site.BaseURL | relURL }}">
 
@@ -5,8 +6,7 @@
     {{- partial "head.html" . -}}
 </head>
 
-<body>
-    {{- $features := partial "page-features.html" . -}}
+<body{{ if not $features.showSidebar }} class="no-sidebar"{{ end }}>
     {{- $pageMode := $features.pageMode -}}
     {{- if hugo.IsMultilingual -}}<span class="pagefind-language" data-pagefind-filter="language">{{ site.Language.Lang }}</span>{{- end -}}
     {{- partial "header.html" . -}}
@@ -16,13 +16,9 @@
     {{- end }}
 
     <div class="docs-wrapper">
-        <div class="docs-container">
+        <div class="docs-container{{ if not $features.showSidebar }} no-sidebar{{ else if $features.drawerOnly }} sidebar-drawer-only{{ end }}">
             {{- if $features.showSidebar -}}
-                {{- $drawerOnly := false -}}
-                {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly -}}
-                    {{- $drawerOnly = partial "has-mobile-drawer.html" . -}}
-                {{- end -}}
-                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $drawerOnly) -}}
+                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $features.drawerOnly) -}}
             {{- end -}}
 
             {{- $tocEnabled := $features.tocEnabled -}}

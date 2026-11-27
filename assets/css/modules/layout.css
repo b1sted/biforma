@@ -53,6 +53,10 @@
     .sidebar.sidebar--drawer-only {
         display: none;
     }
+
+    .docs-container.sidebar-drawer-only .main-content {
+        border-left: none;
+    }
 }
 
 .sidebar-nav {
@@ -333,6 +337,10 @@
 
 .main-content.no-toc {
     border-right: none;
+}
+
+.docs-container.no-sidebar .main-content {
+    border-left: none;
 }
 
 .main-content-body {

@@ -16,6 +16,18 @@
     })();
     {{- end }}
 
+{{- with .gtmID }}
+    (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        const f = d.getElementsByTagName(s)[0];
+        const j = d.createElement(s);
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;
+        f.parentNode.insertBefore(j, f);
+    })(window, document, 'script', 'dataLayer', '{{ . }}');
+    {{- end }}
+
     {{- with .ymID }}
     (function () {
         window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };

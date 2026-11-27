@@ -1,5 +1,5 @@
 export function initResponsiveTables() {
-    document.querySelectorAll('.article table').forEach((table) => {
+    document.querySelectorAll('.article table, .about-content table').forEach((table) => {
         if (table.parentElement && table.parentElement.classList.contains('table-scroll-wrapper')) return;
         const wrapper = document.createElement('div');
         wrapper.className = 'table-scroll-wrapper';

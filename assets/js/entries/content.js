@@ -12,7 +12,7 @@ export function initContent() {
     if (document.querySelector('.heading-anchor-link')) initHeadingAnchors();
     if (document.querySelector('.code-tabs, .content-tabs')) initTabs();
     if (document.querySelector('.code-compare')) initCompareBlocks();
-    if (document.querySelector('.article table')) initResponsiveTables();
+    if (document.querySelector('.article table, .about-content table')) initResponsiveTables();
     initCopyButtons();
     setupLightboxTriggers();
     if (document.querySelector('.mermaid')) initMermaid();

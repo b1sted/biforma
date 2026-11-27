@@ -371,18 +371,6 @@
         font-size: 15px;
     }
 
-    .search-modal {
-        padding: var(--spacing-sm);
-        padding-top: var(--spacing-md);
-        align-items: flex-start;
-    }
-
-    .search-modal-content {
-        max-height: 90vh;
-        width: 100%;
-        margin-top: var(--spacing-sm);
-    }
-
     .sections-grid {
         grid-template-columns: 1fr;
     }

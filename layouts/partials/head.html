@@ -12,6 +12,11 @@
 {{ with site.Params.yandexVerification }}<meta name="yandex-verification" content="{{ . }}">{{ end }}
 {{ with site.Params.googleVerification }}<meta name="google-site-verification" content="{{ . }}">{{ end }}
 
+{{- /* Compute every page feature once, before fonts and CSS bundles. */ -}}
+{{- $features := partial "page-features.html" . -}}
+{{- $kind := $features.kind -}}
+{{- $isBlog := $features.isBlog -}}
+
 {{- $themeInit := resources.Get "js/theme-init.js" | minify | fingerprint -}}
 <script src="{{ $themeInit.RelPermalink }}" integrity="{{ $themeInit.Data.Integrity }}"></script>
 
@@ -40,15 +45,12 @@
     "sectionCollapseAll" (i18n "section_collapse_all")
     "ariaTaskCheckbox" (i18n "aria_task_checkbox")
 -}}
-{{- $enableServiceWorker := and (ne site.Params.enableServiceWorker false) (or (fileExists "static/sw.js") (fileExists "themes/biforma/static/sw.js")) -}}
+{{- $enableServiceWorker := $features.enableSW -}}
 {{- $searchLimit := site.Params.searchLimit | default 10 -}}
 {{- $i18nScript := printf "window.i18n = %s; window.searchLimit = %d; window.enableServiceWorker = %t;" ($i18nMessages | jsonify) (int $searchLimit) $enableServiceWorker -}}
 {{- $i18nResource := resources.FromString "js/i18n.js" $i18nScript | minify | fingerprint -}}
 <script src="{{ $i18nResource.RelPermalink }}" integrity="{{ $i18nResource.Data.Integrity }}"></script>
 
-{{- $kind := partial "page-kind.html" . -}}
-{{- $pageMode := partial "page-mode.html" . -}}
-{{- $isBlog := eq $pageMode "blog" -}}
 {{- $articleSchemas := slice "BlogPosting" "TechArticle" "Article" -}}
 {{- $schemaType := .Params.schemaType | default "WebPage" -}}
 {{- if not .Params.schemaType -}}
@@ -62,24 +64,15 @@
         {{- $schemaType = "CollectionPage" -}}
     {{- end -}}
 {{- end -}}
-{{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
-{{- $content := "" -}}
-{{- if $rendersContent -}}{{- $content = .Content -}}{{- end -}}
-{{- $hasCodeBlocks := and $rendersContent (or (.HasShortcode "code") (strings.Contains $content "<pre") (.Scratch.Get "hasCode")) -}}
-{{- $hasDefineMath := .Scratch.Get "hasDefineMath" -}}
-{{- $contentForMath := "" -}}
-{{- if $rendersContent -}}
-    {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
-    {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
-{{- end -}}
-{{- $contentHasMath := and $rendersContent (gt (len (findRE `(?:^|[^\\])\$(?:\$)?[^$]+\$(?:\$)?|\\\(|\\\[` $contentForMath)) 0) -}}
-{{- $hasMath := or .Params.math $hasDefineMath $contentHasMath (and $rendersContent (or (.HasShortcode "equation") (.HasShortcode "eqref") (.HasShortcode "where") (.Scratch.Get "hasMath") (.Scratch.Get "hasWhere"))) -}}
-
-<link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-
-{{ partial "critical.html" . }}
-
+{{- /* Assemble the final CSS module list before font preloads so a "code"
+     request from config/front matter also preloads the mono subset. */ -}}
 {{- $pageModules := hugo.Data.css_modules.core -}}
+{{- if not $features.enableSearch -}}
+    {{- $pageModules = complement (slice "search-modal") $pageModules -}}
+{{- end -}}
+{{- if not $features.enableLicense -}}
+    {{- $pageModules = complement (slice "license-modal") $pageModules -}}
+{{- end -}}
 {{- with index hugo.Data.css_modules.by_kind $kind -}}
     {{- $pageModules = $pageModules | append . -}}
 {{- end -}}
@@ -96,38 +89,37 @@
     {{- $pageModules = $pageModules | append "section-page" -}}
 {{- end -}}
 
-{{- if $rendersContent -}}
-    {{- $hasTabs := or (.HasShortcode "tabs") (strings.Contains $content "code-tabs") (strings.Contains $content "content-tabs") (.Scratch.Get "hasTabs") -}}
-    {{- $hasCompare := or (.HasShortcode "compare") (strings.Contains $content "code-compare") (.Scratch.Get "hasCompare") -}}
-    {{- $hasTables := strings.Contains $content "<table" -}}
-    {{- $hasImages := or (strings.Contains $content "<img") .Params.screenshot -}}
-    {{- $hasProjectInfobox := or (.HasShortcode "project-infobox") (strings.Contains $content "project-infobox") -}}
-    {{- $hasAdmonition := or (.HasShortcode "admonition") (strings.Contains $content "admonition") -}}
-    {{- $hasMermaid := or .Params.mermaid site.Params.mermaid (.HasShortcode "mermaid") (strings.Contains $content "class=\"mermaid") (.Scratch.Get "hasMermaid") -}}
-    {{- /* Keep the CSS module in sync with the opt-in gate in single.html. */ -}}
-    {{- $sectionNavEnabled := false -}}
-    {{- if site.Params.sectionNav -}}{{- $sectionNavEnabled = true -}}{{- end -}}
-    {{- if isset .Params "sectionnav" -}}{{- $sectionNavEnabled = .Params.sectionNav -}}{{- end -}}
-    {{- $hasSectionNavbox := and $sectionNavEnabled .IsPage .Section (gt (len .CurrentSection.RegularPagesRecursive) 1) -}}
+{{- range $features.cssExtra -}}{{- $pageModules = $pageModules | append . -}}{{- end -}}
 
-    {{- if $hasCodeBlocks -}}
-        {{- $pageModules = $pageModules | append "chroma" -}}
-        {{- $pageModules = $pageModules | append "code" -}}
-    {{- end -}}
-    {{- if $hasTabs -}}{{- $pageModules = $pageModules | append "tabs" -}}{{- end -}}
-    {{- if $hasCompare -}}{{- $pageModules = $pageModules | append "compare" -}}{{- end -}}
-    {{- if $hasTables -}}{{- $pageModules = $pageModules | append "tables" -}}{{- end -}}
-    {{- if or $hasImages $hasProjectInfobox $hasMermaid -}}{{- $pageModules = $pageModules | append "lightbox" -}}{{- end -}}
-    {{- if $hasProjectInfobox -}}{{- $pageModules = $pageModules | append "project-infobox" -}}{{- end -}}
-    {{- if .Params.projectMeta -}}{{- $pageModules = $pageModules | append "project-meta" -}}{{- end -}}
-    {{- if $hasAdmonition -}}{{- $pageModules = $pageModules | append "admonition" -}}{{- end -}}
-    {{- if $hasSectionNavbox -}}{{- $pageModules = $pageModules | append "section-navbox" -}}{{- end -}}
-    {{- if $hasMath -}}{{- $pageModules = $pageModules | append "math" -}}{{- end -}}
-    {{- if $hasMermaid -}}{{- $pageModules = $pageModules | append "mermaid" -}}{{- end -}}
-    {{- if and (eq $kind "single") (or site.Params.donate site.Params.externalLinks.donateUrl) -}}
-        {{- $pageModules = $pageModules | append "donation" -}}
-    {{- end -}}
+{{- if $features.hasCodeBlocks -}}
+    {{- $pageModules = $pageModules | append "chroma" -}}
+    {{- $pageModules = $pageModules | append "code" -}}
 {{- end -}}
+{{- if $features.hasTabs -}}{{- $pageModules = $pageModules | append "tabs" -}}{{- end -}}
+{{- if $features.hasCompare -}}{{- $pageModules = $pageModules | append "compare" -}}{{- end -}}
+{{- if $features.hasTables -}}{{- $pageModules = $pageModules | append "tables" -}}{{- end -}}
+{{- if $features.hasLightbox -}}{{- $pageModules = $pageModules | append "lightbox" -}}{{- end -}}
+{{- if $features.hasProjectInfobox -}}{{- $pageModules = $pageModules | append "project-infobox" -}}{{- end -}}
+{{- if and $features.rendersContent .Params.projectMeta -}}{{- $pageModules = $pageModules | append "project-meta" -}}{{- end -}}
+{{- if $features.hasAdmonition -}}{{- $pageModules = $pageModules | append "admonition" -}}{{- end -}}
+{{- if $features.hasSectionNavbox -}}{{- $pageModules = $pageModules | append "section-navbox" -}}{{- end -}}
+{{- if $features.hasMath -}}{{- $pageModules = $pageModules | append "math" -}}{{- end -}}
+{{- if $features.hasMermaid -}}{{- $pageModules = $pageModules | append "mermaid" -}}{{- end -}}
+{{- if $features.hasDefine -}}{{- $pageModules = $pageModules | append "define" -}}{{- end -}}
+{{- if and (eq $kind "single") (or site.Params.donate site.Params.externalLinks.donateUrl) -}}
+    {{- $pageModules = $pageModules | append "donation" -}}
+{{- end -}}
+
+{{- /* "code" always implies the Chroma highlighting styles. */ -}}
+{{- if in $pageModules "code" -}}{{- $pageModules = $pageModules | append "chroma" -}}{{- end -}}
+{{- $pageModules = $pageModules | uniq -}}
+
+<link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- if or $features.hasCodeBlocks (in $pageModules "code") (in $pageModules "chroma") }}
+<link rel="preload" href="{{ "fonts/JetBrainsMono-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- end }}
+
+{{ partial "critical.html" . }}
 
 {{- $bundleFiles := slice -}}
 {{- with resources.Get "css/fonts.css" -}}{{- $bundleFiles = $bundleFiles | append . -}}{{- end -}}
@@ -148,7 +140,7 @@
     <script defer src="{{ $cssLoader.RelPermalink }}" integrity="{{ $cssLoader.Data.Integrity }}"></script>
 {{- end -}}
 
-{{- if $hasMath -}}
+{{- if $features.hasMath -}}
 <link rel="stylesheet" href="{{ "css/katex.min.css" | relURL }}">
 <script defer src="{{ "js/katex.min.js" | relURL }}"></script>
 <script defer src="{{ "js/auto-render.min.js" | relURL }}"></script>

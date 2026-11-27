@@ -8,7 +8,8 @@
  */ -}}
 {{- $page := . -}}
 {{- $isBlog := eq (partial "page-mode.html" $page) "blog" -}}
-{{- $hasHeaderMenu := gt (len site.Menus.header) 0 -}}
+{{- $hasHeaderMenu := false -}}
+{{- with site.Menus.header -}}{{- $hasHeaderMenu = gt (len .) 0 -}}{{- end -}}
 
 {{- $aboutPage := site.GetPage "about" -}}
 {{- $showAbout := true -}}

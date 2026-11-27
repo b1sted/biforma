@@ -289,12 +289,39 @@ lists in templates.
 - `data/js_modules.yaml` maps each page kind to an entry in
   `assets/js/entries/` and documents the core/page-specific module split. The
   entry imports only its own modules; `fallback` loads everything for
-  unknown page kinds.
+  unknown page kinds. `layouts/partials/scripts.html` turns the detected
+  features into esbuild `defines`, so unused imports are removed from each
+  page bundle. The defines are hashed into `targetPath`, which keeps pages
+  with the same entry but different features in separate bundle files.
 
 Site-level `data/css_modules.yaml` and `data/js_modules.yaml` files override
 the theme maps, so you can tune the module sets per site. Keep the same schema:
 `core`, `by_kind` and (for JS) `entries`. `by_kind` keys are `home`, `list`,
 `single`, `about`, `feeds`, `404` and `fallback`.
+
+You can also extend the module lists without copying the theme data files:
+
+```toml
+[params.cssModules]
+  core = ["lightbox"]
+  [params.cssModules.by_kind]
+    single = ["section-navbox"]
+
+[params.jsModules]
+  core = ["tables"]
+```
+
+Front matter can request modules for a single page:
+
+```yaml
+cssModules: ["code", "lightbox"]
+jsModules: ["toc", "tables"]
+```
+
+`layouts/partials/page-features.html` merges these requests with the rendered
+content, so `search-modal`/`license-modal` CSS and the corresponding JS are
+dropped when `enableSearch`/`license.enable` is false, and requesting `code`
+or `chroma` preloads the JetBrains Mono subset.
 
 ---
 

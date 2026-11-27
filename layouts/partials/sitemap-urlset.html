@@ -1,0 +1,33 @@
+{{- /*
+ * Shared <urlset> renderer for both the unified multilingual sitemap index and
+ * per-language sitemaps.
+ *
+ * Params: sites (slice of Site) — every page from every given site is emitted.
+ * Pages marked noindex/searchHidden are skipped for the same reason head.html
+ * emits `<meta name="robots" content="noindex, nofollow">` for them.
+ */ -}}
+{{- $sites := .sites -}}
+{{- $defaultLang := hugo.Sites.Default.Language.Lang -}}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{{- range $sites }}
+{{- range .Pages }}
+{{- if and .Permalink (not .Sitemap.Disable) (not .Params.noindex) (ne .Params.searchHidden true) (ne .Kind "404") }}
+    <url>
+        <loc>{{ .Permalink }}</loc>
+        {{- if not .Lastmod.IsZero }}
+        <lastmod>{{ .Lastmod.Format "2006-01-02T15:04:05-07:00" }}</lastmod>
+        {{- end }}
+        {{- if hugo.IsMultilingual }}
+        {{- $xDefault := "" }}
+        {{- range .AllTranslations }}
+        {{- if eq .Language.Lang $defaultLang }}{{ $xDefault = .Permalink }}{{ end }}
+        <xhtml:link rel="alternate" hreflang="{{ .Language.Locale | default .Language.Lang }}" href="{{ .Permalink }}"/>
+        {{- end }}
+        {{- if not $xDefault }}{{ $xDefault = hugo.Sites.Default.Home.Permalink }}{{ end }}
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $xDefault }}"/>
+        {{- end }}
+    </url>
+{{- end }}
+{{- end }}
+{{- end }}
+</urlset>

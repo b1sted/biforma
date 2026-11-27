@@ -1,3 +1,9 @@
+/* Keep the scrollbar gutter reserved so async CSS application cannot shift the
+   fixed header when the document switches to a non-scrolling shell. */
+html {
+    scrollbar-gutter: stable;
+}
+
 :root {
     --bg-primary: #0d0d0d;
     --bg-secondary: #141414;
@@ -13,6 +19,7 @@
     --font-size-base: 15px;
     --font-size-3xl: 2.375rem;
     --header-height: 60px;
+    --container-max-width: 1400px;
     --spacing-xs: 6px;
     --spacing-sm: 12px;
     --spacing-md: 16px;
@@ -56,6 +63,19 @@ body {
     left: 0;
     right: 0;
     z-index: 100;
+    display: flex;
+    justify-content: center;
+}
+
+/* Mirror the async header.css sizing so applying the full stylesheet cannot
+   resize the header container after first paint. */
+.header-container {
+    width: calc(100% - (var(--spacing-xl) * 2));
+    max-width: var(--container-max-width);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
 }
 
 [data-theme="light"] .header {

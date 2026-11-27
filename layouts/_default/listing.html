@@ -1,5 +1,7 @@
 {{ define "breadcrumbs" }}
-    {{ partial "breadcrumbs.html" . }}
+    {{- if and (not .IsHome) (ne .Params.breadcrumbs false) -}}
+        {{ partial "breadcrumbs.html" . }}
+    {{- end -}}
 {{ end }}
 
 {{ define "main" }}
@@ -82,8 +84,16 @@
        the target exists as a listing key. File links always stay raw so direct
        downloads and package-manager links keep working. */ -}}
 {{- $parentLink := $parentHref -}}
-{{- if and $parentHref (isset $allListings $parentHref) -}}
-    {{- $parentLink = printf "%s%s" $langPrefix $parentHref -}}
+{{- if $parentHref -}}
+    {{- if isset $allListings $parentHref -}}
+        {{- $parentLink = printf "%s%s" $langPrefix $parentHref -}}
+    {{- else if and $langPrefix (strings.HasPrefix $parentHref "/") -}}
+        {{- /* The parent may be a regular translated page whose listing key is
+               `__root__` (e.g. /repos/), so resolve it via the page tree. */ -}}
+        {{- with site.GetPage (strings.TrimSuffix "/" $parentHref) -}}
+            {{- $parentLink = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
 {{- end -}}
 
 <div class="listing-index">

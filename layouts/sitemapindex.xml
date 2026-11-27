@@ -1,0 +1,10 @@
+{{- /*
+ * Unified sitemap index.
+ *
+ * In multilingual mode Hugo renders /sitemap.xml with the SitemapIndex output
+ * format. Instead of pointing at per-language sitemaps we emit a single
+ * <urlset> containing every page of every language, with hreflang alternates
+ * and an x-default entry.
+ */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+{{- partial "sitemap-urlset.html" (dict "sites" hugo.Sites) -}}

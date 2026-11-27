@@ -1,9 +1,10 @@
 {{- $gaID := site.Params.googleAnalytics | default site.Config.Services.GoogleAnalytics.ID -}}
+{{- $gtmID := site.Params.googleTagManager -}}
 {{- $ymID := site.Params.yandexMetrika -}}
 {{- $webvisor := site.Params.yandexWebvisor | default false -}}
 
-{{- if and (or $gaID $ymID) hugo.IsProduction -}}
-{{- if $gaID }}
+{{- if and (or $gaID $gtmID $ymID) hugo.IsProduction -}}
+{{- if or $gaID $gtmID }}
     <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 {{- end -}}
@@ -12,9 +13,13 @@
     <link rel="dns-prefetch" href="https://mc.yandex.ru">
 {{- end -}}
 
-{{- $analyticsParams := dict "gaID" $gaID "ymID" $ymID "webvisor" $webvisor -}}
+{{- $analyticsParams := dict "gaID" $gaID "gtmID" $gtmID "ymID" $ymID "webvisor" $webvisor -}}
 {{- $analyticsScript := resources.Get "js/analytics.js" | resources.ExecuteAsTemplate "js/analytics.generated.js" $analyticsParams | minify | fingerprint -}}
 <script defer src="{{ $analyticsScript.RelPermalink }}" integrity="{{ $analyticsScript.Data.Integrity }}"></script>
+
+{{- if $gtmID }}
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmID }}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+{{- end }}
 
 {{- if $ymID }}
 <noscript>

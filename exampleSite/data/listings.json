@@ -3,8 +3,7 @@
     "path": "/",
     "entries": [
       { "name": "guides", "href": "/guides/", "is_dir": true },
-      { "name": "blog", "href": "/blog/", "is_dir": true },
-      { "name": "landing", "href": "/landing/", "is_dir": true }
+      { "name": "blog", "href": "/blog/", "is_dir": true }
     ]
   },
   "/files/": {
@@ -13,7 +12,6 @@
     "entries": [
       { "name": "guides", "href": "/guides/", "is_dir": true },
       { "name": "blog", "href": "/blog/", "is_dir": true },
-      { "name": "landing", "href": "/landing/", "is_dir": true },
       {
         "name": "cover.png",
         "href": "/cover.png",

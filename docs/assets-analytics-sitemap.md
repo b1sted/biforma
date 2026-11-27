@@ -141,5 +141,5 @@ HUGO_ENV=production hugo --source exampleSite --themesDir ../.. \
 grep -E "<loc>|<xhtml:link" /tmp/biforma-check/sitemap.xml
 ```
 
-The sitemap should include `/landing/` and `/files/`, and exclude `/rss/`,
-`/utility/`, and `/404.html`.
+The sitemap should include `/` (the landing home page), `/guides/`, `/blog/`,
+and `/files/`, and exclude `/rss/`, `/utility/`, and `/404.html`.

@@ -94,5 +94,5 @@ When no entries are found, the layout renders the localized
 adds `data-pagefind-ignore="all"` so Pagefind leaves the page out of the index.
 
 The example site ships a noindex/searchHidden utility page at `/utility/`, and
-the sitemap check excludes both it and `/rss/` while including `/landing/` and
-`/files/`.
+the sitemap check excludes both it and `/rss/` while including the landing home
+page `/`, `/guides/`, `/blog/`, and `/files/`.

@@ -72,9 +72,9 @@ footnotes, shortcodes, Pagefind search, the About page, and PWA assets:
 hugo server --source exampleSite
 ```
 
-The demo mixes modes on one site: `/guides/` sets `themeMode: "docs"`, `/blog/`
-sets `themeMode: "blog"`, `/landing/` uses `layout: "landing"` with
-`data/landing.yaml`, and `/files/` uses `layout: "listing"` with
+The demo mixes modes on one site: `/` uses `themeMode = "landing"` with
+`data/landing.yaml`, `/guides/` sets `themeMode: "docs"`, `/blog/` sets
+`themeMode: "blog"`, and `/files/` uses `layout: "listing"` with
 `data/listings.json`. See `exampleSite/README.md` for the content map and build
 commands, and `docs/` for the template-level reference.
 
@@ -411,7 +411,9 @@ maps (`{ en: "...", ru: "..." }`) resolved by `landing-text.html`. Code blocks
 and images enable `code`, `chroma`, and `lightbox` automatically through
 `page-features.html`. Landing pages default to a drawer-only sidebar.
 
-The live example is `/landing/` with `data/landing.yaml`. Full field reference:
+The live example is the example site home page `/` (`themeMode = "landing"`)
+with `data/landing.yaml`. A standalone page still uses `layout: "landing"` and
+an optional `landing_data` file. Full field reference:
 [`docs/landing-layout.md`](docs/landing-layout.md).
 
 ---

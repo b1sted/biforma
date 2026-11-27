@@ -176,8 +176,10 @@ defaultContentLanguage = "ru"
   #     github = "https://github.com/..."
   #     telegram = "https://t.me/..."
   #     email = "you@example.com"
+  #     packages = "https://github.com/.../packages"  # optional package repository
   #   [params.externalLinks]
   #     donateUrl = "https://..."
+  #     packagesUrl = "https://..."  # fallback for params.social.packages
   # Header, footer, sidebar and donation blocks share the same fallback chain.
 
   # Default Open Graph image (used when a page has no `image` param)

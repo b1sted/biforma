@@ -5,5 +5,6 @@
     "telegram" (site.Params.telegram | default $social.telegram)
     "email" (site.Params.email | default $social.email)
     "donate" (site.Params.donate | default $external.donateUrl)
+    "packages" (site.Params.packages | default $social.packages | default $external.packagesUrl)
 -}}
 {{- return $links -}}

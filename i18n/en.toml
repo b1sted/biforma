@@ -406,5 +406,8 @@ other = "GitHub"
 [aria_telegram]
 other = "Telegram"
 
+[aria_packages]
+other = "Packages"
+
 [aria_tabs]
 other = "Tabs"

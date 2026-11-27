@@ -107,15 +107,18 @@ enableRobotsTXT = true
     github = "https://github.com/example"
     telegram = "https://t.me/example"
     email = "hello@example.org"
+    # packages = "https://github.com/example/example/packages"  # optional
 
   [params.externalLinks]
     donateUrl = "https://example.com/donate"
+    # packagesUrl = "https://example.com/packages"  # fallback for social.packages
 
   # Optional aliases (kept out of the demo to show the nested form above):
   # github = "https://github.com/example"
   # telegram = "https://t.me/example"
   # email = "hello@example.org"
   # donate = "https://example.org/donate"
+  # packages = "https://example.org/packages"
 
   # Sidebar -------------------------------------------------------------------
   [params.sidebar]

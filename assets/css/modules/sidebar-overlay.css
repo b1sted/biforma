@@ -288,6 +288,7 @@
     .profile-socials {
         margin: -6px 0 -10px -10px;
         gap: 2px;
+        row-gap: 4px;
     }
 
     .breadcrumb {

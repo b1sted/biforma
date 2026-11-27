@@ -412,5 +412,8 @@ other = "GitHub"
 [aria_telegram]
 other = "Telegram"
 
+[aria_packages]
+other = "Репозиторий пакетов"
+
 [aria_tabs]
 other = "Вкладки"

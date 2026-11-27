@@ -50,13 +50,16 @@ profile and the About page; `avatarEmoji` takes precedence in blog mode.
     github = "https://github.com/example"
     telegram = "https://t.me/example"
     email = "hello@example.org"
+    packages = "https://github.com/example/example/packages"
 
   [params.externalLinks]
     donateUrl = "https://example.org/donate"
+    # packagesUrl = "https://example.org/packages"  # fallback for social.packages
 ```
 
 The header, footer, sidebar, and donation block share the same contact-link
-fallback chain.
+fallback chain. `packages` (or `externalLinks.packagesUrl`) adds an optional
+package-repository icon to the blog sidebar profile when `themeMode = "blog"`.
 
 ## Search
 

@@ -97,8 +97,9 @@
                     {{ $telegram := $contactLinks.telegram }}
                     {{ $email := $contactLinks.email }}
                     {{ $donate := $contactLinks.donate }}
+                    {{ $packages := $contactLinks.packages }}
 
-                    {{ if or $github $telegram $email $donate }}
+                    {{ if or $github $telegram $email $donate $packages }}
                         <div class="profile-socials">
                             {{ with $github }}
                                 <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="profile-social-link" aria-label="{{ i18n "aria_github" }}">
@@ -119,6 +120,11 @@
                             {{ with $donate }}
                                 <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="profile-social-link profile-social-donate" aria-label="{{ i18n "nav_donate" | default "Donate" }}">
                                     <svg width="18" height="18" aria-hidden="true"><use href="{{ "icons.svg#icon-heart" | relURL }}"></use></svg>
+                                </a>
+                            {{ end }}
+                            {{ with $packages }}
+                                <a href="{{ . }}" target="_blank" rel="noopener noreferrer" class="profile-social-link" aria-label="{{ i18n "aria_packages" | default "Packages" }}">
+                                    <svg width="18" height="18" aria-hidden="true"><use href="{{ "icons.svg#icon-package" | relURL }}"></use></svg>
                                 </a>
                             {{ end }}
                         </div>

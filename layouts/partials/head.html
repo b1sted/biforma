@@ -24,16 +24,17 @@
        request starts as early as possible. Content images are discovered only
        after the parser reaches them; the hero image and the first Markdown
        image are known here. */ -}}
-{{- $preloadImage := "" -}}
+{{- $landingData := dict -}}
 {{- if eq $kind "landing" -}}
-    {{- $landingData := partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
-    {{- with $landingData.hero -}}
-        {{- with .image -}}
-            {{- if reflect.IsMap . -}}
-                {{- with .src }}{{ $preloadImage = printf "%v" . }}{{ end -}}
-            {{- else -}}
-                {{- $preloadImage = printf "%v" . -}}
-            {{- end -}}
+    {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+{{- end -}}
+{{- $preloadImage := "" -}}
+{{- with $landingData.hero -}}
+    {{- with .image -}}
+        {{- if reflect.IsMap . -}}
+            {{- with .src }}{{ $preloadImage = printf "%v" . }}{{ end -}}
+        {{- else -}}
+            {{- $preloadImage = printf "%v" . -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
@@ -185,8 +186,9 @@
 <script defer src="{{ $mathFallback.RelPermalink }}" integrity="{{ $mathFallback.Data.Integrity }}"></script>
 {{- end -}}
 
+{{- $isBlogFeedSection := and (not .IsHome) (eq .Kind "section") $isBlog (eq .RelPermalink (partial "blog-root-url.html" .)) -}}
 {{- $paginator := false -}}
-{{- if and .IsHome $isBlog -}}
+{{- if or (and .IsHome $isBlog) $isBlogFeedSection -}}
     {{- $feedPages := partial "blog-feed-pages.html" . -}}
     {{- $pageSize := site.Params.blogPageSize | default 14 -}}
     {{- $paginator = .Paginate $feedPages $pageSize -}}
@@ -220,6 +222,17 @@
     {{- if eq $listingPath "__root__" -}}{{- $listingPath = "/" -}}{{- end -}}
     {{- $description = printf "%s %s — %s" (i18n "listing_index_of") $listingPath site.Title -}}
 {{- end -}}
+{{- /* Landing pages usually keep their copy in data/landing*.yaml: when the
+     Markdown body is empty, .Summary has nothing to offer, so fall back to the
+     hero tagline and finally to the site description. */ -}}
+{{- if and (not $description) (eq $kind "landing") -}}
+    {{- with $landingData.hero -}}
+        {{- with .tagline -}}
+            {{- $description = partial "landing-text.html" (dict "value" . "lang" site.Language.Lang) | plainify | truncate 160 -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $description -}}{{- $description = site.Params.description -}}{{- end -}}
 <meta name="description" content="{{ $description }}">
 
 {{- $keywords := .Keywords -}}

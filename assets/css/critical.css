@@ -127,6 +127,14 @@ body {
     margin: 0 0 18px 0;
 }
 
+/* Keep images inside the viewport before the deferred page bundle arrives.
+   Without this rule an eager LCP image renders at its intrinsic width during
+   the first paint, which both overflows the page and inflates LCP. */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
 /* Reserve the screenshot box before the deferred project CSS arrives. */
 .project-meta-screenshot {
     width: 100%;

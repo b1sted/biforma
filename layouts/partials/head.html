@@ -16,6 +16,37 @@
 {{- $features := partial "page-features.html" . -}}
 {{- $kind := $features.kind -}}
 {{- $isBlog := $features.isBlog -}}
+{{- $fontsCSS := resources.Get "css/fonts.css" -}}
+{{- $hasInterFont := and $fontsCSS (strings.Contains $fontsCSS.Content "Inter-subset.woff2") -}}
+{{- $hasMonoFontFile := and $fontsCSS (strings.Contains $fontsCSS.Content "JetBrainsMono-subset.woff2") -}}
+
+{{- /* Preload the most likely LCP image before scripts, fonts, and CSS so the
+       request starts as early as possible. Content images are discovered only
+       after the parser reaches them; the hero image and the first Markdown
+       image are known here. */ -}}
+{{- $preloadImage := "" -}}
+{{- if eq $kind "landing" -}}
+    {{- $landingData := partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+    {{- with $landingData.hero -}}
+        {{- with .image -}}
+            {{- if reflect.IsMap . -}}
+                {{- with .src }}{{ $preloadImage = printf "%v" . }}{{ end -}}
+            {{- else -}}
+                {{- $preloadImage = printf "%v" . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if and (not $preloadImage) $features.rendersContent -}}
+    {{- with findRESubmatch `<img[^>]*\bsrc=["']([^"']+)["']` $features.content 1 -}}
+        {{- with index . 0 -}}
+            {{- with index . 1 }}{{ $preloadImage = . }}{{ end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if and $preloadImage (not (hasPrefix $preloadImage "data:")) -}}
+<link rel="preload" as="image" href="{{ partial "image-url.html" (dict "src" $preloadImage "page" .) }}" fetchpriority="high">
+{{- end }}
 
 {{- $themeInit := resources.Get "js/theme-init.js" | minify | fingerprint -}}
 <script src="{{ $themeInit.RelPermalink }}" integrity="{{ $themeInit.Data.Integrity }}"></script>
@@ -49,7 +80,7 @@
 {{- $searchLimit := site.Params.searchLimit | default 10 -}}
 {{- $i18nScript := printf "window.i18n = %s; window.searchLimit = %d; window.enableServiceWorker = %t;" ($i18nMessages | jsonify) (int $searchLimit) $enableServiceWorker -}}
 {{- $i18nResource := resources.FromString "js/i18n.js" $i18nScript | minify | fingerprint -}}
-<script src="{{ $i18nResource.RelPermalink }}" integrity="{{ $i18nResource.Data.Integrity }}"></script>
+<script defer src="{{ $i18nResource.RelPermalink }}" integrity="{{ $i18nResource.Data.Integrity }}"></script>
 
 {{- $articleSchemas := slice "BlogPosting" "TechArticle" "Article" -}}
 {{- $schemaType := .Params.schemaType | default "WebPage" -}}
@@ -118,15 +149,17 @@
 {{- if in $pageModules "code" -}}{{- $pageModules = $pageModules | append "chroma" -}}{{- end -}}
 {{- $pageModules = $pageModules | uniq -}}
 
+{{- if $hasInterFont }}
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- if or $features.hasCodeBlocks $features.hasMonoFont (in $pageModules "code") (in $pageModules "chroma") }}
+{{- end }}
+{{- if and $hasMonoFontFile (or $features.hasCodeBlocks $features.hasMonoFont (in $pageModules "code") (in $pageModules "chroma")) }}
 <link rel="preload" href="{{ "fonts/JetBrainsMono-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 {{- end }}
 
 {{ partial "critical.html" . }}
 
 {{- $bundleFiles := slice -}}
-{{- with resources.Get "css/fonts.css" -}}{{- $bundleFiles = $bundleFiles | append . -}}{{- end -}}
+{{- with $fontsCSS -}}{{- $bundleFiles = $bundleFiles | append . -}}{{- end -}}
 
 {{- range ($pageModules | uniq) -}}
     {{- with resources.Get (printf "css/modules/%s.css" .) -}}

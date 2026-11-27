@@ -14,19 +14,40 @@
 {{- $feedItems := slice -}}
 {{- range $blogPages -}}
     {{- if not .CurrentSection.Params.series -}}
-        {{- $feedItems = $feedItems | append (dict "Page" . "Date" .Date) -}}
+        {{- $item := dict "Page" . "Date" .Date "HasRank" (isset .Params "rank") -}}
+        {{- if isset .Params "rank" -}}{{- $item = merge $item (dict "Rank" (int .Params.rank)) -}}{{- end -}}
+        {{- $feedItems = $feedItems | append $item -}}
     {{- end -}}
 {{- end -}}
 {{- range $seriesSections -}}
     {{- $seriesPages := where .RegularPages "Params.searchHidden" "!=" true -}}
     {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
     {{- $latest := index ($seriesPages.ByDate.Reverse) 0 -}}
-    {{- $feedItems = $feedItems | append (dict "Page" . "Date" $latest.Date) -}}
+    {{- $item := dict "Page" . "Date" $latest.Date "HasRank" (isset .Params "rank") -}}
+    {{- if isset .Params "rank" -}}{{- $item = merge $item (dict "Rank" (int .Params.rank)) -}}{{- end -}}
+    {{- $feedItems = $feedItems | append $item -}}
 {{- end -}}
+
+{{- /* Ranked entries come first, ordered by `rank`; the rest stay newest-first. */ -}}
 {{- $feedItems = sort $feedItems "Date" "desc" -}}
+{{- $rankedItems := slice -}}
+{{- $unrankedItems := slice -}}
+{{- range $index, $item := $feedItems -}}
+    {{- if $item.HasRank -}}
+        {{- $sortKey := printf "%010d-%06d" (add 1000000 $item.Rank) $index -}}
+        {{- $rankedItems = $rankedItems | append (merge $item (dict "sortKey" $sortKey)) -}}
+    {{- else -}}
+        {{- $unrankedItems = $unrankedItems | append $item -}}
+    {{- end -}}
+{{- end -}}
+{{- $rankedItems = sort $rankedItems "sortKey" "asc" -}}
+{{- $orderedItems := $rankedItems -}}
+{{- range $unrankedItems -}}
+    {{- $orderedItems = $orderedItems | append . -}}
+{{- end -}}
 
 {{- $feedPages := slice -}}
-{{- range $feedItems -}}
+{{- range $orderedItems -}}
     {{- $feedPages = $feedPages | append .Page -}}
 {{- end -}}
 

@@ -166,7 +166,8 @@
             </div>
 
         {{ else }}
-            {{ $rootPages := (where .Site.RegularPages "Section" "").ByWeight }}
+            {{ $rootPages := where (where .Site.RegularPages "Section" "").ByWeight "Params.searchHidden" "!=" true }}
+            {{ $rootPages = where $rootPages "Type" "ne" "about" }}
             {{ if $rootPages }}
                 <section class="nav-section nav-section-root">
                     {{ $hideTitle := false }}

@@ -58,6 +58,8 @@
         {{- $schemaType = "AboutPage" -}}
     {{- else if eq $kind "feeds" -}}
         {{- $schemaType = "WebPage" -}}
+    {{- else if eq $kind "listing" -}}
+        {{- $schemaType = "CollectionPage" -}}
     {{- else if .IsPage -}}
         {{- if $isBlog -}}{{- $schemaType = "BlogPosting" -}}{{- else -}}{{- $schemaType = "TechArticle" -}}{{- end -}}
     {{- else if in (slice "section" "taxonomy" "term") .Kind -}}
@@ -177,6 +179,11 @@
     {{- if .IsPage -}}{{- $description = .Summary | plainify | truncate 160 -}}
     {{- else -}}{{- $description = site.Params.description -}}
     {{- end -}}
+{{- end -}}
+{{- if and (not $description) (eq $kind "listing") -}}
+    {{- $listingPath := .Params.listing_path | default .Params.listing_key | default .RelPermalink -}}
+    {{- if eq $listingPath "__root__" -}}{{- $listingPath = "/" -}}{{- end -}}
+    {{- $description = printf "%s %s — %s" (i18n "listing_index_of") $listingPath site.Title -}}
 {{- end -}}
 <meta name="description" content="{{ $description }}">
 

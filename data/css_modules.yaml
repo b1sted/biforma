@@ -45,6 +45,8 @@ by_kind:
     - page-nav
   about:
     - about
+  listing:
+    - listing
   feeds: []
   "404":
     - error-page

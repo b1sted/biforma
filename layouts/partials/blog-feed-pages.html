@@ -2,7 +2,7 @@
 
 {{- $seriesSections := slice -}}
 {{- range site.Pages -}}
-    {{- if and (eq .Kind "section") .Params.series -}}
+    {{- if and (eq .Kind "section") .Params.series (eq (partial "page-mode.html" .) "blog") -}}
         {{- $seriesPages := where .RegularPages "Params.searchHidden" "!=" true -}}
         {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
         {{- if $seriesPages -}}

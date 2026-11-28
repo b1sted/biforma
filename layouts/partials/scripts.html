@@ -17,7 +17,7 @@
 {{- $featTabs := or $isFallback $features.hasTabs (in $jsExtra "tabs") -}}
 {{- $featCompare := or $isFallback $features.hasCompare (in $jsExtra "compare") -}}
 {{- $featTables := or $isFallback $features.hasTables (in $jsExtra "tables") -}}
-{{- $featCopy := or $isFallback $features.hasCodeBlocks (in $jsExtra "code-copy") -}}
+{{- $featCopy := or $isFallback $features.hasCodeBlocks $features.hasRssFeeds (eq $kind "feeds") (in $jsExtra "code-copy") -}}
 {{- $featLightbox := or $isFallback $features.hasLightbox (in $jsExtra "lightbox") -}}
 {{- $featMermaid := or $isFallback $features.hasMermaid (in $jsExtra "mermaid") -}}
 {{- $featNavbox := or $isFallback $features.hasSectionNavbox (in $jsExtra "section-navbox") -}}

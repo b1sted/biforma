@@ -50,6 +50,11 @@
     (in $cssExtra "code")
     (in $cssExtra "chroma")
 ) -}}
+{{- $hasRssFeeds := and $rendersContent (or
+    (eq $kind "feeds")
+    (.HasShortcode "rss-feeds")
+    (strings.Contains $content "rss-feeds-grid")
+) -}}
 {{- $hasTabs := and $rendersContent (or
     (.HasShortcode "tabs")
     (strings.Contains $content "code-tabs")
@@ -224,6 +229,7 @@
 {{- /* Normalize every gate to a real boolean: templates may leave nil/empty
      values behind when an `or` chain has no truthy input. */ -}}
 {{- $hasCodeBlocks = $hasCodeBlocks | default false -}}
+{{- $hasRssFeeds = $hasRssFeeds | default false -}}
 {{- $hasTabs = $hasTabs | default false -}}
 {{- $hasCompare = $hasCompare | default false -}}
 {{- $hasTables = $hasTables | default false -}}
@@ -257,6 +263,7 @@
     "cssExtra" $cssExtra
     "jsExtra" $jsExtra
     "hasCodeBlocks" $hasCodeBlocks
+    "hasRssFeeds" $hasRssFeeds
     "hasMonoFont" $hasMonoFont
     "hasTabs" $hasTabs
     "hasCompare" $hasCompare

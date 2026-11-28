@@ -61,7 +61,7 @@ function encodeBase64(str) {
 }
 
 function markMathForPagefind(root) {
-  root.querySelectorAll(".katex annotation, .katex .katex-html").forEach((el) => {
+  root.querySelectorAll('.katex .katex-html, .katex annotation[encoding="application/x-tex"]').forEach((el) => {
     el.setAttribute("data-pagefind-ignore", "");
   });
 }

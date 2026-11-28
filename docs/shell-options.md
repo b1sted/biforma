@@ -70,7 +70,8 @@ Otherwise, a drawer is requested when any of these is true:
 - `params.sidebar.drawerOnly`;
 - `params.sidebar.hideOnHome` on the home page;
 - the page kind is `404`;
-- the page kind is `landing` and `sidebar` is not set in front matter.
+- the page kind is `landing` or `listing` and `sidebar` is not set in front
+  matter.
 
 If a drawer is requested but `has-mobile-drawer.html` finds no navigation, the
 theme hides the sidebar entirely instead of rendering an empty drawer or an

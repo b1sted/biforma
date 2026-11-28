@@ -84,6 +84,43 @@
     margin-bottom: 0;
 }
 
+/*
+ * Root sections are the stacked siblings of the docs nav: the root notes
+ * group plus every top-level docs section. A divider and extra breathing room
+ * keep them reading as peers (START HERE, GUIDES, ...) instead of one long
+ * flat list.
+ */
+.sidebar[data-theme-mode="docs"] > .sidebar-nav > .nav-section {
+    margin-bottom: 0;
+}
+
+.sidebar[data-theme-mode="docs"] > .sidebar-nav > .nav-section + .nav-section {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-primary);
+}
+
+/*
+ * Nested subsections (Guides -> Getting Started / Advanced) are a level below
+ * their parent section. An indented tree guide plus a lighter, sentence-case
+ * heading makes that relationship explicit.
+ */
+.sidebar[data-theme-mode="docs"] .nav-section .nav-section {
+    margin: 6px 0 6px 10px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border-primary);
+}
+
+.sidebar[data-theme-mode="docs"] .nav-section .nav-section > .nav-section-title {
+    margin: 0 0 4px;
+    padding: 0 10px 0 0;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: var(--font-size-sub);
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
 .sidebar[data-theme-mode="docs"] .nav-section-title {
     margin: 0 0 6px;
     padding: 0 10px;
@@ -317,9 +354,9 @@
 }
 
 .sidebar[data-theme-mode="docs"] .nav-list-nested {
-    margin: 2px 0 6px;
-    padding-left: 22px;
-    border-left: 0;
+    margin: 2px 0 6px 14px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border-primary);
     overflow: hidden;
 }
 

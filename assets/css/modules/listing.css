@@ -127,9 +127,11 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 48px;
+    min-height: 36px;
     max-width: 100%;
-    padding: 4px 0;
+    padding: 6px 8px;
+    margin-left: -8px;
+    border-radius: var(--radius-sm);
     color: var(--accent-primary);
     font-weight: 500;
     text-decoration: none;
@@ -204,6 +206,13 @@
     border-radius: var(--radius-md);
     color: var(--text-tertiary);
     font-size: var(--font-size-sub);
+}
+
+/* Touch-sized rows when the drawer layout is active (<= 1024px). */
+@media (max-width: 1024px) {
+    .listing-name-cell > a {
+        min-height: 44px;
+    }
 }
 
 /* Keep the name column readable on narrow screens: drop metadata columns

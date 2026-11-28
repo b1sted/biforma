@@ -44,14 +44,18 @@
         {{ range $visiblePages }}
             {{ if isset .Params "weight" }}{{ $weighted = true }}{{ end }}
         {{ end }}
+        {{/* GroupByParam requires the native page.Pages slice, so group before
+             applying the custom rank ordering. */}}
         {{ $basePages := $visiblePages.ByWeight }}
-        {{ $pages := $basePages }}
         {{ if and (eq $pageMode "blog") (not $weighted) }}
             {{ $basePages = $visiblePages.ByDate.Reverse }}
-            {{ $pages = partial "sort-pages-by-rank.html" $basePages }}
         {{ end }}
-        {{ $totalCount := len $pages }}
+        {{ $totalCount := len $basePages }}
         {{ $rawGrouped := $basePages.GroupByParam "group" }}
+        {{ $pages := $basePages }}
+        {{ if and (eq $pageMode "blog") (not $weighted) }}
+            {{ $pages = partial "sort-pages-by-rank.html" $pages }}
+        {{ end }}
         {{ $categories := hugo.Data.section_categories }}
 
         {{ $namedGroups := slice }}

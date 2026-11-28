@@ -168,9 +168,10 @@
     {{- if isset . "hideonhome" -}}{{- $hideOnHome = .hideOnHome -}}{{- end -}}
     {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
 {{- end -}}
-{{- /* Landing pages are full-width by default. Keep the mobile drawer when a
-       menu exists, but never reserve the desktop sidebar column. */ -}}
-{{- if and (eq $kind "landing") (not (isset .Params "sidebar")) -}}
+{{- /* Landing and listing pages are full-width by default. Keep the mobile
+       drawer when a menu exists, but never reserve the desktop sidebar
+       column. */ -}}
+{{- if and (in (slice "landing" "listing") $kind) (not (isset .Params "sidebar")) -}}
     {{- $drawerOnlyRequested = true -}}
 {{- end -}}
 {{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly $drawerOnlyCfg (and .IsHome $hideOnHome) (eq .Kind "404") -}}
@@ -235,7 +236,9 @@
 {{- $hasDefine = $hasDefine | default false -}}
 {{- $hasDefineMath = $hasDefineMath | default false -}}
 {{- $hasLightbox = $hasLightbox | default false -}}
-{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal -}}
+{{- /* Inline code spans also use the mono face, so preload it even when the
+       page has no full code block. */ -}}
+{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal (and $rendersContent (strings.Contains $content "<code")) -}}
 {{- $hasMonoFont = $hasMonoFont | default false -}}
 {{- $showSidebar = $showSidebar | default false -}}
 {{- $drawerOnly = $drawerOnly | default false -}}

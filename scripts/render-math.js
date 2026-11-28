@@ -60,6 +60,12 @@ function encodeBase64(str) {
   return Buffer.from(str, "utf-8").toString("base64");
 }
 
+function markMathForPagefind(root) {
+  root.querySelectorAll(".katex annotation, .katex .katex-html").forEach((el) => {
+    el.setAttribute("data-pagefind-ignore", "");
+  });
+}
+
 function renderFile(filePath) {
   const html = fs.readFileSync(filePath, "utf8");
 
@@ -76,6 +82,7 @@ function renderFile(filePath) {
     window.document.querySelector(".main-content") ||
     window.document.body;
   window.renderMathInElement(target, RENDER_OPTIONS);
+  markMathForPagefind(target);
 
   // Pre-render KaTeX inside Base64-encoded define modal templates at build time
   window.document.querySelectorAll("template.define-modal-template[data-content]").forEach((tmpl) => {
@@ -83,6 +90,7 @@ function renderFile(filePath) {
     const div = window.document.createElement("div");
     div.innerHTML = rawHtml;
     window.renderMathInElement(div, RENDER_OPTIONS);
+    markMathForPagefind(div);
     tmpl.setAttribute("data-content", encodeBase64(div.innerHTML));
   });
 
@@ -93,6 +101,7 @@ function renderFile(filePath) {
     const div = window.document.createElement("div");
     div.innerHTML = rawTitle;
     window.renderMathInElement(div, RENDER_OPTIONS);
+    markMathForPagefind(div);
     tmpl.setAttribute("data-title", div.innerHTML);
   });
 

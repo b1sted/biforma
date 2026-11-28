@@ -15,6 +15,114 @@ function sanitizeTitle(str) {
     return escapeHTML(txt.value);
 }
 
+const SEARCH_MATH_SYMBOLS = {
+    cdot: '·',
+    times: '×',
+    le: '≤',
+    leq: '≤',
+    ge: '≥',
+    geq: '≥',
+    neq: '≠',
+    ne: '≠',
+    approx: '≈',
+    to: '→',
+    rightarrow: '→',
+    longrightarrow: '→',
+    leftarrow: '←',
+    longleftarrow: '←',
+    pm: '±',
+    mp: '∓',
+    infty: '∞',
+    ldots: '…',
+    dots: '…',
+    sum: '∑',
+    prod: '∏',
+    int: '∫',
+    partial: '∂',
+    sqrt: '√',
+    left: '',
+    right: '',
+};
+
+function looksLikeInlineMath(tex) {
+    const text = String(tex).trim();
+    if (!text) return false;
+    if (/[\\^_{}=+*/|<>()]/.test(text)) return true;
+    return /^[A-Za-z][A-Za-z0-9]{0,7}$/.test(text);
+}
+
+function formatMathFragment(tex) {
+    let out = String(tex);
+
+    // Unwrap text-like commands, including nested forms such as \text{a \textbf{b}}.
+    const wrapperRe = /\\(?:text|textrm|textbf|textit|mathrm|mathbf|mathit|mathsf|mathtt|operatorname)\s*\{([^{}]*)\}/g;
+    let previous;
+    do {
+        previous = out;
+        out = out.replace(wrapperRe, '$1');
+    } while (out !== previous);
+
+    out = out.replace(/\\(?:d|t)?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)');
+
+    out = out
+        .replace(/\\[\,\;\:]/g, ' ')
+        .replace(/\\!/g, '')
+        .replace(/\\?\{\s*,\s*\\?\}/g, ',');
+
+    out = out.replace(/\\([a-zA-Z]+)/g, (match, name) => (
+        Object.prototype.hasOwnProperty.call(SEARCH_MATH_SYMBOLS, name) ? SEARCH_MATH_SYMBOLS[name] : name
+    ));
+
+    out = out
+        .replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>')
+        .replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>')
+        .replace(/\^([A-Za-z0-9+\-*]+)/g, '<sup>$1</sup>')
+        .replace(/_([A-Za-z0-9+\-*]+)/g, '<sub>$1</sub>')
+        .replace(/[{}]/g, '')
+        .replace(/\\/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+
+    return out;
+}
+
+/**
+ * Pagefind excerpts are built from the indexed HTML. When the site is built
+ * without scripts/render-math.js, raw TeX delimiters survive, and fenced code
+ * can leak syntax noise into the snippet. Turn the formulas into readable
+ * text while keeping Pagefind's <mark> tags intact.
+ */
+export function formatSearchExcerpt(html) {
+    if (!html) return '';
+
+    const tags = [];
+    const protectedHtml = String(html).replace(/<[^>]+>/g, (tag) => {
+        const token = `\u0000${tags.length}\u0000`;
+        tags.push(tag);
+        return token;
+    });
+
+    let out = protectedHtml.replace(
+        /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$/g,
+        (match, display, bracket, paren, inline) => {
+            if (inline !== undefined && !looksLikeInlineMath(inline)) return match;
+            return formatMathFragment(display ?? bracket ?? paren ?? inline ?? '');
+        }
+    );
+
+    // Remove delimiters left behind by excerpts that were cut mid-formula.
+    out = out
+        .replace(/\$\$/g, ' ')
+        .replace(/\\[\(\)\[\]]/g, ' ')
+        .replace(/\$(?=[A-Za-z\\{])/g, ' ')
+        .replace(/\$\s*$/, '')
+        .replace(/[ \t]{2,}/g, ' ')
+        .trim();
+
+    out = out.replace(/\u0000(\d+)\u0000/g, (match, index) => tags[Number(index)] ?? '');
+    return out;
+}
+
 export function initSearch() {
     const searchTrigger = document.querySelector('.search-trigger');
     const modal = document.getElementById('search-modal');
@@ -99,7 +207,7 @@ export function initSearch() {
                     <div class="search-result-icon">📄</div>
                     <div class="search-result-title">${sanitizeTitle(item.meta.title)}</div>
                 </div>
-                <div class="search-result-preview">${item.excerpt}</div>
+                <div class="search-result-preview">${formatSearchExcerpt(item.excerpt)}</div>
             </a>
         `).join('');
     };

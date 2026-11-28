@@ -225,6 +225,25 @@ defaultContentLanguage = "ru"
   themeName = "Biforma"                             # Override the displayed theme name
   themeURL = "https://github.com/b1sted/biforma"    # Override the link target
 
+  # Content licenses
+  # Keys must match data/licenses.yaml in the theme. The footer opens the
+  # built-in license modal with permissions and the full license text.
+  # [params.license]
+  #   enable = true
+  #   code = "polyform"
+  #   codeName = "PolyForm Noncommercial 1.0.0"
+  #   content = "cc_by_nc"
+  #   contentName = "CC BY-NC 4.0"
+  #
+  # Optional Markdown prepended/appended to a license body in the modal.
+  # Keys are license IDs; values can be plain strings (both languages) or
+  # tables with `ru`/`en`. Handy for PolyForm's "Required Notice:" line.
+  #   [params.license.prepend.polyform]
+  #     ru = "Required Notice: Copyright [Author] ([Website])"
+  #     en = "Required Notice: Copyright [Author] ([Website])"
+  #   [params.license.append.polyform]
+  #     ru = "Additional text after the license body."
+
   # RSS feed
   rssSections = ["blog", "notes"]     # Optional: limit the home feed to these sections.
                                       # When omitted, all sections except `rss` and

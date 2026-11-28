@@ -1,0 +1,27 @@
+{{- /*
+    Renders optional Markdown text that is prepended/appended to a license
+    body in the license modal.
+
+    Arguments:
+      value - a string (used for every language) or a map keyed by language
+              ("ru", "en", with optional "default" fallback)
+      lang  - current language code ("ru" or "en")
+*/ -}}
+{{- $value := .value -}}
+{{- $lang := .lang -}}
+{{- $out := "" -}}
+{{- if $value -}}
+    {{- if reflect.IsMap $value -}}
+        {{- with index $value $lang -}}
+            {{- $out = . | markdownify -}}
+        {{- end -}}
+        {{- if not $out -}}
+            {{- with index $value "default" -}}
+                {{- $out = . | markdownify -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $out = $value | markdownify -}}
+    {{- end -}}
+{{- end -}}
+{{- return $out -}}

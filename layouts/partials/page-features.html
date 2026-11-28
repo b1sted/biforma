@@ -238,7 +238,7 @@
 {{- $hasLightbox = $hasLightbox | default false -}}
 {{- /* Inline code spans also use the mono face, so preload it even when the
        page has no full code block. */ -}}
-{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal (and $rendersContent (strings.Contains $content "<code")) -}}
+{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal (eq $kind "listing") (and $rendersContent (strings.Contains $content "<code")) -}}
 {{- $hasMonoFont = $hasMonoFont | default false -}}
 {{- $showSidebar = $showSidebar | default false -}}
 {{- $drawerOnly = $drawerOnly | default false -}}

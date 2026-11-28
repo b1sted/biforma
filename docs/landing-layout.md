@@ -58,6 +58,13 @@ language and uses plain strings, but the maps work unchanged.
 
 All sections are optional; an empty or missing section renders nothing.
 
+Every section map accepts an optional `id` field. When it is set, the section
+`<section>` gets that value as its `id`, so other pages can link to it directly
+— for example `#projects` for `showcase` or `#repositories` for `channels`.
+`stats` and `faq` support `id` only in their map form, because the slice form
+has no place for extra fields. Anchor jumps are offset below the fixed header
+by the `scroll-margin-top` rule in `landing.css`.
+
 ### `hero`
 
 | Field | Notes |

@@ -48,7 +48,7 @@
         {{- $actionItems = $actions -}}
     {{- end -}}
 
-    <section class="landing-hero">
+    <section class="landing-hero"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-hero-copy">
             {{- with $eyebrow }}
             <p class="landing-eyebrow">
@@ -201,7 +201,7 @@
     {{- end -}}
     {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
     {{- if $items }}
-    <section class="landing-stats-section" aria-label="{{ $statsLabel | default "Key metrics" }}">
+    <section class="landing-stats-section"{{ if reflect.IsMap $stats }}{{ with $stats.id }} id="{{ . }}"{{ end }}{{ end }} aria-label="{{ $statsLabel | default "Key metrics" }}">
         {{- with $statsLabel }}<p class="landing-stats-label">{{ . }}</p>{{ end }}
         <div class="landing-stats" style="--landing-stats-cols: {{ len $items }}">
             {{- range $items -}}
@@ -233,7 +233,7 @@
     {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
     {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
     {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
-    <section class="landing-showcase">
+    <section class="landing-showcase"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
             {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
@@ -357,7 +357,7 @@
     {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
     {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
     {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
-    <section class="landing-highlights">
+    <section class="landing-highlights"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
             {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
@@ -405,7 +405,7 @@
     {{- $endpointsLink := $channels.endpoints_link -}}
     {{- $callout := $channels.callout -}}
     {{- if or $items $endpoints $endpointsNote $endpointsLink $callout }}
-    <section class="landing-channels">
+    <section class="landing-channels"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
             {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
@@ -539,7 +539,7 @@
     {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
     {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
     {{- if or $title $description $blocks }}
-    <section class="landing-split">
+    <section class="landing-split"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-split-copy">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
             {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
@@ -586,7 +586,7 @@
     {{- end -}}
     {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
     {{- if $items }}
-    <section class="landing-faq-section">
+    <section class="landing-faq-section"{{ if reflect.IsMap $faq }}{{ with $faq.id }} id="{{ . }}"{{ end }}{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
             {{- with $title }}<h2 class="landing-section-title">{{ . }}</h2>{{ end }}
@@ -648,7 +648,7 @@
         {{- $actionItems = $actions -}}
     {{- end -}}
     {{- if or $title $text $actionItems }}
-    <section class="landing-final">
+    <section class="landing-final"{{ with .id }} id="{{ . }}"{{ end }}>
         {{- with $title }}<h2 class="landing-final-title">{{ . }}</h2>{{ end }}
         {{- with $text }}<p class="landing-final-text">{{ $textHTML | safeHTML }}</p>{{ end }}
         {{- with $actionItems }}

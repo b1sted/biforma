@@ -183,14 +183,16 @@ defaultContentLanguage = "ru"
   #     telegram = "https://t.me/..."
   #     email = "you@example.com"
   #     packages = "https://github.com/.../packages"  # optional package repository
+  #     obtanium = "https://..."                      # optional Obtanium instance
   #   [params.externalLinks]
   #     donateUrl = "https://..."
   #     packagesUrl = "https://..."  # fallback for params.social.packages
+  #     obtaniumUrl = "https://..."  # fallback for params.social.obtanium
   # Header, footer, sidebar and donation blocks share the same fallback chain.
   #
   # Manual icon order (blog sidebar and footer). Unlisted icons keep their
   # default relative order; keys not supported by a given area are ignored.
-  # socialOrder = ["packages", "github", "telegram", "email", "donate"]
+  # socialOrder = ["packages", "obtanium", "github", "telegram", "email", "donate"]
 
   # Default Open Graph image (used when a page has no `image` param)
   defaultImage = "/images/og-default.png"

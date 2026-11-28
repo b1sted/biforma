@@ -52,7 +52,7 @@
 
         {{- $socialLinks := partial "social-links.html" (dict
             "context" .
-            "order" (slice "donate" "email" "github")
+            "order" (slice "donate" "email" "github" "packages" "obtanium")
         ) -}}
         <div class="footer-links">
             {{- if ne site.Params.showFooterRss false }}

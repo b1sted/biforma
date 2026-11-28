@@ -138,6 +138,9 @@
                         {{- $href = printf "%s%s" $langPrefix $href -}}
                     {{- end -}}
                     {{- $name := .name | default $href -}}
+                    {{- if and $isDir (not (strings.HasSuffix $name "/")) -}}
+                        {{- $name = printf "%s/" $name -}}
+                    {{- end -}}
                     {{- $date := .date | default .datetime -}}
                     <tr class="{{ if $isDir }}listing-row-dir{{ else }}listing-row-file{{ end }}">
                         <td class="listing-name-cell">

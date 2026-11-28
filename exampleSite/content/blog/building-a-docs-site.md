@@ -5,11 +5,11 @@ date: 2026-10-05
 lastmod: 2026-11-16
 tags: ["documentation", "structure", "navigation"]
 categories: ["Guides"]
-image: "/cover-blog-2.png"
+image: "/images/cover-blog-2.png"
 difficulty: "Medium"
 ---
 
-{{< img src="/cover-blog-2.png" alt="A documentation tree sketched on a desk" caption="The filesystem is the navigation model: directories become sections and front matter fills in the details." />}}
+{{< img src="/images/cover-blog-2.png" alt="A documentation tree sketched on a desk" caption="The filesystem is the navigation model: directories become sections and front matter fills in the details." />}}
 
 A documentation site is easiest to maintain when its structure is obvious from
 the filesystem. Biforma maps directories to navigation and front matter to the

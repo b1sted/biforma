@@ -35,19 +35,32 @@ Entry fields: `name`, `href` (`url` is an alias), `is_dir`, `size`, `date`, and
   "__root__": {
     "path": "/",
     "entries": [
-      { "name": "guides", "href": "/guides/", "is_dir": true }
+      { "name": "guides", "href": "/guides/", "is_dir": true },
+      { "name": "files", "href": "/files/", "is_dir": true }
     ]
   },
   "/files/": {
     "path": "/files/",
     "parent_href": "/",
     "entries": [
-      { "name": "guides", "href": "/guides/", "is_dir": true },
+      { "name": "images", "href": "/files/images/", "is_dir": true },
       { "name": "manual.pdf", "href": "/files/manual.pdf", "size": "2.1 MB" }
+    ]
+  },
+  "/files/images/": {
+    "path": "/files/images/",
+    "parent_href": "/files/",
+    "entries": [
+      { "name": "cover.png", "href": "/images/cover.png", "size": "28 KB" }
     ]
   }
 }
 ```
+
+A directory entry renders as `📁 images/` even when `name` omits the trailing
+slash: the layout appends `/` only when it is missing, so data files may keep
+either spelling. Nested indexes are ordinary pages with a `url` and a matching
+`listing_key`; they do not have to live inside a `files` section.
 
 `__root__` is treated as an alias for `/`. If the root key is missing, the
 template merges it in so root-level listings and `parent_href: "/"` resolve
@@ -108,4 +121,7 @@ adds `data-pagefind-ignore="all"` so Pagefind leaves the page out of the index.
 
 The example site ships a noindex/searchHidden utility page at `/utility/`, and
 the sitemap check excludes both it and `/rss/` while including the landing home
-page `/`, `/guides/`, `/blog/`, and `/files/`.
+page `/`, `/guides/`, `/blog/`, and `/files/`. The nested listing examples
+`/files/images/` and `/files/icons/` also set `noindex` and `searchHidden`, so
+they stay out of the sitemap and Pagefind while remaining reachable from
+`/files/`.

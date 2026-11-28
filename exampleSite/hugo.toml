@@ -58,12 +58,12 @@ enableRobotsTXT = true
   description = "Minimal, fast dual-mode Hugo theme for documentation, blogs, and product pages."
   author = "Demo Author"
   role = "Documentation Maintainer"
-  avatar = "/avatar.png"            # Used by the blog profile and About page
+  avatar = "/images/avatar.png"            # Used by the blog profile and About page
   avatarEmoji = "🧑‍💻"             # Takes precedence over avatar in blog mode
   keywords = ["hugo", "documentation", "blog", "theme", "example"]
 
   # Default Open Graph image used when a page does not set `image`.
-  defaultImage = "/og-default.png"
+  defaultImage = "/images/og-default.png"
 
   # Navigation and contact links ---------------------------------------------
   # The home page is the site entry point, so no external `mainSite` link is

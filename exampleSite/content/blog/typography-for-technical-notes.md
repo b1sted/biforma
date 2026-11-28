@@ -5,7 +5,7 @@ date: 2026-11-14
 lastmod: 2026-11-14
 tags: ["typography", "design", "writing"]
 categories: ["Design"]
-image: "/cover-blog-2.png"
+image: "/images/cover-blog-2.png"
 difficulty: "Easy"
 ---
 

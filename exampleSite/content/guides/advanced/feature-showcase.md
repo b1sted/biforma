@@ -13,7 +13,7 @@ difficulty: "Hard"
 featured: true
 math: true
 mermaid: true
-image: "/cover.png"
+image: "/images/cover.png"
 sources:
   - id: hugo-docs
     author: "Hugo Authors"
@@ -35,7 +35,7 @@ sources:
     url: "https://www-cs-faculty.stanford.edu/~knuth/taocp.html"
 projectMeta: true
 sectionNav: true
-screenshot: "/project-screenshot.png"
+screenshot: "/images/project-screenshot.png"
 projectType: "Theme showcase"
 language: "Markdown"
 year: 2026
@@ -157,7 +157,7 @@ mistakes.
 | Math | `math: true` | KaTeX rendering |
 | Diagrams | `mermaid: true` | Lazy-loaded Mermaid |
 | Groups | `group: "Name"` | Collapsible sidebar categories |
-| Cover image | `image: "/cover.png"` | Open Graph and article figure |
+| Cover image | `image: "/images/cover.png"` | Open Graph and article figure |
 
 ## Code blocks
 
@@ -336,7 +336,7 @@ the related front matter. The infobox below is the shortcode version:
 
 {{< project-infobox
     title="Biforma Example Site"
-    image="/project-screenshot.png"
+    image="/images/project-screenshot.png"
     type="Hugo theme demo"
     status="Reference"
     year="2026"

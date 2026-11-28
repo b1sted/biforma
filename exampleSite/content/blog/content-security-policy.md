@@ -5,7 +5,7 @@ date: 2026-11-27
 lastmod: 2026-11-27
 tags: ["security", "csp", "privacy"]
 categories: ["Engineering"]
-image: "/cover-blog-3.png"
+image: "/images/cover-blog-3.png"
 difficulty: "Hard"
 featured: true
 ---

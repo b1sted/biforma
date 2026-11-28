@@ -3,42 +3,111 @@
     "path": "/",
     "entries": [
       { "name": "guides", "href": "/guides/", "is_dir": true },
-      { "name": "blog", "href": "/blog/", "is_dir": true }
+      { "name": "blog", "href": "/blog/", "is_dir": true },
+      { "name": "files", "href": "/files/", "is_dir": true }
     ]
   },
   "/files/": {
     "path": "/files/",
     "parent_href": "/",
     "entries": [
-      { "name": "guides", "href": "/guides/", "is_dir": true },
-      { "name": "blog", "href": "/blog/", "is_dir": true },
+      { "name": "images", "href": "/files/images/", "is_dir": true },
+      { "name": "icons", "href": "/files/icons/", "is_dir": true },
+      {
+        "name": "favicon.ico",
+        "href": "/favicon.ico",
+        "size": "22 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "manifest.json",
+        "href": "/manifest.json",
+        "size": "569 B",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "offline.html",
+        "href": "/offline.html",
+        "size": "2.1 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      }
+    ]
+  },
+  "/files/images/": {
+    "path": "/files/images/",
+    "parent_href": "/files/",
+    "entries": [
       {
         "name": "cover.png",
-        "href": "/cover.png",
-        "size": "38 KB",
-        "date": "2026-10-20",
-        "datetime": "2026-10-20"
+        "href": "/images/cover.png",
+        "size": "28 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "cover-blog-1.png",
+        "href": "/images/cover-blog-1.png",
+        "size": "25 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "cover-blog-2.png",
+        "href": "/images/cover-blog-2.png",
+        "size": "30 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "cover-blog-3.png",
+        "href": "/images/cover-blog-3.png",
+        "size": "30 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
       },
       {
         "name": "project-screenshot.png",
-        "href": "/project-screenshot.png",
-        "size": "96 KB",
-        "date": "2026-10-20",
-        "datetime": "2026-10-20"
+        "href": "/images/project-screenshot.png",
+        "size": "32 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
       },
       {
         "name": "avatar.png",
-        "href": "/avatar.png",
-        "size": "24 KB",
-        "date": "2026-10-20",
-        "datetime": "2026-10-20"
+        "href": "/images/avatar.png",
+        "size": "11 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
       },
       {
         "name": "og-default.png",
-        "href": "/og-default.png",
-        "size": "42 KB",
-        "date": "2026-10-20",
-        "datetime": "2026-10-20"
+        "href": "/images/og-default.png",
+        "size": "28 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      }
+    ]
+  },
+  "/files/icons/": {
+    "path": "/files/icons/",
+    "parent_href": "/files/",
+    "entries": [
+      {
+        "name": "icon-192.png",
+        "href": "/icons/icon-192.png",
+        "size": "2.6 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
+      },
+      {
+        "name": "icon-512.png",
+        "href": "/icons/icon-512.png",
+        "size": "6.6 KB",
+        "date": "2026-11-04",
+        "datetime": "2026-11-04"
       }
     ]
   }

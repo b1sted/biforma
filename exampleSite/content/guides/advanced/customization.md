@@ -28,7 +28,7 @@ stylesheet to your site and load it after the theme bundle:
 ```toml
 [params]
   logo = "/logo.svg"
-  avatar = "/avatar.png"
+  avatar = "/images/avatar.png"
 ```
 
 Both values accept a root-relative path or an absolute URL. Emoji values are

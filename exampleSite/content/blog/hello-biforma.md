@@ -5,12 +5,12 @@ date: 2026-10-12
 lastmod: 2026-11-20
 tags: ["hugo", "theme", "documentation"]
 categories: ["Announcements"]
-image: "/cover-blog-1.png"
+image: "/images/cover-blog-1.png"
 featured: true
 difficulty: "Easy"
 ---
 
-{{< img src="/cover-blog-1.png" alt="The Biforma example site cover" caption="One content tree, two reading experiences: the guides and the blog share the same Hugo site." loading="eager" fetchpriority="high" />}}
+{{< img src="/images/cover-blog-1.png" alt="The Biforma example site cover" caption="One content tree, two reading experiences: the guides and the blog share the same Hugo site." loading="eager" fetchpriority="high" />}}
 
 **Biforma** is a dual-mode Hugo theme for documentation, knowledge bases, and
 personal blogs. It keeps the same content model in both modes: sections become

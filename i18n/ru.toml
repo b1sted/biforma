@@ -424,6 +424,9 @@ other = "Telegram"
 [aria_packages]
 other = "Репозиторий пакетов"
 
+[aria_obtanium]
+other = "Obtanium"
+
 [aria_tabs]
 other = "Вкладки"
 

@@ -10,7 +10,7 @@
     relative order.
 */ -}}
 {{- $ctx := .context | default . -}}
-{{- $defaultOrder := .order | default (slice "github" "telegram" "email" "donate" "packages") -}}
+{{- $defaultOrder := .order | default (slice "github" "telegram" "email" "donate" "packages" "obtanium") -}}
 {{- $keys := slice -}}
 {{- with site.Params.socialOrder -}}
     {{- range . -}}
@@ -43,8 +43,11 @@
         {{- else if eq $key "telegram" -}}
             {{- $label = i18n "aria_telegram" | default "Telegram" -}}
         {{- else if eq $key "packages" -}}
-            {{- $icon = "package" -}}
+            {{- $icon = "packages" -}}
             {{- $label = i18n "aria_packages" | default "Packages" -}}
+        {{- else if eq $key "obtanium" -}}
+            {{- $icon = "obtanium" -}}
+            {{- $label = i18n "aria_obtanium" | default "Obtanium" -}}
         {{- end -}}
         {{- $entries = $entries | append (dict
             "key" $key

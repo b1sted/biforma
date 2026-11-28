@@ -152,6 +152,16 @@ enableRobotsTXT = true
     content = "cc_by_nc"
     contentName = "CC BY-NC 4.0"
 
+    # Optional Markdown prepended/appended to a license body in the modal.
+    # Keys are license IDs from data/licenses.yaml. Values can be plain
+    # strings (used for both languages) or tables with `ru`/`en` keys.
+    # Useful for PolyForm's "Required Notice:" line.
+    # [params.license.prepend.polyform]
+    #   ru = "Required Notice: Copyright [Author] ([Website])"
+    #   en = "Required Notice: Copyright [Author] ([Website])"
+    # [params.license.append.polyform]
+    #   ru = "Дополнительный текст после лицензии."
+
   # Analytics and verification ------------------------------------------------
   # Analytics scripts are only emitted in production builds with real IDs.
   # googleAnalytics = "G-XXXXXXXXXX"

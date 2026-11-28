@@ -104,7 +104,9 @@
                             {{ end }}
                         </div>
 
-                        <p class="project-showcase-desc">{{ .description }}</p>
+                        {{ with .description }}
+                        <div class="project-showcase-desc">{{ . | markdownify }}</div>
+                        {{ end }}
 
                         <div class="project-showcase-footer">
                             <div class="project-showcase-tech">{{ .tech }}</div>
@@ -120,19 +122,28 @@
                                     {{ end }}
                                 {{ end }}
 
+                                {{- /* Explicit `icon` wins. Without one, keep the original
+                                       text-based fallbacks so existing front matter is
+                                       unchanged. */ -}}
+                                {{- $linkIcon := .icon | default "" -}}
+                                {{- if not $linkIcon -}}
+                                    {{- if eq .text "GitHub" -}}
+                                        {{- $linkIcon = "github" -}}
+                                    {{- else if or (eq .text "View") (eq .text "Demo") (eq .text "Live") -}}
+                                        {{- $linkIcon = "external" -}}
+                                    {{- else -}}
+                                        {{- $linkIcon = "external" -}}
+                                    {{- end -}}
+                                {{- end -}}
+                                {{- if and $linkIcon (not (partialCached "icon-exists.html" $linkIcon $linkIcon)) -}}
+                                    {{- $linkIcon = "external" -}}
+                                {{- end -}}
+
                                 <a href="{{ if $emailData }}#{{ else }}{{ $linkUrl }}{{ end }}"
                                    class="project-action-link"
                                    {{ with $emailData }}data-email="{{ . }}"{{ end }}
                                    {{ if and (ne $linkUrl "#") (not $emailData) }}target="_blank" rel="noopener noreferrer"{{ end }}>
-                                    {{ if eq .icon "mail" }}
-                                        <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-mail" | relURL }}"></use></svg>
-                                    {{ else if eq .text "GitHub" }}
-                                        <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-github" | relURL }}"></use></svg>
-                                    {{ else if or (eq .text "View") (eq .text "Demo") (eq .text "Live") }}
-                                        <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-external" | relURL }}"></use></svg>
-                                    {{ else }}
-                                        <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-external" | relURL }}"></use></svg>
-                                    {{ end }}
+                                    <svg width="14" height="14" aria-hidden="true"><use href="{{ printf "icons.svg#icon-%s" $linkIcon | relURL }}"></use></svg>
                                     <span>{{ .text }}</span>
                                 </a>
                                 {{ end }}

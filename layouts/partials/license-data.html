@@ -1,12 +1,51 @@
 {{- $licenses := dict -}}
+{{- $licenseConfig := site.Params.license | default dict -}}
+{{- $prependConfig := "" -}}
+{{- $appendConfig := "" -}}
+{{- if reflect.IsMap $licenseConfig -}}
+    {{- $prependConfig = $licenseConfig.prepend -}}
+    {{- $appendConfig = $licenseConfig.append -}}
+{{- end -}}
 {{- with hugo.Data.licenses -}}
     {{- range $key, $val := . -}}
         {{- $item := $val -}}
-        {{- with $val.text_ru -}}
-            {{- $item = merge $item (dict "html_ru" (. | markdownify)) -}}
-        {{- end -}}
-        {{- with $val.text_en -}}
-            {{- $item = merge $item (dict "html_en" (. | markdownify)) -}}
+        {{- range $lang := slice "ru" "en" -}}
+            {{- $before := "" -}}
+            {{- $after := "" -}}
+
+            {{- with $prependConfig -}}
+                {{- if reflect.IsMap . -}}
+                    {{- with index . $key -}}
+                        {{- $before = partial "license-extra-text.html" (dict "value" . "lang" $lang) -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $before = partial "license-extra-text.html" (dict "value" . "lang" $lang) -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- with $appendConfig -}}
+                {{- if reflect.IsMap . -}}
+                    {{- with index . $key -}}
+                        {{- $after = partial "license-extra-text.html" (dict "value" . "lang" $lang) -}}
+                    {{- end -}}
+                {{- else -}}
+                    {{- $after = partial "license-extra-text.html" (dict "value" . "lang" $lang) -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- $html := "" -}}
+            {{- with index $val (printf "text_%s" $lang) -}}
+                {{- $html = . | markdownify -}}
+            {{- end -}}
+            {{- if $before -}}
+                {{- $html = printf `<div class="license-notice license-notice-before">%s</div>%s` $before $html -}}
+            {{- end -}}
+            {{- if $after -}}
+                {{- $html = printf `%s<div class="license-notice license-notice-after">%s</div>` $html $after -}}
+            {{- end -}}
+            {{- if $html -}}
+                {{- $item = merge $item (dict (printf "html_%s" $lang) $html) -}}
+            {{- end -}}
         {{- end -}}
         {{- $licenses = merge $licenses (dict $key $item) -}}
     {{- end -}}

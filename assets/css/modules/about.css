@@ -365,6 +365,50 @@
     margin: 0;
 }
 
+/* The description is rendered from Markdown, so reset the default block
+   margins of the generated paragraphs and keep the card spacing intact. */
+.project-showcase-desc > :first-child {
+    margin-top: 0;
+}
+
+.project-showcase-desc > :last-child {
+    margin-bottom: 0;
+}
+
+.project-showcase-desc p {
+    margin: 0 0 0.65em;
+}
+
+.project-showcase-desc a {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+
+.project-showcase-desc a:hover {
+    text-decoration-thickness: 2px;
+}
+
+.project-showcase-desc code {
+    font-family: var(--font-mono, 'JetBrains Mono', 'SF Mono', 'Consolas', monospace);
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-sm);
+}
+
+.project-showcase-desc ul,
+.project-showcase-desc ol {
+    margin: 0 0 0.65em;
+    padding-left: 1.4em;
+}
+
+.project-showcase-desc li + li {
+    margin-top: 0.25em;
+}
+
 .project-showcase-footer {
     display: flex;
     align-items: center;

@@ -183,14 +183,16 @@ defaultContentLanguage = "ru"
   #     telegram = "https://t.me/..."
   #     email = "you@example.com"
   #     packages = "https://github.com/.../packages"  # optional package repository
+  #     obtanium = "https://..."                      # optional Obtanium instance
   #   [params.externalLinks]
   #     donateUrl = "https://..."
   #     packagesUrl = "https://..."  # fallback for params.social.packages
+  #     obtaniumUrl = "https://..."  # fallback for params.social.obtanium
   # Header, footer, sidebar and donation blocks share the same fallback chain.
   #
   # Manual icon order (blog sidebar and footer). Unlisted icons keep their
   # default relative order; keys not supported by a given area are ignored.
-  # socialOrder = ["packages", "github", "telegram", "email", "donate"]
+  # socialOrder = ["packages", "obtanium", "github", "telegram", "email", "donate"]
 
   # Default Open Graph image (used when a page has no `image` param)
   defaultImage = "/images/og-default.png"
@@ -222,6 +224,25 @@ defaultContentLanguage = "ru"
   showThemeCredit = true                            # Set false to hide the "Theme: Biforma" footer line
   themeName = "Biforma"                             # Override the displayed theme name
   themeURL = "https://github.com/b1sted/biforma"    # Override the link target
+
+  # Content licenses
+  # Keys must match data/licenses.yaml in the theme. The footer opens the
+  # built-in license modal with permissions and the full license text.
+  # [params.license]
+  #   enable = true
+  #   code = "polyform"
+  #   codeName = "PolyForm Noncommercial 1.0.0"
+  #   content = "cc_by_nc"
+  #   contentName = "CC BY-NC 4.0"
+  #
+  # Optional Markdown prepended/appended to a license body in the modal.
+  # Keys are license IDs; values can be plain strings (both languages) or
+  # tables with `ru`/`en`. Handy for PolyForm's "Required Notice:" line.
+  #   [params.license.prepend.polyform]
+  #     ru = "Required Notice: Copyright [Author] ([Website])"
+  #     en = "Required Notice: Copyright [Author] ([Website])"
+  #   [params.license.append.polyform]
+  #     ru = "Additional text after the license body."
 
   # RSS feed
   rssSections = ["blog", "notes"]     # Optional: limit the home feed to these sections.
@@ -606,12 +627,15 @@ projects:
   items:
     - name: "Project"
       icon: "🚀"
-      description: "Short description"
+      description: "Short **description** with *emphasis* and a [link](https://example.org/)."
       tech: "Hugo • Go"
       academic: false
       links:
         - text: "GitHub"
           url: "https://github.com/you/project"
+        - text: "Packages"
+          icon: "packages"     # Any id from icons.svg: github, mail, packages, obtanium, external
+          url: "https://packages.example.org"
 ---
 Regular Markdown body content is rendered here.
 ```
@@ -619,12 +643,19 @@ Regular Markdown body content is rendered here.
 Notes:
 
 - `social[].icon` must match an id from `static/icons.svg`; unknown icons render
-  empty.
+  empty. The theme ships `packages` (package repositories) and `obtanium`
+  (gem) icons alongside `github`, `telegram`, `mail`, `link` and others.
+- `projects.items[].links[].icon` optionally selects an icon from the same
+  sprite. Without it, the theme falls back to `github` for "GitHub" links and
+  `external` for everything else.
 - `social`, `projects.items` and project `links` accept an optional numeric
   `weight`. Lower values come first; items without a weight keep their list
   order after the weighted ones.
 - `social[].data_email` is expected to be base64-encoded already. In contrast,
   `params.email` used by the sidebar/footer is encoded automatically.
+- `projects.items[].description` is rendered as Markdown, so emphasis, inline
+  code, links and lists work there. The generated HTML is plain crawlable text
+  for search engines.
 - Academic projects are visible without JavaScript. The toggle hides them on
   initialization when it is unchecked.
 - Page `icon` front matter is used in sidebar/cards where applicable; the blog

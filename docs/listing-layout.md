@@ -68,6 +68,19 @@ consistently.
 When no entries are found, the layout renders the localized
 `listing_empty` string.
 
+## Full-width shell by default
+
+`layout: "listing"` is treated like `landing` and `404`: `page-features.html`
+requests a drawer-only sidebar when the front matter does not set `sidebar`
+explicitly. On desktop the listing uses the full container width (no docs
+sidebar column and no `border-left`), while at `<= 1024px` the mobile drawer
+still exposes `menus.header`. An explicit `sidebar: true` restores the desktop
+column and `sidebar: false` removes the shell entirely.
+
+The name links in the table keep a compact focus box (`min-height: 36px` with a
+small horizontal padding on desktop, `44px` on touch-sized viewports), so the
+`:focus-visible` ring wraps the row instead of clipping against the icon.
+
 ## Presentation and SEO
 
 - `layouts/partials/toc-enabled.html` disables the table of contents for

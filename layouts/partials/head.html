@@ -212,10 +212,8 @@
 </title>
 
 {{- $description := .Description -}}
-{{- if not $description -}}
-    {{- if .IsPage -}}{{- $description = .Summary | plainify | truncate 160 -}}
-    {{- else -}}{{- $description = site.Params.description -}}
-    {{- end -}}
+{{- if and (not $description) .IsPage -}}
+    {{- $description = .Summary | plainify | truncate 160 -}}
 {{- end -}}
 {{- if and (not $description) (eq $kind "listing") -}}
     {{- $listingPath := .Params.listing_path | default .Params.listing_key | default .RelPermalink -}}

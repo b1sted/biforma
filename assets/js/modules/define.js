@@ -164,8 +164,49 @@ function normalizeDefineSpacing() {
     });
 }
 
+function getDefineModalTemplate(trigger) {
+    const id = trigger.dataset.define ||
+        trigger.querySelector('[data-define]')?.dataset.define ||
+        trigger.closest('[data-define]')?.dataset.define;
+    if (!id) return null;
+    return document.querySelector(`template.define-modal-template[data-define-id="${id}"]`);
+}
+
 function initDefineMathTriggers() {
+    const preparedKatex = new Set();
+
     document.querySelectorAll('.define-math-trigger').forEach((trigger) => {
+        const katex = trigger.closest('.katex');
+        const hiddenLayer = trigger.closest('[aria-hidden="true"]');
+
+        /*
+         * KaTeX mirrors every formula: MathML for assistive technology and an
+         * aria-hidden HTML layer for painting. The visual trigger lives in the
+         * hidden layer, so a tabindex there would be a focusable control inside
+         * aria-hidden content. Promote the outer .katex node instead.
+         */
+        if (hiddenLayer) {
+            trigger.removeAttribute('role');
+            trigger.removeAttribute('tabindex');
+            trigger.removeAttribute('aria-haspopup');
+
+            if (katex && !preparedKatex.has(katex)) {
+                preparedKatex.add(katex);
+                katex.setAttribute('role', 'button');
+                katex.setAttribute('tabindex', '0');
+                katex.setAttribute('aria-haspopup', 'dialog');
+
+                const template = getDefineModalTemplate(trigger);
+                const label = (template?.dataset.title || trigger.textContent || '')
+                    .replace(/\$/g, '')
+                    .replace(/\\/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (label) katex.setAttribute('aria-label', label);
+            }
+            return;
+        }
+
         if (!trigger.hasAttribute('role')) trigger.setAttribute('role', 'button');
         if (!trigger.hasAttribute('tabindex')) trigger.setAttribute('tabindex', '0');
         if (!trigger.hasAttribute('aria-haspopup')) trigger.setAttribute('aria-haspopup', 'dialog');
@@ -179,12 +220,7 @@ function handleTriggerAction(trigger, e) {
     }
 
     if (trigger.classList.contains('define-math-trigger') || !trigger.dataset.defineMode) {
-        const id = trigger.dataset.define ||
-            trigger.querySelector('[data-define]')?.dataset.define ||
-            trigger.closest('[data-define]')?.dataset.define;
-        if (!id) return;
-
-        const tmpl = document.querySelector(`template.define-modal-template[data-define-id="${id}"]`);
+        const tmpl = getDefineModalTemplate(trigger);
         if (!tmpl) return;
 
         const htmlContent = tmpl.dataset.content ? decodeBase64Utf8(tmpl.dataset.content) : tmpl.innerHTML;
@@ -240,7 +276,13 @@ export function initDefine() {
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        const trigger = e.target.closest('.define-trigger');
+
+        let trigger = e.target.closest('.define-trigger');
+        if (!trigger) {
+            const katex = e.target.closest('.katex[role="button"]');
+            if (katex) trigger = katex.querySelector('.define-math-trigger');
+        }
+
         if (trigger && (trigger.classList.contains('define-math-trigger') || e.target.classList.contains('define-trigger'))) {
             handleTriggerAction(trigger, e);
         }

@@ -32,7 +32,7 @@ projects:
   items:
     - name: "Biforma Example Site"
       icon: "📘"
-      description: "The canonical showcase for the theme, including documentation, blog, and rich content pages."
+      description: "The canonical showcase for the theme, including **documentation**, *blog*, and rich content pages."
       tech: "Hugo • Markdown"
       links:
         - text: "View"

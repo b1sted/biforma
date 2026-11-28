@@ -71,7 +71,7 @@ the mobile drawer.
 | Path | Demonstrates |
 |:-----|:-------------|
 | `content/_index.md` + `data/landing.yaml` | The home page in landing mode (`themeMode = "landing"`): hero terminal, stats, showcase, highlights, copyable install channels, split block, FAQ, and CTA |
-| `content/files.md` + `data/listings.json` | `layout: "listing"`: responsive table index, `__root__`, parent row, and file/directory links |
+| `content/files.md` + `data/listings.json` | `layout: "listing"`: responsive table index, `__root__`, parent row, trailing-slash directories, and nested `images/`/`icons/` indexes |
 | `content/utility.md` | `noindex` + `searchHidden`: excluded from the sitemap and Pagefind |
 
 `layout: "landing"` still works on any regular page with an optional
@@ -90,6 +90,7 @@ extra route.
 | `content/guides/advanced/feature-showcase.md` | Rich Markdown, math, footnotes, tables, and shortcodes |
 | `content/blog/` | Blog section (`themeMode: "blog"`) with tags, categories, and cover images |
 | `content/files.md` | Directory listing driven by `data/listings.json` |
+| `content/files-images.md`, `content/files-icons.md` | Nested listing pages for `/files/images/` and `/files/icons/` (`noindex`, `searchHidden`) |
 | `content/utility.md` | Search and sitemap exclusion flags |
 | `content/about.md` | About layout with profile, social links, and projects |
 | `content/rss/` | RSS directory built with the `rss-feeds` shortcode |

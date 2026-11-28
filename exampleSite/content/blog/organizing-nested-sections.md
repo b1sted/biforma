@@ -5,7 +5,7 @@ date: 2026-11-19
 lastmod: 2026-11-19
 tags: ["structure", "navigation", "hugo"]
 categories: ["Guides"]
-image: "/cover-blog-1.png"
+image: "/images/cover-blog-1.png"
 difficulty: "Medium"
 ---
 

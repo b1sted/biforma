@@ -79,7 +79,7 @@ showcase:
         become collapsible groups, headings feed the TOC, and math, diagrams, and
         code comparisons are rendered before the page ships.
       screenshot:
-        src: "/project-screenshot.png"
+        src: "/images/project-screenshot.png"
         alt: "The documentation layout with a tree sidebar and grouped cards"
         caption: "The docs mode in the example site."
       chips: ["Tree navigation", "KaTeX", "Mermaid", "TOC"]
@@ -101,7 +101,7 @@ showcase:
         adds an author profile, featured entries, and series navigation without
         changing the Markdown workflow.
       screenshot:
-        src: "/cover-blog-1.png"
+        src: "/images/cover-blog-1.png"
         alt: "Cover art from the Hello, Biforma article"
         caption: "Cover art from a sample post."
       chips: ["Bento feed", "Series", "Tags", "Reading time"]

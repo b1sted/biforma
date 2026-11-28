@@ -9,7 +9,7 @@ date: 2026-09-01
 lastmod: 2026-10-20
 profile:
   name: "Demo Author"
-  avatar: "/avatar.png"
+  avatar: "/images/avatar.png"
   role: "Documentation Maintainer"
 social:
   - name: "GitHub"

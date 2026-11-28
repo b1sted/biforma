@@ -5,7 +5,7 @@ date: 2026-11-25
 lastmod: 2026-11-27
 tags: ["search", "pagefind", "static-site"]
 categories: ["Engineering"]
-image: "/cover-blog-2.png"
+image: "/images/cover-blog-2.png"
 difficulty: "Medium"
 rank: 1
 featured: true

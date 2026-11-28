@@ -33,7 +33,7 @@ important ones are grouped below.
   description = "A canonical example site for the Biforma Hugo theme."
   author = "Demo Author"
   role = "Documentation Maintainer"
-  avatar = "/avatar.png"
+  avatar = "/images/avatar.png"
 ```
 
 `logo` accepts an emoji or a path to an image. `avatar` is used by the blog

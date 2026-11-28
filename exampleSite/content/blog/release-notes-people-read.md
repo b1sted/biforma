@@ -5,7 +5,7 @@ date: 2026-11-06
 lastmod: 2026-11-06
 tags: ["changelog", "writing", "release"]
 categories: ["Writing"]
-image: "/cover-blog-3.png"
+image: "/images/cover-blog-3.png"
 difficulty: "Easy"
 ---
 

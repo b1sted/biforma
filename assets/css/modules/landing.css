@@ -235,16 +235,18 @@
 
 .landing-btn.link {
     min-height: 44px;
-    padding: 10px 6px;
+    padding: 10px 16px;
     background: transparent;
     border-color: transparent;
-    color: var(--accent-primary);
+    color: var(--text-secondary);
 }
 
 .landing-btn.link:hover {
-    color: var(--accent-secondary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    background: var(--bg-tertiary);
+    border-color: var(--border-primary);
+    color: var(--accent-primary);
+    text-decoration: none;
+    transform: translateY(-1px);
 }
 
 .landing-btn-arrow {
@@ -875,9 +877,15 @@
 
 .landing-install-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
     gap: var(--spacing-lg);
     align-items: stretch;
+}
+
+@media (min-width: 940px) {
+    .landing-install-grid:has(> :last-child:nth-child(odd)) > :last-child {
+        grid-column: 1 / -1;
+    }
 }
 
 .install-card {
@@ -992,6 +1000,15 @@
 .install-card .landing-code-block,
 .landing-verify-code .landing-code-block {
     margin: 0;
+}
+
+.install-card .landing-code-block pre code,
+.install-card .landing-code-block .chroma code {
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .landing-code-block .code-block-header {
@@ -1308,7 +1325,8 @@
 
     .landing-btn:hover,
     .landing-btn.primary:hover,
-    .landing-btn.secondary:hover {
+    .landing-btn.secondary:hover,
+    .landing-btn.link:hover {
         transform: none;
     }
 

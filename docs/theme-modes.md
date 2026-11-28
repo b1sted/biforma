@@ -27,11 +27,15 @@ mode is one of `docs` or `blog`; `landing` is selected by the home page or by
 2. the nearest parent section (`CurrentSection`) when it is not the home page;
 3. the remaining ancestors, skipping the home page;
 4. backward compatibility with `params.blogSections` (non-home pages only):
-   a page whose `.Section` is listed becomes `blog`, everything else `docs`;
-5. `params.themeMode`, defaulting to `docs`.
+   a page whose `.Section` is listed becomes `blog`; pages outside the list are
+   not forced to `docs` and continue to step 5;
+5. `params.themeMode`, normalized to `docs` or `blog` and defaulting to `docs`.
 
 The home page follows the site mode, except that `blogSections` does not change
-it in step 4.
+it in step 4. Likewise, `blogSections` no longer overrides a site-wide
+`themeMode = "blog"` for pages such as `/rss/`, `/about/`, or taxonomy pages:
+they follow the site mode unless their own section or front matter says
+otherwise.
 
 ## A mixed site in one content tree
 

@@ -156,7 +156,7 @@
         {{- $lineHTML = printf `%s<span class="da-comment">%s</span>` $lineHTML (htmlEscape .) -}}
     {{- end -}}
     {{- if $lineNos -}}
-        {{- $out = $out | append (printf `<span class="line"><span class="ln">%d</span><span class="cl">%s</span></span>` (add $i 1) $lineHTML) -}}
+        {{- $out = $out | append (printf `<span class="line"><span class="ln" data-pagefind-ignore>%d</span><span class="cl">%s</span></span>` (add $i 1) $lineHTML) -}}
     {{- else -}}
         {{- $out = $out | append (printf `<span class="line"><span class="cl">%s</span></span>` $lineHTML) -}}
     {{- end -}}

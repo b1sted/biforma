@@ -30,21 +30,19 @@
 {{- /* 3. Backward compatibility with params.blogSections. */ -}}
 {{- if not $mode -}}
     {{- $blogSections := site.Params.blogSections -}}
-    {{- if $blogSections -}}
-        {{- if .IsHome -}}
-            {{- /* The home page has no section of its own and follows the site mode. */ -}}
-            {{- $mode = lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
-        {{- else if in $blogSections .Section -}}
-            {{- $mode = "blog" -}}
-        {{- else -}}
-            {{- $mode = "docs" -}}
-        {{- end -}}
+    {{- if and $blogSections (not .IsHome) (in $blogSections .Section) -}}
+        {{- $mode = "blog" -}}
     {{- end -}}
 {{- end -}}
 
 {{- /* 4. Fall back to the site-wide mode. */ -}}
 {{- if not $mode -}}
-    {{- $mode = lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
+    {{- $siteMode := lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
+    {{- if eq $siteMode "blog" -}}
+        {{- $mode = "blog" -}}
+    {{- else -}}
+        {{- $mode = "docs" -}}
+    {{- end -}}
 {{- end -}}
 
 {{- return $mode -}}

@@ -151,8 +151,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: var(--spacing-md);
-    margin-top: var(--spacing-xl);
+    margin: var(--spacing-xl) 0 var(--spacing-2xl);
     contain: layout style;
+}
+
+.sections-grid + .section-toolbar {
+    margin-top: var(--spacing-2xl);
 }
 
 .article a.section-card,

@@ -237,13 +237,14 @@
     min-height: 44px;
     padding: 10px 16px;
     background: transparent;
-    border-color: transparent;
+    border-color: var(--border-primary);
     color: var(--text-secondary);
+    font-weight: 600;
 }
 
 .landing-btn.link:hover {
     background: var(--bg-tertiary);
-    border-color: var(--border-primary);
+    border-color: var(--landing-control-border);
     color: var(--accent-primary);
     text-decoration: none;
     transform: translateY(-1px);

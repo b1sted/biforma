@@ -359,10 +359,19 @@
     color: var(--text-muted);
 }
 
+/*
+ * Every inline article link uses one underline mechanism: a cloned bottom
+ * border at a fixed distance from the text. Mixing text-decoration with a
+ * border (for links that contain a code pill) put the two lines at different
+ * heights on the same line, so all links share the border now.
+ */
 .article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref) {
     color: var(--accent-primary);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     transition: color var(--transition);
 }
 
@@ -370,22 +379,20 @@
     color: var(--accent-secondary);
 }
 
-/*
- * Inline code pills paint their own background and border over the ancestor's
- * text decoration, so a plain underline stops at the pill edges. Use a cloned
- * bottom border instead and keep it below the pill with a visible gap.
- */
-.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):has(code:not(pre code)) {
-    text-decoration: none;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 4px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
+/* Image-only links carry no textual underline at all. */
+.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):has(> img) {
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
-/* Compact pill keeps the link border close to the text without touching it. */
-.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref):has(code:not(pre code)) code:not(pre code) {
-    padding: 1px 5px;
+/*
+ * Compact code pill keeps the link border close to the text without the pill
+ * background or border touching the underline.
+ */
+.article a:not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.heading-anchor-link):not(.project-infobox-btn):not(.source-title):not(.citation-ref) code:not(pre code) {
+    padding: 0 5px;
+    line-height: 1.25;
+    vertical-align: 1px;
 }
 
 .article blockquote {

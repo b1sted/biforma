@@ -178,14 +178,20 @@ export function initTocAndScroll() {
         const tocSidebar = activeLink.closest('.toc-sidebar, .sidebar-toc-section');
         if (!tocSidebar) return;
 
-        const linkRect = activeLink.getBoundingClientRect();
-        const containerRect = tocSidebar.getBoundingClientRect();
+        /*
+         * Compare offsets instead of getBoundingClientRect(): reading geometry
+         * for every TOC link on each scroll frame forces a synchronous layout
+         * and is the main source of jank while reading long articles.
+         */
+        const linkTop = activeLink.offsetTop;
+        const linkHeight = activeLink.offsetHeight;
         const margin = 50;
-        const isOutOfView = (linkRect.top < containerRect.top + margin) ||
-                            (linkRect.bottom > containerRect.bottom - margin);
+        const scrollTop = tocSidebar.scrollTop;
+        const isOutOfView = (linkTop < scrollTop + margin) ||
+                            (linkTop + linkHeight > scrollTop + tocSidebar.clientHeight - margin);
 
         if (isOutOfView) {
-            const targetScrollTop = activeLink.offsetTop - (tocSidebar.clientHeight / 2) + (activeLink.clientHeight / 2);
+            const targetScrollTop = linkTop - (tocSidebar.clientHeight / 2) + (linkHeight / 2);
             tocSidebar.scrollTo({
                 top: Math.max(0, targetScrollTop),
                 behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'
@@ -210,7 +216,61 @@ export function initTocAndScroll() {
     }
 
     const scrollContainer = document.querySelector('.main-content');
+    const article = document.querySelector('.article');
     const visibleHeadings = new Set();
+
+    /*
+     * Cached vertical offsets of every observed heading in the coordinate
+     * space of the active scroll container. They are rebuilt only when the
+     * layout can actually move: resize, or the article's own height changing
+     * (details/define expansion, lazy image load, late font swap).
+     */
+    let headingOffsets = [];
+    let offsetsSorted = true;
+
+    function computeHeadingOffsets() {
+        const isMobile = window.innerWidth <= 1024;
+
+        if (isMobile || !scrollContainer) {
+            const scrollY = window.scrollY;
+            headingOffsets = observedHeadings.map((h) => h.getBoundingClientRect().top + scrollY);
+        } else {
+            const containerRect = scrollContainer.getBoundingClientRect();
+            const base = containerRect.top - scrollContainer.scrollTop;
+            headingOffsets = observedHeadings.map((h) => h.getBoundingClientRect().top - base);
+        }
+
+        offsetsSorted = headingOffsets.every((value, index) => index === 0 || value >= headingOffsets[index - 1]);
+    }
+
+    /* Index of the last heading at or above the activation line. */
+    function findActiveIndex(currentScrollTop) {
+        const limit = currentScrollTop + 100;
+        const last = headingOffsets.length - 1;
+        if (last < 0) return 0;
+
+        if (!offsetsSorted) {
+            let linearIndex = 0;
+            for (let i = 0; i <= last; i++) {
+                if (headingOffsets[i] <= limit) linearIndex = i;
+            }
+            return linearIndex;
+        }
+
+        let low = 0;
+        let high = last;
+        let result = 0;
+        while (low <= high) {
+            const mid = (low + high) >> 1;
+            if (headingOffsets[mid] <= limit) {
+                result = mid;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        return result;
+    }
 
     function updateActive() {
         const isMobile = window.innerWidth <= 1024;
@@ -230,17 +290,11 @@ export function initTocAndScroll() {
             }
         }
 
-        const containerTop = (isMobile || !scrollContainer) ? 0 : scrollContainer.getBoundingClientRect().top;
-        let currentActive = observedHeadings[0];
-        for (let i = 0; i < observedHeadings.length; i++) {
-            const rect = observedHeadings[i].getBoundingClientRect();
-            if (rect.top - containerTop <= 100) {
-                currentActive = observedHeadings[i];
-            } else {
-                break;
-            }
+        if (headingOffsets.length !== observedHeadings.length) {
+            computeHeadingOffsets();
         }
-        setActiveHeading(currentActive);
+
+        setActiveHeading(observedHeadings[findActiveIndex(currentScrollTop)]);
     }
 
     let observer = null;
@@ -270,6 +324,7 @@ export function initTocAndScroll() {
         observedHeadings.forEach((h) => observer.observe(h));
     }
 
+    computeHeadingOffsets();
     setupObserver();
     updateActive();
 
@@ -277,10 +332,31 @@ export function initTocAndScroll() {
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
+            computeHeadingOffsets();
             setupObserver();
             updateActive();
         }, 100);
     }, { passive: true });
+
+    if (typeof ResizeObserver !== 'undefined') {
+        let layoutResizeTimer;
+        const layoutObserver = new ResizeObserver(() => {
+            clearTimeout(layoutResizeTimer);
+            layoutResizeTimer = setTimeout(() => {
+                computeHeadingOffsets();
+                updateActive();
+            }, 50);
+        });
+
+        /*
+         * The article observer catches growth inside the prose (inline define
+         * expansion, <details>, lazy images). The scroll container observer is
+         * needed on mobile, where the collapsible TOC sits above the article:
+         * opening it moves every heading without changing the article height.
+         */
+        if (article) layoutObserver.observe(article);
+        if (scrollContainer && scrollContainer !== article) layoutObserver.observe(scrollContainer);
+    }
 
     let ticking = false;
     const onScroll = () => {

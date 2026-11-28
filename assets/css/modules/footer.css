@@ -83,7 +83,7 @@
     min-height: 44px;
     color: var(--text-tertiary);
     border-radius: var(--radius-sm);
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
     text-decoration: none;
     background: transparent;
 }

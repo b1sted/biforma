@@ -160,29 +160,22 @@
 
 .lightbox-caption a {
     color: var(--accent-primary, #5ca1f1);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-}
-
-.lightbox-caption a:hover {
-    text-decoration-thickness: 2px;
-}
-
-/* Keep caption link underlines continuous when the link contains a code pill. */
-.lightbox-caption a:has(code:not(pre code)) {
     text-decoration: none;
     border-bottom: 1px solid currentColor;
-    padding-bottom: 3px;
+    padding-bottom: 2px;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 }
 
-.lightbox-caption a:has(code:not(pre code)):hover {
+.lightbox-caption a:hover {
     border-bottom-width: 2px;
 }
 
-.lightbox-caption a:has(code:not(pre code)) code:not(pre code) {
-    padding: 0.1em 0.35em;
+/* Compact pill keeps the caption underline clear of the code background. */
+.lightbox-caption a code:not(pre code) {
+    padding: 0 4px;
+    line-height: 1.25;
+    vertical-align: 1px;
 }
 
 .lightbox-caption .define-trigger {

@@ -207,7 +207,7 @@
     font-size: var(--font-size-sub);
     font-weight: 500;
     line-height: 1.35;
-    transition: all var(--transition);
+    transition: background-color var(--transition), color var(--transition);
 }
 
 .blog-sidebar-wrapper .category-link:hover {
@@ -258,7 +258,7 @@
     text-decoration: none;
     font-size: var(--font-size-sub);
     line-height: 1.4;
-    transition: all var(--transition);
+    transition: background-color var(--transition), color var(--transition);
 }
 
 .blog-sidebar-wrapper .featured-link:hover {
@@ -656,7 +656,7 @@
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    transition: all var(--transition);
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     min-width: 100px;
 }
 

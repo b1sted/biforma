@@ -121,8 +121,11 @@
     color: var(--accent-primary) !important;
     font-weight: 400 !important;
     font-style: normal !important;
-    text-decoration: underline !important;
-    text-underline-offset: 3px !important;
+    text-decoration: none !important;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
     cursor: pointer;
     transition: color var(--transition);
 }
@@ -132,19 +135,13 @@
 }
 
 /*
- * Code pills inside define links need the same treatment as regular article
- * links: a cloned border below the pill instead of a clipped text underline.
+ * Match article links: the same border underline plus a compact code pill so
+ * the pill never covers the line.
  */
-.define-inline-content .define-text a:has(code:not(pre code)) {
-    text-decoration: none !important;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 4px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-}
-
-.define-inline-content .define-text a:has(code:not(pre code)) code:not(pre code) {
-    padding: 1px 5px;
+.define-inline-content .define-text a code:not(pre code) {
+    padding: 0 5px;
+    line-height: 1.25;
+    vertical-align: 1px;
 }
 
 /* Prevent styling leakage when define-wrapper is inside or wrapping an anchor link */

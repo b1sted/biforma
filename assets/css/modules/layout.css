@@ -17,7 +17,7 @@
     background: var(--bg-secondary);
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-lg);
-    overflow: hidden;
+    overflow: clip;
     display: flex;
     position: relative;
     height: 100%;
@@ -37,11 +37,6 @@
     overflow-x: hidden;
     padding: var(--spacing-xl) 0;
     height: 100%;
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="light"] .sidebar {
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.04);
 }
 
 /*
@@ -370,6 +365,8 @@
     border-right: 1px solid var(--border-primary);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    contain: layout style;
+    overscroll-behavior-y: contain;
 }
 
 .main-content.no-toc {

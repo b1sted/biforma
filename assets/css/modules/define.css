@@ -74,6 +74,16 @@
     border-bottom-color: var(--accent-primary);
 }
 
+/*
+ * The accessible button is the outer `.katex` node, but its box spans the whole
+ * display-math line. Draw the keyboard ring on the painted formula inside it so
+ * the indicator stays tight around the control.
+ */
+.katex[role="button"]:focus-visible {
+    outline: none;
+}
+
+.katex[role="button"]:focus-visible .define-math-trigger,
 .katex .enclosing.define-math-trigger:focus-visible,
 .katex .define-math-trigger.define-trigger:focus-visible {
     outline: 2px solid var(--accent-primary);

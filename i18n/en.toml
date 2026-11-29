@@ -418,8 +418,8 @@ other = "Telegram"
 [aria_packages]
 other = "Packages"
 
-[aria_obtanium]
-other = "Obtanium"
+[aria_obtainium]
+other = "Obtainium"
 
 [aria_tabs]
 other = "Tabs"

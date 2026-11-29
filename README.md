@@ -183,16 +183,16 @@ defaultContentLanguage = "ru"
   #     telegram = "https://t.me/..."
   #     email = "you@example.com"
   #     packages = "https://github.com/.../packages"  # optional package repository
-  #     obtanium = "https://..."                      # optional Obtanium instance
+  #     obtainium = "https://..."                      # optional Obtainium instance
   #   [params.externalLinks]
   #     donateUrl = "https://..."
   #     packagesUrl = "https://..."  # fallback for params.social.packages
-  #     obtaniumUrl = "https://..."  # fallback for params.social.obtanium
+  #     obtainiumUrl = "https://..."  # fallback for params.social.obtainium
   # Header, footer, sidebar and donation blocks share the same fallback chain.
   #
   # Manual icon order (blog sidebar and footer). Unlisted icons keep their
   # default relative order; keys not supported by a given area are ignored.
-  # socialOrder = ["packages", "obtanium", "github", "telegram", "email", "donate"]
+  # socialOrder = ["packages", "obtainium", "github", "telegram", "email", "donate"]
 
   # Default Open Graph image (used when a page has no `image` param)
   defaultImage = "/images/og-default.png"
@@ -634,7 +634,7 @@ projects:
         - text: "GitHub"
           url: "https://github.com/you/project"
         - text: "Packages"
-          icon: "packages"     # Any id from icons.svg: github, mail, packages, obtanium, external
+          icon: "packages"     # Any id from icons.svg: github, mail, packages, obtainium, external
           url: "https://packages.example.org"
 ---
 Regular Markdown body content is rendered here.
@@ -643,7 +643,7 @@ Regular Markdown body content is rendered here.
 Notes:
 
 - `social[].icon` must match an id from `static/icons.svg`; unknown icons render
-  empty. The theme ships `packages` (package repositories) and `obtanium`
+  empty. The theme ships `packages` (package repositories) and `obtainium`
   (gem) icons alongside `github`, `telegram`, `mail`, `link` and others.
 - `projects.items[].links[].icon` optionally selects an icon from the same
   sprite. Without it, the theme falls back to `github` for "GitHub" links and
@@ -777,6 +777,26 @@ hugo new content projects/my-project.md --kind project
     A[Start] --> B[End]
   {{< /mermaid >}}
   ```
+
+  ELK is available as an opt-in layout engine (usually better for large
+  flowcharts and orthogonal edge routing). Select it per diagram with front
+  matter:
+  ````markdown
+  ```mermaid
+  ---
+  config:
+    layout: elk
+  ---
+  flowchart TD
+    A[Start] --> B[End]
+  ```
+  ````
+  or with an init directive: `%%{init: {"layout": "elk"}}%%`. The older
+  `%%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%` form is supported as
+  well. The available layouts are `elk` (default layered), `elk.stress`,
+  `elk.force`, `elk.mrtree` and `elk.sporeOverlap`. They are registered
+  automatically; the vendored `@mermaid-js/layout-elk` 0.2.2 bundle is loaded
+  only when a diagram requests one.
 
 - **Code Compare (`compare.html`, `compare-left.html`, `compare-right.html`)**:  
   ```markdown

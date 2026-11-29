@@ -83,8 +83,8 @@
         <path d="M12 13.5V8"></path>
     </symbol>
 
-    <!-- Obtanium / Gem Icon -->
-    <symbol id="icon-obtanium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Obtainium / Gem Icon -->
+    <symbol id="icon-obtainium" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 3h12l4 6-10 13L2 9Z"></path>
         <path d="M11 3 8 9l4 13 4-13-3-6"></path>
         <path d="M2 9h20"></path>

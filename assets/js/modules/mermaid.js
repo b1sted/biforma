@@ -1,28 +1,83 @@
 let renderCounter = 0;
 let mermaidPromise = null;
+let elkPromise = null;
+let elkRegistered = false;
 let currentConfiguredTheme = null;
 
-function loadMermaid() {
+function assetUrl(file) {
+    const basePath = document.documentElement.dataset.baseUrl || '/';
+    return `${basePath.endsWith('/') ? basePath : basePath + '/'}js/${file}`;
+}
+
+function loadScript(url) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = url;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = (err) => {
+            script.remove();
+            reject(err);
+        };
+        document.head.appendChild(script);
+    });
+}
+
+function loadMermaidRuntime() {
     if (typeof window.mermaid !== 'undefined') {
         return Promise.resolve(window.mermaid);
     }
     if (!mermaidPromise) {
-        const basePath = document.documentElement.dataset.baseUrl || '/';
-        const url = `${basePath.endsWith('/') ? basePath : basePath + '/'}js/mermaid.min.js`;
-
-        mermaidPromise = new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = url;
-            script.async = true;
-            script.onload = () => resolve(window.mermaid);
-            script.onerror = (err) => {
+        mermaidPromise = loadScript(assetUrl('mermaid.min.js'))
+            .then(() => window.mermaid)
+            .catch((err) => {
                 mermaidPromise = null;
-                reject(err);
-            };
-            document.head.appendChild(script);
-        });
+                throw err;
+            });
     }
     return mermaidPromise;
+}
+
+// ELK is a separate layout package in Mermaid 11. Only diagrams that select
+// it (front matter `layout: elk`, an init directive, the older
+// `flowchart.defaultRenderer: 'elk'` form, or `flowchart-elk`) pay for the
+// extra ELK bundle; everything else keeps using the built-in dagre layout.
+function requiresElkLayout(source) {
+    return /\b(?:layout|defaultRenderer)["']?\s*:\s*["']?elk(?:[."'\s,}]|$)|\bflowchart-elk\b/i.test(source || '');
+}
+
+function registerElkLayouts(mermaid) {
+    if (elkRegistered || !window.mermaidLayoutElk) return;
+    if (typeof mermaid.registerLayoutLoaders !== 'function') {
+        console.warn('Mermaid does not support registerLayoutLoaders(); ELK layouts are unavailable.');
+        return;
+    }
+    mermaid.registerLayoutLoaders(window.mermaidLayoutElk);
+    elkRegistered = true;
+}
+
+async function ensureElkLayouts(mermaid) {
+    registerElkLayouts(mermaid);
+    if (elkRegistered || elkPromise) {
+        await elkPromise;
+        return;
+    }
+
+    elkPromise = loadScript(assetUrl('mermaid-layout-elk.min.js'))
+        .then(() => registerElkLayouts(mermaid))
+        .catch((err) => {
+            elkPromise = null;
+            console.warn('Failed to load Mermaid ELK layouts:', err);
+        });
+    await elkPromise;
+}
+
+async function loadMermaid(source = '') {
+    const mermaid = await loadMermaidRuntime();
+    if (requiresElkLayout(source)) {
+        await ensureElkLayouts(mermaid);
+    }
+    return mermaid;
 }
 
 export function decodeDiagram(encoded) {
@@ -62,7 +117,10 @@ function configureMermaid(mermaid, force = false) {
         labelBoxBkgColor: 'transparent',
         labelBoxBorderColor: '#cbd5e1',
         labelTextColor: '#0f172a',
-        loopTextColor: '#0f172a'
+        loopTextColor: '#0f172a',
+        noteBkgColor: '#f1f5f9',
+        noteBorderColor: '#cbd5e1',
+        noteTextColor: '#0f172a'
     } : {
         primaryColor: '#1a1a1a',
         primaryTextColor: '#ffffff',
@@ -81,7 +139,10 @@ function configureMermaid(mermaid, force = false) {
         labelBoxBkgColor: 'transparent',
         labelBoxBorderColor: '#3a3a3a',
         labelTextColor: '#e0e0e0',
-        loopTextColor: '#e0e0e0'
+        loopTextColor: '#e0e0e0',
+        noteBkgColor: '#1f1f1f',
+        noteBorderColor: '#3a3a3a',
+        noteTextColor: '#e0e0e0'
     };
 
     mermaid.initialize({
@@ -112,7 +173,7 @@ async function renderMermaidElement(el, index = 0) {
 
     let mermaid;
     try {
-        mermaid = await loadMermaid();
+        mermaid = await loadMermaid(rawCode);
     } catch (e) {
         console.error('Failed to load Mermaid:', e);
         return;
@@ -152,7 +213,7 @@ async function renderMermaidElement(el, index = 0) {
 }
 
 export async function renderMermaidToSvgString(source) {
-    const mermaid = await loadMermaid();
+    const mermaid = await loadMermaid(source);
     configureMermaid(mermaid, true);
 
     renderCounter++;

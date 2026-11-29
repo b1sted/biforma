@@ -778,6 +778,26 @@ hugo new content projects/my-project.md --kind project
   {{< /mermaid >}}
   ```
 
+  ELK is available as an opt-in layout engine (usually better for large
+  flowcharts and orthogonal edge routing). Select it per diagram with front
+  matter:
+  ````markdown
+  ```mermaid
+  ---
+  config:
+    layout: elk
+  ---
+  flowchart TD
+    A[Start] --> B[End]
+  ```
+  ````
+  or with an init directive: `%%{init: {"layout": "elk"}}%%`. The older
+  `%%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%` form is supported as
+  well. The available layouts are `elk` (default layered), `elk.stress`,
+  `elk.force`, `elk.mrtree` and `elk.sporeOverlap`. They are registered
+  automatically; the vendored `@mermaid-js/layout-elk` 0.2.2 bundle is loaded
+  only when a diagram requests one.
+
 - **Code Compare (`compare.html`, `compare-left.html`, `compare-right.html`)**:  
   ```markdown
   {{< compare copy="true" >}}

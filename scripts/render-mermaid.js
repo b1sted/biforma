@@ -54,6 +54,9 @@ const THEME_VARIABLES = {
     labelBoxBorderColor: "#cbd5e1",
     labelTextColor: "#0f172a",
     loopTextColor: "#0f172a",
+    noteBkgColor: "#f1f5f9",
+    noteBorderColor: "#cbd5e1",
+    noteTextColor: "#0f172a",
   },
   dark: {
     primaryColor: "#1a1a1a",
@@ -74,6 +77,9 @@ const THEME_VARIABLES = {
     labelBoxBorderColor: "#3a3a3a",
     labelTextColor: "#e0e0e0",
     loopTextColor: "#e0e0e0",
+    noteBkgColor: "#1f1f1f",
+    noteBorderColor: "#3a3a3a",
+    noteTextColor: "#e0e0e0",
   },
 };
 
@@ -137,6 +143,12 @@ function findSystemChrome() {
 const MERMAID_JS_PATH = findAssetPath(path.join("js", "mermaid.min.js"));
 const MERMAID_JS = fs.readFileSync(MERMAID_JS_PATH, "utf8");
 
+// Mermaid 11 does not bundle ELK, so the prebuilt @mermaid-js/layout-elk
+// bundle (static/js/mermaid-layout-elk.min.js) has to be registered before
+// any diagram that asks for `layout: elk` is rendered.
+const ELK_JS_PATH = findAssetPath(path.join("js", "mermaid-layout-elk.min.js"));
+const ELK_JS = fs.readFileSync(ELK_JS_PATH, "utf8");
+
 function decodeDiagram(base64) {
   return Buffer.from(base64, "base64").toString("utf-8").trim();
 }
@@ -153,9 +165,13 @@ function walk(dir, out = []) {
 // Folded into the cache key so any change to buildMermaidConfig() (theme
 // variables, htmlLabels, etc.) invalidates stale cached SVGs automatically
 // instead of silently reusing them.
+// ELK_JS is folded in as well: diagrams using `layout: elk` change whenever
+// the vendored layout engine is updated, so their cached SVGs must expire too.
 const CONFIG_VERSION = crypto
   .createHash("sha1")
   .update(JSON.stringify([buildMermaidConfig("light"), buildMermaidConfig("dark")]))
+  .update("\u0000")
+  .update(ELK_JS)
   .digest("hex")
   .slice(0, 12);
 
@@ -374,6 +390,10 @@ async function main() {
   const page = await browser.newPage();
   await page.setContent("<!doctype html><html><body></body></html>");
   await page.addScriptTag({ content: MERMAID_JS });
+  await page.addScriptTag({ content: ELK_JS });
+  await page.evaluate(() => {
+    window.mermaid.registerLayoutLoaders(window.mermaidLayoutElk);
+  });
 
   let renderedCount = 0;
   let failedCount = 0;

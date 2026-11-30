@@ -1,0 +1,75 @@
+# Example donation configuration for the Biforma demo.
+#
+# Copy this file to your own site's data/donations.yaml and replace the demo
+# addresses. When this file exists it is authoritative: an empty card.url means
+# "no card method", and the modal is only rendered when crypto is enabled.
+#
+# Variants:
+#   card only   -> set crypto.enabled: false (one card links straight to the
+#                  provider; several card items open the card panel)
+#   crypto only -> remove the card items/url (header/footer open the crypto modal)
+#   disable all -> set enabled: false
+#
+# The theme does not contain any payment provider URL or wallet address.
+
+enabled: true
+
+# Optional QR settings. The defaults are medium error correction and 8 pixels
+# per module, which is enough for on-screen scanning.
+qr:
+  level: medium
+  scale: 8
+
+card:
+  title: "Bank card"
+  description: "Visa, Mastercard, Apple Pay, Google Pay"
+  button: "Open secure checkout"
+  items:
+    - title: "CloudTips"
+      description: "Card, SBP, SberPay"
+      url: "https://example.com/donate/cloudtips"
+    - title: "Boosty"
+      description: "Card payments via Boosty"
+      url: "https://example.com/donate/boosty"
+      button: "Open Boosty"
+
+crypto:
+  title: "Cryptocurrency"
+  note: "Send funds only on the selected network. A transfer on another network may be lost."
+
+  wallets:
+    # One EVM address works for every EVM network below. The modal switches the
+    # network label and warning, while the QR code and address stay shared.
+    - id: evm
+      label: "EVM"
+      address: "0x1111111111111111111111111111111111111111" # demo address
+      networks:
+        - name: "Ethereum"
+          short: "ERC20"
+          assets: ["ETH", "USDT", "USDC"]
+        - name: "Arbitrum"
+          short: "Arbitrum One"
+          assets: ["ETH", "USDT", "USDC"]
+        - name: "Optimism"
+          short: "OP Mainnet"
+          assets: ["ETH", "USDT", "USDC"]
+        - name: "Polygon"
+          short: "Polygon PoS"
+          assets: ["POL", "USDT", "USDC"]
+        - name: "BNB Chain"
+          short: "BEP20"
+          assets: ["BNB", "USDT", "USDC"]
+
+    - id: ton
+      label: "TON"
+      assets: ["TON", "USDT"]
+      network: "TON"
+      address: "UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" # demo address
+      uri: "ton://transfer/UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
+    - id: solana
+      label: "Solana"
+      assets: ["SOL", "USDT", "USDC"]
+      network: "Solana"
+      address: "11111111111111111111111111111111" # demo address
+      uri: "solana:11111111111111111111111111111111"

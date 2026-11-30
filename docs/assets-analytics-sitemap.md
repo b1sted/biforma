@@ -42,10 +42,11 @@ same schema so the templates can read it.
 Content-driven modules are appended after the configured lists: `code` and
 `chroma` for code blocks, `lightbox` for images/project screenshots, `tables`,
 `tabs`, `compare`, `mermaid`, `math`, `admonition`, `project-meta`,
-`project-infobox`, `section-navbox`, and `donation`. Requesting `code` or
-`chroma` also preloads the JetBrains Mono subset. `search-modal` and
-`license-modal` are removed from `core` when search or the license modal is
-disabled.
+`project-infobox`, and `section-navbox`. The `donation` module is loaded on
+every page while donations are enabled, because the shared modal is opened from
+the header, sidebar and footer. Requesting `code` or `chroma` also preloads the
+JetBrains Mono subset. `search-modal` and `license-modal` are removed from
+`core` when search or the license modal is disabled.
 
 ## Tree-shaking with esbuild defines
 

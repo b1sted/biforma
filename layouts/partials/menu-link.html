@@ -14,11 +14,27 @@
 {{- $icon := index $params "icon" | default "" -}}
 {{- $iconName := index $params "iconName" | default "" -}}
 {{- $href := partial "menu-href.html" $item -}}
+{{- $contactLinks := partial "contact-links.html" $page -}}
+{{- $donationModal := (partialCached "donation-data.html" $page site.Language.Lang).modal -}}
+{{- $isDonate := or (index $params "donation") (and $contactLinks.donate (eq $href $contactLinks.donate)) -}}
+{{- if and $isDonate $contactLinks.donate -}}{{- $href = $contactLinks.donate -}}{{- end -}}
 {{- $state := partial "menu-active.html" (dict "page" $page "item" $item "href" $href) -}}
 {{- $external := or (strings.HasPrefix $href "http") (strings.HasPrefix $href "//") -}}
-<a href="{{ $href }}" class="{{ $class }}{{ if $state.active }} active{{ end }}"{{ if $state.exact }} aria-current="page"{{ end }}{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>
+{{- /* A donate entry disappears when no card URL is configured. */ -}}
+{{- if not (and $isDonate (not $contactLinks.donate)) -}}
+{{- if and $isDonate $donationModal -}}
+<button type="button" class="{{ $class }}{{ if $state.active }} active{{ end }}"{{ if $state.exact }} aria-current="page"{{ end }} data-donation-open="all" aria-haspopup="dialog">
+    {{- with (or $icon $iconName) -}}
+        {{- partial "menu-link-icon.html" (dict "icon" $icon "iconName" $iconName) -}}
+    {{- end -}}
+    <span>{{ $item.Name | default $item.Title }}</span>
+</button>
+{{- else -}}
+<a href="{{ $href }}" class="{{ $class }}{{ if $state.active }} active{{ end }}"{{ if $state.exact }} aria-current="page"{{ end }}{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}{{ if $isDonate }} data-donation-open="all"{{ end }}>
     {{- with (or $icon $iconName) -}}
         {{- partial "menu-link-icon.html" (dict "icon" $icon "iconName" $iconName) -}}
     {{- end -}}
     <span>{{ $item.Name | default $item.Title }}</span>
 </a>
+{{- end -}}
+{{- end -}}

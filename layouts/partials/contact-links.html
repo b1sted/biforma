@@ -1,10 +1,16 @@
 {{- $social := site.Params.social | default dict -}}
 {{- $external := site.Params.externalLinks | default dict -}}
+{{- $donation := partialCached "donation-data.html" . site.Language.Lang -}}
+{{- $donateURL := "" -}}
+{{- if $donation.enabled -}}
+    {{- $donateURL = $donation.card.url -}}
+    {{- if not $donateURL -}}{{- $donateURL = "#donate" -}}{{- end -}}
+{{- end -}}
 {{- $links := dict
     "github" (site.Params.github | default $social.github)
     "telegram" (site.Params.telegram | default $social.telegram)
     "email" (site.Params.email | default $social.email)
-    "donate" (site.Params.donate | default $external.donateUrl)
+    "donate" $donateURL
     "packages" (site.Params.packages | default $social.packages | default $external.packagesUrl)
     "obtainium" (site.Params.obtainium | default $social.obtainium | default $external.obtainiumUrl)
 -}}

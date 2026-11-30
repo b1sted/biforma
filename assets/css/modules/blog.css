@@ -154,6 +154,10 @@
 }
 
 .profile-social-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
     color: var(--text-tertiary);
     display: inline-flex;
     align-items: center;

@@ -116,12 +116,21 @@
             {{- $contactLinks := partial "contact-links.html" . -}}
             {{ with $contactLinks.donate }}
                 {{ if not (in $menuURLs .) }}
+                    {{- if $features.enableDonationModal }}
+                    <button type="button" class="header-link header-link-donate" aria-label="{{ i18n "nav_donate" | default "Donate" }}" data-donation-open="all" aria-haspopup="dialog">
+                        <svg width="18" height="18" aria-hidden="true">
+                            <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
+                        </svg>
+                        <span>{{ i18n "nav_donate" | default "Donate" }}</span>
+                    </button>
+                    {{- else }}
                     <a href="{{ . }}" class="header-link header-link-donate" aria-label="{{ i18n "nav_donate" | default "Donate" }}" target="_blank" rel="noopener noreferrer">
                         <svg width="18" height="18" aria-hidden="true">
                             <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
                         </svg>
                         <span>{{ i18n "nav_donate" | default "Donate" }}</span>
                     </a>
+                    {{- end }}
                 {{ end }}
             {{ end }}
 

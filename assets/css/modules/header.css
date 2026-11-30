@@ -177,6 +177,7 @@
 button.header-link {
     background: transparent;
     border: none;
+    font-family: inherit;
     cursor: pointer;
 }
 

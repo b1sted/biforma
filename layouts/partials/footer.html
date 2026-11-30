@@ -1,3 +1,4 @@
+{{- $donationModal := (partialCached "donation-data.html" . site.Language.Lang).modal -}}
 <footer class="footer">
     <div class="footer-content">
         <div class="footer-info">
@@ -64,14 +65,26 @@
             {{- end }}
 
             {{- range $socialLinks }}
+            {{- if and (eq .key "donate") $donationModal }}
+            <button type="button"
+                    class="footer-link footer-link-heart"
+                    data-donation-open="all" aria-haspopup="dialog"
+                    aria-label="{{ .label }}">
+                <svg width="20" height="20" aria-hidden="true">
+                    <use href="{{ printf "icons.svg#icon-%s" .icon | relURL }}"></use>
+                </svg>
+            </button>
+            {{- else }}
             <a href="{{ if .email }}#{{ else }}{{ .url }}{{ end }}"
                class="footer-link{{ if eq .key "donate" }} footer-link-heart{{ end }}"
                {{ if .email }}data-email="{{ .dataEmail }}"{{ else }}target="_blank" rel="noopener noreferrer"{{ end }}
+               {{ if eq .key "donate" }}data-donation-open="all"{{ end }}
                aria-label="{{ .label }}">
                 <svg width="20" height="20" aria-hidden="true">
                     <use href="{{ printf "icons.svg#icon-%s" .icon | relURL }}"></use>
                 </svg>
             </a>
+            {{- end }}
             {{- end }}
 
             {{- if and (not $isBlog) site.Params.mainSite -}}

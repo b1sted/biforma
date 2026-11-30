@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="You are offline. Check your internet connection and try again.">
     <title>Offline</title>
     <style>
         :root {
@@ -60,23 +61,34 @@
             display: inline-block;
             padding: 12px 24px;
             border-radius: 6px;
-            background: #5ca1f1;
+            /* #1d4ed8 keeps white text at a 6.3:1 contrast ratio (WCAG AA
+               requires 4.5:1); the previous #5ca1f1 was only 2.68:1. */
+            background: #1d4ed8;
             color: #ffffff;
             font-weight: 600;
             text-decoration: none;
         }
         .offline-button:hover {
-            background: #4a90e2;
+            background: #1e40af;
+        }
+        .offline-button:focus-visible {
+            outline: 2px solid #ffffff;
+            outline-offset: 3px;
+        }
+        @media (prefers-color-scheme: light) {
+            .offline-button:focus-visible {
+                outline-color: #0a0a0a;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="offline-container">
+    <main class="offline-container">
         <div class="offline-icon" aria-hidden="true">📵</div>
         <h1 data-offline-title>You are offline</h1>
         <p data-offline-text>Check your internet connection and try again.</p>
         <a class="offline-button" href="./" data-offline-link>Back to home</a>
-    </div>
+    </main>
     <script>
         (function () {
             var lastPage = '';
@@ -89,6 +101,7 @@
             document.querySelector('[data-offline-title]').textContent = 'Вы офлайн';
             document.querySelector('[data-offline-text]').textContent = 'Проверьте подключение к интернету и попробуйте снова.';
             document.querySelector('[data-offline-link]').textContent = 'Вернуться на главную';
+            document.querySelector('meta[name="description"]').setAttribute('content', 'Вы офлайн. Проверьте подключение к интернету и попробуйте снова.');
         })();
     </script>
 </body>

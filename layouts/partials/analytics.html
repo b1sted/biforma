@@ -4,16 +4,12 @@
 {{- $webvisor := site.Params.yandexWebvisor | default false -}}
 
 {{- if and (or $gaID $gtmID $ymID) hugo.IsProduction -}}
-{{- if or $gaID $gtmID }}
-    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-    <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-{{- end -}}
-{{- if $ymID }}
-    <link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-    <link rel="dns-prefetch" href="https://mc.yandex.ru">
-{{- end -}}
-
-{{- $analyticsParams := dict "gaID" $gaID "gtmID" $gtmID "ymID" $ymID "webvisor" $webvisor -}}
+{{- /* Keep third-party origins off the startup path: analytics.js only opens
+       these connections after user intent or `analyticsDelay` milliseconds
+       after load. Preconnecting here would defeat that and cost mobile users
+       a DNS/TLS round trip for tags they may never need. */ -}}
+{{- $analyticsDelay := site.Params.analyticsDelay | default 8000 -}}
+{{- $analyticsParams := dict "gaID" $gaID "gtmID" $gtmID "ymID" $ymID "webvisor" $webvisor "delay" (int $analyticsDelay) -}}
 {{- $analyticsScript := resources.Get "js/analytics.js" | resources.ExecuteAsTemplate "js/analytics.generated.js" $analyticsParams | minify | fingerprint -}}
 <script defer src="{{ $analyticsScript.RelPermalink }}" integrity="{{ $analyticsScript.Data.Integrity }}"></script>
 

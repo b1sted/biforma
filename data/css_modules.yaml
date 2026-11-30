@@ -28,13 +28,10 @@ core:
   - anchors
   - header
   - footer
-  - toc
   - details
   - dividers
   - search-modal
   - license-modal
-  - sidebar-overlay
-  - define
 
 by_kind:
   home:

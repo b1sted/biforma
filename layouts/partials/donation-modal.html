@@ -111,7 +111,7 @@
 
                     <div class="donation-wallet-details">
                         <div class="donation-qr">
-                            <img src="{{ $wallet.qr.RelPermalink }}" width="{{ $wallet.qr.Width }}" height="{{ $wallet.qr.Height }}" alt="{{ printf (i18n "donate_qr_alt") $wallet.label }}" decoding="async">
+                            <img src="{{ $wallet.qr.RelPermalink }}" width="{{ $wallet.qr.Width }}" height="{{ $wallet.qr.Height }}" alt="{{ printf (i18n "donate_qr_alt") $wallet.label }}" loading="lazy" decoding="async">
                         </div>
                         <div class="donation-wallet-info">
                             <div class="donation-network-line">

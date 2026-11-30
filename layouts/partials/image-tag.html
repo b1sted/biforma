@@ -1,0 +1,89 @@
+{{- /*
+    Renders an <img> tag with automatic WebP conversion and responsive
+    srcset for page-bundle images.
+
+    Inputs (dict):
+      src            original path as written in Markdown / front matter
+      page           page context used to resolve page resources
+      alt            alternative text (escaped here)
+      class          optional extra class attribute
+      loading        "lazy" (default) or "eager"
+      fetchpriority  "high" / "low" / "" (omitted when empty or "auto")
+      sizes          sizes attribute (default: article content width)
+      decoding       "async" (default) or "sync"
+
+    Images that are page resources and have a raster media type are resized to
+    WebP at several widths. Everything else (SVG, remote URLs, static files)
+    falls back to a plain <img> with the original URL and known dimensions.
+
+    The original file is never shipped when it is a page resource: Hugo writes
+    only the generated WebP variants, so a 1.16 MB PNG turns into a few
+    kilobytes of responsive WebP.
+*/ -}}
+
+{{- $src := .src | default "" -}}
+{{- $page := .page -}}
+{{- $alt := .alt | default "" -}}
+{{- $class := .class | default "" -}}
+{{- $sizes := .sizes | default "(max-width: 820px) 100vw, 820px" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $fetchpriority := .fetchpriority | default "" -}}
+{{- if eq $fetchpriority "auto" -}}{{- $fetchpriority = "" -}}{{- end -}}
+{{- $decoding := .decoding | default "async" -}}
+
+{{- $u := urls.Parse $src -}}
+{{- $isRemote := or $u.IsAbs $u.Host -}}
+{{- $res := false -}}
+{{- if and $src (not $isRemote) $u.Path -}}
+    {{- $clean := strings.TrimPrefix "/" $u.Path -}}
+    {{- with $page -}}
+        {{- with .Resources.GetMatch $clean -}}{{- $res = . -}}{{- end -}}
+        {{- if not $res -}}
+            {{- with .Resources.GetMatch (path.Base $clean) -}}{{- $res = . -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $isRaster := false -}}
+{{- with $res -}}
+    {{- if in (slice "png" "jpeg" "webp" "avif") .MediaType.SubType -}}
+        {{- $isRaster = true -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $attrs := printf `alt="%s" loading="%s" decoding="%s"` ($alt | plainify | htmlEscape) $loading $decoding -}}
+{{- with $class -}}{{- $attrs = printf `%s class="%s"` $attrs (htmlEscape .) -}}{{- end -}}
+{{- with $fetchpriority -}}{{- $attrs = printf `%s fetchpriority="%s"` $attrs (htmlEscape .) -}}{{- end -}}
+
+{{- $img := "" -}}
+{{- if $isRaster -}}
+    {{- $origW := $res.Width -}}
+    {{- $widths := slice 480 768 1024 1440 1920 -}}
+    {{- if le $origW 2048 -}}{{- $widths = $widths | append $origW -}}{{- end -}}
+    {{- $widths = $widths | sort | uniq -}}
+    {{- $srcset := slice -}}
+    {{- range $widths -}}
+        {{- $w := int . -}}
+        {{- if le $w $origW -}}
+            {{- $r := $res.Resize (printf "%dx webp q82" $w) -}}
+            {{- $srcset = $srcset | append (printf "%s %dw" $r.RelPermalink $r.Width) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $srcset -}}
+        {{- $r := $res.Resize (printf "%dx webp q82" $origW) -}}
+        {{- $srcset = $srcset | append (printf "%s %dw" $r.RelPermalink $r.Width) -}}
+    {{- end -}}
+    {{- $srcW := int (math.Min $origW 1024) -}}
+    {{- $fallback := $res.Resize (printf "%dx webp q82" $srcW) -}}
+    {{- $img = printf `<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" %s>` $fallback.RelPermalink (delimit $srcset ", ") (htmlEscape $sizes) $fallback.Width $fallback.Height $attrs -}}
+{{- else -}}
+    {{- $url := partial "image-url.html" (dict "src" $src "page" $page) -}}
+    {{- $dims := partial "image-dimensions.html" (dict "src" $src "page" $page) -}}
+    {{- $dimAttr := "" -}}
+    {{- if and $dims.width $dims.height -}}
+        {{- $dimAttr = printf ` width="%v" height="%v"` $dims.width $dims.height -}}
+    {{- end -}}
+    {{- $img = printf `<img src="%s" %s%s>` (htmlEscape $url) $attrs $dimAttr -}}
+{{- end -}}
+
+{{- return ($img | safeHTML) -}}

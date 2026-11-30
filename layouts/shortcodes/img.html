@@ -4,7 +4,8 @@
 {{- $alt := .Get "alt" | default "" -}}
 {{- $caption := .Get "caption" | default (.Get "title") -}}
 {{- $loading := .Get "loading" | default "lazy" -}}
-{{- $fetchpriority := .Get "fetchpriority" | default "auto" -}}
+{{- $fetchpriority := .Get "fetchpriority" | default "" -}}
+{{- $sizes := .Get "sizes" | default "(max-width: 820px) 100vw, 820px" -}}
 {{- $captionHTML := "" -}}
 {{- with $caption -}}
     {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
@@ -20,45 +21,47 @@
     {{- end -}}
 {{- end -}}
 
-{{- $dimAttr := "" -}}
-{{- $dimLight := "" -}}
-{{- $dimDark := "" -}}
-
 {{- if and $srcLight $srcDark -}}
-    {{- $dimsLight := partial "image-dimensions.html" (dict "src" $srcLight "page" $.Page) -}}
-    {{- $dimsDark := partial "image-dimensions.html" (dict "src" $srcDark "page" $.Page) -}}
-    {{- $srcLight = partial "image-url.html" (dict "src" $srcLight "page" $.Page) -}}
-    {{- $srcDark = partial "image-url.html" (dict "src" $srcDark "page" $.Page) -}}
-
-    {{- if and $dimsLight.width $dimsLight.height -}}
-        {{- $dimLight = printf ` width="%v" height="%v"` $dimsLight.width $dimsLight.height -}}
-    {{- end -}}
-    {{- if and $dimsDark.width $dimsDark.height -}}
-        {{- $dimDark = printf ` width="%v" height="%v"` $dimsDark.width $dimsDark.height -}}
-    {{- end -}}
-
+    {{- $imgLight := partial "image-tag.html" (dict
+        "src" $srcLight
+        "page" $.Page
+        "alt" ($alt | plainify)
+        "class" "img-light-only article-figure-img"
+        "loading" $loading
+        "fetchpriority" $fetchpriority
+        "sizes" $sizes
+    ) -}}
+    {{- $imgDark := partial "image-tag.html" (dict
+        "src" $srcDark
+        "page" $.Page
+        "alt" ($alt | plainify)
+        "class" "img-dark-only article-figure-img"
+        "loading" $loading
+        "fetchpriority" $fetchpriority
+        "sizes" $sizes
+    ) -}}
     <figure class="article-figure article-figure-adaptive">
-        <img src="{{ $srcLight }}" alt="{{ $alt | plainify }}" class="img-light-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimLight | safeHTMLAttr }}>
-        <img src="{{ $srcDark }}" alt="{{ $alt | plainify }}" class="img-dark-only article-figure-img" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimDark | safeHTMLAttr }}>
+        {{ $imgLight }}
+        {{ $imgDark }}
         {{- with $caption -}}
         <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
         {{- end -}}
     </figure>
 {{- else -}}
-    {{- if $src -}}
-        {{- $dims := partial "image-dimensions.html" (dict "src" $src "page" $.Page) -}}
-        {{- $src = partial "image-url.html" (dict "src" $src "page" $.Page) -}}
-        {{- if and $dims.width $dims.height -}}
-            {{- $dimAttr = printf ` width="%v" height="%v"` $dims.width $dims.height -}}
-        {{- end -}}
-    {{- end -}}
-
+    {{- $img := partial "image-tag.html" (dict
+        "src" $src
+        "page" $.Page
+        "alt" ($alt | plainify)
+        "loading" $loading
+        "fetchpriority" $fetchpriority
+        "sizes" $sizes
+    ) -}}
     {{- if $caption -}}
     <figure class="article-figure">
-        <img src="{{ $src }}" alt="{{ $alt | plainify }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+        {{ $img }}
         <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
     </figure>
     {{- else -}}
-    <img src="{{ $src }}" alt="{{ $alt | plainify }}" loading="{{ $loading }}" fetchpriority="{{ $fetchpriority }}" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
+    {{ $img }}
     {{- end -}}
 {{- end -}}

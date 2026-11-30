@@ -20,10 +20,11 @@
 {{- $hasInterFont := and $fontsCSS (strings.Contains $fontsCSS.Content "Inter-subset.woff2") -}}
 {{- $hasMonoFontFile := and $fontsCSS (strings.Contains $fontsCSS.Content "JetBrainsMono-subset.woff2") -}}
 
-{{- /* Preload the most likely LCP image before scripts, fonts, and CSS so the
-       request starts as early as possible. Content images are discovered only
-       after the parser reaches them; the hero image and the first Markdown
-       image are known here. */ -}}
+{{- /* Preload the landing hero image, which really is above the fold. Content
+       images are deliberately not preloaded: Markdown figures usually sit far
+       below the intro, and preloading them with fetchpriority=high made a
+       1.16 MB PNG compete with the real LCP text on article pages. Article
+       images are now lazy-loaded responsive WebP (see image-tag.html). */ -}}
 {{- $landingData := dict -}}
 {{- if eq $kind "landing" -}}
     {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
@@ -35,13 +36,6 @@
             {{- with .src }}{{ $preloadImage = printf "%v" . }}{{ end -}}
         {{- else -}}
             {{- $preloadImage = printf "%v" . -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- if and (not $preloadImage) $features.rendersContent -}}
-    {{- with findRESubmatch `<img[^>]*\bsrc=["']([^"']+)["']` $features.content 1 -}}
-        {{- with index . 0 -}}
-            {{- with index . 1 }}{{ $preloadImage = . }}{{ end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
@@ -127,6 +121,12 @@
 {{- end -}}
 
 {{- range $features.cssExtra -}}{{- $pageModules = $pageModules | append . -}}{{- end -}}
+
+{{- /* Shell modules that were previously always shipped: TOC styles are only
+       needed when the page renders a TOC, and the sidebar overlay only exists
+       when the sidebar itself is rendered. */ -}}
+{{- if $features.tocEnabled -}}{{- $pageModules = $pageModules | append "toc" -}}{{- end -}}
+{{- if $features.showSidebar -}}{{- $pageModules = $pageModules | append "sidebar-overlay" -}}{{- end -}}
 
 {{- if $features.hasCodeBlocks -}}
     {{- $pageModules = $pageModules | append "chroma" -}}

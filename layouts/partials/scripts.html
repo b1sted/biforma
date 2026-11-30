@@ -11,6 +11,7 @@
 {{- $featDefine := or $isFallback $features.hasDefine (in $jsExtra "define") -}}
 {{- $featModalAnchors := or $isFallback $features.hasDefine $features.enableSearch $features.enableLicense (in $jsExtra "modal-anchors") -}}
 {{- $featSW := or $isFallback $features.enableSW (in $jsExtra "service-worker") -}}
+{{- $featDonation := or $isFallback $features.enableDonationModal (in $jsExtra "donation") -}}
 {{- $featEmail := true -}}
 {{- $featToc := or $isFallback $features.tocEnabled (in $jsExtra "toc") -}}
 {{- $featHeadingAnchors := or $isFallback $features.tocEnabled (in $jsExtra "toc") (in $jsExtra "heading-anchors") -}}
@@ -35,6 +36,7 @@
     "__FEAT_DEFINE__" (printf "%t" (not (not $featDefine)))
     "__FEAT_MODAL_ANCHORS__" (printf "%t" (not (not $featModalAnchors)))
     "__FEAT_SW__" (printf "%t" (not (not $featSW)))
+    "__FEAT_DONATION__" (printf "%t" (not (not $featDonation)))
     "__FEAT_EMAIL__" (printf "%t" (not (not $featEmail)))
     "__FEAT_TOC__" (printf "%t" (not (not $featToc)))
     "__FEAT_HEADING_ANCHORS__" (printf "%t" (not (not $featHeadingAnchors)))

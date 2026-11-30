@@ -51,7 +51,7 @@
     {{ partial "sources.html" . }}
 </article>
 
-{{ if or site.Params.donate site.Params.externalLinks.donateUrl }}
+{{ if (partialCached "donation-data.html" . site.Language.Lang).enabled }}
     {{ partial "donation-block.html" . }}
 {{ end }}
 

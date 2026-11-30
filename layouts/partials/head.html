@@ -56,6 +56,7 @@
     "copyText" (i18n "copy_text")
     "copiedText" (i18n "copied_text")
     "doneText" (i18n "done_text")
+    "donateCopied" (i18n "copied_text")
     "searchNoResults" (i18n "search_no_results")
     "searchIndexMissing" (i18n "search_index_missing")
     "lightboxTitle" (i18n "lightbox_title")
@@ -142,7 +143,7 @@
 {{- if $features.hasMath -}}{{- $pageModules = $pageModules | append "math" -}}{{- end -}}
 {{- if $features.hasMermaid -}}{{- $pageModules = $pageModules | append "mermaid" -}}{{- end -}}
 {{- if $features.hasDefine -}}{{- $pageModules = $pageModules | append "define" -}}{{- end -}}
-{{- if and (eq $kind "single") (or site.Params.donate site.Params.externalLinks.donateUrl) -}}
+{{- if $features.enableDonation -}}
     {{- $pageModules = $pageModules | append "donation" -}}
 {{- end -}}
 

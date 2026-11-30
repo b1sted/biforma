@@ -4,6 +4,7 @@ import { initEmailProtection } from './modules/email-protection.js';
 import { initDefine } from './modules/define.js';
 import { initSearch } from './modules/search.js';
 import { initLicenseModal } from './modules/license.js';
+import { initDonation } from './modules/donation.js';
 import { initModalAnchors } from './modules/modal-anchors.js';
 import { initServiceWorker } from './modules/service-worker.js';
 import { initPrefetch } from './modules/prefetch.js';
@@ -71,6 +72,7 @@ export function boot(tasks = []) {
         if (__FEAT_DEFINE__) initDefine();
         if (__FEAT_SEARCH__) initSearch();
         if (__FEAT_LICENSE__) initLicenseModal();
+        if (__FEAT_DONATION__) initDonation();
         if (__FEAT_MODAL_ANCHORS__) initModalAnchors();
         if (__FEAT_SW__) initServiceWorker();
 

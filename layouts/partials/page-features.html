@@ -224,6 +224,10 @@
     (or (fileExists "static/sw.js") (fileExists "themes/biforma/static/sw.js"))
 -}}
 
+{{- $donationData := partialCached "donation-data.html" . site.Language.Lang -}}
+{{- $enableDonation := $donationData.enabled -}}
+{{- $enableDonationModal := $donationData.modal -}}
+
 {{- $tocEnabled := partial "toc-enabled.html" . -}}
 
 {{- /* Normalize every gate to a real boolean: templates may leave nil/empty
@@ -252,6 +256,8 @@
 {{- $enableSearch = $enableSearch | default false -}}
 {{- $enableLicense = $enableLicense | default false -}}
 {{- $enableSW = $enableSW | default false -}}
+{{- $enableDonation = $enableDonation | default false -}}
+{{- $enableDonationModal = $enableDonationModal | default false -}}
 {{- $tocEnabled = $tocEnabled | default false -}}
 
 {{- return (dict
@@ -283,5 +289,7 @@
     "enableSearch" $enableSearch
     "enableLicense" $enableLicense
     "enableSW" $enableSW
+    "enableDonation" $enableDonation
+    "enableDonationModal" $enableDonationModal
     "tocEnabled" $tocEnabled
 ) -}}

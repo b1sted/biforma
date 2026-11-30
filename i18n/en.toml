@@ -137,6 +137,69 @@ other = "If this article helped you, consider supporting the author with a donat
 [donate_button]
 other = "Support the author"
 
+[donate_card]
+other = "Card"
+
+[donate_crypto]
+other = "Crypto"
+
+[donate_card_title]
+other = "Bank card"
+
+[donate_card_description]
+other = "Secure payment on the payment provider's side."
+
+[donate_card_button]
+other = "Continue to payment"
+
+[donate_card_note]
+other = "A secure checkout page will open."
+
+[donate_crypto_title]
+other = "Cryptocurrency"
+
+[donate_crypto_description]
+other = "Choose a coin and network, then send funds to the address below."
+
+[donate_modal_eyebrow]
+other = "Support the project"
+
+[donate_modal_title]
+other = "Support the author"
+
+[donate_choose_wallet]
+other = "Choose a wallet"
+
+[donate_choose_network_for]
+other = "Choose a network for %s"
+
+[donate_qr_alt]
+other = "QR code for the %s address"
+
+[donate_copy_address]
+other = "Copy address"
+
+[donate_copy]
+other = "Copy"
+
+[donate_memo]
+other = "Memo / Tag"
+
+[donate_copy_memo]
+other = "Copy memo"
+
+[donate_shared_address]
+other = "One address is used for every network in this wallet."
+
+[donate_no_wallets]
+other = "Crypto addresses are not configured yet."
+
+[donate_network_warning_assets]
+other = "Send only %s on the %s network. Sending on another network may result in lost funds."
+
+[donate_network_warning]
+other = "Send funds only on the %s network."
+
 # Sections, Tags & Cards
 
 [home_sections_title]

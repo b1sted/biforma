@@ -1,0 +1,269 @@
+{{- /*
+    Normalizes the site-owned donation configuration.
+
+    The theme deliberately ships no payment provider URL and no wallet
+    addresses. Everything comes from data/donations.yaml (or, for backwards
+    compatibility, from params.donate / params.externalLinks.donateUrl when a
+    site only needs the old single card button).
+
+    Returned shape:
+      enabled  - true when at least one donation method is available
+      card     - { url, title, description, button, items, count, multiple }
+      cardItem - { id, url, title, description, button }
+      crypto   - { enabled, title, note, wallets }
+      wallet   - { id, label, assets, address, uri, memo, qr, networks, shared }
+      network  - { id, name, short, warning }
+
+    `card` may be a map with one `url` (the legacy single-link form), a map
+    with an `items` list, or a list of items. A map may also use `urls` as a
+    shorthand for items that only need a URL. The first card URL remains in
+    `card.url` so header/footer links keep working without JavaScript.
+
+    Call it through partialCached with the language as the cache key.
+*/ -}}
+
+{{- $raw := hugo.Data.donations | default dict -}}
+{{- $external := site.Params.externalLinks | default dict -}}
+{{- $legacyDonate := site.Params.donate | default $external.donateUrl -}}
+{{- $hasStructuredData := gt (len $raw) 0 -}}
+
+{{- $enabled := true -}}
+{{- if isset $raw "enabled" -}}{{- $enabled = $raw.enabled -}}{{- end -}}
+
+{{- $cardRaw := $raw.card | default dict -}}
+{{- $cardDefaults := dict -}}
+{{- $cardSourceItems := slice -}}
+{{- if reflect.IsMap $cardRaw -}}
+    {{- $cardDefaults = $cardRaw -}}
+    {{- with $cardRaw.items -}}
+        {{- $cardSourceItems = . -}}
+    {{- end -}}
+    {{- if not $cardSourceItems -}}
+        {{- with $cardRaw.urls -}}
+            {{- $urls := . -}}
+            {{- if not (reflect.IsSlice $urls) -}}{{- $urls = slice $urls -}}{{- end -}}
+            {{- range $urls -}}
+                {{- $cardSourceItems = $cardSourceItems | append (dict "url" .) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if reflect.IsSlice $cardRaw -}}
+    {{- $cardSourceItems = $cardRaw -}}
+{{- else -}}
+    {{- /* A plain string is treated as a single card URL. */ -}}
+    {{- $cardSourceItems = slice $cardRaw -}}
+{{- end -}}
+{{- if and $cardSourceItems (not (reflect.IsSlice $cardSourceItems)) -}}
+    {{- $cardSourceItems = slice $cardSourceItems -}}
+{{- end -}}
+
+{{- $cardTitle := $cardDefaults.title | default (i18n "donate_card_title") -}}
+{{- $cardDescription := $cardDefaults.description | default (i18n "donate_card_description") -}}
+{{- $cardButton := $cardDefaults.button | default (i18n "donate_card_button") -}}
+
+{{- $legacyCardURL := "" -}}
+{{- if $hasStructuredData -}}
+    {{- /* The data file is authoritative: an empty card URL means "no card". */ -}}
+    {{- $legacyCardURL = $cardDefaults.url | default "" -}}
+{{- else -}}
+    {{- /* Backwards compatibility for sites without data/donations.yaml. */ -}}
+    {{- $legacyCardURL = $legacyDonate -}}
+{{- end -}}
+
+{{- if and (not $cardSourceItems) $legacyCardURL -}}
+    {{- $cardSourceItems = slice (dict
+        "url" $legacyCardURL
+        "title" $cardTitle
+        "description" $cardDescription
+        "button" $cardButton
+    ) -}}
+{{- end -}}
+
+{{- $cardItems := slice -}}
+{{- range $index, $itemRaw := $cardSourceItems -}}
+    {{- $item := dict -}}
+    {{- $itemURL := "" -}}
+    {{- if reflect.IsMap $itemRaw -}}
+        {{- $item = $itemRaw -}}
+        {{- $itemURL = $item.url | default $item.href | default $item.link | default "" -}}
+    {{- else if $itemRaw -}}
+        {{- $itemURL = printf "%v" $itemRaw -}}
+    {{- end -}}
+    {{- if not $itemURL -}}
+        {{- warnf "donation card item %q has no url; skipped" ($item.title | default $item.label | default (printf "#%d" (add $index 1))) -}}
+    {{- else -}}
+        {{- $itemTitle := $item.title | default $item.label | default $item.name -}}
+        {{- if not $itemTitle -}}
+            {{- $parsedURL := urls.Parse $itemURL -}}
+            {{- $itemTitle = $parsedURL.Host | default $itemURL -}}
+        {{- end -}}
+        {{- $cardItems = $cardItems | append (dict
+            "id" (printf "donation-card-%d" (add $index 1))
+            "url" $itemURL
+            "title" $itemTitle
+            "description" ($item.description | default "")
+            "button" ($item.button | default $item.cta | default $cardButton)
+        ) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $cardURL := "" -}}
+{{- with $cardItems -}}{{- $cardURL = (index . 0).url -}}{{- end -}}
+{{- $card := dict
+    "url" $cardURL
+    "title" $cardTitle
+    "description" $cardDescription
+    "button" $cardButton
+    "items" $cardItems
+    "count" (len $cardItems)
+    "multiple" (gt (len $cardItems) 1)
+-}}
+
+{{- $cryptoRaw := $raw.crypto | default dict -}}
+{{- $cryptoEnabled := true -}}
+{{- if isset $cryptoRaw "enabled" -}}{{- $cryptoEnabled = $cryptoRaw.enabled -}}{{- end -}}
+
+{{- /* Optional modal copy. An explicitly empty eyebrow hides it. */ -}}
+{{- $modalRaw := dict -}}
+{{- with $raw.modal -}}{{- if reflect.IsMap . -}}{{- $modalRaw = . -}}{{- end -}}{{- end -}}
+{{- $modalTitle := i18n "donate_modal_title" -}}
+{{- if isset $modalRaw "title" -}}{{- $modalTitle = $modalRaw.title -}}{{- end -}}
+{{- $modalEyebrow := i18n "donate_modal_eyebrow" -}}
+{{- if isset $modalRaw "eyebrow" -}}{{- $modalEyebrow = $modalRaw.eyebrow -}}{{- end -}}
+
+{{- $qrRaw := $raw.qr | default dict -}}
+{{- $qrLevel := $qrRaw.level | default "medium" -}}
+{{- $qrScale := int ($qrRaw.scale | default 16) -}}
+
+{{- $wallets := slice -}}
+{{- $walletIDs := slice -}}
+{{- range $index, $walletRaw := ($cryptoRaw.wallets | default slice) -}}
+    {{- $address := $walletRaw.address | default "" -}}
+    {{- if not $address -}}
+        {{- warnf "donation wallet %q has no address; skipped" ($walletRaw.id | default (printf "#%d" (add $index 1))) -}}
+    {{- else -}}
+        {{- $label := $walletRaw.label | default $walletRaw.title | default $walletRaw.coin | default (printf "Wallet %d" (add $index 1)) -}}
+        {{- $id := $walletRaw.id | default (anchorize $label) -}}
+        {{- if in $walletIDs $id -}}
+            {{- errorf "donation wallet id %q is duplicated; give every wallet a unique id" $id -}}
+        {{- end -}}
+        {{- $walletIDs = $walletIDs | append $id -}}
+
+        {{- $assets := $walletRaw.assets | default slice -}}
+        {{- if and $assets (not (reflect.IsSlice $assets)) -}}
+            {{- $assets = slice $assets -}}
+        {{- end -}}
+
+        {{- $networkList := slice -}}
+        {{- range ($walletRaw.networks | default slice) -}}
+            {{- $name := "" -}}
+            {{- $short := "" -}}
+            {{- $networkWarning := "" -}}
+            {{- $networkAssets := $assets -}}
+            {{- if reflect.IsMap . -}}
+                {{- $name = .name | default .title | default "" -}}
+                {{- $short = .short | default "" -}}
+                {{- $networkWarning = .warning | default "" -}}
+                {{- with .assets -}}
+                    {{- $networkAssets = . -}}
+                    {{- if not (reflect.IsSlice $networkAssets) -}}
+                        {{- $networkAssets = slice $networkAssets -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $name = . -}}
+            {{- end -}}
+            {{- if $name -}}
+                {{- $networkList = $networkList | append (dict
+                    "id" (anchorize $name)
+                    "name" $name
+                    "short" $short
+                    "warning" $networkWarning
+                    "assets" $networkAssets
+                    "assetsLabel" (delimit $networkAssets ", ")
+                ) -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- if not $networkList -}}
+            {{- $singleNetwork := $walletRaw.network | default $label -}}
+            {{- if $singleNetwork -}}
+                {{- $networkList = $networkList | append (dict
+                    "id" (anchorize $singleNetwork)
+                    "name" $singleNetwork
+                    "short" ""
+                    "warning" ""
+                    "assets" $assets
+                    "assetsLabel" (delimit $assets ", ")
+                ) -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- $assetsLabel := delimit $assets ", " -}}
+        {{- $walletWarning := $walletRaw.warning | default "" -}}
+        {{- $finalNetworks := slice -}}
+        {{- range $networkList -}}
+            {{- $warning := .warning | default $walletWarning -}}
+            {{- if not $warning -}}
+                {{- if .assetsLabel -}}
+                    {{- $warning = printf (i18n "donate_network_warning_assets") .assetsLabel .name -}}
+                {{- else -}}
+                    {{- $warning = printf (i18n "donate_network_warning") .name -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $finalNetworks = $finalNetworks | append (dict
+                "id" .id
+                "name" .name
+                "short" .short
+                "warning" $warning
+                "assets" .assets
+                "assetsLabel" .assetsLabel
+            ) -}}
+        {{- end -}}
+
+        {{- $qrText := $walletRaw.uri | default $address -}}
+        {{- $qr := images.QR $qrText (dict
+            "level" $qrLevel
+            "scale" $qrScale
+            "targetDir" "images/donations"
+        ) -}}
+        {{- /*
+            The QR library adds a four-module quiet zone. Keep one module and
+            let the modal's white padding provide the rest, so the code fills
+            the plate instead of floating in a wide white frame.
+        */ -}}
+        {{- $qrInset := mul 3 $qrScale -}}
+        {{- $qrSize := sub $qr.Width (mul 2 $qrInset) -}}
+        {{- $qr = $qr.Process (printf "crop %dx%d center" $qrSize $qrSize) -}}
+
+        {{- $wallets = $wallets | append (dict
+            "id" $id
+            "label" $label
+            "assets" $assets
+            "assetsLabel" $assetsLabel
+            "address" $address
+            "uri" ($walletRaw.uri | default "")
+            "memo" ($walletRaw.memo | default "")
+            "qr" $qr
+            "networks" $finalNetworks
+            "shared" (gt (len $finalNetworks) 1)
+        ) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $crypto := dict
+    "enabled" (and $cryptoEnabled (gt (len $wallets) 0))
+    "title" ($cryptoRaw.title | default (i18n "donate_crypto_title"))
+    "note" ($cryptoRaw.note | default (i18n "donate_crypto_description"))
+    "wallets" $wallets
+-}}
+
+{{- $hasCards := gt $card.count 0 -}}
+{{- $hasMethod := or $hasCards $crypto.enabled -}}
+{{- return (dict
+    "enabled" (and $enabled $hasMethod)
+    "modal" (and $enabled (or $crypto.enabled $card.multiple))
+    "modalContent" (dict "title" $modalTitle "eyebrow" $modalEyebrow)
+    "card" $card
+    "crypto" $crypto
+) -}}

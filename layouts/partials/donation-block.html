@@ -1,8 +1,6 @@
-{{- $contactLinks := partial "contact-links.html" . -}}
-{{ $donateUrl := $contactLinks.donate }}
-
-{{ if $donateUrl }}
-<div class="donation-block">
+{{- $donation := partialCached "donation-data.html" . site.Language.Lang -}}
+{{- if $donation.enabled -}}
+<div class="donation-block" id="donate">
     <div class="donation-content">
         <span class="donation-icon" aria-hidden="true">💜</span>
         <div class="donation-text">
@@ -10,18 +8,7 @@
             <p class="donation-desc">{{ i18n "donate_desc" }}</p>
         </div>
     </div>
-    
-    {{ $buttonText := site.Params.donateButtonText | default (i18n "donate_button") }}
-    <a href="{{ $donateUrl }}" 
-       target="_blank" 
-       rel="noopener noreferrer" 
-       class="donation-button"
-       aria-label="{{ $buttonText }} ({{ i18n "aria_opens_new_tab" }})">
-        <span>{{ $buttonText }}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-        </svg>
-    </a>
+
+    {{ partial "donation-actions.html" (dict "donation" $donation) }}
 </div>
-{{ end }}
+{{- end -}}

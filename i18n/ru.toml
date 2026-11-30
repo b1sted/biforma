@@ -139,6 +139,69 @@ other = "Если статья помогла разобраться в теме
 [donate_button]
 other = "Поддержать автора"
 
+[donate_card]
+other = "Картой"
+
+[donate_crypto]
+other = "Криптовалютой"
+
+[donate_card_title]
+other = "Банковская карта"
+
+[donate_card_description]
+other = "Безопасная оплата на стороне платёжного сервиса."
+
+[donate_card_button]
+other = "Перейти к оплате"
+
+[donate_card_note]
+other = "Откроется защищённая страница платёжного сервиса."
+
+[donate_crypto_title]
+other = "Криптовалюта"
+
+[donate_crypto_description]
+other = "Выберите монету и сеть, затем отправьте средства на адрес ниже."
+
+[donate_modal_eyebrow]
+other = "Поддержка проекта"
+
+[donate_modal_title]
+other = "Поддержать автора"
+
+[donate_choose_wallet]
+other = "Выберите кошелёк"
+
+[donate_choose_network_for]
+other = "Выберите сеть для %s"
+
+[donate_qr_alt]
+other = "QR-код для адреса %s"
+
+[donate_copy_address]
+other = "Копировать адрес"
+
+[donate_copy]
+other = "Копировать"
+
+[donate_memo]
+other = "Memo / Tag"
+
+[donate_copy_memo]
+other = "Копировать memo"
+
+[donate_shared_address]
+other = "Один адрес используется для всех сетей этого кошелька."
+
+[donate_no_wallets]
+other = "Криптовалютные адреса пока не настроены."
+
+[donate_network_warning_assets]
+other = "Отправляйте только %s в сети %s. Перевод в другой сети может привести к потере средств."
+
+[donate_network_warning]
+other = "Отправляйте средства только в сети %s."
+
 # Sections, Tags & Cards
 
 [home_sections_title]

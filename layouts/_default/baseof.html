@@ -51,6 +51,9 @@
     {{- if $features.enableLicense -}}
         {{- partialCached "license-modal.html" . site.Language.Lang -}}
     {{- end -}}
+    {{- if $features.enableDonationModal -}}
+        {{- partialCached "donation-modal.html" . site.Language.Lang -}}
+    {{- end -}}
     {{- partialCached "scroll-top.html" . -}}
 
     {{- partial "scripts.html" . -}}

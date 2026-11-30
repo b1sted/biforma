@@ -1,0 +1,158 @@
+{{- $donation := partialCached "donation-data.html" . site.Language.Lang -}}
+{{- if $donation.modal -}}
+{{- $hasCard := gt $donation.card.count 0 -}}
+{{- $cards := $donation.card.items -}}
+{{- $multipleCards := $donation.card.multiple -}}
+{{- $hasCrypto := $donation.crypto.enabled -}}
+{{- $hasBoth := and $hasCard $hasCrypto -}}
+{{- $defaultTab := "crypto" -}}
+{{- if $hasCard -}}{{- $defaultTab = "card" -}}{{- end -}}
+<dialog class="donation-modal" id="donation-modal" aria-labelledby="donation-modal-title">
+    <div class="donation-modal-inner">
+        <header class="donation-modal-header">
+            <div>
+                {{- with $donation.modalContent.eyebrow }}
+                <p class="donation-modal-eyebrow">{{ . }}</p>
+                {{- end }}
+                <h2 id="donation-modal-title">{{ $donation.modalContent.title }}</h2>
+            </div>
+            <button type="button" class="donation-modal-close" data-donation-close aria-label="{{ i18n "close" }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </header>
+
+        {{- if $hasBoth }}
+        <div class="donation-tabs" role="tablist" aria-label="{{ $donation.modalContent.title }}" data-donation-tabs>
+            <button type="button" id="donation-tab-card" role="tab" aria-selected="{{ if eq $defaultTab "card" }}true{{ else }}false{{ end }}" aria-controls="donation-panel-card" data-donation-tab="card"{{ if ne $defaultTab "card" }} tabindex="-1"{{ end }}>
+                <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-credit-card" | relURL }}"></use></svg>
+                <span>{{ i18n "donate_card" }}</span>
+            </button>
+            <button type="button" id="donation-tab-crypto" role="tab" aria-selected="{{ if eq $defaultTab "crypto" }}true{{ else }}false{{ end }}" aria-controls="donation-panel-crypto" data-donation-tab="crypto"{{ if ne $defaultTab "crypto" }} tabindex="-1"{{ end }}>
+                <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-wallet" | relURL }}"></use></svg>
+                <span>{{ i18n "donate_crypto" }}</span>
+            </button>
+        </div>
+        {{- end }}
+
+        <div class="donation-modal-body">
+            {{- if $hasCard }}
+            <section id="donation-panel-card" role="tabpanel"{{ if $hasBoth }} aria-labelledby="donation-tab-card"{{ else }} aria-label="{{ i18n "donate_card" }}"{{ end }} data-donation-panel="card"{{ if ne $defaultTab "card" }} hidden{{ end }}>
+                <div class="donation-card-panel{{ if $multipleCards }} donation-card-panel-multiple{{ end }}">
+                    <div class="donation-card-icon" aria-hidden="true">
+                        <svg width="28" height="28"><use href="{{ "icons.svg#icon-credit-card" | relURL }}"></use></svg>
+                    </div>
+                    <div class="donation-card-copy">
+                        <h3>{{ $donation.card.title }}</h3>
+                        {{ with $donation.card.description }}<p>{{ . }}</p>{{ end }}
+                    </div>
+                    {{- if $multipleCards }}
+                    <div class="donation-card-options">
+                        {{- range $cards }}
+                        <a href="{{ .url }}" class="donation-card-option" target="_blank" rel="noopener noreferrer">
+                            <span class="donation-card-option-copy">
+                                <span class="donation-card-option-title">{{ .title }}</span>
+                                {{ with .description }}<span class="donation-card-option-desc">{{ . }}</span>{{ end }}
+                            </span>
+                            <span class="donation-card-option-action">
+                                <span>{{ .button }}</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                                    <polyline points="7 7 17 7 17 17"></polyline>
+                                </svg>
+                            </span>
+                        </a>
+                        {{- end }}
+                    </div>
+                    {{- else }}
+                    <a href="{{ $donation.card.url }}" class="donation-primary-button" target="_blank" rel="noopener noreferrer">
+                        <span>{{ $donation.card.button }}</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                            <polyline points="7 7 17 7 17 17"></polyline>
+                        </svg>
+                    </a>
+                    {{- end }}
+                    <p class="donation-card-note">{{ i18n "donate_card_note" }}</p>
+                </div>
+            </section>
+            {{- end }}
+
+            {{- if $hasCrypto }}
+            <section id="donation-panel-crypto" role="tabpanel"{{ if $hasBoth }} aria-labelledby="donation-tab-crypto"{{ else }} aria-label="{{ i18n "donate_crypto" }}"{{ end }} data-donation-panel="crypto"{{ if ne $defaultTab "crypto" }} hidden{{ end }}>
+                {{ with $donation.crypto.note }}<p class="donation-crypto-note">{{ . }}</p>{{ end }}
+
+                {{- if $donation.crypto.wallets }}
+                {{- if gt (len $donation.crypto.wallets) 1 }}
+                <div class="donation-wallet-tabs" role="tablist" aria-label="{{ i18n "donate_choose_wallet" }}">
+                    {{- range $i, $wallet := $donation.crypto.wallets }}
+                    <button type="button" role="tab" id="donation-wallet-tab-{{ $wallet.id }}" aria-controls="donation-wallet-panel-{{ $wallet.id }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" data-donation-wallet="{{ $wallet.id }}"{{ if ne $i 0 }} tabindex="-1"{{ end }}>
+                        <span class="donation-wallet-name">{{ $wallet.label }}</span>
+                        {{- with $wallet.assetsLabel }}<span class="donation-wallet-assets">{{ . }}</span>{{ end }}
+                    </button>
+                    {{- end }}
+                </div>
+                {{- end }}
+
+                {{- range $i, $wallet := $donation.crypto.wallets }}
+                <div class="donation-wallet-panel" id="donation-wallet-panel-{{ $wallet.id }}" role="tabpanel"{{ if gt (len $donation.crypto.wallets) 1 }} aria-labelledby="donation-wallet-tab-{{ $wallet.id }}"{{ else }} aria-label="{{ $wallet.label }}"{{ end }} data-donation-wallet-panel="{{ $wallet.id }}"{{ if ne $i 0 }} hidden{{ end }}>
+                    {{- if gt (len $wallet.networks) 1 }}
+                    <div class="donation-networks" role="radiogroup" aria-label="{{ printf (i18n "donate_choose_network_for") $wallet.label }}">
+                        {{- range $j, $network := $wallet.networks }}
+                        <button type="button" role="radio" aria-checked="{{ if eq $j 0 }}true{{ else }}false{{ end }}" data-donation-network="{{ $network.id }}" data-network-name="{{ $network.name }}" data-network-short="{{ $network.short }}" data-network-warning="{{ $network.warning }}"{{ if ne $j 0 }} tabindex="-1"{{ end }}>
+                            <span>{{ $network.name }}</span>
+                            {{- with $network.short }}<small>{{ . }}</small>{{ end }}
+                        </button>
+                        {{- end }}
+                    </div>
+                    {{- end }}
+
+                    <div class="donation-wallet-details">
+                        <div class="donation-qr">
+                            <img src="{{ $wallet.qr.RelPermalink }}" width="{{ $wallet.qr.Width }}" height="{{ $wallet.qr.Height }}" alt="{{ printf (i18n "donate_qr_alt") $wallet.label }}" decoding="async">
+                        </div>
+                        <div class="donation-wallet-info">
+                            <div class="donation-network-line">
+                                <span class="donation-network-name" data-donation-network-name>{{ (index $wallet.networks 0).name }}</span>
+                                <span class="donation-network-short" data-donation-network-short{{ if not (index $wallet.networks 0).short }} hidden{{ end }}>{{ (index $wallet.networks 0).short }}</span>
+                            </div>
+                            <p class="donation-warning" data-donation-warning aria-live="polite">{{ (index $wallet.networks 0).warning }}</p>
+                        </div>
+                    </div>
+
+                    <div class="donation-address-row">
+                        <code class="donation-address" data-donation-address>{{ $wallet.address }}</code>
+                        <button type="button" class="donation-copy" data-donation-copy="{{ $wallet.address }}" aria-label="{{ i18n "donate_copy_address" }}">
+                            <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-copy" | relURL }}"></use></svg>
+                            <span data-donation-copy-label>{{ i18n "donate_copy" }}</span>
+                        </button>
+                    </div>
+
+                    {{- with $wallet.memo }}
+                    <div class="donation-address-row donation-memo-row">
+                        <span class="donation-memo-label">{{ i18n "donate_memo" }}</span>
+                        <code class="donation-address">{{ . }}</code>
+                        <button type="button" class="donation-copy" data-donation-copy="{{ . }}" aria-label="{{ i18n "donate_copy_memo" }}">
+                            <svg width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-copy" | relURL }}"></use></svg>
+                            <span data-donation-copy-label>{{ i18n "donate_copy" }}</span>
+                        </button>
+                    </div>
+                    {{- end }}
+
+                    {{- if $wallet.shared }}
+                    <p class="donation-shared-note">{{ i18n "donate_shared_address" }}</p>
+                    {{- end }}
+                </div>
+                {{- end }}
+                {{- else }}
+                <p class="donation-empty">{{ i18n "donate_no_wallets" }}</p>
+                {{- end }}
+            </section>
+            {{- end }}
+        </div>
+    </div>
+    <p class="visually-hidden" data-donation-status aria-live="polite"></p>
+</dialog>
+{{- end -}}

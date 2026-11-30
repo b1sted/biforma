@@ -66,6 +66,15 @@ landing page routes to every section. Adding `[[menus.header]]` entries brings
 the optional top navigation back; at 1024px and below those entries move into
 the mobile drawer.
 
+## Donations
+
+`data/donations.yaml` enables the shared card + crypto donation block on every
+single page. The article block shows both methods, while the header, sidebar,
+and footer donate icons open the same modal. The guide at
+`/guides/advanced/donations/` documents the full schema and the card-only and
+crypto-only variants. Replace the demo EVM, TON, and Solana addresses before
+using the configuration outside the demo.
+
 ## Standalone layouts
 
 | Path | Demonstrates |
@@ -87,6 +96,7 @@ extra route.
 | `content/guides/` | Multi-level documentation section (`themeMode: "docs"`) |
 | `content/guides/getting-started/` | Nested section and collapsible groups |
 | `content/guides/advanced/` | Nested section with multiple groups |
+| `content/guides/advanced/donations.md` | Card + crypto donation setup, card-only and crypto-only variants |
 | `content/guides/advanced/feature-showcase.md` | Rich Markdown, math, footnotes, tables, and shortcodes |
 | `content/blog/` | Blog section (`themeMode: "blog"`) with tags, categories, and cover images |
 | `content/files.md` | Directory listing driven by `data/listings.json` |
@@ -95,6 +105,7 @@ extra route.
 | `content/about.md` | About layout with profile, social links, and projects |
 | `content/rss/` | RSS directory built with the `rss-feeds` shortcode |
 | `data/section_categories.yaml` | Shared group icons and descriptions |
+| `data/donations.yaml` | Card providers, EVM/TON/Solana wallets, networks and QR settings |
 | `data/landing.yaml` | Landing sections with real static images and internal links on `/` |
 | `data/listings.json` | Directory entries keyed by `listing_key` |
 

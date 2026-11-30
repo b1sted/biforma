@@ -103,6 +103,8 @@ enableRobotsTXT = true
   rssFullContent = true
 
   # Donation call-to-action ---------------------------------------------------
+  # Used as the card button label when crypto is disabled. The full donation
+  # setup lives in data/donations.yaml; see guides/advanced/donations.
   donateButtonText = "Support this project"
 
   # Contact links -------------------------------------------------------------
@@ -118,6 +120,8 @@ enableRobotsTXT = true
     packages = "https://github.com/example/biforma/packages"
 
   [params.externalLinks]
+    # Legacy single-link fallback. The demo uses data/donations.yaml instead,
+    # which takes precedence and enables the card + crypto modal.
     donateUrl = "https://example.com/donate"
     # packagesUrl = "https://example.com/packages"  # fallback for social.packages
 
@@ -201,6 +205,15 @@ enableRobotsTXT = true
 #
 # `icon` may be a sprite id from icons.svg ("file", "list", "eye") or an emoji.
 # `iconName` is an alias for sites that keep the sprite id separately.
+#
+# To add a text Donate link that shares data/donations.yaml, uncomment:
+# [[menus.header]]
+#   identifier = "donate"
+#   name = "Donate"
+#   url = "https://example.com/donate"
+#   weight = 100
+#   [menus.header.params]
+#     donation = true
 [menus]
   # Hugo's generic menu API is still available for custom templates.
   [[menus.main]]

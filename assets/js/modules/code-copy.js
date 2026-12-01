@@ -51,11 +51,15 @@ export function initCopyButtons() {
                     ? (window.i18n?.copiedText || 'Copied!')
                     : defaultDone;
                 const span = btn.querySelector('.copy-text') || btn.querySelector('span:last-child');
+                const iconSpan = btn.classList.contains('rss-copy-btn') ? null : btn.querySelector('span:first-child');
                 const old = span ? span.textContent : '';
+                const oldIcon = iconSpan && iconSpan !== span ? iconSpan.textContent : '';
                 if (span) span.textContent = doneLabel;
+                if (iconSpan && iconSpan !== span) iconSpan.textContent = '✓';
                 setTimeout(() => {
                     btn.classList.remove('copied');
                     if (span) span.textContent = old === doneLabel ? defaultCopy : old;
+                    if (iconSpan && iconSpan !== span) iconSpan.textContent = oldIcon;
                 }, 1200);
             } catch (err) {
                 console.error('Failed to copy text:', err);

@@ -458,7 +458,9 @@ function fitCurrentMedia() {
     if (width > 0 && height > 0) {
         const maxWidth = window.innerWidth * 0.9;
         // Allocate vertical buffer for caption and toolbar to prevent overlap
-        const maxHeight = window.innerHeight * (hasCaption ? 0.68 : 0.76);
+        const captionHeight = hasCaption ? captionEl.getBoundingClientRect().height : 0;
+        const ratioCap = window.innerHeight * (hasCaption ? 0.68 : 0.76);
+        const maxHeight = Math.max(160, Math.min(ratioCap, window.innerHeight - captionHeight - 130));
         const fitScale = Math.min(maxWidth / width, maxHeight / height, 1);
         el.style.width = `${width * fitScale}px`;
         el.style.height = `${height * fitScale}px`;
@@ -537,6 +539,7 @@ function handleTouchStart(e) {
             panStartY = e.touches[0].clientY - translateY;
         }
     } else if (e.touches.length === 2) {
+        isPanning = false;
         pinchStartDistance = touchDistance(e.touches);
         pinchStartScale = scale;
     }
@@ -562,7 +565,11 @@ function handleTouchMove(e) {
 }
 
 function handleTouchEnd(e) {
-    if (e.touches.length === 0) {
+    if (e.touches.length === 1 && pinchStartDistance > 0) {
+        pinchStartDistance = 0;
+        panStartX = e.touches[0].clientX - translateX;
+        panStartY = e.touches[0].clientY - translateY;
+    } else if (e.touches.length === 0) {
         setTimeout(() => { isPanning = false; }, 50);
         pinchStartDistance = 0;
     }

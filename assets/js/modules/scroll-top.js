@@ -9,6 +9,7 @@ export function initScrollTop() {
         const top = Math.max(
             window.scrollY || 0,
             document.documentElement.scrollTop || 0,
+            document.body ? document.body.scrollTop : 0,
             scrollContainer ? scrollContainer.scrollTop : 0
         );
         const shouldShow = top > 250;
@@ -24,6 +25,7 @@ export function initScrollTop() {
         const behavior = reduceMotion ? 'auto' : 'smooth';
         window.scrollTo({ top: 0, behavior });
         document.documentElement.scrollTo({ top: 0, behavior });
+        if (document.body) document.body.scrollTo({ top: 0, behavior });
         if (scrollContainer) scrollContainer.scrollTo({ top: 0, behavior });
     });
 

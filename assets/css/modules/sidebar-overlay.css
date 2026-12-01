@@ -34,9 +34,14 @@
         z-index: 110;
     }
 
-    html, body {
-        overflow-y: auto;
-        overflow-x: hidden;
+    html {
+        overflow-x: clip;
+        height: auto;
+        scroll-padding-top: calc(var(--header-height, 60px) + 20px);
+    }
+
+    body {
+        overflow-x: clip;
         width: 100%;
         height: auto;
     }
@@ -291,16 +296,9 @@
     }
 
     .profile-socials {
-        margin: -6px 0 -10px -10px;
+        margin: -4px 0 0 -10px;
         gap: 2px;
         row-gap: 4px;
-    }
-
-    .breadcrumb {
-        min-width: 44px;
-        min-height: 44px;
-        padding: 0 4px;
-        justify-content: center;
     }
 
     .about-profile-link,
@@ -336,7 +334,7 @@
     .heading-anchor-link {
         min-width: 44px;
         min-height: 44px;
-        margin: -12px -12px -12px 0.2em;
+        margin: -10px -6px -10px 0.15em;
         vertical-align: middle;
     }
 }
@@ -455,10 +453,7 @@
 
     .header-link {
         padding: 6px;
-        height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        min-height: 44px;
     }
 
     .theme-toggle {

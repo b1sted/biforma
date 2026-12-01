@@ -478,6 +478,12 @@
     white-space: nowrap;
 }
 
+.blog-home-wrapper .card-date,
+.blog-stream-list .card-date {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
 .meta-sep,
 .card-meta-sep {
     color: var(--text-muted);
@@ -520,9 +526,10 @@
 
 .card-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     margin-top: auto;
     padding-top: 6px;
     width: 100%;
@@ -539,69 +546,115 @@
     color: var(--text-muted);
 }
 
+.card-footer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+    max-width: 100%;
+}
+
 .card-tags,
 .blog-tag-list {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    position: relative;
-    z-index: 2;
     max-width: 100%;
 }
 
 .blog-home-wrapper .tag-chip,
-.blog-home-wrapper .blog-tag-link {
+.blog-home-wrapper .blog-tag-link,
+.blog-stream-list .tag-chip {
     font-size: 12px;
     font-weight: 500;
-    color: var(--text-tertiary);
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-primary);
+    color: var(--text-muted) !important;
+    background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+    border: 1px solid transparent;
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     text-decoration: none;
-    position: relative;
-    z-index: 2;
-    cursor: default;
-    user-select: none;
+}
+
+.blog-home-wrapper .tag-chip:hover,
+.blog-stream-list .tag-chip:hover {
+    color: var(--text-muted) !important;
+    border-color: transparent;
 }
 
 .difficulty-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     flex-shrink: 0;
     margin-left: auto;
-    align-self: flex-end;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 11.5px;
+    font-weight: 600;
     color: var(--text-tertiary);
-    background: var(--bg-secondary);
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
     border: 1px solid var(--border-primary);
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     white-space: nowrap;
-    position: relative;
-    z-index: 2;
+}
+
+.difficulty-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
 }
 
 /* Inside .card-tags (blog-bento-hero) the badge is grouped with the tag
    chips rather than pinned to the far edge of the (very wide) footer. */
-.card-tags .difficulty-badge {
+.card-tags .difficulty-badge,
+.card-footer > .card-tags + .difficulty-badge,
+.card-footer-tags > .card-tags + .difficulty-badge,
+.card-footer > .blog-tag-list + .difficulty-badge {
     margin-left: 0;
 }
 
 .difficulty-easy {
     color: var(--accent-success);
+    background: color-mix(in srgb, var(--accent-success) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-success) 28%, transparent);
 }
 
 .difficulty-medium {
     color: var(--accent-warning);
+    background: color-mix(in srgb, var(--accent-warning) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-warning) 28%, transparent);
 }
 
 .difficulty-hard {
     color: var(--accent-danger);
+    background: color-mix(in srgb, var(--accent-danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--accent-danger) 28%, transparent);
 }
 
 .difficulty-neutral {
     color: var(--text-tertiary);
+}
+
+@media (max-width: 480px) {
+    .card-tags,
+    .blog-tag-list {
+        gap: 5px;
+    }
+
+    .card-footer-tags {
+        width: 100%;
+    }
+
+    .blog-home-wrapper .tag-chip,
+    .blog-home-wrapper .blog-tag-link,
+    .blog-stream-list .tag-chip,
+    .difficulty-badge {
+        padding: 2px 7px;
+    }
 }
 
 .article-footer-tags {
@@ -707,24 +760,12 @@
         font-size: 17px;
     }
 
-    .card-footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
-    }
-
     .card-meta-top,
     .blog-card-meta-top,
     .blog-item-meta-top,
     .card-meta-left {
         flex-wrap: wrap;
         gap: 4px 8px;
-    }
-
-    .card-tags,
-    .blog-tag-list {
-        width: 100%;
-        margin-top: 2px;
     }
 
     .profile-social-link {

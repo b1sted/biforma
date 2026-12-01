@@ -47,11 +47,16 @@
                                 <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
                             {{ end }}
 
-                            {{ with .Params.tags }}
-                                <div class="blog-tag-list">
-                                    {{ range first (site.Params.cardTagsLimit | default 3) . }}
-                                        <span class="tag-chip">#{{ . }}</span>
+                            {{ if or .Params.tags .Params.difficulty }}
+                                <div class="card-footer">
+                                    {{ with .Params.tags }}
+                                        <div class="blog-tag-list">
+                                            {{ range first (site.Params.cardTagsLimit | default 3) . }}
+                                                <span class="tag-chip">#{{ . }}</span>
+                                            {{ end }}
+                                        </div>
                                     {{ end }}
+                                    {{ partial "difficulty-badge.html" . }}
                                 </div>
                             {{ end }}
                         </div>

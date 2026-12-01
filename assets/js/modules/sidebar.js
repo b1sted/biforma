@@ -149,6 +149,7 @@ function initSidebarGroupAccordion() {
         const content = details.querySelector('.nav-list-nested');
 
         if (!summary || !content) return;
+        summary.setAttribute('aria-expanded', String(details.open));
         let isAnimating = false;
 
         summary.addEventListener('click', (e) => {

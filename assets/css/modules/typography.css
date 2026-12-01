@@ -149,7 +149,7 @@
     font-size: var(--font-size-base);
     line-height: 1.65;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     word-wrap: break-word;
 }
 
@@ -982,30 +982,35 @@
 
 @media (max-width: 1024px) {
     /*
-     * Breadcrumbs wrap on narrow screens instead of scrolling sideways.
-     * The previous negative margins made the first/last crumb overflow the
-     * scroll container, which clipped keyboard focus rings.
+     * Breadcrumbs stay on one line and scroll horizontally on narrow
+     * screens; the scrollbar is hidden to keep the chrome compact.
      */
     .breadcrumbs {
-        flex-wrap: wrap;
-        overflow-x: visible;
-        row-gap: 4px;
-        padding-top: 4px;
-        padding-bottom: 8px;
+        flex-wrap: nowrap;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        margin-top: -6px;
+        margin-bottom: calc(var(--spacing-md) - 6px);
+    }
+
+    .breadcrumbs::-webkit-scrollbar {
+        display: none;
     }
 
     .breadcrumb {
-        min-height: 44px;
-        padding: 0 6px;
-        margin: 0;
+        min-height: 36px;
+        padding: 4px 2px;
     }
 
     .breadcrumb-current,
     .breadcrumbs > span:not(.breadcrumb-sep) {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        max-width: 100%;
-        white-space: normal;
+        display: block;
+        min-width: 80px;
+        flex: 1 1 0%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 }

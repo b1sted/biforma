@@ -63,7 +63,9 @@
     text-decoration: none;
     transition: opacity var(--transition);
     white-space: nowrap;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .header-logo:hover {
@@ -88,7 +90,7 @@
     display: block;
     height: 36px;
     width: auto;
-    max-width: 220px;
+    max-width: min(220px, 100%);
     color: var(--text-primary);
 }
 
@@ -101,6 +103,8 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .header-actions {
@@ -368,7 +372,7 @@ button.header-link {
     height: 44px;
     max-height: calc(var(--header-height, 60px) - 14px);
     width: auto;
-    max-width: 260px;
+    max-width: min(260px, 100%);
     object-fit: contain;
 }
 

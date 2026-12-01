@@ -581,6 +581,24 @@ body.donation-modal-open {
     color: var(--text-tertiary);
 }
 
+@media (max-width: 1024px) {
+    .donation-modal-close {
+        width: 44px;
+        height: 44px;
+    }
+
+    .donation-copy {
+        min-height: 44px;
+        padding: 6px 12px;
+    }
+
+    .donation-tabs button,
+    .donation-wallet-tabs button,
+    .donation-networks button {
+        min-height: 44px;
+    }
+}
+
 @media (max-width: 640px) {
     .donation-block {
         flex-direction: column;

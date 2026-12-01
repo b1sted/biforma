@@ -299,6 +299,22 @@
     color: var(--text-primary, #0a0a0a);
 }
 
+@media (max-width: 768px) {
+    .lightbox-content {
+        width: 94%;
+        padding-bottom: 64px;
+    }
+
+    .lightbox-close {
+        top: 12px;
+        right: 12px;
+    }
+
+    .lightbox-toolbar {
+        bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    }
+}
+
 /* Scoped lightbox adjustments for Mermaid */
 #lightbox foreignObject {
     overflow: visible !important;

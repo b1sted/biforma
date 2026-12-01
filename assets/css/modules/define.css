@@ -346,6 +346,22 @@ table .define-inline-content .define-text a {
     color: var(--text-primary);
 }
 
+.define-modal-body .table-scroll-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 16px 0;
+    border-radius: var(--radius-sm, 4px);
+    border: 1px solid var(--border-primary);
+    background: var(--bg-tertiary);
+    max-width: 100%;
+}
+
+.define-modal-body .table-scroll-wrapper table {
+    margin: 0;
+    border: none;
+    background: transparent;
+}
+
 .define-modal-body table {
     width: 100%;
     border-collapse: collapse;

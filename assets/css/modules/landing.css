@@ -1182,6 +1182,7 @@
     }
 
     .landing-actions {
+        flex-direction: column;
         width: 100%;
         max-width: 360px;
     }
@@ -1191,7 +1192,7 @@
     }
 
     .landing-btn.link {
-        width: auto;
+        width: 100%;
     }
 
     .landing-terminal {

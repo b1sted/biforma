@@ -105,6 +105,14 @@ function openModal(title, htmlContent) {
     modalTitleEl.innerHTML = title || '';
     modalBodyEl.innerHTML = htmlContent;
 
+    modalBodyEl.querySelectorAll('table').forEach((table) => {
+        if (table.parentElement?.classList.contains('table-scroll-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'table-scroll-wrapper';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+    });
+
     modalBodyEl.querySelectorAll('a[data-eqref-pending]').forEach((el) => {
         const hrefId = (el.getAttribute('href') || '').replace(/^#/, '');
         const target = hrefId ? document.getElementById(hrefId) : null;

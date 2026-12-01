@@ -13,8 +13,18 @@
     text-indent: 0;
 }
 
-.article .katex-display > .katex {
-    white-space: normal;
+.article .katex-display,
+.define-modal-body .katex-display {
+    padding: 0.5em 0 0.65em;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+}
+
+.article .katex-display > .katex,
+.define-modal-body .katex-display > .katex {
+    display: inline-block;
+    min-width: 100%;
+    white-space: nowrap;
     text-align: center;
 }
 
@@ -36,11 +46,14 @@
     min-width: 0;
     max-width: 100%;
     overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .equation-body .katex-display {
     margin: 0 !important;
-    padding: 2px 2px;
+    padding: 0.35em 2px 0.5em;
+    overflow-x: visible;
+    overflow-y: visible;
 }
 
 .equation + .equation {
@@ -128,8 +141,12 @@
 
 @media (max-width: 640px) {
     .equation {
-        grid-template-columns: minmax(2.5em, 1fr) minmax(0, auto) minmax(2.5em, 1fr);
-        gap: 8px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+        gap: 6px;
+    }
+
+    .equation-number {
+        font-size: 0.85em;
     }
 
     .equation-where {

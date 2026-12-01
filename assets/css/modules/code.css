@@ -70,6 +70,7 @@
     padding: 0;
     border: none;
     border-radius: 0;
+    overflow-x: auto;
 }
 
 .code-block-wrapper pre code,
@@ -84,7 +85,7 @@
     line-height: 1.6;
     font-weight: 400;
     font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', 'Monaco', monospace;
-    overflow-x: auto;
+    overflow-x: visible;
     white-space: pre;
     word-break: normal;
 }

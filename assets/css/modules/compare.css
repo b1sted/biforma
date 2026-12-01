@@ -297,6 +297,16 @@
     color: var(--text-tertiary);
 }
 
+@media (max-width: 1024px) {
+    .code-compare-header .copy-code-button {
+        height: auto;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+}
+
 @media (max-width: 768px) {
     .code-compare {
         grid-template-columns: 1fr;

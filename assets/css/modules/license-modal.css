@@ -309,3 +309,26 @@
 .perm-must li::before {
     background: var(--accent-warning);
 }
+
+@media (max-width: 1024px) {
+    .modal-tab,
+    .modal-view-btn {
+        min-height: 44px;
+    }
+
+    .modal-view-btn {
+        padding: 6px 12px;
+    }
+}
+
+@media (max-width: 639px) {
+    .modal-tabs-container {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px var(--spacing-md);
+    }
+
+    .modal-tabs {
+        padding: 0;
+    }
+}

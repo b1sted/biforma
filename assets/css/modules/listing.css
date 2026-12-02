@@ -2,7 +2,7 @@
  * Built-in directory listing layout (`layout: "listing"`).
  *
  * The module mirrors the monospace directory index used by
- * packages.basted.dev/repos/. It is intentionally self-contained: a listing
+ * packages.basted.ru/repos/. It is intentionally self-contained: a listing
  * page does not need the section/list modules, and the table also has to
  * survive a Markdown table in the page intro loading `tables.css` (whose
  * global `thead th` rule centres every header with `!important`).

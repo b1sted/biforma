@@ -79,6 +79,12 @@
 {{- $path := $listing.path | default "/" -}}
 {{- $parentHref := $listing.parent_href | default "" -}}
 {{- $langPrefix := strings.TrimSuffix "/" (site.LanguagePrefix | default "") -}}
+{{- if hugo.IsMultihost -}}
+    {{- /* Every language is served from its own domain root in multihost
+           mode, so site.LanguagePrefix (e.g. "/ru") must not be prepended to
+           directory links. */ -}}
+    {{- $langPrefix = "" -}}
+{{- end -}}
 
 {{- /* Directory and parent links stay inside the active language, but only when
        the target exists as a listing key. File links always stay raw so direct

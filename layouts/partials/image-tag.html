@@ -13,12 +13,12 @@
       decoding       "async" (default) or "sync"
 
     Images that are page resources and have a raster media type are resized to
-    WebP at several widths. Everything else (SVG, remote URLs, static files)
-    falls back to a plain <img> with the original URL and known dimensions.
+    WebP at several widths (up to 3840px for zoomed/high-DPI viewing).
+    Everything else (SVG, remote URLs, static files) falls back to a plain <img>
+    with the original URL and known dimensions.
 
-    The original file is never shipped when it is a page resource: Hugo writes
-    only the generated WebP variants, so a 1.16 MB PNG turns into a few
-    kilobytes of responsive WebP.
+    `data-full` points at the original resource so the lightbox can open the
+    sharpest available version instead of the small `src` fallback.
 */ -}}
 
 {{- $src := .src | default "" -}}
@@ -58,7 +58,7 @@
 {{- $img := "" -}}
 {{- if $isRaster -}}
     {{- $origW := $res.Width -}}
-    {{- $widths := slice 480 768 1024 1440 1920 -}}
+    {{- $widths := slice 480 768 1024 1440 1920 2560 3200 3840 -}}
     {{- if le $origW 2048 -}}{{- $widths = $widths | append $origW -}}{{- end -}}
     {{- $widths = $widths | sort | uniq -}}
     {{- $srcset := slice -}}
@@ -75,7 +75,7 @@
     {{- end -}}
     {{- $srcW := int (math.Min $origW 1024) -}}
     {{- $fallback := $res.Resize (printf "%dx webp q82" $srcW) -}}
-    {{- $img = printf `<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" %s>` $fallback.RelPermalink (delimit $srcset ", ") (htmlEscape $sizes) $fallback.Width $fallback.Height $attrs -}}
+    {{- $img = printf `<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" data-full="%s" %s>` $fallback.RelPermalink (delimit $srcset ", ") (htmlEscape $sizes) $fallback.Width $fallback.Height $res.RelPermalink $attrs -}}
 {{- else -}}
     {{- $url := partial "image-url.html" (dict "src" $src "page" $page) -}}
     {{- $dims := partial "image-dimensions.html" (dict "src" $src "page" $page) -}}

@@ -602,6 +602,12 @@
     display: block;
 }
 
+/* Vector figures stay crisp at any zoom, so let them use the full content
+   width instead of their intrinsic (often smaller) SVG viewBox size. */
+.article-figure img[src$=".svg"] {
+    width: 100%;
+}
+
 .figure-caption {
     margin-top: var(--spacing-sm);
     font-size: var(--font-size-2xs);

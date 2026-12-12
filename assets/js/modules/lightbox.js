@@ -57,7 +57,9 @@ export function setupLightboxTriggers() {
             const figure = img.closest('figure');
             const captionHtml = figure?.querySelector('.figure-caption, figcaption')?.innerHTML
                 || escapeHtml(img.alt || img.title || '');
-            openImage(img.src, captionHtml);
+            // Prefer the full-resolution resource for the lightbox; img.src is
+            // only the small fallback used by browsers without srcset support.
+            openImage(img.dataset.full || img.currentSrc || img.src, captionHtml);
             return;
         }
 
@@ -461,7 +463,14 @@ function fitCurrentMedia() {
         const captionHeight = hasCaption ? captionEl.getBoundingClientRect().height : 0;
         const ratioCap = window.innerHeight * (hasCaption ? 0.68 : 0.76);
         const maxHeight = Math.max(160, Math.min(ratioCap, window.innerHeight - captionHeight - 130));
-        const fitScale = Math.min(maxWidth / width, maxHeight / height, 1);
+        // Vector media (SVG images and inline diagrams) can be enlarged to fit
+        // the viewport without losing sharpness; raster images stay capped at
+        // their natural size to avoid blur.
+        const isVector = el.tagName?.toLowerCase() === 'svg'
+            || (el.tagName === 'IMG' && /\.svg(?:[?#]|$)/i.test(el.src));
+        const fitScale = isVector
+            ? Math.min(maxWidth / width, maxHeight / height)
+            : Math.min(maxWidth / width, maxHeight / height, 1);
         el.style.width = `${width * fitScale}px`;
         el.style.height = `${height * fitScale}px`;
     } else {

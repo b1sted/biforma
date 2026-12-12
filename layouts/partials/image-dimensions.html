@@ -14,7 +14,31 @@
 
     {{- with $page -}}
         {{- with .Resources.GetMatch $clean -}}
-            {{- if not (in (slice "svg" "svg+xml") (lower .MediaType.SubType)) -}}
+            {{- if in (slice "svg" "svg+xml") (lower .MediaType.SubType) -}}
+                {{- $svg := .Content -}}
+                {{- with findRE `(?s)<svg[^>]*>` $svg 1 -}}
+                    {{- $tag := index . 0 -}}
+                    {{- with findRESubmatch `\swidth="([0-9.]+)(pt|px)?"` $tag 1 -}}
+                        {{- $m := index . 0 -}}
+                        {{- $w := float (index $m 1) -}}
+                        {{- if eq (index $m 2) "pt" -}}{{- $w = div (mul $w 4.0) 3.0 -}}{{- end -}}
+                        {{- $width = int (math.Round $w) -}}
+                    {{- end -}}
+                    {{- with findRESubmatch `\sheight="([0-9.]+)(pt|px)?"` $tag 1 -}}
+                        {{- $m := index . 0 -}}
+                        {{- $h := float (index $m 1) -}}
+                        {{- if eq (index $m 2) "pt" -}}{{- $h = div (mul $h 4.0) 3.0 -}}{{- end -}}
+                        {{- $height = int (math.Round $h) -}}
+                    {{- end -}}
+                    {{- if or (eq $width 0) (eq $height 0) -}}
+                        {{- with findRESubmatch `\bviewBox="\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*"` $tag 1 -}}
+                            {{- $width = int (math.Round (float (index (index . 0) 3))) -}}
+                            {{- $height = int (math.Round (float (index (index . 0) 4))) -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $found = true -}}
+            {{- else -}}
                 {{- $width = .Width -}}
                 {{- $height = .Height -}}
                 {{- $found = true -}}

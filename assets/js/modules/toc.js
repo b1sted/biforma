@@ -1,20 +1,44 @@
+/*
+ * The docs shell scrolls inside .main-content on desktop, but the same page
+ * uses the document scroller on mobile and in embedded/preview layouts where
+ * the shell is allowed to grow. Detect the real scroller instead of assuming
+ * one from the viewport width: if .main-content is not actually scrollable,
+ * scrolling it silently does nothing and the target is never reached.
+ */
+function getScrollContainer() {
+    const container = document.querySelector('.main-content');
+    if (!container) return null;
+
+    const overflowY = window.getComputedStyle(container).overflowY;
+    const scrollable = (overflowY === 'auto' || overflowY === 'scroll') &&
+        container.scrollHeight > container.clientHeight + 1;
+
+    return scrollable ? container : null;
+}
+
+function getHeaderOffset() {
+    const header = document.querySelector('.header');
+    const height = header ? header.getBoundingClientRect().height : 60;
+    return height + 10;
+}
+
 function scrollToElement(targetElement, smooth = true) {
     if (!targetElement) return;
 
-    const scrollContainer = document.querySelector('.main-content');
-    const isMobile = window.innerWidth <= 1024;
+    const scrollContainer = getScrollContainer();
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const behavior = smooth && !reduceMotion ? 'smooth' : 'auto';
 
-    if (isMobile || !scrollContainer) {
-        const headerOffset = 70;
-        const top = targetElement.getBoundingClientRect().top + window.scrollY - headerOffset;
+    if (!scrollContainer) {
+        const top = Math.max(0, targetElement.getBoundingClientRect().top + window.scrollY - getHeaderOffset());
         window.scrollTo({ top, behavior });
-    } else {
-        const offset = 24;
-        const top = targetElement.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top + scrollContainer.scrollTop - offset;
-        scrollContainer.scrollTo({ top, behavior });
+        return;
     }
+
+    const offset = 24;
+    const top = targetElement.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top + scrollContainer.scrollTop - offset;
+    const max = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
+    scrollContainer.scrollTo({ top: Math.min(Math.max(0, top), max), behavior });
 }
 
 export function initHeadingAnchors() {
@@ -30,9 +54,60 @@ export function initHeadingAnchors() {
             const heading = anchorLink.closest('h1, h2, h3, h4, h5, h6');
             if (!heading) return;
 
-            history.pushState(null, null, href);
+            try {
+                history.pushState(null, null, href);
+            } catch (error) {
+                // Sandboxed previews can reject history updates; the scroll
+                // must still work in that case.
+            }
             scrollToElement(heading, true);
         });
+    });
+}
+
+function decodeHashId(href) {
+    try {
+        return decodeURIComponent(href.slice(1));
+    } catch (error) {
+        return href.slice(1);
+    }
+}
+
+/*
+ * Plain in-article links such as "see section 5" are native fragment links.
+ * Inside the docs shell the browser has to find the right nested scroll
+ * container on its own, and some engines either skip the smooth scroll or
+ * land without the fixed-header offset. Route heading jumps through the same
+ * scrollToElement() path as the ToC so every anchor behaves identically.
+ */
+export function initContentAnchors() {
+    const article = document.querySelector('.article');
+    if (!article) return;
+
+    article.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!(event.target instanceof Element)) return;
+
+        const link = event.target.closest('a[href^="#"]');
+        if (!link || !article.contains(link)) return;
+        if (link.classList.contains('heading-anchor-link')) return;
+        if (link.closest('[role="dialog"], .modal-container, .define-modal-container')) return;
+
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+
+        const id = decodeHashId(href);
+        const target = document.getElementById(id) || document.getElementById(cleanIdKey(id));
+        if (!target || !/^H[1-6]$/.test(target.tagName)) return;
+
+        event.preventDefault();
+        try {
+            history.pushState(null, null, href);
+        } catch (error) {
+            // See above: scrolling is more important than the URL update.
+        }
+        scrollToElement(target, true);
     });
 }
 
@@ -158,12 +233,25 @@ export function initTocAndScroll() {
 
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                history.pushState(null, null, '#' + header.id);
+                try {
+                    history.pushState(null, null, '#' + header.id);
+                } catch (error) {
+                    // The scroll must work even when history is unavailable.
+                }
 
                 const mobileToc = link.closest('.toc-mobile');
-                if (mobileToc) mobileToc.removeAttribute('open');
-
-                scrollToElement(header, true);
+                if (mobileToc) {
+                    /*
+                     * Closing the collapsible ToC changes the height of the
+                     * article above the target. Wait for that layout change to
+                     * settle before measuring, otherwise the smooth scroll is
+                     * computed against the old, taller page and stops short.
+                     */
+                    mobileToc.removeAttribute('open');
+                    requestAnimationFrame(() => scrollToElement(header, true));
+                } else {
+                    scrollToElement(header, true);
+                }
             });
         }
     });
@@ -192,9 +280,15 @@ export function initTocAndScroll() {
 
         if (isOutOfView) {
             const targetScrollTop = linkTop - (tocSidebar.clientHeight / 2) + (linkHeight / 2);
+            /*
+             * Keep this instant. A smooth scroll here runs at the same time as
+             * the smooth scroll of the article itself; some engines cancel the
+             * page scroll when a second smooth scroll starts, so the page
+             * stops before the clicked heading is reached.
+             */
             tocSidebar.scrollTo({
                 top: Math.max(0, targetScrollTop),
-                behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'
+                behavior: 'auto'
             });
         }
     }
@@ -215,7 +309,7 @@ export function initTocAndScroll() {
         }
     }
 
-    const scrollContainer = document.querySelector('.main-content');
+    const scrollContainer = getScrollContainer();
     const article = document.querySelector('.article');
     const visibleHeadings = new Set();
 

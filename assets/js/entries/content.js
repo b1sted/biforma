@@ -1,4 +1,4 @@
-import { initTocAndScroll, initHeadingAnchors } from '../modules/toc.js';
+import { initTocAndScroll, initHeadingAnchors, initContentAnchors } from '../modules/toc.js';
 import { initTabs } from '../modules/tabs.js';
 import { initCompareBlocks } from '../modules/compare.js';
 import { initCopyButtons } from '../modules/code-copy.js';
@@ -10,6 +10,8 @@ import { initSectionNavbox } from '../modules/section-navbox.js';
 export function initContent() {
     if (__FEAT_TOC__ && (document.getElementById('TableOfContents') || document.querySelector('.toc-nav'))) initTocAndScroll();
     if (__FEAT_HEADING_ANCHORS__ && document.querySelector('.heading-anchor-link')) initHeadingAnchors();
+    // Plain in-article "#section" links share the ToC scroll path.
+    initContentAnchors();
     if (__FEAT_TABS__ && document.querySelector('.code-tabs, .content-tabs')) initTabs();
     if (__FEAT_COMPARE__ && document.querySelector('.code-compare')) initCompareBlocks();
     if (__FEAT_TABLES__ && document.querySelector('.article table, .about-content table')) initResponsiveTables();

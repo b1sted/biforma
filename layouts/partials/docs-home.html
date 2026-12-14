@@ -1,5 +1,5 @@
 {{- $allSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
-{{- $sections := slice -}}
+{{- $sections := where $allSections "Section" "eq" "__never__" -}}
 {{- range $allSections -}}
     {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
         {{- $sections = $sections | append . -}}
@@ -7,13 +7,18 @@
 {{- end -}}
 {{- $allDocsPages := where (where site.RegularPages "Params.searchHidden" "!=" true) "Type" "ne" "about" -}}
 {{- $allDocsPages = where $allDocsPages "Layout" "not in" (slice "listing" "landing") -}}
-{{- $docsPages := slice -}}
+{{- /* Keep page.Pages semantics: an empty generic slice has no ByLastmod
+       method and crashed minimal sites. */ -}}
+{{- $docsPages := where $allDocsPages "Section" "eq" "__never__" -}}
 {{- range $allDocsPages -}}
     {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
         {{- $docsPages = $docsPages | append . -}}
     {{- end -}}
 {{- end -}}
-{{- $recent := first (site.Params.docsRecentLimit | default 6) ($docsPages.ByLastmod.Reverse) -}}
+{{- $recent := slice -}}
+{{- with $docsPages -}}
+    {{- $recent = first (site.Params.docsRecentLimit | default 6) .ByLastmod.Reverse -}}
+{{- end -}}
 
 <header class="page-header">
     <h1 class="page-title">{{ site.Title }}</h1>

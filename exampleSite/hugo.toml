@@ -126,10 +126,14 @@ enableRobotsTXT = true
     email = "hello@example.org"
     packages = "https://github.com/example/biforma/packages"
 
+  # Donations: data/donations.yaml is the source of methods/wallets, and
+  # params.donations.enabled is the explicit global switch.
+  [params.donations]
+    enabled = true
+
   [params.externalLinks]
-    # Legacy single-link fallback. The demo uses data/donations.yaml instead,
-    # which takes precedence and enables the card + crypto modal.
-    donateUrl = "https://example.com/donate"
+    # Legacy single-link fallback (deprecated; omit when using data/donations.yaml).
+    # donateUrl = "https://example.com/donate"
     # packagesUrl = "https://example.com/packages"  # fallback for social.packages
 
   # Optional aliases (kept out of the demo to show the nested form above):

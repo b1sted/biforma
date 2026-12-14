@@ -1,5 +1,26 @@
 {{- $licenseDataURL := partialCached "license-data.html" . "licenses" -}}
-<div id="license-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-license-data-url="{{ $licenseDataURL }}" style="display: none;">
+{{- /* Build the language tabs from the keys actually present in
+       data/licenses.yaml (`text_xx`, `html_xx`, `title_xx`). */ -}}
+{{- $availableLangs := slice -}}
+{{- range $key, $entry := hugo.Data.licenses -}}
+    {{- range $field, $value := $entry -}}
+        {{- with findRESubmatch `^(?:text|html|title)_([a-z]{2}(?:-[a-z]{2})?)$` $field -}}
+            {{- $availableLangs = $availableLangs | append (index (index . 0) 1) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $availableLangs = $availableLangs | uniq -}}
+{{- $languageOrder := slice -}}
+{{- if in $availableLangs "en" -}}{{- $languageOrder = $languageOrder | append "en" -}}{{- end -}}
+{{- range sort $availableLangs -}}
+    {{- if ne . "en" -}}{{- $languageOrder = $languageOrder | append . -}}{{- end -}}
+{{- end -}}
+{{- if not $languageOrder -}}{{- $languageOrder = slice "en" -}}{{- end -}}
+{{- $activeLang := site.Language.Lang -}}
+{{- if not (in $languageOrder $activeLang) -}}
+    {{- if in $languageOrder "en" -}}{{- $activeLang = "en" -}}{{- else -}}{{- $activeLang = index $languageOrder 0 -}}{{- end -}}
+{{- end -}}
+<div id="license-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-license-data-url="{{ $licenseDataURL }}" data-default-lang="{{ $activeLang }}" style="display: none;">
     <div class="modal-container">
 
         <div class="modal-header">
@@ -13,11 +34,11 @@
             </button>
         </div>
 
-        {{- $isRu := eq site.Language.Lang "ru" -}}
         <div class="modal-tabs-container">
             <div class="modal-tabs">
-                <button type="button" class="modal-tab{{ if $isRu }} active{{ end }}" data-lang="ru">RU</button>
-                <button type="button" class="modal-tab{{ if not $isRu }} active{{ end }}" data-lang="en">EN</button>
+                {{- range $languageOrder }}
+                <button type="button" class="modal-tab{{ if eq . $activeLang }} active{{ end }}" data-lang="{{ . }}">{{ . | upper }}</button>
+                {{- end }}
             </div>
             <div class="modal-view-toggle">
                 <button type="button" class="modal-view-btn active" data-view="permissions">{{ i18n "license_tab_permissions" }}</button>

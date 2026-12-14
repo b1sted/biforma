@@ -18,15 +18,20 @@
   `{{< quote translation="Перевод цитаты" source="Автор, «Источник»" >}}Original quote{{< /quote >}}`  
   *(Both `translation` and `source` are optional. `source` supports Markdown links; it is always separated by a horizontal rule.)*
 
-- **Numbered Equations (`equation.html`, `eqref.html`)**:  
+- **Numbered Equations (`equation.html`, `eqref.html`, `where.html`)**:  
   ```markdown
   {{< equation label="mass-energy" >}}
   E = mc^2
   {{< /equation >}}
 
+  {{< where label="Where" >}}
+  $E$ :: total energy
+  $m$ :: rest mass
+  {{< /where >}}
+
   Формула {{< eqref "mass-energy" >}} ...
   ```
-  *(Equations are numbered automatically in document order. The label is used for the anchor and for `eqref` links.)*
+  *(Equations are numbered automatically in document order. The label is used for the anchor and for `eqref` links. `where` renders a definition list of equation symbols; use `term :: description` or `term — description` lines.)*
 
 - **Citations & Sources (`cite.html`, `sources.html`)**:  
   Define sources in the page front matter:
@@ -43,7 +48,15 @@
 
 - **Custom Code Block (`code.html`)**:  
   `{{< code lang="c" title="main.c" >}}code{{< /code >}}`  
-  *(Options: `noheader="true"`, `center="true"`)*
+  *(Options: `noheader="true"`, `center="true"`, `linenos="true"`)*
+
+- **Disassembly (`x86asm`, `armasm`, `aarch64`, `disasm`, `objdump`)**:  
+  Use a fenced code block with a disassembly language (for example
+  ```` ```x86asm ````) or the `code` shortcode with `lang="x86asm"`. The theme
+  routes these blocks to `layouts/partials/highlight-disasm.html`, which colors
+  addresses, byte columns, opcodes, registers, numeric literals, symbols, and
+  comments. Plain `asm`/`nasm` blocks are auto-detected as disassembly when
+  lines start with an address followed by a colon.
 
 - **Diagrams (Mermaid.js)**: use a fenced code block with the `mermaid` language:
   ````markdown
@@ -129,7 +142,14 @@
   `{{< divider type="dots" >}}` *(Types: `dots`, `decorated`, `section`, `thin`)*
 
 - **Images (`img.html`)**:  
-  `{{< img src="/image.png" alt="Alt text" caption="Caption" loading="lazy" >}}`
+  `{{< img src="/image.png" alt="Alt text" caption="Caption" loading="lazy" />}}`  
+  Supports `src-light` / `src-dark` for adaptive figures; images open in the
+  shared lightbox. The shortcode must be self-closed with `/>}}`.
+
+- **Details (`details.html`)**:  
+  `{{< details summary="More details" >}}Hidden Markdown content{{< /details >}}`  
+  *(Optional `open="true"` renders the block expanded; the print stylesheet
+  opens closed blocks automatically when printing.)*
 
 - **RSS Feeds Grid (`rss-feeds.html`)**:  
   `{{< rss-feeds >}}` — renders an interactive grid of RSS links for all site sections.

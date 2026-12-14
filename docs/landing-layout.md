@@ -51,8 +51,10 @@ hero:
 4. `hugo.Sites.Default.Language.Lang`;
 5. the first non-empty value in the map.
 
-This lets one data file serve several languages. The example site keeps a single
-language and uses plain strings, but the maps work unchanged.
+This lets one data file serve several languages. The bilingual example site
+ships separate `data/landing_en.yaml` and `data/landing_ru.yaml` files, so each
+language gets its own complete copy; language-keyed maps remain available when
+a single shared file is preferable.
 
 ## Sections
 

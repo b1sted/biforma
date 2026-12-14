@@ -6,17 +6,35 @@ export function initLicenseModal() {
     const closeBtn = document.getElementById('modal-close');
     const modalBody = document.getElementById('modal-body');
     const modalTitle = document.getElementById('modal-title');
-    const langTabs = document.querySelectorAll('.modal-tab');
     const viewBtns = document.querySelectorAll('.modal-view-btn');
 
     let licenseData = null;
     let licenseDataPromise = null;
     let currentLicense = null;
-    const docLang = document.documentElement.lang || document.documentElement.getAttribute('lang') || 'ru';
-    let currentLang = docLang.startsWith('en') ? 'en' : 'ru';
+    const langTabs = Array.from(document.querySelectorAll('.modal-tab'));
+    const availableLangs = langTabs.map((tab) => tab.dataset.lang).filter(Boolean);
+    const docLang = (document.documentElement.lang || '').toLowerCase().split('-')[0];
+    const defaultLang = modal.dataset.defaultLang || '';
+    let currentLang = availableLangs.includes(docLang)
+        ? docLang
+        : (availableLangs.includes(defaultLang)
+            ? defaultLang
+            : (availableLangs.includes('en') ? 'en' : (availableLangs[0] || 'en')));
     let currentView = 'permissions';
     let previousActiveElement = null;
     let closeTimer = null;
+
+    function languageCandidates() {
+        return Array.from(new Set([currentLang, 'en', defaultLang, ...availableLangs].filter(Boolean)));
+    }
+
+    function pickLocalized(data, prefix) {
+        for (const lang of languageCandidates()) {
+            const value = data[`${prefix}_${lang}`];
+            if (value) return value;
+        }
+        return '';
+    }
 
     async function loadLicenseData() {
         if (licenseData) return licenseData;
@@ -87,7 +105,7 @@ export function initLicenseModal() {
         if (currentView === 'permissions') {
             modalBody.innerHTML = renderPermissions(data);
         } else {
-            const textHtml = currentLang === 'ru' ? (data.html_ru || data.text_ru) : (data.html_en || data.text_en);
+            const textHtml = pickLocalized(data, 'html') || pickLocalized(data, 'text');
             modalBody.innerHTML = textHtml || '<p>License text is unavailable.</p>';
         }
     }
@@ -95,11 +113,18 @@ export function initLicenseModal() {
     function renderPermissions(data) {
         if (!data.permissions) return '<p>No permissions data available.</p>';
         const p = data.permissions;
-        const suffix = currentLang === 'ru' ? '_ru' : '_en';
 
-        const can = p['can' + suffix] || [];
-        const cannot = p['cannot' + suffix] || [];
-        const must = p['must' + suffix] || [];
+        function pickPermission(name) {
+            for (const lang of languageCandidates()) {
+                const value = p[`${name}_${lang}`];
+                if (Array.isArray(value) && value.length) return value;
+            }
+            return [];
+        }
+
+        const can = pickPermission('can');
+        const cannot = pickPermission('cannot');
+        const must = pickPermission('must');
 
         const labels = {
             can: window.i18n?.permCan || 'Can',

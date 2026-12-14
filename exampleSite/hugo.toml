@@ -147,12 +147,19 @@ enableRobotsTXT = true
     # drawerOnly = true
 
   # Content licenses ----------------------------------------------------------
-  # Keys must match data/licenses.yaml in the theme. The footer opens the
-  # built-in license modal with permissions and full license text.
+  # IMPORTANT: these settings license the code and content of YOUR site.
+  # They do not change the license of the Biforma theme itself, which is
+  # GPL-3.0 (see the repository LICENSE file).
+  #
+  # Keys must match data/licenses.yaml either in the theme or in your own
+  # site. The example uses a site-owned `data/licenses.yaml` with the neutral,
+  # GPL-compatible MIT license for the demo code, and the theme's CC BY-NC
+  # entry for the prose. The footer opens the built-in license modal with
+  # permissions and the full license text.
   [params.license]
     enable = true
-    code = "polyform"
-    codeName = "PolyForm Noncommercial 1.0.0"
+    code = "mit"
+    codeName = "MIT License"
     content = "cc_by_nc"
     contentName = "CC BY-NC 4.0"
 

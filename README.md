@@ -2,7 +2,7 @@
 
 <p align="center">
     <strong>
-    A minimal, fast, and feature-rich dual-mode Hugo theme for documentation and blogging.
+    A minimal, fast, and feature-rich dual-mode Hugo theme for documentation, blogs, and product pages.
     </strong>
 </p>
 <p align="center">
@@ -16,61 +16,74 @@
 <p align="center">
     <a href="#features">Features</a> •
     <a href="#quick-start">Quick Start</a> •
+    <a href="#example-site">Example Site</a> •
     <a href="#documentation">Documentation</a> •
     <a href="#license">License</a>
 </p>
 <hr>
 
-<br>
 <p align="center">
   <img src=".github/assets/demo.webp" alt="biforma demo" width="600"/>
 </p>
-<br>
 
 ## Features
 
-- **Dual mode (`themeMode`)**: `docs` (tree sidebar, TOC, grouped sections) and
-  `blog` (bento post feed, profile/category sidebar), set per site, section or
-  page so docs and blog sections can coexist in one content tree.
-- **Standalone layouts**: configurable `landing` pages driven by front matter
-  or `data/landing.yaml`, and a responsive `listing` directory layout driven by
-  front matter or `data/listings.json`.
-- **Blog feed**: a shared bento grid that rebalances 1, 2, 3, 4, 5 or more
-  cards, pagination, series cards, clickable tags/categories, and a category
-  sidebar aligned with the `categories` taxonomy.
-- **Documentation features**: grouped sections with filters and expand/collapse,
-  table of contents, heading anchors, breadcrumbs, page navigation, section
-  navbox, citations/sources, `define` modal terms, tabs, compare blocks,
-  admonitions (shortcode and GitHub-style `> [!NOTE]` alerts).
-- **Search**: Pagefind search built after Hugo; the theme lazy-loads the
-  Pagefind bundle when the search modal opens.
-- **Math and diagrams**: KaTeX formulas and Mermaid diagrams are rendered
-  client-side and lazy-loaded by default. Optional build-time SSR via
-  `scripts/render-math.js` and `scripts/render-mermaid.js` pre-renders them to
-  static HTML/SVG (`scripts/package.json` lists `jsdom` and `puppeteer-core`).
-- **AI-ready output**: optional Markdown mirror pages (`index.md`) and a
-  per-language `/llms.txt` index, with sitemap/Pagefind/service-worker-safe
-  defaults.
-- **Print and PDF**: dedicated `@media print` stylesheet that removes site
-  chrome and keeps code, math, diagrams, tabs and `<details>` readable.
+Biforma ships one content tree with explicit page modes, a static-friendly asset
+pipeline, and a comprehensive set of technical-writing components.
+
+- **Theme modes (`themeMode`)**: `docs` (tree sidebar, TOC, grouped sections),
+  `blog` (balanced bento feed, profile/category sidebar), and `landing`
+  (configurable product page), set per site, section, or page so docs, blog,
+  landing, and listing routes coexist on one site.
+- **Standalone layouts**: data-driven `landing` pages (`data/landing*.yaml` or
+  front matter) and a responsive `listing` directory layout
+  (`data/listings*.json` or front matter) with optional metadata fields for
+  catalogs and release artifacts.
+- **Blog and series**: adaptive bento grid for any post count, pinned/featured
+  posts via `rank` and `featured`, cover images, clickable tags/categories,
+  and multi-part series sections (`series: true`).
+- **Documentation components**: grouped sections with filters and expand/collapse,
+  table of contents, heading anchors, breadcrumbs, page navigation, opt-in
+  section navbox, citations with `sources`, `define` inline/modal terms, tabs,
+  side-by-side code comparison, admonitions and GitHub-style `> [!NOTE]` alerts,
+  equations (`equation`, `eqref`, `where`), `details`, and image lightbox.
+- **Code and binary inspection**: Chroma syntax highlighting with copy buttons,
+  plus a dedicated disassembly renderer (`x86asm`, `armasm`, `aarch64`, `disasm`,
+  `objdump`) that colors addresses, bytes, opcodes, registers, and symbols.
+- **Math and diagrams**: KaTeX formulas and Mermaid diagrams load on demand;
+  optional build-time SSR is available through `scripts/render-math.js` and
+  `scripts/render-mermaid.js` (`scripts/package.json` declares `jsdom` and
+  `puppeteer-core`).
+- **Search**: Pagefind is built after Hugo with `npx pagefind --site public`;
+  the search modal lazy-loads the index and filters by language.
+- **Bilingual sites**: Hugo multilingual setup with per-language content trees,
+  `translationKey` mirrors, language-aware menus, localized landing/listing
+  data, `hreflang` alternates, and `x-default`.
+- **AI-ready outputs**: plain Markdown mirrors (`index.md`) for every page and
+  per-language `/llms.txt` indexes, with `searchHidden`/`noindex`/`llmsHidden`
+  exclusions.
+- **Print and PDF**: shared `@media print` styles in `main.css` produce clean
+  printable articles with code, math, Mermaid, tabs, and `<details>` intact.
+- **Opt-in donations and licenses**: both stay disabled by default. Donations
+  come from the site's `data/donations.yaml` (card providers and crypto wallets
+  with build-time QR codes); the license modal reads the site's own
+  `data/licenses.yaml` and keeps no bundled license catalogue.
 - **PWA and offline**: manifest, installable icons, service worker, offline
-  fallback page, and intent-based link prefetching.
-- **Opt-in donations and licenses**: both are disabled by default. Donations
-  are configured in the site's `data/donations.yaml` (card providers and
-  crypto wallets with build-time QR codes). License disclosure reads the site's
-  own `data/licenses.yaml`; no sample license texts or footer labels are
-  bundled in the theme.
-- **Components and content**: About page, project metadata/infobox,
-  multilingual UI with language switcher, structured data, security headers,
-  and per-page CSS/JS module bundles.
+  fallback, and intent-based link prefetching.
+- **Assets without per-page module maps**: one shared `main.css` (with
+  `print.css` last), per-layout `landing.css`/`listing.css`, `katex.min.css`
+  only on math pages, a shared `app.bundle.js`, and lazy feature bundles
+  (`define`, `lightbox`, `license`, `donation`).
+- **Site plumbing**: About layout, project metadata and `project-infobox`,
+  structured data, CSP defaults, RSS feeds, sitemap, and theme/language toggles.
 
 ## Quick Start
 
 ### Starter (recommended for new sites)
 
 `starter/` is a minimal working site with a clean `hugo.toml` and one docs and
-blog section. It intentionally has no `landing.yaml`, `donations.yaml`,
-`licenses.yaml`, or `listings.json`.
+blog section. It deliberately ships no `landing.yaml`, `listings.json`,
+`donations.yaml`, or `licenses.yaml`; opt into those features only when needed.
 
 ```bash
 hugo server --source starter
@@ -83,14 +96,11 @@ remove the `themesDir` line from `hugo.toml`:
 git submodule add https://github.com/b1sted/biforma.git themes/biforma
 ```
 
-### Example site
-
-`exampleSite/` is the full showcase: mixed landing/docs/blog/listing modes,
-nested sections, feature shortcodes, KaTeX, Mermaid, donations, license modal,
-PWA assets, `llms.txt`, print styles, About page and project pages.
+Build it from the theme repository with:
 
 ```bash
-hugo server --source exampleSite
+HUGO_ENV=production hugo --source starter --gc --minify --panicOnWarning
+npx pagefind --site starter/public
 ```
 
 ### Production build
@@ -108,8 +118,8 @@ search modal shows a short build instruction instead of results.
 ### Optional build-time rendering
 
 The client-side KaTeX and Mermaid modules work without any Node step. To
-pre-render math and diagrams for production (eliminating client hydration and
-layout shift), install the scripts' dependencies and run them after Hugo:
+pre-render math and diagrams for production, install the scripts' dependencies
+and run them after Hugo:
 
 ```bash
 npm --prefix scripts install
@@ -127,8 +137,31 @@ npm run render:mermaid -- ../exampleSite/public
 
 Both scripts are optional; `render-math.js` requires `jsdom` and
 `render-mermaid.js` requires `jsdom` plus `puppeteer-core` and a local
-Chromium/Chrome binary. Copy `scripts/package.json` together with the scripts
-if you vendor them into your project.
+Chromium/Chrome binary.
+
+## Example Site
+
+`exampleSite/` is a compact bilingual (English + Russian) site for the fictional
+package manager **Kestrel** rather than a feature gallery. It exercises every
+theme mode and component in realistic content:
+
+- `/` — landing page driven by `data/landing_en.yaml` / `data/landing_ru.yaml`;
+- `/packages/` and `/packages/plugins/` — listing catalog with release
+  artifacts, versions, platforms, sizes, and SHA-256 digests;
+- `/docs/` — grouped documentation with tabs, KaTeX, Mermaid, `define`,
+  `compare`, `cite`/`sources`, `disasm`, `<details>`, print, and lightbox;
+- `/blog/` — bento feed with pinned/featured posts, a two-part series, and
+  project infobox;
+- `/about/` — profile, related subprojects, donation dialog, and license modal.
+
+Run it locally with:
+
+```bash
+hugo server --source exampleSite
+```
+
+Content lives in `content/en/` and `content/ru/` with matching `translationKey`
+values; the header language toggle always links to the mirrored translation.
 
 ## Documentation
 
@@ -138,16 +171,17 @@ Detailed references live in [`docs/`](docs/README.md):
 - [Shell options](docs/shell-options.md) — sidebar and drawer behaviour;
 - [Landing layout](docs/landing-layout.md) and
   [Listing layout](docs/listing-layout.md);
-- [Configuration, assets, and donations](docs/configuration.md) — all params,
-  PWA assets, module bundles, donation schema and known limitations;
+- [Configuration, assets, and donations](docs/configuration.md) — params,
+  licensing, donations, PWA assets, and known limitations;
 - [Front matter](docs/front-matter.md) and [Shortcodes](docs/shortcodes.md);
 - [Page components](docs/components.md) — sections, series, About and project pages;
 - [Assets, analytics, sitemap](docs/assets-analytics-sitemap.md);
 - [AI-ready outputs](docs/llms-and-markdown.md) and
   [Print and PDF](docs/print-and-pdf.md).
 
-The theme minimum is Hugo **0.156.0+**. Use `exampleSite/` as a live reference
-and `docs/` as the single source of truth for configuration details.
+The theme minimum is Hugo **0.156.0+**. Use `starter/` for a clean starting
+point, `exampleSite/` as a realistic bilingual reference, and `docs/` as the
+single source of truth for configuration details.
 
 ## License
 

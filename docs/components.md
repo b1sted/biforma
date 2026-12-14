@@ -20,9 +20,17 @@ Group metadata is resolved in this order:
      description: "Installation, configuration and first steps"
    ```
    The `key` is the stable group ID and must match the `group` value exactly.
+   `description` may be a plain string or a language-keyed map (`en`/`ru`).
    The optional `group_title` front matter key supplies the displayed title
    for a group, so the ID can stay language-neutral while the label is
    translated per page:
+   ```yaml
+   - key: "getting-started"
+     icon: "🚀"
+     description:
+       en: "Install the CLI and pin a toolchain."
+       ru: "Установите CLI и закрепите тулчейн."
+   ```
    ```yaml
    ---
    title: "Installation"
@@ -230,11 +238,14 @@ hugo new content projects/my-project.md --kind project
 ## Blog feed behaviour
 
 The blog bento feed is shared by the blog home and the `/blog/` section root.
-Its card variants are derived from the item position rather than a minimum post
-count: the first item is the hero, the second (and every following 6n+1 item)
-uses the wide treatment, and the rest are regular cards. The grid balances 1,
-2, 3, 4, 5 and longer lists without empty cells, including pagination pages.
-Tags and categories in cards, term pages, and article footers link to their
-taxonomy pages. The blog sidebar lists the site's `categories` taxonomy terms
-used by blog pages, falling back to section-based categories only when no blog
-post sets `categories`.
+Its card variants are derived from the item count and position rather than a
+minimum post count: with one or two items each card is full width; with three
+the first is full and the rest are halves; with four the first and last are
+full with two halves between; with five the first is full and the rest are
+halves; six or more cycle through full / half / half with orphan-aware final
+rows, including pagination pages. Series sections (`series: true`) occupy one
+card in the feed, ordered by their newest article date, while their parts stay
+on the series page and in search. Tags and categories in cards, term pages,
+and article footers link to their taxonomy pages. The blog sidebar lists the
+site's `categories` taxonomy terms used by blog pages, falling back to
+section-based categories only when no blog post sets `categories`.

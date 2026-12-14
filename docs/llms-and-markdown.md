@@ -8,15 +8,17 @@ uses them.
 
 ## Output tree
 
-For a page at `/guides/overview/`:
+For a page at `/docs/getting-started/install/`:
 
 ```text
-/guides/overview/index.html   # normal page
-/guides/overview/index.md     # raw author Markdown body + compact metadata
-/llms.txt                     # grouped index of published Markdown files
+/docs/getting-started/install/index.html   # normal page
+/docs/getting-started/install/index.md     # raw author Markdown body + compact metadata
+/llms.txt                                  # grouped index of published Markdown files
 ```
 
-With multiple languages, each home page gets its own file:
+With multiple languages, each home page gets its own file; the bilingual
+example site publishes an English index at `/llms.txt` and a Russian index at
+`/ru/llms.txt`, with Russian page mirrors under `/ru/`:
 
 ```text
 /llms.txt
@@ -26,17 +28,39 @@ With multiple languages, each home page gets its own file:
 The Markdown response is advertised in `<head>`:
 
 ```html
-<link rel="alternate" type="text/markdown" href="/guides/overview/index.md" title="Guides Overview (Markdown)">
+<link rel="alternate" type="text/markdown" href="/docs/getting-started/install/index.md" title="Install Kestrel (Markdown)">
 ```
+
+Article and section headers also expose a compact action bar:
+
+- **View Markdown** (`single.html`, `section.html`) links directly to the
+  Markdown output's `.Permalink` (`index.md`) when the page has the `Markdown`
+  output format. Hide it with `params.showMarkdownLink = false` (alias
+  `params.ai.showMarkdownButton` / `params.showMarkdownButton`) or per page
+  with `markdownLink: false` in front matter.
+- **Edit on GitHub** appears in the same bar when `[params.editPage]` is
+  enabled: `enable = true`, `baseURL = "https://github.com/user/repo/edit/main"`,
+  and `contentDir = "content"`. For multilingual sites set
+  `languages.<lang>.params.editPage.contentDir = "content/<lang>"` so Hugo's
+  language-relative `.File.Path` resolves to the real repository path. Pages can
+  override with `editPage: false` or `editURL: "https://..."`.
+- **Last updated** is shown when `.Lastmod` differs from `.Date`.
+
+When the home output format includes `LLMS`, the footer renders a monochrome
+`llms.txt` link next to RSS using the current language's permalink
+(`/llms.txt` or `/ru/llms.txt`). Set `params.showLlmsLink = false` to hide only
+the footer link while keeping the file; `params.enableLlmsTxt = false` disables
+the file's content as well. Minimal sites without `LLMS` in `[outputs]` (such as
+`starter/`) show no footer link.
 
 ## Configuration
 
 The theme ships the output format definitions in its `hugo.toml`, and the
-example and starter sites enable them. Hugo merges theme
-`outputFormats`/`mediaTypes` and `params`, but it does not merge `[outputs]`
-from a theme, so add the `[outputs]` block to your project configuration (copy
-it from `exampleSite/hugo.toml` or `starter/hugo.toml`) to turn the feature on.
-Project values always win.
+example site enables them while the minimal `starter/` keeps Hugo's default
+HTML/RSS outputs. Hugo merges theme `outputFormats`/`mediaTypes` and `params`,
+but it does not merge `[outputs]` from a theme, so add the `[outputs]` block to
+your project configuration (copy it from `exampleSite/hugo.toml`) to turn the
+feature on. Project values always win.
 
 ```toml
 [mediaTypes."text/markdown"]
@@ -61,6 +85,13 @@ Project values always win.
 
 [params]
   enableLlmsTxt = true
+  showMarkdownLink = true
+  showLlmsLink = true
+
+[params.editPage]
+  enable = false
+  baseURL = ""
+  contentDir = "content"
 ```
 
 `section` is optional. Include `"Markdown"` there only if you also want a
@@ -74,14 +105,17 @@ There are two levels:
 
 | Goal | Setting |
 |:-----|:--------|
+| Hide the footer `llms.txt` link only | `params.showLlmsLink = false` |
 | Keep the files but stop advertising/rendering `llms.txt` | `params.enableLlmsTxt = false` |
+| Hide the "View Markdown" button | `params.showMarkdownLink = false` or front matter `markdownLink: false` |
+| Hide the "Edit on GitHub" button | `params.editPage.enable = false` or front matter `editPage: false` |
 | Stop generating Markdown/LLMS files entirely | remove `"LLMS"` and/or `"Markdown"` from `[outputs]` |
 | Exclude one page (and its descendants) from `llms.txt` and Markdown listings | front matter `llmsHidden: true` |
 
 The theme intentionally defines no `[outputs]` table (Hugo would ignore it
 anyway). The project owns that table, so enabling or disabling these outputs is
-always explicit in the site configuration (`exampleSite/hugo.toml` and
-`starter/hugo.toml` include a working example).
+always explicit in the site configuration (`exampleSite/hugo.toml` includes a
+working example; `starter/hugo.toml` leaves them off).
 
 ## What is excluded
 

@@ -29,10 +29,14 @@ defaultContentLanguage = "ru"
 
 [languages]
   [languages.ru]
+    contentDir = "content/ru"
+    locale = "ru-RU"
     label = "Русский"
     weight = 1
 
   [languages.en]
+    contentDir = "content/en"
+    locale = "en-US"
     label = "English"
     weight = 2
 
@@ -61,6 +65,24 @@ defaultContentLanguage = "ru"
 
   # About link in the header/sidebar (default: true)
   showAbout = true
+
+  # Taxonomies / terms: when true (default), a term page inherits a blog or
+  # docs shell from its pages. Mixed taxonomies and standalone root-level About
+  # pages default to no sidebar; set false to hide taxonomy sidebars entirely.
+  taxonomySidebar = true
+
+  # AI-ready controls (default: true whenever the matching Hugo output exists).
+  showMarkdownLink = true   # "View Markdown" button on articles/sections
+  showLlmsLink = true       # llms.txt link in the footer when home has LLMS
+  # Aliases: params.showMarkdownButton and params.ai.showMarkdownButton
+  # are also honoured for the Markdown button.
+
+  # Opt-in "Edit on GitHub" link. Keep enable = false in the theme; set it to
+  # true and supply your repository edit base URL in each site.
+  [params.editPage]
+    enable = false
+    baseURL = ""                 # https://github.com/user/repo/edit/main
+    contentDir = "content"       # prefix inside the repository
 
   # Contact links can also come from params.social / params.externalLinks:
   #   [params.social]
@@ -113,18 +135,18 @@ defaultContentLanguage = "ru"
   # Keys must match the site-owned data/licenses.yaml. The theme ships no
   # license catalogue, so enabling this without data/licenses.yaml emits a
   # build warning and keeps the license footer/modal off. Copy
-  # exampleSite/data/licenses.yaml (it includes mit, polyform and cc_by_nc) and
-  # adjust it for your own content before enabling:
+  # exampleSite/data/licenses.yaml (it includes mit, apache_2_0 and cc_by_sa)
+  # and adjust it for your own content before enabling:
   # [params.license]
   #   enable = true
-  #   code = "mit"
-  #   codeName = "MIT License"
-  #   content = "cc_by_nc"
-  #   contentName = "CC BY-NC 4.0"
+  #   code = "apache_2_0"
+  #   codeName = "Apache-2.0"
+  #   content = "cc_by_sa"
+  #   contentName = "CC BY-SA 4.0"
   #
   # Optional Markdown prepended/appended to a license body in the modal.
   # Keys are license IDs; values can be plain strings (both languages) or
-  # tables with `ru`/`en`. Handy for PolyForm's "Required Notice:" line.
+  # tables with `ru`/`en`. Useful for PolyForm's "Required Notice:" line.
   #   [params.license.prepend.polyform]
   #     ru = "Required Notice: Copyright [Author] ([Website])"
   #     en = "Required Notice: Copyright [Author] ([Website])"
@@ -150,9 +172,10 @@ defaultContentLanguage = "ru"
     # drawerOnly = true
 
 # Optional header navigation. Entries are sorted by weight and shown in the
-# top bar on desktop and in the mobile drawer at <= 1024px. `icon` may be an
-# id from icons.svg ("file", "user", "icon-list") or an emoji; `iconName` is
-# an alias for sites that store the sprite id separately.
+# top bar on desktop (text links) and in the mobile drawer at <= 1024px.
+# `icon` is a monochrome sprite id from icons.svg ("file", "user", "icon-list")
+# used in the drawer; `iconName` is an alias for sites that keep the sprite id
+# separately. Unknown/emoji values are ignored rather than rendered in colour.
 [[menus.header]]
   name = "Docs"
   pageRef = "/docs"
@@ -170,6 +193,14 @@ defaultContentLanguage = "ru"
 # The legacy params.mainSite, params.showAbout (with showHeaderAbout) and
 # params.donate links keep working; entries that duplicate a menu URL are
 # skipped so the header and drawer stay free of repeated links.
+
+# Bilingual sites: Hugo strips the language contentDir from .File.Path, so
+# tell editPage which directory prefix to prepend per language.
+[languages.en.params.editPage]
+  contentDir = "content/en"
+
+[languages.ru.params.editPage]
+  contentDir = "content/ru"
 
 # Optional: customize how deep headings are collected into the sidebar TOC.
 # If you change this, update params.tocMaxLevel above to match — Hugo doesn't
@@ -304,9 +335,11 @@ there is one card, and opens the card panel when there are several. A
 card-only setup with one link skips the modal; a crypto-only setup opens the
 modal on the crypto panel.
 
-The example site ships a complete `exampleSite/data/donations.yaml` and a guide
-at `/guides/advanced/donations/` with card-only, crypto-only, memo, and menu
-examples. Replace its demo addresses before using them.
+The example site ships a complete `exampleSite/data/donations.yaml` with two
+card providers and EVM/TON/Solana wallets. Its wallet addresses are test
+placeholders; replace them before accepting real transfers. Omit optional
+`title`/`description`/`button`/`note` fields to use the localized i18n labels
+shipped for English and Russian.
 
 ---
 
@@ -316,13 +349,14 @@ Assets are bundled automatically without per-page data files:
 
 - `main.css` is built once from the theme token/base/layout/component modules
   (with `print.css` last); `landing.css` and `listing.css` are linked only on
-  those layouts; `katex.min.css` only on math pages.
+  those layouts; `katex.min.css` only on math pages. That is four CSS files in
+  total: `main.css`, `landing.css`, `listing.css`, and `katex.min.css`.
 - `app.bundle.js` contains all light UI modules with early returns when their
-  selectors are absent. Feature bundles for define, lightbox/Mermaid, license,
-  and donation modal are linked conditionally using flags in
-  `layouts/partials/page-features.html`.
-- The deprecated `params.cssModules`/`params.jsModules` and
-  `cssModules`/`jsModules` front matter keys are ignored with a build warning.
+  selectors are absent. Lazy feature bundles for define, lightbox/Mermaid,
+  license, and donation modal are linked conditionally using flags in
+  `layouts/partials/page-features.html` (called through `partialCached`).
+- There are no per-page or site-level module maps to maintain; templates detect
+  what each page needs from its content and shortcode/store flags.
 
 ---
 

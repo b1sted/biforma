@@ -79,11 +79,15 @@
                 {{ $icon := "folder" }}
                 {{ $description := "" }}
                 {{ with $firstPage.Params.group_icon }}{{ $icon = . }}{{ end }}
-                {{ with $firstPage.Params.group_description }}{{ $description = . }}{{ end }}
+                {{ with $firstPage.Params.group_description }}
+                    {{ $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) }}
+                {{ end }}
                 {{ range $categories }}
                     {{ if eq .key $groupKey }}
                         {{ with .icon }}{{ $icon = . }}{{ end }}
-                        {{ with .description }}{{ $description = . }}{{ end }}
+                        {{ with .description }}
+                            {{ $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) }}
+                        {{ end }}
                     {{ end }}
                 {{ end }}
 

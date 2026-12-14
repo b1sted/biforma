@@ -2,7 +2,7 @@
 {{- if $donation.enabled -}}
 <div class="donation-block" id="donate">
     <div class="donation-content">
-        <span class="donation-icon" aria-hidden="true">💜</span>
+        <span class="donation-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "heart" "size" 22) }}</span>
         <div class="donation-text">
             <p class="donation-title">{{ i18n "donate_title" }}</p>
             <p class="donation-desc">{{ i18n "donate_desc" }}</p>

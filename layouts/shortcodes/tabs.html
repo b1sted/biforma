@@ -22,7 +22,7 @@
 {{- end }}
 {{- if not $isContentStyle }}
 <button class="tab-copy-btn" aria-label="{{ i18n "copy_code" }}" type="button">
-<span aria-hidden="true">📋</span>
+{{ partial "ui-icon.html" (dict "icon" "copy" "size" 14) }}
 <span class="copy-text">{{ i18n "copy_text" }}</span>
 </button>
 {{- end }}

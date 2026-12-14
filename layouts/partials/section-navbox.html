@@ -17,14 +17,14 @@
         {{- $minWeight := 999999 -}}
         {{- if isset $firstPage.Params "weight" -}}{{- $minWeight = $firstPage.Weight -}}{{- end -}}
         {{- $title := i18n "section_ungrouped" -}}
-        {{- $icon := "📄" -}}
+        {{- $icon := "file" -}}
         {{- $description := "" -}}
         {{- if ne $groupKey "" -}}
             {{- $title = replaceRE "^[0-9]+[.\\s—-]+" "" $groupKey -}}
             {{- with $firstPage.Params.group_title -}}
                 {{- $title = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
             {{- end -}}
-            {{- $icon = "📁" -}}
+            {{- $icon = "folder" -}}
             {{- with $firstPage.Params.group_icon }}{{ $icon = . }}{{ end -}}
             {{- with $firstPage.Params.group_description }}{{ $description = . }}{{ end -}}
             {{- range $categories -}}
@@ -55,7 +55,7 @@
     <aside class="section-navbox" id="section-navbox" aria-labelledby="section-navbox-title">
         <div class="section-navbox-header">
             <h2 class="section-navbox-title" id="section-navbox-title">
-                {{- with $section.Params.icon }}<span class="section-navbox-icon" aria-hidden="true">{{ . }}</span> {{ end -}}
+                {{- with $section.Params.icon }}<span class="section-navbox-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 16 "fallback" "book") }}</span> {{ end -}}
                 {{- $section.Title -}}
             </h2>
             <button class="section-navbox-toggle" id="section-navbox-toggle" type="button"
@@ -70,7 +70,7 @@
                 {{- if gt (len $links) 0 }}
                 <div class="section-navbox-row">
                     <div class="section-navbox-group">
-                        <span class="section-navbox-group-icon" aria-hidden="true">{{ .Icon }}</span>
+                        <span class="section-navbox-group-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" .Icon "size" 15 "fallback" "folder") }}</span>
                         <span>{{ .Title }}</span>
                     </div>
                     <div class="section-navbox-links">

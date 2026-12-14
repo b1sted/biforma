@@ -9,7 +9,7 @@
         <a href="{{ $section.RelPermalink }}"
            title="{{ $sectionTitle }}"
            class="nav-section-link{{ if or (eq $currentPage.RelPermalink $section.RelPermalink) ($currentPage.IsDescendant $section) }} active{{ end }}">
-            {{ with $section.Params.icon }}<span class="nav-icon">{{ . }}</span>{{ end }}
+            {{ with $section.Params.icon }}<span class="nav-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 16 "fallback" "book") }}</span>{{ end }}
             <span class="nav-section-name">{{ $sectionTitle }}</span>
         </a>
     </div>

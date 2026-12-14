@@ -25,7 +25,7 @@
                  data-caption="{{ $title }}">
                 <img src="{{ $imageURL }}" alt="{{ $title }}" class="project-infobox-image" loading="lazy" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
                 <div class="project-infobox-image-overlay">
-                    <span class="project-infobox-image-hint">🔍 {{ i18n "project_screenshot_hint" }}</span>
+                    <span class="project-infobox-image-hint">{{ partial "ui-icon.html" (dict "icon" "search" "size" 14) }} {{ i18n "project_screenshot_hint" }}</span>
                 </div>
             </div>
         </div>

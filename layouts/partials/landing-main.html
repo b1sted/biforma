@@ -264,7 +264,7 @@
             {{- range $items -}}
             {{- $project := . -}}
             {{- $name := partial "landing-text.html" (dict "value" $project.name "lang" $lang) | default $project.id | default "Project" -}}
-            {{- $icon := partial "landing-text.html" (dict "value" $project.icon "lang" $lang) | default "🚀" -}}
+            {{- $icon := partial "landing-text.html" (dict "value" $project.icon "lang" $lang) | default "package" -}}
             {{- $version := partial "landing-text.html" (dict "value" $project.version "lang" $lang) -}}
             {{- $tagline := partial "landing-text.html" (dict "value" $project.tagline "lang" $lang) -}}
             {{- $taglineHTML := $tagline | markdownify | strings.TrimSpace -}}
@@ -304,7 +304,7 @@
             {{- if not (reflect.IsSlice $features) -}}{{- $features = slice -}}{{- end -}}
             <article class="project-card"{{ with $project.id }} data-project="{{ . }}"{{ end }}{{ with $project.accent }} style="--project-accent: {{ . }}"{{ end }}>
                 <header class="project-header">
-                    <div class="project-icon" aria-hidden="true">{{ $icon }}</div>
+                    <div class="project-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 22 "fallback" "package") }}</div>
                     <div class="project-title-group">
                         <h3 class="project-name">
                             {{- $name }}{{ with $version }} <span class="project-version">{{ . }}</span>{{ end -}}
@@ -320,7 +320,7 @@
                     {{- if $shotLightbox }} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ printf (i18n "landing_screenshot_open") $name }}" data-image="{{ . }}" data-caption="{{ $shotCaption }}"{{ end }}>
                     <img src="{{ . }}" alt="{{ $shotAlt }}" loading="lazy" decoding="async"
                         {{- if and $shotDims.width $shotDims.height }} width="{{ $shotDims.width }}" height="{{ $shotDims.height }}"{{ end }}>
-                    {{- if $shotLightbox }}<span class="project-shot-hint" aria-hidden="true">🔍 {{ i18n "project_screenshot_hint" }}</span>{{ end }}
+                    {{- if $shotLightbox }}<span class="project-shot-hint" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "search" "size" 14) }} {{ i18n "project_screenshot_hint" }}</span>{{ end }}
                 </div>
                 {{- with $shotCaption }}<p class="project-shot-caption">{{ . }}</p>{{ end }}
                 {{- end }}
@@ -387,7 +387,7 @@
         <div class="landing-why">
             {{- range $items -}}
             {{- $card := . -}}
-            {{- $icon := partial "landing-text.html" (dict "value" $card.icon "lang" $lang) | default "✨" -}}
+            {{- $icon := partial "landing-text.html" (dict "value" $card.icon "lang" $lang) | default "package" -}}
             {{- $cardTitle := partial "landing-text.html" (dict "value" $card.title "lang" $lang) -}}
             {{- $text := partial "landing-text.html" (dict "value" $card.text "lang" $lang) -}}
             {{- $textHTML := "" -}}
@@ -397,7 +397,7 @@
                 {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
             {{- end }}
             <article class="why-card">
-                <div class="why-icon" aria-hidden="true">{{ $icon }}</div>
+                <div class="why-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 22 "fallback" "package") }}</div>
                 {{- with $cardTitle }}<h3 class="why-title">{{ . }}</h3>{{ end }}
                 {{- with $text }}<p class="why-text">{{ $textHTML | safeHTML }}</p>{{ end }}
             </article>
@@ -531,13 +531,13 @@
         {{- end }}
 
         {{- with $callout -}}
-        {{- $icon := partial "landing-text.html" (dict "value" .icon "lang" $lang) | default "💡" -}}
+        {{- $icon := partial "landing-text.html" (dict "value" .icon "lang" $lang) | default "tip" -}}
         {{- $text := partial "landing-text.html" (dict "value" .text "lang" $lang) -}}
         {{- $textHTML := $text | markdownify | strings.TrimSpace -}}
         {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
         {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
         <div class="landing-callout">
-            <span class="landing-callout-icon" aria-hidden="true">{{ $icon }}</span>
+            <span class="landing-callout-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 18 "fallback" "tip") }}</span>
             <div class="landing-callout-text">{{ $textHTML | safeHTML }}</div>
         </div>
         {{- end }}

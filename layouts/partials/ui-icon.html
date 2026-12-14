@@ -1,0 +1,63 @@
+{{- /*
+ * Render a monochrome SVG icon from icons.svg.
+ *
+ * Accepts either a sprite id ("book", "icon-folder", "tag") or a legacy emoji
+ * value from content front matter. Emoji are mapped to their closest sprite
+ * glyph so the UI stays monochrome; unknown values fall back to `fallback`.
+ *
+ * Context: string or dict with `icon`, `size` (default 16), `class`,
+ * `fallback` (default "file").
+ */ -}}
+{{- $raw := "" -}}
+{{- $size := 16 -}}
+{{- $class := "" -}}
+{{- $fallback := "file" -}}
+{{- if reflect.IsMap . -}}
+    {{- $raw = printf "%v" (.icon | default "") -}}
+    {{- with .size }}{{ $size = . }}{{ end -}}
+    {{- with .class }}{{ $class = . }}{{ end -}}
+    {{- with .fallback }}{{ $fallback = . }}{{ end -}}
+{{- else if . -}}
+    {{- $raw = printf "%v" . -}}
+{{- end -}}
+{{- $raw = strings.TrimSpace $raw -}}
+{{- $name := "" -}}
+{{- if findRE `^[A-Za-z0-9][A-Za-z0-9_-]*$` $raw 1 -}}
+    {{- $name = strings.TrimPrefix "icon-" (lower $raw) -}}
+{{- else if $raw -}}
+    {{- $emojiMap := dict
+        "📚" "book"
+        "📖" "book"
+        "📕" "book"
+        "🎓" "book"
+        "📄" "file"
+        "📃" "file"
+        "📝" "file"
+        "📋" "file"
+        "📁" "folder"
+        "🗂" "folder"
+        "🗂️" "folder"
+        "🏷" "tag"
+        "🏷️" "tag"
+        "⏱" "clock"
+        "⏱️" "clock"
+        "📦" "package"
+        "🧩" "package"
+        "🔐" "package"
+        "🧭" "list"
+        "🛠" "file"
+        "🛠️" "file"
+        "🔬" "search"
+        "🚀" "arrow-up"
+    -}}
+    {{- $name = index $emojiMap $raw | default "" -}}
+{{- end -}}
+{{- if not $name -}}{{- $name = $fallback -}}{{- end -}}
+{{- if not (partialCached "icon-exists.html" $name $name) -}}
+    {{- $name = $fallback -}}
+{{- end -}}
+{{- if partialCached "icon-exists.html" $name $name -}}
+<svg class="ui-icon{{ with $class }} {{ . }}{{ end }}" width="{{ $size }}" height="{{ $size }}" aria-hidden="true" focusable="false">
+    <use href="{{ printf "icons.svg#icon-%s" $name | relURL }}"></use>
+</svg>
+{{- end -}}

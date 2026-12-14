@@ -26,6 +26,11 @@
         {{ $groupKey := .Key }}
         {{ $groupPages := .Pages }}
         {{ $displayTitle := replaceRE "^[0-9]+[.\\s—-]+" "" $groupKey }}
+        {{- with index $groupPages 0 -}}
+            {{- with .Params.group_title -}}
+                {{- $displayTitle = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
+            {{- end -}}
+        {{- end -}}
 
         {{ $hasActive := false }}
         {{ range $groupPages }}

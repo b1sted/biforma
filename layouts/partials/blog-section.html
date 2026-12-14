@@ -2,7 +2,7 @@
     Renders a section in blog mode: the shared blog root (e.g. /blog/) uses the
     bento feed, while categories and series render their own posts as a stream.
 */ -}}
-{{- $blogRootURL := partial "blog-root-url.html" . -}}
+{{- $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang -}}
 {{- $isBlogRoot := eq .RelPermalink $blogRootURL -}}
 {{- $pageSize := site.Params.blogPageSize | default 14 -}}
 
@@ -23,7 +23,7 @@
 {{ end }}
 
 {{ if $isBlogRoot }}
-    {{ $feedPages := partial "blog-feed-pages.html" . }}
+    {{ $feedPages := partialCached "blog-feed-pages.html" . site.Language.Lang }}
     {{ $paginator := .Paginate $feedPages $pageSize }}
 
     <div class="blog-home-wrapper blog-section-feed">

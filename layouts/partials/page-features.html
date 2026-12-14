@@ -14,7 +14,7 @@
  */ -}}
 
 {{- $kind := partial "page-kind.html" . -}}
-{{- $pageMode := partial "page-mode.html" . -}}
+{{- $pageMode := partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $isBlog := eq $pageMode "blog" -}}
 
 {{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
@@ -142,7 +142,7 @@
 {{- $hasLandingTerminal := false -}}
 {{- $hasLandingImages := false -}}
 {{- if eq $kind "landing" -}}
-    {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+    {{- $landingData = partialCached "landing-data.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
     {{- with $landingData.channels -}}
         {{- with .items -}}
             {{- range . -}}

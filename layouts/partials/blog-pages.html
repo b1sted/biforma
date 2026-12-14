@@ -4,7 +4,7 @@
 
 {{- $blogPages := slice -}}
 {{- range $pages -}}
-    {{- if eq (partial "page-mode.html" .) "blog" -}}
+    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" -}}
         {{- $blogPages = $blogPages | append . -}}
     {{- end -}}
 {{- end -}}

@@ -13,7 +13,7 @@
 {{ with site.Params.googleVerification }}<meta name="google-site-verification" content="{{ . }}">{{ end }}
 
 {{- /* Compute every page feature once, before fonts and CSS bundles. */ -}}
-{{- $features := partial "page-features.html" . -}}
+{{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $kind := $features.kind -}}
 {{- $isBlog := $features.isBlog -}}
 {{- $fontsCSS := resources.Get "css/fonts.css" -}}
@@ -27,7 +27,7 @@
        images are now lazy-loaded responsive WebP (see image-tag.html). */ -}}
 {{- $landingData := dict -}}
 {{- if eq $kind "landing" -}}
-    {{- $landingData = partialCached "landing-data.html" . .Permalink site.Language.Lang -}}
+    {{- $landingData = partialCached "landing-data.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- end -}}
 {{- $preloadImage := "" -}}
 {{- with $landingData.hero -}}
@@ -190,10 +190,10 @@
 <script defer src="{{ $mathFallback.RelPermalink }}" integrity="{{ $mathFallback.Data.Integrity }}"></script>
 {{- end -}}
 
-{{- $isBlogFeedSection := and (not .IsHome) (eq .Kind "section") $isBlog (eq .RelPermalink (partial "blog-root-url.html" .)) -}}
+{{- $isBlogFeedSection := and (not .IsHome) (eq .Kind "section") $isBlog (eq .RelPermalink (partialCached "blog-root-url.html" . site.Language.Lang)) -}}
 {{- $paginator := false -}}
 {{- if or (and .IsHome $isBlog) $isBlogFeedSection -}}
-    {{- $feedPages := partial "blog-feed-pages.html" . -}}
+    {{- $feedPages := partialCached "blog-feed-pages.html" . site.Language.Lang -}}
     {{- $pageSize := site.Params.blogPageSize | default 14 -}}
     {{- $paginator = .Paginate $feedPages $pageSize -}}
 {{- end -}}

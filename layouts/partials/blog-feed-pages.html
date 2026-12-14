@@ -1,8 +1,11 @@
-{{- $blogPages := (partial "blog-pages.html" .).ByDate.Reverse -}}
+{{- $blogPages := slice -}}
+{{- with partialCached "blog-pages.html" . site.Language.Lang -}}
+    {{- $blogPages = .ByDate.Reverse -}}
+{{- end -}}
 
 {{- $seriesSections := slice -}}
 {{- range site.Pages -}}
-    {{- if and (eq .Kind "section") .Params.series (eq (partial "page-mode.html" .) "blog") -}}
+    {{- if and (eq .Kind "section") .Params.series (eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog") -}}
         {{- $seriesPages := where .RegularPages "Params.searchHidden" "!=" true -}}
         {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
         {{- if $seriesPages -}}

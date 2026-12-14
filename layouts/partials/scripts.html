@@ -1,4 +1,4 @@
-{{- $features := partial "page-features.html" . -}}
+{{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $kind := $features.kind -}}
 {{- $jsExtra := $features.jsExtra -}}
 {{- $isFallback := eq $kind "fallback" -}}

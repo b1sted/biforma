@@ -14,7 +14,7 @@
 {{- $icon := index $params "icon" | default "" -}}
 {{- $iconName := index $params "iconName" | default "" -}}
 {{- $href := partial "menu-href.html" $item -}}
-{{- $contactLinks := partial "contact-links.html" $page -}}
+{{- $contactLinks := partialCached "contact-links.html" $page site.Language.Lang -}}
 {{- $donationModal := (partialCached "donation-data.html" $page site.Language.Lang).modal -}}
 {{- $isDonate := or (index $params "donation") (and $contactLinks.donate (eq $href $contactLinks.donate)) -}}
 {{- if and $isDonate $contactLinks.donate -}}{{- $href = $contactLinks.donate -}}{{- end -}}

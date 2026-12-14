@@ -1,7 +1,7 @@
 {{- $allSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
 {{- $sections := slice -}}
 {{- range $allSections -}}
-    {{- if eq (partial "page-mode.html" .) "docs" -}}
+    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
         {{- $sections = $sections | append . -}}
     {{- end -}}
 {{- end -}}
@@ -9,7 +9,7 @@
 {{- $allDocsPages = where $allDocsPages "Layout" "not in" (slice "listing" "landing") -}}
 {{- $docsPages := slice -}}
 {{- range $allDocsPages -}}
-    {{- if eq (partial "page-mode.html" .) "docs" -}}
+    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
         {{- $docsPages = $docsPages | append . -}}
     {{- end -}}
 {{- end -}}

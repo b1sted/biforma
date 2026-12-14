@@ -7,7 +7,7 @@
  * the menu toggle in a later step.
  */ -}}
 {{- $page := . -}}
-{{- $isBlog := eq (partial "page-mode.html" $page) "blog" -}}
+{{- $isBlog := eq (partialCached "page-mode.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang)) "blog" -}}
 {{- $hasHeaderMenu := false -}}
 {{- with site.Menus.header -}}{{- $hasHeaderMenu = gt (len .) 0 -}}{{- end -}}
 
@@ -15,7 +15,7 @@
 {{- $showAbout := true -}}
 {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
 
-{{- $contactLinks := partial "contact-links.html" $page -}}
+{{- $contactLinks := partialCached "contact-links.html" $page site.Language.Lang -}}
 
 {{- $hasLegacyLinks := false -}}
 {{- if and (not $isBlog) site.Params.mainSite -}}

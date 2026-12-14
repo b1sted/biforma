@@ -1,0 +1,19 @@
+{{- /* Preserve passthrough delimiters for the client-side KaTeX renderer and
+       record that the page needs the math assets.
+
+       The render hook is the authoritative math signal: page-features.html
+       checks .Store "hasMath" first and only uses a string fallback when no
+       passthrough element was rendered. */ -}}
+{{- $inner := .Inner -}}
+{{- $isShellLike := and (eq .Type "inline") (findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $inner) -}}
+{{- if $isShellLike -}}
+    {{- /* Do not mistake "$HOME ... $PATH" for math. */ -}}
+    {{- printf "$%s$" $inner | safeHTML -}}
+{{- else -}}
+    {{- .Page.Store.Set "hasMath" true -}}
+    {{- if eq .Type "block" -}}
+        {{- printf "\\[%s\\]" $inner | safeHTML -}}
+    {{- else -}}
+        {{- printf "\\(%s\\)" $inner | safeHTML -}}
+    {{- end -}}
+{{- end -}}

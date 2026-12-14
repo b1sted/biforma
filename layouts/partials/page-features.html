@@ -19,7 +19,13 @@
 
 {{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
 {{- $content := "" -}}
-{{- if $rendersContent -}}{{- $content = .Content -}}{{- end -}}
+{{- if $rendersContent -}}
+    {{- /* Evaluate .Content before head.html asks for the feature map. This
+           gives render hooks and shortcodes (including render-passthrough and
+           render-table) a chance to populate .Store first. */ -}}
+    {{- $_ := .Content -}}
+    {{- $content = .Content -}}
+{{- end -}}
 
 {{- /* Merge site-level and front-matter module requests. */ -}}
 {{- $cssExtra := slice -}}
@@ -181,8 +187,32 @@
     {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
     {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
 {{- end -}}
-{{- $contentHasMath := and $rendersContent (gt (len (findRE `(?:^|[^\\])\$(?:\$)?[^$]+\$(?:\$)?|\\\(|\\\[` $contentForMath)) 0) -}}
+{{- /* A passthrough render hook is the authoritative signal: it only fires for
+       real math. Regex fallback is used only when no passthrough element was
+       rendered (for example sites that keep KaTeX input inside shortcodes). */ -}}
+{{- $storeHasMath := .Store.Get "hasMath" -}}
+{{- $contentHasMath := false -}}
+{{- if and $rendersContent (not $storeHasMath) -}}
+    {{- /* Unambiguous delimiters first. */ -}}
+    {{- $contentHasMath = gt (len (findRE `\\\(|\\\[|\$\$[^$]+\$\$` $contentForMath)) 0 -}}
+    {{- if not $contentHasMath -}}
+        {{- /* Single-dollar math: ignore shell variables such as
+               "$HOME and $PATH" by rejecting whitespace-adjacent content and
+               leading environment-style identifiers. */ -}}
+        {{- range findRESubmatch `\$([^$\n]+)\$` $contentForMath -}}
+            {{- if not $contentHasMath -}}
+                {{- $inner := index . 1 -}}
+                {{- $trimmed := strings.TrimSpace $inner -}}
+                {{- $envLike := findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $trimmed -}}
+                {{- if and $trimmed (eq $inner $trimmed) (not $envLike) -}}
+                    {{- $contentHasMath = true -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- $hasMath := and $rendersContent (or
+    $storeHasMath
     .Params.math
     $hasDefineMath
     $contentHasMath
@@ -309,7 +339,6 @@
     "pageMode" $pageMode
     "isBlog" $isBlog
     "rendersContent" $rendersContent
-    "content" $content
     "cssExtra" $cssExtra
     "jsExtra" $jsExtra
     "hasCodeBlocks" $hasCodeBlocks

@@ -150,6 +150,11 @@
 {{- /* "code" always implies the Chroma highlighting styles. */ -}}
 {{- if in $pageModules "code" -}}{{- $pageModules = $pageModules | append "chroma" -}}{{- end -}}
 {{- $pageModules = $pageModules | uniq -}}
+{{- /* Print overrides belong at the very end of the CSS bundle so they win
+     over every component module (chroma, landing, code, ...). */ -}}
+{{- if in $pageModules "print" -}}
+    {{- $pageModules = (complement (slice "print") $pageModules) | append "print" -}}
+{{- end -}}
 
 {{- if $hasInterFont }}
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>

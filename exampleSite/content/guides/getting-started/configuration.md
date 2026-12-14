@@ -125,6 +125,13 @@ generating the files. See
 [AI Output & Print](/guides/advanced/ai-ready-and-print/) for the generated
 URLs and exclusions.
 
+## Print and PDF
+
+Printing needs no configuration. Press **Ctrl+P** to get a light, high-contrast
+copy without the header, sidebars, TOC, search, theme controls, modals, code
+copy buttons, or page navigation. Tabs, section groups, and closed `<details>`
+are expanded for print and restored afterwards.
+
 {{< admonition type="tip" title="Keep the TOC depth in sync" >}}
 `params.tocMaxLevel` controls heading anchors. Set it to the same value as
 `markup.tableOfContents.endLevel`; Hugo does not expose that setting to

@@ -41,6 +41,7 @@
 - **Instant Search**: Powered by Pagefind for zero-config, ultra-fast client-side search.
 - **Math & Typography**: Built-in KaTeX math rendering (including optional build-time SSR), Chroma syntax highlighting, side-by-side code comparison, tabs, inline/modal `define` explanations, and admonitions (shortcode and GitHub-style `> [!NOTE]` callouts).
 - **AI-Ready Output**: Optional Markdown mirror pages (`index.md`) and a per-language `/llms.txt` index for LLMs, editors, and copy/paste workflows, with sitemap/Pagefind/SW-safe defaults.
+- **Print to PDF**: A showcase-grade `@media print` palette that strips site chrome, keeps code/math/diagrams readable, and expands tabs and `<details>` without inline scripts.
 - **Diagrams (Mermaid.js)**: Lazy-loaded (IntersectionObserver) offline Mermaid rendering that auto-switches between dark/light themes, with a zoom & pan lightbox for every diagram. Build-time SSR renders both themes and avoids shipping the Mermaid runtime.
 - **Enhanced Media**: Auto-calculated image dimensions for page resources and site `static/` files (prevents CLS), eager/high priority for the first article image, and a built-in image zoom lightbox.
 - **Heading Anchors**: Hover-revealed anchor links next to headings (up to the configured TOC depth), with TOC-consistent smooth scrolling.
@@ -453,7 +454,8 @@ lists in templates.
   live in the `sidebar-overlay` module, which is part of `core` in
   `data/css_modules.yaml`. Core modules are concatenated first, so page-specific
   modules (`by_kind` and content-detected ones) come later in the bundle and can
-  override the shared breakpoint rules.
+  override the shared breakpoint rules. The exception is `print`, which is
+  appended last so `@media print` styles always override component modules.
 - `data/js_modules.yaml` maps each page kind to an entry in
   `assets/js/entries/` and documents the core/page-specific module split. The
   entry imports only its own modules; `fallback` loads everything for

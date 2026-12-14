@@ -17,6 +17,7 @@
 
 <figure class="article-figure mermaid-wrapper" data-pagefind-ignore>
     <div class="mermaid js-mermaid-lightbox" data-diagram="{{ $raw | base64Encode }}"{{ with $scale }} data-scale="{{ . }}"{{ end }}{{ with $captionID }} data-caption-id="{{ . }}"{{ end }}></div>
+    <pre class="mermaid-print-source" data-print-label="{{ i18n "mermaid_print_source" | default "Mermaid source" }}" data-pagefind-ignore><code>{{ $raw }}</code></pre>
     {{- with $caption -}}
     <figcaption class="figure-caption" id="{{ $captionID }}">{{ $captionHTML | safeHTML }}</figcaption>
     {{- end -}}

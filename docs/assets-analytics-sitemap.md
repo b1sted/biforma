@@ -46,7 +46,9 @@ Content-driven modules are appended after the configured lists: `code` and
 every page while donations are enabled, because the shared modal is opened from
 the header, sidebar and footer. Requesting `code` or `chroma` also preloads the
 JetBrains Mono subset. `search-modal` and `license-modal` are removed from
-`core` when search or the license modal is disabled.
+`core` when search or the license modal is disabled. `print` is also in
+`core`, and `head.html` moves it to the very end of the bundle so `@media
+print` rules override every component module on every page kind.
 
 ## Tree-shaking with esbuild defines
 

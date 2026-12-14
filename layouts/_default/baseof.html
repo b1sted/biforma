@@ -1,4 +1,6 @@
 {{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $printAuthor := site.Params.author | default site.Title -}}
+{{- $printFooter := printf "© %s %s — %s" (now.Format "2006") $printAuthor .Permalink -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Lang }}" data-theme="dark" data-base-url="{{ site.BaseURL | relURL }}">
 
@@ -24,6 +26,7 @@
             {{- $tocEnabled := $features.tocEnabled -}}
 
             <main class="main-content {{ if not $tocEnabled }}no-toc{{ end }}"
+                data-print-footer="{{ $printFooter }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
                 <div class="main-content-body">
                     {{- block "breadcrumbs" . }}{{ end -}}

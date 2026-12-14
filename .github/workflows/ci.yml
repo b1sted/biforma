@@ -61,6 +61,21 @@ jobs:
           set -euo pipefail
           hugo --source exampleSite --gc --minify --panicOnWarning --printPathWarnings
 
+      - name: Build starter site
+        env:
+          HUGO_ENV: production
+        run: |
+          set -euo pipefail
+          hugo --source starter --gc --minify --panicOnWarning --printPathWarnings
+          test -f starter/public/index.html
+          test -f starter/public/docs/getting-started/index.html
+          test -f starter/public/blog/hello-world/index.html
+          if grep -q 'license-modal' starter/public/index.html; then
+            echo "starter should not enable the license modal by default" >&2
+            exit 1
+          fi
+          echo "Starter build OK"
+
       - name: Build search index
         if: matrix.hugo == '0.170.1'
         run: |

@@ -1,12 +1,38 @@
 {{- /* Shared bento feed for the blog home and the blog section root.
-       The card variant is derived from the item position, not from a minimum
-       page count: index 0 is the hero, index 1 (and every following 6n+1)
-       gets the wide treatment, and every other item is a regular card. */ -}}
+       Card spans are computed from the total page count so 1-5 posts get a
+       balanced layout and larger feeds cycle through full / 2 half / 3 thirds
+       with orphan-aware final rows. */ -}}
 {{- $pages := .pages -}}
-<div class="section-articles blog-home-feed blog-bento-feed" data-count="{{ len $pages }}">
+{{- $total := len $pages -}}
+{{- $rem := mod $total 6 -}}
+<div class="section-articles blog-home-feed blog-bento-feed" data-count="{{ $total }}">
     {{- range $index, $page := $pages }}
+        {{- $size := "third" -}}
+        {{- if eq $total 1 -}}
+            {{- $size = "full" -}}
+        {{- else if eq $total 2 -}}
+            {{- $size = "full" -}}
+        {{- else if eq $total 3 -}}
+            {{- if eq $index 0 }}{{- $size = "full" -}}{{- else -}}{{- $size = "half" -}}{{- end -}}
+        {{- else if eq $total 4 -}}
+            {{- if or (eq $index 0) (eq $index 3) }}{{- $size = "full" -}}{{- else -}}{{- $size = "half" -}}{{- end -}}
+        {{- else if eq $total 5 -}}
+            {{- if eq $index 0 }}{{- $size = "full" -}}{{- else -}}{{- $size = "half" -}}{{- end -}}
+        {{- else -}}
+            {{- $slot := mod $index 6 -}}
+            {{- if eq $slot 0 -}}{{- $size = "full" -}}
+            {{- else if le $slot 2 -}}{{- $size = "half" -}}
+            {{- end -}}
+            {{- $tailStart := sub $total $rem -}}
+            {{- if and (gt $rem 0) (ge $index $tailStart) -}}
+                {{- if and (eq $rem 2) (le $slot 1) -}}{{- $size = "half" -}}
+                {{- else if and (eq $rem 4) (eq $slot 3) -}}{{- $size = "full" -}}
+                {{- else if and (eq $rem 5) (ge $slot 3) -}}{{- $size = "half" -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
         {{- $isHero := eq $index 0 -}}
-        {{- $isWide := and (gt $index 0) (eq (mod $index 6) 1) -}}
+        {{- $isWide := and (gt $index 0) (eq $size "half") -}}
         {{- $isSeries := and (eq $page.Kind "section") $page.Params.series -}}
 
         {{- if $isSeries }}
@@ -14,9 +40,9 @@
             {{- if $isHero }}{{- $variant = "hero" -}}
             {{- else if $isWide }}{{- $variant = "wide" -}}
             {{- end }}
-            {{ partial "blog-series-card.html" (dict "page" $page "variant" $variant) }}
+            {{ partial "blog-series-card.html" (dict "page" $page "variant" $variant "size" $size) }}
         {{- else if $isHero }}
-            <article class="blog-bento-hero">
+            <article class="blog-bento-hero" data-bento-size="{{ $size }}">
                 <div class="blog-hero-top-row">
                     <span class="blog-hero-badge">🔥 {{ i18n "blog_hero_badge" | default "Latest post" }}</span>
                     {{ if not $page.Date.IsZero }}
@@ -62,7 +88,7 @@
             </article>
 
         {{- else if $isWide }}
-            <article class="blog-bento-wide">
+            <article class="blog-bento-wide" data-bento-size="{{ $size }}">
                 <div class="card-meta-top">
                     <div class="card-meta-info">
                         {{ if not $page.Date.IsZero }}
@@ -101,7 +127,7 @@
             </article>
 
         {{- else }}
-            <article class="blog-bento-card">
+            <article class="blog-bento-card" data-bento-size="{{ $size }}">
                 <div class="card-meta-top">
                     <div class="card-meta-info">
                         {{ if not $page.Date.IsZero }}

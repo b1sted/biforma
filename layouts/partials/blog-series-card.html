@@ -1,5 +1,6 @@
 {{- $page := .page -}}
 {{- $variant := .variant | default "card" -}}
+{{- $size := .size | default "third" -}}
 {{- $seriesPages := where $page.RegularPages "Params.searchHidden" "!=" true -}}
 {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
 {{- $count := len $seriesPages -}}
@@ -29,7 +30,7 @@
 {{- end -}}
 {{- $icon := $page.Params.icon | default "📚" -}}
 
-<article class="{{ $class }} blog-series-card">
+<article class="{{ $class }} blog-series-card" data-bento-size="{{ $size }}">
     <div class="blog-hero-top-row">
         <span class="blog-hero-badge">{{ $icon }} {{ i18n "blog_series_badge" | default "Article series" }}</span>
         {{ if not $latestDate.IsZero }}

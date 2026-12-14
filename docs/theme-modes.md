@@ -64,7 +64,8 @@ site value.
 
 The example site uses exactly this configuration. Because the docs home filters
 sections through `page-mode.html`, `/blog/` is not listed as a documentation
-section card, but it remains reachable from the header menu and the drawer.
+section card, but it remains reachable from the header menu (`Guides`, `Blog`,
+`Files`, `About`) and the drawer.
 
 ## Header menu and mobile drawer
 
@@ -113,6 +114,5 @@ is available. `page-features.html` uses that result to keep the `menu-toggle`
 button and the drawer in sync; a one-page site with no navigation can therefore
 drop both.
 
-The demo's `menus.header` also includes a `menus.main` menu for sites that use
-Hugo's generic menu API in custom templates. The built-in sidebar does not read
-`menus.main`.
+The demo defines its navigation only in `menus.header`. `menus.main` is not
+used by the built-in templates and is omitted from `exampleSite/hugo.toml`.

@@ -1,0 +1,129 @@
+{
+  "/packages/": {
+    "path": "/packages/",
+    "entries": [
+      {
+        "name": "plugins",
+        "href": "/packages/plugins/",
+        "is_dir": true,
+        "description": "Official plugins for registries, SBOM export, and Nix bridges."
+      },
+      {
+        "name": "kestrel-v2.4.1-x86_64-unknown-linux-gnu.tar.gz",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-x86_64-unknown-linux-gnu.tar.gz",
+        "version": "2.4.1",
+        "platform": "linux-x86_64",
+        "size": "14.2 MB",
+        "sha256": "4376e8b995ff6df30f825972dd057b67ff83db3d42d0fcfa09b1affa28f30f59",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Static CLI binary for glibc 2.35+ and musl systems."
+      },
+      {
+        "name": "kestrel-v2.4.1-aarch64-unknown-linux-gnu.tar.gz",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-aarch64-unknown-linux-gnu.tar.gz",
+        "version": "2.4.1",
+        "platform": "linux-aarch64",
+        "size": "13.8 MB",
+        "sha256": "548b77a7ae5f848b927bcc971aeeb2abf7f1116072bf328da97e7c7130856073",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Static CLI binary for arm64 Linux servers and containers."
+      },
+      {
+        "name": "kestrel-v2.4.1-aarch64-apple-darwin.tar.gz",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-aarch64-apple-darwin.tar.gz",
+        "version": "2.4.1",
+        "platform": "macos-arm64",
+        "size": "13.1 MB",
+        "sha256": "2a89cd82a85f09885d9a12da5264c1614c385dcb1f5466661494197f25fd54f8",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Universal installer bundle for Apple Silicon Macs."
+      },
+      {
+        "name": "kestrel-v2.4.1-x86_64-apple-darwin.tar.gz",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-x86_64-apple-darwin.tar.gz",
+        "version": "2.4.1",
+        "platform": "macos-x86_64",
+        "size": "14.7 MB",
+        "sha256": "dcbee20c49bc5d2f6e36a1d873debdb47b6c27c5188de077044c4055ae1baace",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Installer bundle for Intel Macs and Rosetta environments."
+      },
+      {
+        "name": "kestrel-v2.4.1-x86_64-pc-windows-msvc.zip",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-x86_64-pc-windows-msvc.zip",
+        "version": "2.4.1",
+        "platform": "windows-x86_64",
+        "size": "15.4 MB",
+        "sha256": "e45f69ae442f5e05e828d981bb9439bf58b5ce6b1d5125702981703218c2a78a",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Portable Windows archive with kestrel.exe and shell completions."
+      },
+      {
+        "name": "kestrel-v2.4.1-source.tar.gz",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-source.tar.gz",
+        "version": "2.4.1",
+        "platform": "source",
+        "size": "6.8 MB",
+        "sha256": "0e0172a3655b561344bdf199fb79d7ce14693d4e949bed18117f00e75eb30650",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "Signed source archive for reproducible builds and packaging."
+      },
+      {
+        "name": "kestrel-v2.4.1-sha256sums.txt",
+        "href": "https://github.com/kestrel-pm/kestrel/releases/download/v2.4.1/kestrel-v2.4.1-sha256sums.txt",
+        "version": "2.4.1",
+        "platform": "checksums",
+        "size": "1.2 KB",
+        "sha256": "3c204887a35b0ee8489036a465af1291c21f330380658cb2416a3732c8617c79",
+        "date": "2026-12-10",
+        "datetime": "2026-12-10",
+        "description": "SHA-256 checksums and embedded attestation bundle for v2.4.1."
+      }
+    ]
+  },
+  "/packages/plugins/": {
+    "path": "/packages/plugins/",
+    "parent_href": "/packages/",
+    "entries": [
+      {
+        "name": "kestrel-plugin-oci-0.9.2.kpkg",
+        "href": "https://github.com/kestrel-pm/plugins/releases/download/oci-v0.9.2/kestrel-plugin-oci-0.9.2.kpkg",
+        "version": "0.9.2",
+        "platform": "any",
+        "size": "2.4 MB",
+        "sha256": "2b7a366160b180574670c29e9d723841d018bfc784850e3b1398901432f5f492",
+        "date": "2026-11-28",
+        "datetime": "2026-11-28",
+        "description": "OCI registry mirror with digest pinning for container toolchains."
+      },
+      {
+        "name": "kestrel-plugin-sbom-0.4.0.kpkg",
+        "href": "https://github.com/kestrel-pm/plugins/releases/download/sbom-v0.4.0/kestrel-plugin-sbom-0.4.0.kpkg",
+        "version": "0.4.0",
+        "platform": "any",
+        "size": "1.1 MB",
+        "sha256": "3206abfeb33ab64493cafe4e1aae0465d87761034c1b9895dba448f5dc029989",
+        "date": "2026-11-19",
+        "datetime": "2026-11-19",
+        "description": "Exports SPDX and CycloneDX SBOM manifests from kestrel.lock."
+      },
+      {
+        "name": "kestrel-plugin-nix-0.7.1.kpkg",
+        "href": "https://github.com/kestrel-pm/plugins/releases/download/nix-v0.7.1/kestrel-plugin-nix-0.7.1.kpkg",
+        "version": "0.7.1",
+        "platform": "any",
+        "size": "3.0 MB",
+        "sha256": "0f67ff14c6eeb81a4830c1b570c8911f08003268dcba81890d46e9d7ed762a74",
+        "date": "2026-11-11",
+        "datetime": "2026-11-11",
+        "description": "Generates Nix derivations from a resolved Kestrel lockfile."
+      }
+    ]
+  }
+}

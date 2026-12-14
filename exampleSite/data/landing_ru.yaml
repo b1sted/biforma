@@ -1,0 +1,285 @@
+hero:
+  eyebrow: "Kestrel 2.4 · Пакетный менеджер и сборщик окружений"
+  eyebrow_dot: true
+  title:
+    lead: "Декларативные окружения,"
+    accent: "которые собираются одинаково везде."
+  tagline: >-
+    Kestrel решает зависимости из одного lockfile, раскладывает артефакты в
+    content-addressed хранилище и даёт каждому участнику команды одинаковый
+    тулчейн на Linux, macOS и Windows. Один статический бинарник, без демона.
+  badges:
+    - "v2.4.1 stable"
+    - "Один статический бинарник"
+    - "Герметично по умолчанию"
+  actions:
+    primary:
+      label: "Читать документацию"
+      url: "/docs/"
+      arrow: true
+    secondary:
+      label: "Каталог пакетов"
+      url: "/packages/"
+      style: "secondary"
+    link:
+      label: "Как устроен резолвер"
+      url: "/docs/architecture/resolver/"
+      style: "link"
+  terminal:
+    title: "demo-app — zsh"
+    host: "dev@workstation"
+    directory: "demo-app"
+    caption: "Один манифест, один lockfile, одно воспроизводимое окружение."
+    sessions:
+      - command: "kestrel init --name demo-app"
+        output:
+          - "Created kestrel.toml"
+          - "Pinned index snapshot 2026-12-01"
+      - command: "kestrel install"
+        output:
+          - "Resolving 148 packages in 0.42s"
+          - "Fetched 12 artifacts · 18.4 MB from cache"
+          - "Environment ready in ./kestrel-env"
+      - command: "kestrel run -- python -V"
+        output:
+          - "Python 3.12.7"
+
+stats:
+  label: "Kestrel в цифрах"
+  items:
+    - value: "0.42s"
+      label: "Медианное холодное решение для 150 пакетов"
+    - value: "2.4.1"
+      label: "Актуальный стабильный релиз"
+    - value: "4"
+      label: "Поддерживаемые платформы и архитектуры"
+    - value: "SHA-256"
+      label: "Каждый артефакт закреплён и проверен"
+
+showcase:
+  kicker: "Что умеет Kestrel"
+  title: "Один тулчейн от lockfile до песочницы"
+  description: >-
+    Kestrel относится к окружениям как к артефактам сборки: резолвер строит
+    план, хранилище держит каждый вход по хешу, а CLI воспроизводит план,
+    не трогая глобальное состояние.
+  items:
+    - id: "resolver"
+      name: "Детерминированный резолвер"
+      version: "2.4"
+      icon: "🧭"
+      tagline: "Солвер на основе PubGrub, который объясняет каждое решение и конфликт."
+      description: >-
+        Ограничения из kestrel.toml решаются по закреплённому снимку индекса.
+        Lockfile фиксирует полный план, включая транзитивные зависимости и
+        хеши содержимого, поэтому пересборка не зависит от состояния сети.
+      screenshot:
+        src: "/images/packages-preview.svg"
+        alt: "Каталог пакетов Kestrel с релизными артефактами и контрольными суммами"
+        caption: "В каталоге указаны релизы, платформы, размеры и хеши."
+      chips: ["PubGrub", "Lockfile v3", "Снимки индекса"]
+      features:
+        - "Объясняет, почему версия выбрана или отклонена"
+        - "Параллельная загрузка с проверкой по хешу"
+        - "Нет общего состояния солвера между проектами"
+      links:
+        - label: "Архитектура резолвера"
+          url: "/docs/architecture/resolver/"
+        - label: "Установить Kestrel"
+          url: "/docs/getting-started/install/"
+    - id: "store"
+      name: "Content-addressed хранилище"
+      icon: "📦"
+      tagline: "Установите один раз на машине и переиспользуйте без демона."
+      description: >-
+        Пакеты лежат под своим SHA-256. Окружения — лёгкие каталоги ссылок на
+        хранилище, поэтому переключение веток дешёвое, а проекты с одинаковыми
+        хешами не скачивают одно и то же дважды.
+      chips: ["Без демона", "Жёсткие ссылки", "Офлайн-установка"]
+      features:
+        - "Общее хранилище и отдельное окружение на проект"
+        - "Сборка мусора по достижимости из lockfile"
+        - "Экспорт переносимого плана окружения для CI"
+      links:
+        - label: "Релизные артефакты"
+          url: "/packages/"
+        - label: "Публикация и AI-документация"
+          url: "/docs/guides/publishing-and-ai/"
+    - id: "supply-chain"
+      name: "Подписанные релизы"
+      version: "verify"
+      icon: "🔐"
+      tagline: "У каждого релиза есть происхождение и встроенная аттестация."
+      description: >-
+        Релизный конвейер подписывает артефакты и исходный коммит, а затем
+        встраивает заметку в бинарник. kestrel-verify проверяет цепочку локально
+        до того, как установщик перенесёт файл в хранилище.
+      screenshot:
+        src: "/images/kestrel-verify.svg"
+        alt: "Вывод терминала kestrel-verify с подтверждением подписей артефакта"
+        caption: "Офлайн-проверка через kestrel-verify."
+      chips: ["Ed25519", "Аттестации", "Воспроизводимые сборки"]
+      features:
+        - "Проверка артефактов без обращения к сети"
+        - "Отказ от изменяемых тегов и несовпадающих digest"
+        - "Разбор встроенных подписей стандартными binutils"
+      links:
+        - label: "Подписанные релизы и воспроизводимые сборки"
+          url: "/blog/signed-releases-and-reproducible-builds/"
+        - label: "Инспекция бинарников"
+          url: "/docs/architecture/binary-inspection/"
+
+highlights:
+  kicker: "Почему выбирают Kestrel"
+  title: "Быстро, предсказуемо и легко проверяется"
+  description: >-
+    Kestrel не прячет внутренности: читаемый манифест, полный lockfile и
+    небольшой CLI, где каждая подкоманда делает одно дело.
+  items:
+    - icon: "⚡"
+      title: "Параллельность по умолчанию"
+      text: >-
+        Решение, загрузка и проверка хранилища идут одновременно. Холодная
+        установка 150 пакетов обычно завершается быстрее, чем заказ кофе.
+    - icon: "🧱"
+      title: "Герметичные сборки"
+      text: >-
+        `kestrel run` запускает процесс в минимальном окружении из плана.
+        Инструменты видят закреплённый тулчейн, а не случайный `$PATH`.
+    - icon: "🔎"
+      title: "Читаемые lockfile"
+      text: >-
+        Lockfile v3 — детерминированный TOML с хешами и явными рёбрами
+        зависимостей, поэтому diff на ревью показывает только реальные изменения.
+    - icon: "🧩"
+      title: "Небольшой интерфейс плагинов"
+      text: >-
+        Плагины — версионированные архивы `.kpkg` с компактным манифестом.
+        Зеркала реестра, экспорт SBOM и мосты к Nix поставляются как пакеты.
+
+channels:
+  kicker: "Быстрый старт"
+  title: "От нуля до закреплённого окружения"
+  description: >-
+    Установите бинарник, создайте манифест и дайте Kestrel собрать окружение.
+    Тот же lockfile работает в локальной оболочке и в CI.
+  endpoints:
+    - path: "/docs/"
+      title: "Документация"
+      meta: "установка, резолвер, разбор бинарников"
+    - path: "/packages/"
+      title: "Пакеты"
+      meta: "релизные артефакты и плагины"
+    - path: "/blog/"
+      title: "Блог"
+      meta: "release notes и гайды по миграции"
+  endpoints_note: >-
+    У каждой страницы есть Markdown-зеркало, а общий индекс на языке доступен
+    по пути `/llms.txt`.
+  items:
+    - tag: "Установка"
+      title: "Скачать CLI"
+      code: "curl -fsSL https://get.kestrel.dev/install.sh | sh"
+      lang: "bash"
+      code_title: "terminal"
+      note: "Linux и macOS. PowerShell для Windows и сборка из исходников описаны в гайде."
+      links:
+        - label: "Руководство по установке"
+          url: "/docs/getting-started/install/"
+    - tag: "Проверка"
+      title: "Создать и зафиксировать окружение"
+      steps:
+        - label: "1. Создайте kestrel.toml"
+          code: "kestrel init --name demo-app && cd demo-app"
+          lang: "bash"
+          title: "terminal"
+          highlight: true
+        - label: "2. Решите и материализуйте"
+          code: "kestrel install && kestrel verify --lockfile kestrel.lock"
+          lang: "bash"
+          title: "terminal"
+      note: "Загрузки сверяются с SHA-256, записанными в lockfile."
+      links:
+        - label: "Скачать релизы"
+          url: "/packages/"
+
+split:
+  kicker: "Декларативность по умолчанию"
+  title: "Один манифест — одинаковый результат."
+  description: >-
+    kestrel.toml описывает, что нужно проекту. kestrel.lock фиксирует, какие
+    именно артефакты удовлетворяют запрос, вплоть до хешей содержимого.
+  note: "Коммитьте оба файла. Lockfile — это контракт между ноутбуками, CI и production-образами."
+  link:
+    label: "Читать про резолвер"
+    url: "/docs/architecture/resolver/"
+  blocks:
+    - title: "kestrel.toml"
+      lang: "toml"
+      code: |
+        [project]
+        name = "demo-app"
+        channel = "stable"
+
+        [toolchains.python]
+        version = "3.12.7"
+
+        [dependencies]
+        httpx = "^0.28"
+        pytest = { version = "^8.3", group = "dev" }
+    - title: "kestrel.lock"
+      lang: "toml"
+      code: |
+        lock-version = 3
+        index-snapshot = "2026-12-01"
+
+        [[package]]
+        name = "httpx"
+        version = "0.28.1"
+        store = "sha256:7e1c9b4a..."
+        dependencies = ["anyio@4.7.0", "certifi@2026.10.18"]
+
+faq:
+  kicker: "Вопросы"
+  title: "Что спрашивают перед первой установкой"
+  items:
+    - q: "Нужны ли Kestrel фоновый демон и root-права?"
+      a: >-
+        Нет. CLI — один статический бинарник, который пишет только в
+        пользовательское хранилище и каталог проекта. Системная установка —
+        необязательная обёртка над тем же хранилищем.
+    - q: "Чем Kestrel отличается от менеджера пакетов одного языка?"
+      a: >-
+        Kestrel закрепляет тулчейны и пакеты разных языков в одном lockfile.
+        Python, Node и нативные инструменты сборки могут делить один план и
+        одно content-addressed хранилище.
+    - q: "Можно ли пользоваться Kestrel офлайн?"
+      a: >-
+        Да. Если артефакты уже в хранилище, `kestrel install --offline`
+        воспроизведёт lockfile без сети, а `kestrel verify` проверит локальные
+        digest до создания ссылок окружения.
+    - q: "Откуда берутся плагины?"
+      a: >-
+        Плагины — версионированные пакеты `.kpkg` из каталога. Каждый плагин
+        объявляет совместимость с веткой Kestrel и проверяется как любой
+        другой артефакт.
+    - q: "Lockfile удобно смотреть на code review?"
+      a: >-
+        Lockfile v3 детерминирован: пакеты отсортированы, хеши явные,
+        машинно-зависимого состояния нет. Diff показывает только изменения
+        зафиксированных входов.
+
+cta:
+  title: "Начните собирать окружения с Kestrel."
+  text: >-
+    Прочитайте быстрый старт, закрепите первое окружение и скачайте
+    подписанный релиз для своей платформы.
+  actions:
+    primary:
+      label: "Начать"
+      url: "/docs/"
+      arrow: true
+    secondary:
+      label: "Скачать пакеты"
+      url: "/packages/"
+      style: "secondary"

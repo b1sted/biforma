@@ -1,0 +1,285 @@
+hero:
+  eyebrow: "Kestrel 2.4 · Package manager & environment builder"
+  eyebrow_dot: true
+  title:
+    lead: "Declarative environments"
+    accent: "that build the same everywhere."
+  tagline: >-
+    Kestrel resolves dependencies from one lockfile, materializes a
+    content-addressed store, and gives every teammate the same toolchain on
+    Linux, macOS, and Windows. One static binary, no daemon.
+  badges:
+    - "v2.4.1 stable"
+    - "Single static binary"
+    - "Hermetic by default"
+  actions:
+    primary:
+      label: "Read the docs"
+      url: "/docs/"
+      arrow: true
+    secondary:
+      label: "Browse packages"
+      url: "/packages/"
+      style: "secondary"
+    link:
+      label: "How the resolver works"
+      url: "/docs/architecture/resolver/"
+      style: "link"
+  terminal:
+    title: "demo-app — zsh"
+    host: "dev@workstation"
+    directory: "demo-app"
+    caption: "One manifest, one lockfile, one reproducible environment."
+    sessions:
+      - command: "kestrel init --name demo-app"
+        output:
+          - "Created kestrel.toml"
+          - "Pinned index snapshot 2026-12-01"
+      - command: "kestrel install"
+        output:
+          - "Resolving 148 packages in 0.42s"
+          - "Fetched 12 artifacts · 18.4 MB from cache"
+          - "Environment ready in ./kestrel-env"
+      - command: "kestrel run -- python -V"
+        output:
+          - "Python 3.12.7"
+
+stats:
+  label: "Kestrel at a glance"
+  items:
+    - value: "0.42s"
+      label: "Median cold resolution for 150 packages"
+    - value: "2.4.1"
+      label: "Current stable release"
+    - value: "4"
+      label: "Supported OS and architecture targets"
+    - value: "SHA-256"
+      label: "Every artifact pinned and verified"
+
+showcase:
+  kicker: "What Kestrel does"
+  title: "One toolchain, from lockfile to sandbox"
+  description: >-
+    Kestrel treats environments as build artifacts: the resolver produces a
+    plan, the store keeps every input by hash, and the CLI replays that plan
+    without touching global state.
+  items:
+    - id: "resolver"
+      name: "Deterministic resolver"
+      version: "2.4"
+      icon: "🧭"
+      tagline: "A PubGrub-based solver that explains every decision and conflict."
+      description: >-
+        Constraints from kestrel.toml are solved against a pinned index
+        snapshot. The lockfile records the complete plan, including transitive
+        dependencies and content hashes, so a rebuild never depends on the
+        network's mood.
+      screenshot:
+        src: "/images/packages-preview.svg"
+        alt: "Kestrel package catalog with release artifacts and checksums"
+        caption: "The package index lists releases, platforms, sizes, and hashes."
+      chips: ["PubGrub", "Lockfile v3", "Pinned snapshots"]
+      features:
+        - "Explains why a version was chosen or rejected"
+        - "Parallel download with content-addressed verification"
+        - "No solver state shared between projects"
+      links:
+        - label: "Resolver architecture"
+          url: "/docs/architecture/resolver/"
+        - label: "Install Kestrel"
+          url: "/docs/getting-started/install/"
+    - id: "store"
+      name: "Content-addressed store"
+      icon: "📦"
+      tagline: "Install once on the machine, reuse everywhere without a daemon."
+      description: >-
+        Packages live under their SHA-256 digest. Environments are lightweight
+        directories of links into that store, so switching branches is cheap and
+        two projects with identical hashes never download twice.
+      chips: ["No daemon", "Hard links", "Offline installs"]
+      features:
+        - "Shared store with per-project environments"
+        - "Garbage collection by reachability from lockfiles"
+        - "Export a portable environment plan for CI"
+      links:
+        - label: "Browse release artifacts"
+          url: "/packages/"
+        - label: "Publishing and AI-ready docs"
+          url: "/docs/guides/publishing-and-ai/"
+    - id: "supply-chain"
+      name: "Signed releases"
+      version: "verify"
+      icon: "🔐"
+      tagline: "Every release carries provenance and an embedded attestation."
+      description: >-
+        The release pipeline signs artifacts and their source commit, then embeds
+        a note in the binary. kestrel-verify checks the chain locally before the
+        installer moves a file into the store.
+      screenshot:
+        src: "/images/kestrel-verify.svg"
+        alt: "Terminal output from kestrel-verify confirming artifact signatures"
+        caption: "Offline verification with kestrel-verify."
+      chips: ["Ed25519", "Attestations", "Reproducible builds"]
+      features:
+        - "Verify artifacts without a network call"
+        - "Reject mutable tags and mismatched digests"
+        - "Inspect embedded signatures with standard binutils"
+      links:
+        - label: "Signed releases and reproducible builds"
+          url: "/blog/signed-releases-and-reproducible-builds/"
+        - label: "Inspect binaries"
+          url: "/docs/architecture/binary-inspection/"
+
+highlights:
+  kicker: "Why teams switch"
+  title: "Fast, boring, and easy to audit"
+  description: >-
+    Kestrel keeps the moving parts visible: a readable manifest, a complete
+    lockfile, and a small CLI that does one thing per subcommand.
+  items:
+    - icon: "⚡"
+      title: "Parallel by design"
+      text: >-
+        Resolution, downloads, and store verification run concurrently. A cold
+        150-package install usually completes before a coffee order.
+    - icon: "🧱"
+      title: "Hermetic builds"
+      text: >-
+        `kestrel run` executes with a minimal environment built from the plan.
+        Tools see the pinned toolchain, not whatever happens to be on `$PATH`.
+    - icon: "🔎"
+      title: "Readable lockfiles"
+      text: >-
+        Lockfile v3 is deterministic TOML with content hashes and explicit
+        dependency edges, so code review diffs show what actually changed.
+    - icon: "🧩"
+      title: "Small plugin surface"
+      text: >-
+        Plugins are versioned `.kpkg` archives with a narrow manifest. Registry
+        mirrors, SBOM exporters, and Nix bridges ship as ordinary packages.
+
+channels:
+  kicker: "Quick start"
+  title: "From zero to a pinned environment"
+  description: >-
+    Install the binary, scaffold a manifest, and let Kestrel build the
+    environment. The same lockfile works in local shells and CI runners.
+  endpoints:
+    - path: "/docs/"
+      title: "Documentation"
+      meta: "installation, resolver, binary inspection"
+    - path: "/packages/"
+      title: "Packages"
+      meta: "release artifacts and plugins"
+    - path: "/blog/"
+      title: "Blog"
+      meta: "release notes and migration guides"
+  endpoints_note: >-
+    Every page also publishes a plain Markdown mirror and appears in the
+    language-specific `/llms.txt` index.
+  items:
+    - tag: "Install"
+      title: "Download the CLI"
+      code: "curl -fsSL https://get.kestrel.dev/install.sh | sh"
+      lang: "bash"
+      code_title: "terminal"
+      note: "Linux and macOS. Windows PowerShell and source builds are in the install guide."
+      links:
+        - label: "Installation guide"
+          url: "/docs/getting-started/install/"
+    - tag: "Verify"
+      title: "Create and freeze an environment"
+      steps:
+        - label: "1. Create kestrel.toml"
+          code: "kestrel init --name demo-app && cd demo-app"
+          lang: "bash"
+          title: "terminal"
+          highlight: true
+        - label: "2. Resolve and materialize"
+          code: "kestrel install && kestrel verify --lockfile kestrel.lock"
+          lang: "bash"
+          title: "terminal"
+      note: "Downloads are checked against the SHA-256 digests recorded in the lockfile."
+      links:
+        - label: "Download releases"
+          url: "/packages/"
+
+split:
+  kicker: "Declarative by default"
+  title: "Read one manifest. Ship the same answer."
+  description: >-
+    kestrel.toml states what the project needs. kestrel.lock records exactly
+    which artifacts satisfy that request, down to content hashes.
+  note: "Commit both files. The lockfile is the contract between laptops, CI, and production images."
+  link:
+    label: "Read the resolver notes"
+    url: "/docs/architecture/resolver/"
+  blocks:
+    - title: "kestrel.toml"
+      lang: "toml"
+      code: |
+        [project]
+        name = "demo-app"
+        channel = "stable"
+
+        [toolchains.python]
+        version = "3.12.7"
+
+        [dependencies]
+        httpx = "^0.28"
+        pytest = { version = "^8.3", group = "dev" }
+    - title: "kestrel.lock"
+      lang: "toml"
+      code: |
+        lock-version = 3
+        index-snapshot = "2026-12-01"
+
+        [[package]]
+        name = "httpx"
+        version = "0.28.1"
+        store = "sha256:7e1c9b4a..."
+        dependencies = ["anyio@4.7.0", "certifi@2026.10.18"]
+
+faq:
+  kicker: "FAQ"
+  title: "Questions before the first install"
+  items:
+    - q: "Does Kestrel need a background daemon or root access?"
+      a: >-
+        No. The CLI is a single static binary and writes only to the user store
+        and project directory. System-wide installs are optional wrappers around
+        the same store layout.
+    - q: "How is Kestrel different from a language-specific package manager?"
+      a: >-
+        Kestrel pins toolchains and packages across languages in one lockfile.
+        Python, Node, and native build tools can share a single resolved plan
+        and a single content-addressed store.
+    - q: "Can I use Kestrel offline?"
+      a: >-
+        Yes. Once artifacts are in the store, `kestrel install --offline`
+        replays the lockfile without network access, and `kestrel verify`
+        checks local digests before linking an environment.
+    - q: "Where do plugins come from?"
+      a: >-
+        Plugins are versioned `.kpkg` packages listed in the package catalog.
+        Each plugin declares compatibility with a Kestrel series and is verified
+        like any other artifact.
+    - q: "Is the lockfile safe to review in a pull request?"
+      a: >-
+        Lockfile v3 is deterministic: packages are sorted, hashes are explicit,
+        and there is no machine-local state. A diff shows only resolved inputs.
+
+cta:
+  title: "Start building with Kestrel today."
+  text: >-
+    Read the quick start, pin your first environment, and download a signed
+    release for your platform.
+  actions:
+    primary:
+      label: "Get started"
+      url: "/docs/"
+      arrow: true
+    secondary:
+      label: "Download packages"
+      url: "/packages/"
+      style: "secondary"

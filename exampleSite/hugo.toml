@@ -1,284 +1,128 @@
-# =============================================================================
-# Biforma example site
-# =============================================================================
-# This configuration is intentionally self-contained. It points Hugo at the
-# theme repository through `themesDir`, so the site can be built from this
-# directory without installing the theme elsewhere.
-#
-# Run from the repository root:
-#   hugo server --source exampleSite
-#   hugo --source exampleSite --gc --minify --panicOnWarning
-#
-# Generate the Pagefind index after a production build:
-#   npx pagefind --site exampleSite/public
-# =============================================================================
-
-baseURL = "https://example.org/"
+baseURL = "https://kestrel.dev/"
 themesDir = "../.."
 theme = "biforma"
-title = "Biforma"
+title = "Kestrel"
 
-# Content and URL behaviour ---------------------------------------------------
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
 
-# Enable the taxonomy pages used by the sample blog articles.
+# Term pages stay reachable from card/article chips; empty taxonomy indexes are
+# not generated.
+disableKinds = ["taxonomy"]
+
 [taxonomies]
   tag = "tags"
   category = "categories"
 
-# Localization ----------------------------------------------------------------
-# Add another [languages.xx] table to enable the theme's language switcher.
-# The theme uses `locale` for hreflang and `label` for the switcher tooltip.
 [languages]
   [languages.en]
+    contentDir = "content/en"
     locale = "en-US"
     label = "English"
     weight = 1
-    title = "Biforma"
+    title = "Kestrel"
 
-# Theme parameters ------------------------------------------------------------
+    [languages.en.params]
+      description = "Declarative package manager and environment builder for reproducible toolchains."
+      role = "Package manager & environment builder"
+      searchPlaceholder = "Search docs and packages..."
+
+    [languages.en.params.editPage]
+      contentDir = "content/en"
+
+    [languages.en.menus]
+      header = [
+        { identifier = "docs", name = "Docs", pageRef = "/docs", weight = 10, params = { icon = "file" } },
+        { identifier = "packages", name = "Packages", pageRef = "/packages", weight = 20, params = { icon = "list" } },
+        { identifier = "blog", name = "Blog", pageRef = "/blog", weight = 30, params = { icon = "file" } },
+        { identifier = "about", name = "About", pageRef = "/about", weight = 40, params = { icon = "user" } },
+      ]
+
+  [languages.ru]
+    contentDir = "content/ru"
+    locale = "ru-RU"
+    label = "Русский"
+    weight = 2
+    title = "Kestrel"
+
+    [languages.ru.params]
+      description = "Декларативный пакетный менеджер и сборщик окружений для воспроизводимых тулчейнов."
+      role = "Пакетный менеджер и сборщик окружений"
+      searchPlaceholder = "Поиск по документации..."
+
+    [languages.ru.params.editPage]
+      contentDir = "content/ru"
+
+    [languages.ru.menus]
+      header = [
+        { identifier = "docs", name = "Документация", pageRef = "/docs", weight = 10, params = { icon = "file" } },
+        { identifier = "packages", name = "Пакеты", pageRef = "/packages", weight = 20, params = { icon = "list" } },
+        { identifier = "blog", name = "Блог", pageRef = "/blog", weight = 30, params = { icon = "file" } },
+        { identifier = "about", name = "О проекте", pageRef = "/about", weight = 40, params = { icon = "user" } },
+      ]
+
 [params]
-  # Layout mode ---------------------------------------------------------------
-  # "docs" (default): tree-view sidebar, documentation landing page, section
-  # cards and grouped article lists.
-  # "blog": bento post feed on the home page plus a profile/category sidebar.
-  # "landing": render the configurable landing layout on the home page.
-  #
-  # The site-wide value below is the fallback. The sample also mixes modes:
-  # `content/blog/_index.md` sets `themeMode: "blog"` and
-  # `content/guides/_index.md` sets `themeMode: "docs"`, so a blog section and a
-  # docs section coexist on the same site. A page-level `themeMode` wins over
-  # its section, and the nearest parent section wins over the site default.
   themeMode = "landing"
-
-  # Branding ------------------------------------------------------------------
-  logo = "/logo.svg"                # SVG assets are inlined by the header
-  description = "Minimal, fast dual-mode Hugo theme for documentation, blogs, and product pages."
-  author = "Demo Author"
-  role = "Documentation Maintainer"
-  avatar = "/images/avatar.png"            # Used by the blog profile and About page
-  avatarEmoji = "🧑‍💻"             # Takes precedence over avatar in blog mode
-  keywords = ["hugo", "documentation", "blog", "theme", "example"]
-
-  # Default Open Graph image used when a page does not set `image`.
-  defaultImage = "/images/og-default.png"
-
-  # Navigation and contact links ---------------------------------------------
-  # Header navigation is defined in [[menus.header]] below. The footer and
-  # sidebar use the same contact fallback chain as params.social /
-  # params.externalLinks.
+  logo = "/logo.svg"
+  hideLogoText = false
+  author = "Kestrel Maintainers"
+  avatarEmoji = "🪶"
+  keywords = ["kestrel", "package manager", "cli", "reproducible builds", "toolchain"]
+  defaultImage = "/images/og-default.svg"
   showAbout = true
-
-  # Search --------------------------------------------------------------------
-  # The theme lazy-loads Pagefind from /pagefind/pagefind.js and filters the
-  # index by the page language. Build the index after Hugo:
-  #   npx pagefind --site exampleSite/public
-  # `searchPlaceholder` is shared by the header trigger and the search modal.
-  searchPlaceholder = "Search the docs..."
-
-  # Footer --------------------------------------------------------------------
-  showThemeCredit = true
-  themeName = "Biforma"
-  themeURL = "https://github.com/b1sted/biforma"
-
-  # Table of contents ---------------------------------------------------------
-  # Keep this in sync with markup.tableOfContents.endLevel below. Hugo does not
-  # expose the markup setting to templates.
+  showThemeCredit = false
+  searchPlaceholder = "Search docs and packages..."
   tocMaxLevel = 4
-
-  # Blog feed ----------------------------------------------------------------
-  # Posts per page on the blog home. The bento grid rebalances any count,
-  # including short pages with only a few posts.
   blogPageSize = 14
-  # Limit the blog home and blog sidebar to these sections. Remove the key to
-  # include every regular page except the RSS and About pages.
   blogSections = ["blog"]
-
-  # RSS feed -----------------------------------------------------------------
-  # Limit the home feed to these sections. Remove the key to include all
-  # sections except `rss` and pages marked searchHidden or type: about.
-  rssSections = ["blog", "guides"]
+  rssSections = ["blog", "docs"]
   rssFullContent = true
-
-  # AI-ready documentation ----------------------------------------------------
-  # Every content page also gets a plain Markdown copy (index.md), and each
-  # language gets /llms.txt with a grouped index of those files. Set this to
-  # false to stop advertising llms.txt; remove "LLMS"/"Markdown" from
-  # [outputs] below to stop generating the files entirely.
   enableLlmsTxt = true
-
-  # Donation call-to-action ---------------------------------------------------
-  # Used as the card button label when crypto is disabled. The full donation
-  # setup lives in data/donations.yaml; see guides/advanced/donations.
-  donateButtonText = "Support this project"
-
-  # Contact links -------------------------------------------------------------
-  # Nested tables must come after all bare [params] keys. The header, footer,
-  # sidebar, and donation block share this fallback chain.
-  # Reorder the social icons in the blog sidebar and footer (optional):
-  socialOrder = ["packages", "github", "telegram", "email", "donate"]
+  donateButtonText = "Support Kestrel"
+  socialOrder = ["github", "packages", "telegram", "email", "donate"]
 
   [params.social]
-    github = "https://github.com/example"
-    telegram = "https://t.me/example"
-    email = "hello@example.org"
-    packages = "https://github.com/example/biforma/packages"
+    github = "https://github.com/kestrel-pm"
+    telegram = "https://t.me/kestrel_pm"
+    email = "hello@kestrel.dev"
+    packages = "https://github.com/kestrel-pm/kestrel/packages"
 
-  # Donations: data/donations.yaml is the source of methods/wallets, and
-  # params.donations.enabled is the explicit global switch.
   [params.donations]
     enabled = true
 
-  [params.externalLinks]
-    # Legacy single-link fallback (deprecated; omit when using data/donations.yaml).
-    # donateUrl = "https://example.com/donate"
-    # packagesUrl = "https://example.com/packages"  # fallback for social.packages
-
-  # Optional aliases (kept out of the demo to show the nested form above):
-  # github = "https://github.com/example"
-  # telegram = "https://t.me/example"
-  # email = "hello@example.org"
-  # donate = "https://example.org/donate"
-  # packages = "https://example.org/packages"
-
-  # Sidebar -------------------------------------------------------------------
-  # Shell options are opt-in; the demo keeps the desktop sidebar everywhere it
-  # is useful. Canonical global switch:
-  #   drawerOnly = true   -> mobile-only drawer on every page
-  # A page controls the sidebar with `sidebar: false` (hide it) or
-  # `sidebar: true` (force the full sidebar). Landing/listing pages and the
-  # 404 page are drawer-only automatically.
   [params.sidebar]
-    generalTitle = "Start Here"
+    generalTitle = "Overview"
     hideGeneralTitle = false
-    # drawerOnly = true
 
-  # Content licenses ----------------------------------------------------------
-  # IMPORTANT: these settings license the code and content of YOUR site.
-  # They do not change the license of the Biforma theme itself, which is
-  # GPL-3.0 (see the repository LICENSE file).
-  #
-  # Keys must match the site-owned data/licenses.yaml. The theme ships no
-  # license catalogue and keeps the license footer/modal disabled by default;
-  # copy exampleSite/data/licenses.yaml to your site and enable it explicitly.
-  # The example uses MIT for the demo code and CC BY-NC 4.0 for the prose.
+  # Opt-in "Edit on GitHub" button. `contentDir` is supplied per language
+  # above so .File.Path (which omits the language prefix) resolves correctly.
+  [params.editPage]
+    enable = true
+    baseURL = "https://github.com/kestrel-pm/kestrel/edit/main"
+    contentDir = "content"
+
   [params.license]
     enable = true
-    code = "mit"
-    codeName = "MIT License"
-    content = "cc_by_nc"
-    contentName = "CC BY-NC 4.0"
+    code = "apache_2_0"
+    codeName = "Apache-2.0"
+    content = "cc_by_sa"
+    contentName = "CC BY-SA 4.0"
 
-    # Optional Markdown prepended/appended to a license body in the modal.
-    # Keys are license IDs from data/licenses.yaml. Values can be plain
-    # strings (used for both languages) or tables with `ru`/`en` keys.
-    # Useful for PolyForm's "Required Notice:" line.
-    # [params.license.prepend.polyform]
-    #   ru = "Required Notice: Copyright [Author] ([Website])"
-    #   en = "Required Notice: Copyright [Author] ([Website])"
-    # [params.license.append.polyform]
-    #   ru = "Дополнительный текст после лицензии."
-
-  # Analytics and verification ------------------------------------------------
-  # Analytics scripts are only emitted in production builds with real IDs.
-  # googleAnalytics = "G-XXXXXXXXXX"
-  # googleTagManager = "GTM-XXXXXXX"
-  # yandexMetrika = 12345678
-  # yandexWebvisor = false
-  # googleVerification = "example-google-verification-code"
-  # yandexVerification = "example-yandex-verification-code"
-
-  # Content Security Policy ---------------------------------------------------
-  # Leave unset to use the theme's strict default policy. Override with a full
-  # policy string if your site needs additional origins.
-  # csp = "default-src 'self'; ..."
-
-  # Global Mermaid opt-in -----------------------------------------------------
-  # Pages can enable diagrams with `mermaid: true` or a mermaid shortcode. Set
-  # this to true only when every page should load the Mermaid assets.
-  # mermaid = false
-
-# Navigation menus ------------------------------------------------------------
-# Top-bar navigation on desktop; at <= 1024px the same entries move into the
-# mobile drawer automatically.
-#
-# `icon` may be a sprite id from icons.svg ("file", "list", "eye") or an emoji.
-# `iconName` is an alias for sites that keep the sprite id separately.
-#
-# To add a text Donate link that shares data/donations.yaml, uncomment:
-# [[menus.header]]
-#   identifier = "donate"
-#   name = "Donate"
-#   url = "https://example.com/donate"
-#   weight = 100
-#   [menus.header.params]
-#     donation = true
-[[menus.header]]
-  identifier = "guides"
-  name = "Guides"
-  pageRef = "/guides"
-  weight = 10
-  [menus.header.params]
-    icon = "file"
-
-[[menus.header]]
-  identifier = "blog"
-  name = "Blog"
-  pageRef = "/blog"
-  weight = 20
-  [menus.header.params]
-    icon = "📝"
-
-[[menus.header]]
-  identifier = "files"
-  name = "Files"
-  pageRef = "/files"
-  weight = 30
-  [menus.header.params]
-    icon = "list"
-
-[[menus.header]]
-  identifier = "about"
-  name = "About"
-  pageRef = "/about"
-  weight = 40
-  [menus.header.params]
-    icon = "user"
-
-# Markdown, math and syntax highlighting -------------------------------------
 [markup]
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 4
     ordered = false
-
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      # Required for the raw HTML used in the feature showcase.
-      unsafe = true
-
-    [markup.goldmark.parser]
-      wrapStandAloneImageWithinParagraph = false
-
-      [markup.goldmark.parser.attribute]
-        block = true
-
-    [markup.goldmark.extensions]
-      # Passthrough delimiters feed KaTeX without Goldmark escaping the math.
-      [markup.goldmark.extensions.passthrough]
-        enable = true
-
-        [markup.goldmark.extensions.passthrough.delimiters]
-          block = [['\[', '\]'], ['$$', '$$']]
-          inline = [['\(', '\)'], ['$', '$']]
-
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.goldmark.extensions.passthrough]
+    enable = true
+    [markup.goldmark.extensions.passthrough.delimiters]
+      block = [['\[', '\]'], ['$$', '$$']]
+      inline = [['\(', '\)'], ['$', '$']]
   [markup.highlight]
-    # Chroma style used for fenced code blocks and the `code` shortcode.
     style = "dracula"
-    # Line numbers are opt-in per block: ```lang {linenos=true}
-    # or {{< code ... linenos="true" >}}.
     lineNos = false
     lineNumbersInTable = false
     noClasses = false
@@ -286,37 +130,12 @@ enableRobotsTXT = true
     guessSyntax = true
     tabWidth = 2
 
-# Feeds ----------------------------------------------------------------------
-[services]
-  [services.rss]
-    limit = 20
+[services.rss]
+  limit = 20
 
 [outputs]
   home = ["HTML", "RSS", "LLMS"]
   section = ["HTML", "RSS", "Markdown"]
   page = ["HTML", "Markdown"]
-  # Taxonomy terms are linked from cards and articles; keep them HTML-only so
-  # the site does not publish dozens of duplicate per-tag/category RSS feeds.
   taxonomy = ["HTML"]
   term = ["HTML"]
-
-[outputFormats]
-  [outputFormats.RSS]
-    mediaType = "application/rss+xml"
-    baseName = "rss"
-
-  [outputFormats.Markdown]
-    mediaType = "text/markdown"
-    baseName = "index"
-    isPlainText = true
-    rel = "alternate"
-
-  [outputFormats.LLMS]
-    mediaType = "text/plain"
-    baseName = "llms"
-    isPlainText = true
-    notAlternative = true
-
-[mediaTypes]
-  [mediaTypes."text/markdown"]
-    suffixes = ["md"]

@@ -82,7 +82,7 @@
                     <h2 class="about-projects-title">{{ .title | default (i18n "about_projects_title" | default "Projects") }}</h2>
                     <label class="academic-toggle" id="academic-toggle-label" title="{{ i18n "academic_toggle_title_show" | default "Show academic projects" }}">
                         <input type="checkbox" id="academic-toggle" autocomplete="off">
-                        <span class="academic-toggle-icon">🎓</span>
+                        <span class="academic-toggle-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "book" "size" 14) }}</span>
                         <span class="academic-toggle-text" id="academic-toggle-text">{{ i18n "academic_toggle_show" | default "Show academic" }}</span>
                     </label>
                 </div>
@@ -94,13 +94,13 @@
                         <div class="project-showcase-header">
                             <div class="project-showcase-header-left">
                                 <div class="project-showcase-icon-box">
-                                    <span>{{ .icon | default "🚀" }}</span>
+                                    <span>{{ partial "ui-icon.html" (dict "icon" (.icon | default "package") "size" 22 "fallback" "package") }}</span>
                                 </div>
                                 <h3 class="project-showcase-title">{{ .name }}</h3>
                             </div>
 
                             {{ if .academic }}
-                                <span class="academic-badge">🎓 {{ i18n "academic_badge" | default "Academic" }}</span>
+                                <span class="academic-badge">{{ partial "ui-icon.html" (dict "icon" "book" "size" 14) }} {{ i18n "academic_badge" | default "Academic" }}</span>
                             {{ end }}
                         </div>
 

@@ -5,11 +5,11 @@
 {{- end -}}
 {{- if $terms -}}
     {{- range first 1 $terms -}}
-        <a href="{{ .RelPermalink }}" class="card-category">📁 {{ .LinkTitle }}</a>
+        <a href="{{ .RelPermalink }}" class="card-category">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 14) }} {{ .LinkTitle }}</a>
     {{- end -}}
 {{- else -}}
     {{- $section := site.GetPage $page.Section -}}
     {{- with $section -}}
-        <a href="{{ .RelPermalink }}" class="card-category">📁 {{ .Title }}</a>
+        <a href="{{ .RelPermalink }}" class="card-category">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 14) }} {{ .Title }}</a>
     {{- end -}}
 {{- end -}}

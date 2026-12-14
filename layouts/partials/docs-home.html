@@ -36,7 +36,7 @@
             {{ range $sections }}
                 {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
                 <a href="{{ .RelPermalink }}" class="section-card">
-                    <span class="section-icon">{{ .Params.icon | default "📄" }}</span>
+                    <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "book") }}</span>
                     <div class="section-info">
                         <h3>{{ .Title }}</h3>
                         <p>{{ printf (i18n "notes_count" $count) $count }}</p>

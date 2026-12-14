@@ -206,8 +206,16 @@
 .sidebar[data-theme-mode="docs"] .nav-icon {
     width: 16px;
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 15px;
     text-align: center;
+}
+
+.sidebar[data-theme-mode="docs"] .nav-icon .ui-icon {
+    width: 16px;
+    height: 16px;
 }
 
 .sidebar[data-theme-mode="docs"] .nav-link-text,

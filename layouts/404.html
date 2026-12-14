@@ -38,7 +38,7 @@
             <div class="suggestions-grid">
                 {{- range $sections }}
                 <a href="{{ .RelPermalink }}" class="suggestion-card">
-                    <span aria-hidden="true">{{ .Params.icon | default "📄" }}</span>
+                    <span aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 18 "fallback" "book") }}</span>
                     {{ .Title }}
                 </a>
                 {{- end }}

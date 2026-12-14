@@ -9,7 +9,7 @@
        title="{{ $title }}"
        {{ if $isActive }}aria-current="page"{{ end }}>
         {{ with $page.Params.icon }}
-            <span class="nav-icon" aria-hidden="true">{{ . }}</span>
+            <span class="nav-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 16 "fallback" "file") }}</span>
         {{ end }}
         <span class="nav-link-text">{{ $title }}</span>
     </a>

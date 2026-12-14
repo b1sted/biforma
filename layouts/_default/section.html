@@ -12,7 +12,7 @@
 {{ else }}
 <header class="page-header">
     <h1 class="page-title">
-        {{- with .Params.icon -}}<span class="page-title-icon">{{ . }}</span> {{- end -}}
+        {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "book") }}</span> {{- end -}}
         {{- .Title -}}
     </h1>
     {{ with .Description | default .Params.description }}
@@ -29,7 +29,7 @@
         {{ range .ByWeight }}
             {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
             <a href="{{ .RelPermalink }}" class="section-card">
-                <span class="section-icon">{{ .Params.icon | default "📄" }}</span>
+                <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "file") }}</span>
                 <div class="section-info">
                     <h3>{{ .Title }}</h3>
                     <p>{{ printf (i18n "notes_count" $count) $count }}</p>
@@ -75,7 +75,7 @@
                     {{- $displayTitle = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
                 {{- end -}}
 
-                {{ $icon := "📁" }}
+                {{ $icon := "folder" }}
                 {{ $description := "" }}
                 {{ with $firstPage.Params.group_icon }}{{ $icon = . }}{{ end }}
                 {{ with $firstPage.Params.group_description }}{{ $description = . }}{{ end }}
@@ -116,7 +116,7 @@
                 "Title" (i18n "section_ungrouped")
                 "Pages" $ungroupedPages
                 "Weight" 999999
-                "Icon" "📄"
+                "Icon" "file"
                 "Description" ""
                 "Ungrouped" true
             ) }}
@@ -162,7 +162,7 @@
                          aria-controls="section-group-content-{{ $index }}">
                         <div class="section-group-title-wrapper">
                             {{ with $group.Icon }}
-                            <span class="section-group-icon" aria-hidden="true">{{ . }}</span>
+                            <span class="section-group-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 18 "fallback" "folder") }}</span>
                             {{ end }}
                             <div class="section-group-title-content">
                                 <div class="section-group-title-row">

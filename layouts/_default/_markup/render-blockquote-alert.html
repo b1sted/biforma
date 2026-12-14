@@ -1,0 +1,39 @@
+{{- /*
+ * GitHub-style blockquote alerts:
+ *
+ *   > [!NOTE]
+ *   > Text
+ *
+ * Hugo exposes AlertType, AlertTitle and Text when the blockquote starts with
+ * an alert marker. Supported standard types are note, tip, important, warning
+ * and caution. We reuse the exact markup, CSS classes and localized titles of
+ * the admonition shortcode.
+ *
+ * The .Content evaluation in page-features.html runs before head.html asks for
+ * the CSS bundle, so this Store flag is what guarantees the admonition module
+ * is shipped for native alerts used without the shortcode.
+ */ -}}
+{{- $alertType := .AlertType -}}
+{{- if $alertType -}}
+    {{- $type := lower (printf "%v" $alertType) -}}
+    {{- $allowed := slice "note" "tip" "important" "warning" "caution" -}}
+    {{- if in $allowed $type -}}
+        {{- .Page.Store.Set "hasAdmonition" true -}}
+        {{- partial "admonition.html" (dict "type" $type "title" .AlertTitle "content" .Text "page" .Page) -}}
+    {{- else -}}
+        {{- warnf "render-blockquote-alert: unknown alert type %q on %s; falling back to note" $alertType .Page.RelPermalink -}}
+        {{- .Page.Store.Set "hasAdmonition" true -}}
+        {{- partial "admonition.html" (dict "type" "note" "title" .AlertTitle "content" .Text "page" .Page) -}}
+    {{- end -}}
+{{- else -}}
+    {{- /* Some Hugo versions only treat known markers as alerts. Detect an
+           unknown marker so authors still get a build warning instead of a
+           silently unstyled blockquote. */ -}}
+    {{- with findRESubmatch `(?s)^\s*\[!([A-Za-z][A-Za-z0-9_-]*)\]` .Text -}}
+        {{- $unknown := index (index . 0) 1 -}}
+        {{- warnf "render-blockquote-alert: unknown alert type %q on %s; supported types: note, tip, important, warning, caution" $unknown $.Page.RelPermalink -}}
+    {{- end -}}
+    <blockquote>
+        {{- .Text | safeHTML -}}
+    </blockquote>
+{{- end -}}

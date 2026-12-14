@@ -16,9 +16,15 @@
     line-height: 1.4;
 }
 
-.admonition-title span:first-child {
-    font-size: 18px;
+.admonition-title .admonition-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
     line-height: 1;
+}
+
+.admonition-title-text {
+    min-width: 0;
 }
 
 .admonition-content {
@@ -53,6 +59,15 @@
     color: var(--accent-success, #4ade80);
 }
 
+.admonition.important {
+    border-left-color: var(--accent-important, #c084fc);
+    background: color-mix(in srgb, var(--accent-important, #c084fc) 12%, var(--bg-tertiary));
+}
+
+.admonition.important .admonition-title {
+    color: var(--accent-important, #c084fc);
+}
+
 .admonition.warning {
     border-left-color: var(--accent-warning, #facc15);
     background: color-mix(in srgb, var(--accent-warning, #facc15) 12%, var(--bg-tertiary));
@@ -62,12 +77,14 @@
     color: var(--accent-warning, #facc15);
 }
 
+.admonition.caution,
 .admonition.danger,
 .admonition.error {
     border-left-color: var(--accent-danger, #ff6b6b);
     background: color-mix(in srgb, var(--accent-danger, #ff6b6b) 12%, var(--bg-tertiary));
 }
 
+.admonition.caution .admonition-title,
 .admonition.danger .admonition-title,
 .admonition.error .admonition-title {
     color: var(--accent-danger, #ff6b6b);

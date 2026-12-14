@@ -1,0 +1,544 @@
+/* -------------------------------------------------------------------------
+ * Module: Print / PDF
+ *
+ * Loaded last in the core bundle (and moved after every component module by
+ * head.html) so print rules override chroma.css, landing.css and the rest of
+ * the screen shell regardless of the active theme.
+ * ---------------------------------------------------------------------- */
+
+/* Print-only fallback for Mermaid diagrams that have not been rendered yet
+   (lazy client rendering or a failed SSR pass). Hidden on screen. */
+.mermaid-print-source {
+    display: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Print / PDF
+ *
+ * The screen shell uses fixed viewport heights and scroll containers. Reset
+ * them so the whole document is paginated, expose hidden tab/group panels,
+ * and force a readable black-on-white palette regardless of the active theme.
+ * ---------------------------------------------------------------------- */
+@media print {
+    @page {
+        margin: 16mm 14mm;
+    }
+
+    /* Force a light, high-contrast palette even when Ctrl+P is pressed from
+       the dark theme. The selectors intentionally outrank the theme blocks in
+       variables.css because this stylesheet is loaded last. */
+    :root,
+    [data-theme="dark"],
+    [data-theme="light"] {
+        --bg-primary: #ffffff;
+        --bg-secondary: #ffffff;
+        --bg-tertiary: #f7f7f7;
+        --bg-hover: #f0f0f0;
+        --bg-code: #f7f7f7;
+        --bg-code-header: #efefef;
+        --border-primary: #cfcfcf;
+        --border-secondary: #bdbdbd;
+        --border-code: #d4d4d4;
+        --text-primary: #111111;
+        --text-secondary: #1f1f1f;
+        --text-tertiary: #333333;
+        --text-muted: #555555;
+        --text-code-muted: #444444;
+        --accent-primary: #0645ad;
+        --accent-secondary: #0645ad;
+        --accent-info: #0645ad;
+        --accent-success: #166534;
+        --accent-important: #6d28d9;
+        --accent-warning: #92400e;
+        --accent-danger: #b91c1c;
+        --shadow-lg: none;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111 !important;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+
+    /* Navigation, interactive chrome and service UI are noise on paper. */
+    .header,
+    .sidebar,
+    .sidebar-overlay,
+    .toc,
+    .toc-nav,
+    .toc-sidebar,
+    .toc-mobile,
+    .overlay,
+    .scroll-top,
+    .scroll-top-btn,
+    .header-actions,
+    .menu-toggle,
+    .theme-toggle,
+    .lang-toggle,
+    .search-trigger,
+    .search-trigger-mobile,
+    .search-modal,
+    .modal-backdrop,
+    .donation-modal,
+    .donation-block,
+    .lightbox,
+    [role="dialog"],
+    .breadcrumbs,
+    .copy-code-button,
+    .tab-copy-btn,
+    .heading-anchor-link,
+    .page-nav,
+    .section-navbox,
+    .section-group-indicator,
+    .section-toolbar,
+    .section-filter-bar,
+    .section-expand-all,
+    .section-navbox-toggle,
+    .sidebar-drawer-header,
+    .sidebar-drawer-footer,
+    .project-meta-links,
+    .project-infobox-actions,
+    .project-meta-screenshot-overlay,
+    .project-infobox-image-overlay,
+    .rss-url-actions,
+    .footer,
+    .footer-links,
+    .footer-license,
+    .footer-separator,
+    .pagefind-language {
+        display: none !important;
+    }
+
+    .docs-wrapper,
+    .docs-container,
+    .main-content {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        contain: none !important;
+    }
+
+    .docs-container {
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .article {
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .main-content-body {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .article,
+    .article table,
+    table {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .article table,
+    table {
+        border-collapse: collapse;
+        break-inside: auto;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    tfoot {
+        display: table-footer-group;
+    }
+
+    th,
+    td {
+        overflow-wrap: anywhere;
+    }
+
+    .table-scroll-wrapper,
+    .article table,
+    table,
+    pre,
+    .highlight,
+    .chroma,
+    .code-block-wrapper,
+    .code-block-simple,
+    .code-tabs,
+    .content-tabs,
+    .tabs-content,
+    .katex-display,
+    .mermaid {
+        overflow: visible !important;
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    .table-scroll-wrapper {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    pre,
+    code {
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    pre {
+        border: 1px solid #ccc;
+    }
+
+    /* Code blocks stay attached to their language header and tab container
+       styling is flattened so short blocks never leave an empty box behind. */
+    .code-block-wrapper,
+    .code-block-simple {
+        background: #fafafa !important;
+        border: 1px solid #ccc !important;
+    }
+
+    /* Chroma: print always uses the light, high-contrast token palette even
+       when html[data-theme="dark"] is active. Values mirror the light theme
+       block in chroma.css; both themes drive the same custom properties. */
+    .article .chroma,
+    :root .article .chroma,
+    html[data-theme] .article .chroma {
+        --chroma-fg: #24292e;
+        --chroma-lineno: #57606a;
+        --chroma-hl-bg: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+        --chroma-err: #cf222e;
+        --chroma-deleted: #cf222e;
+        --chroma-added: #116329;
+        --chroma-gu: #0550ae;
+        --chroma-k: #b31d28;
+        --chroma-name: #6f42c1;
+        --chroma-type: #005cc5;
+        --chroma-string: #032f62;
+        --chroma-number: #005cc5;
+        --chroma-op: #b31d28;
+        --chroma-comment: #57606a;
+        --chroma-da-addr: #6e7781;
+        --chroma-da-qual: #6f42c1;
+        --chroma-da-muted: #6e7781;
+        color: #24292e !important;
+        background-color: transparent !important;
+    }
+
+    .code-block-header,
+    .code-compare-header,
+    .section-group-header {
+        break-after: avoid;
+    }
+
+    .code-tabs,
+    .content-tabs,
+    .tabs-content {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+    }
+
+    .mermaid svg {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        transform: none !important;
+    }
+
+    /* SSR Mermaid embeds light and dark SVG copies; print always uses light. */
+    .mermaid-svg-light {
+        display: block !important;
+    }
+
+    .mermaid-svg-dark {
+        display: none !important;
+    }
+
+    /* Client-rendered diagrams from the dark theme are inverted to a light,
+       high-contrast palette; SSR light copies are not direct children and are
+       left untouched. */
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg {
+        filter: invert(1) hue-rotate(180deg);
+    }
+
+    .mermaid[data-rendered="true"] + .mermaid-print-source {
+        display: none !important;
+    }
+
+    .mermaid:not([data-rendered="true"]) + .mermaid-print-source {
+        display: block !important;
+        margin: 0 0 12px;
+        padding: 12px 14px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #fafafa;
+        color: #111;
+        font-size: 9.5pt;
+        line-height: 1.45;
+        text-align: left;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        break-inside: avoid;
+    }
+
+    .mermaid-print-source::before {
+        content: attr(data-print-label);
+        display: block;
+        margin-bottom: 6px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 8.5pt;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #555;
+    }
+
+    /* Reveal every tab and collapsed section group. Named tab panels keep a
+       printable label; unnamed panels get a fallback label from tabs.html. */
+    .tabs-header {
+        display: none !important;
+    }
+
+    .section-group-content,
+    .tab-panel {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .tab-panel + .tab-panel {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #c8c8c8;
+    }
+
+    .tab-panel[data-tab-label]::before {
+        content: attr(data-tab-label);
+        display: block;
+        margin-bottom: 6px;
+        font-size: 10pt;
+        font-weight: 600;
+        color: #111;
+    }
+
+    /* Flatten <details> disclosure chrome in print (the JS opens them). */
+    details,
+    .section-group-items {
+        overflow: visible !important;
+    }
+
+    details {
+        background: transparent !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        padding: 0 14px 12px !important;
+        border-radius: 4px !important;
+    }
+
+    details summary {
+        margin: 0 !important;
+        padding: 10px 0 !important;
+        background: transparent !important;
+        border: 0 !important;
+        break-after: avoid;
+    }
+
+    details summary::before {
+        display: none !important;
+    }
+
+    details[open] summary {
+        margin-bottom: 10px !important;
+        border-bottom: 1px solid #ddd !important;
+    }
+
+    .section-group-block,
+    .section-group-content,
+    .tab-panel,
+    details > *:not(summary),
+    pre,
+    .code-block-wrapper,
+    .code-block-simple,
+    .highlight,
+    .chroma,
+    .code-compare,
+    .code-compare-left,
+    .code-compare-right,
+    .project-meta,
+    .project-infobox,
+    .project-showcase-card,
+    .about-profile-card,
+    .project-card,
+    .install-card,
+    .article-card,
+    .section-card,
+    .suggestion-card,
+    .blog-series-card,
+    .blog-bento-card,
+    .rss-feed-card,
+    blockquote,
+    .admonition,
+    .katex-display,
+    .mermaid,
+    .mermaid-print-source,
+    figure,
+    img,
+    svg,
+    tr {
+        break-inside: avoid;
+    }
+
+    /* Adaptive figures ship light/dark copies; print always keeps the light one. */
+    :root[data-theme] .article-figure-adaptive .img-dark-only {
+        display: none !important;
+    }
+
+    :root[data-theme] .article-figure-adaptive .img-light-only {
+        display: block !important;
+    }
+
+    /* Landing page: terminal and cards must print on white paper without
+       clipped containers or the dark terminal surface. */
+    .landing-terminal,
+    .landing-hero-image-wrap,
+    .project-card,
+    .landing-stats {
+        overflow: visible !important;
+    }
+
+    .landing-terminal,
+    .landing-hero-figure,
+    .landing-hero-terminal {
+        break-inside: avoid;
+    }
+
+    .landing-terminal {
+        background: #ffffff !important;
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+    }
+
+    .terminal-bar {
+        background: #f3f3f3 !important;
+        border-bottom: 1px solid #ccc !important;
+    }
+
+    .terminal-body {
+        background: #fafafa !important;
+        border: 0 !important;
+        color: #111 !important;
+    }
+
+    .terminal-prompt {
+        color: #166534 !important;
+    }
+
+    .terminal-host {
+        color: #0645ad !important;
+    }
+
+    .terminal-command,
+    .terminal-title {
+        color: #111 !important;
+    }
+
+    .terminal-title {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: normal !important;
+    }
+
+    .terminal-body code {
+        color: inherit !important;
+    }
+
+    .terminal-cursor {
+        animation: none !important;
+        background: #166534 !important;
+    }
+
+    .rss-url-text code {
+        white-space: pre-wrap !important;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: #111 !important;
+        break-after: avoid;
+    }
+
+    /* Keep a short section intro attached to the block that follows it. */
+    .article h2 + p,
+    .article h3 + p,
+    .article h4 + p {
+        break-after: avoid;
+    }
+
+    a {
+        color: #0645ad !important;
+        text-decoration: underline;
+    }
+
+    /* Keep external URLs visible on paper without decorating anchors, image
+       links, icon-only links, cards or source/citation chips. */
+    .article a[href^="http"]:not(.heading-anchor-link):not(.article-card):not(.section-card):not(.suggestion-card):not(.tag-item):not(.rss-view-link):not(.project-infobox-btn):not(.source-title):not(.source-url):not(.citation-ref):not(:has(> img)):not(:has(> svg))::after {
+        content: " (" attr(href) ")";
+        color: #555;
+        font-size: 0.85em;
+        font-weight: 400;
+        text-decoration: none;
+        word-break: break-all;
+        overflow-wrap: anywhere;
+    }
+
+    /* A compact copyright/URL line at the very end of the flow. The on-screen
+       footer is hidden above so it can never create a blank trailing page. */
+    .main-content::after {
+        content: attr(data-print-footer);
+        display: block;
+        margin-top: 18px;
+        padding-top: 8px;
+        border-top: 1px solid #ccc;
+        color: #555;
+        font-size: 9pt;
+        line-height: 1.4;
+        break-inside: avoid;
+        break-before: avoid;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}

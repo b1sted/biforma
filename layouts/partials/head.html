@@ -150,6 +150,11 @@
 {{- /* "code" always implies the Chroma highlighting styles. */ -}}
 {{- if in $pageModules "code" -}}{{- $pageModules = $pageModules | append "chroma" -}}{{- end -}}
 {{- $pageModules = $pageModules | uniq -}}
+{{- /* Print overrides belong at the very end of the CSS bundle so they win
+     over every component module (chroma, landing, code, ...). */ -}}
+{{- if in $pageModules "print" -}}
+    {{- $pageModules = (complement (slice "print") $pageModules) | append "print" -}}
+{{- end -}}
 
 {{- if $hasInterFont }}
 <link rel="preload" href="{{ "fonts/Inter-subset.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
@@ -312,7 +317,17 @@
 <meta name="twitter:description" content="{{ $description }}">
 
 {{- range .AlternativeOutputFormats -}}
+{{- if ne .MediaType.Type "text/markdown" -}}
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink | safeURL }}">
+{{- end -}}
+{{- end -}}
+{{- with .OutputFormats.Get "Markdown" }}
+<link rel="alternate" type="text/markdown" href="{{ .Permalink | safeURL }}" title="{{ $.Title }} (Markdown)">
+{{- end }}
+{{- if ne site.Params.enableLlmsTxt false -}}
+{{- with site.Home.OutputFormats.Get "LLMS" }}
+<link rel="alternate" type="text/plain" href="{{ .Permalink | safeURL }}" title="{{ site.Title }} (llms.txt)">
+{{- end -}}
 {{- end }}
 
 {{- $faviconSvg := site.Params.faviconSvg -}}

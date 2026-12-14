@@ -113,6 +113,32 @@ other = "Copied!"
 [done_text]
 other = "Done!"
 
+# Admonitions / Callouts
+
+[admonition_note]
+other = "Note"
+
+[admonition_tip]
+other = "Tip"
+
+[admonition_important]
+other = "Important"
+
+[admonition_warning]
+other = "Warning"
+
+[admonition_caution]
+other = "Caution"
+
+[admonition_danger]
+other = "Danger"
+
+[admonition_error]
+other = "Error"
+
+[mermaid_print_source]
+other = "Mermaid diagram source"
+
 # Sources & Citations
 
 [sources_title]
@@ -486,6 +512,9 @@ other = "Obtainium"
 
 [aria_tabs]
 other = "Tabs"
+
+[tab_label]
+other = "Tab"
 
 # Directory Listings
 

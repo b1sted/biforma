@@ -115,6 +115,32 @@ other = "Скопировано!"
 [done_text]
 other = "Готово!"
 
+# Admonitions / Callouts
+
+[admonition_note]
+other = "Примечание"
+
+[admonition_tip]
+other = "Совет"
+
+[admonition_important]
+other = "Важно"
+
+[admonition_warning]
+other = "Предупреждение"
+
+[admonition_caution]
+other = "Осторожно"
+
+[admonition_danger]
+other = "Опасно"
+
+[admonition_error]
+other = "Ошибка"
+
+[mermaid_print_source]
+other = "Исходник диаграммы Mermaid"
+
 # Sources & Citations
 
 [sources_title]
@@ -492,6 +518,9 @@ other = "Obtainium"
 
 [aria_tabs]
 other = "Вкладки"
+
+[tab_label]
+other = "Вкладка"
 
 # Directory Listings
 

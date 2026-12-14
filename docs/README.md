@@ -11,6 +11,8 @@ the live examples in [`exampleSite/`](../exampleSite/).
 | [Landing layout](landing-layout.md) | `layout: "landing"`, data priority, sections, automatic asset detection |
 | [Listing layout](listing-layout.md) | `layout: "listing"`, entries, `data/listings.json`, multilingual links, SEO |
 | [Assets, analytics, sitemap](assets-analytics-sitemap.md) | `cssModules`, `jsModules`, tree-shaking, GTM, sitemap output |
+| [AI-ready outputs](llms-and-markdown.md) | Markdown page output, `/llms.txt`, exclusions, opt-out |
+| [Print and PDF](print-and-pdf.md) | print palette, page breaks, tabs/details, external URLs |
 
 The example site now demonstrates the mixed mode and both standalone layouts:
 

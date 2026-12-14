@@ -32,6 +32,7 @@ core:
   - dividers
   - search-modal
   - license-modal
+  - print
 
 by_kind:
   home:

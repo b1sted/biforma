@@ -1,0 +1,58 @@
+{{- /*
+ * Shared admonition/callout markup.
+ *
+ * Used by both the `admonition` shortcode and the blockquote alert render hook
+ * (`render-blockquote-alert.html`), so the two syntaxes cannot drift apart.
+ *
+ * Params:
+ *   type    — note | tip | important | warning | caution
+ *             (danger/error remain accepted for backwards compatibility)
+ *   title   — optional custom title; localized defaults come from i18n
+ *   content — already-rendered HTML
+ *   page    — optional page context
+ */ -}}
+{{- $type := lower (printf "%v" (.type | default "note")) -}}
+{{- $allowed := slice "note" "tip" "important" "warning" "caution" "danger" "error" -}}
+{{- if not (in $allowed $type) -}}
+    {{- warnf "admonition: unknown type %q on %s; falling back to note" $type (.page.RelPermalink | default "unknown page") -}}
+    {{- $type = "note" -}}
+{{- end -}}
+
+{{- $icons := dict
+    "note" "icon-note"
+    "tip" "icon-tip"
+    "important" "icon-important"
+    "warning" "icon-warning"
+    "caution" "icon-caution"
+    "danger" "icon-caution"
+    "error" "icon-caution"
+-}}
+{{- $titles := dict
+    "note" (i18n "admonition_note")
+    "tip" (i18n "admonition_tip")
+    "important" (i18n "admonition_important")
+    "warning" (i18n "admonition_warning")
+    "caution" (i18n "admonition_caution")
+    "danger" (i18n "admonition_danger")
+    "error" (i18n "admonition_error")
+-}}
+{{- $icon := index $icons $type | default "icon-note" -}}
+{{- $title := .title -}}
+{{- if not $title -}}
+    {{- $title = index $titles $type -}}
+{{- end -}}
+{{- if not $title -}}
+    {{- $title = $type -}}
+{{- end -}}
+
+<div class="admonition {{ $type }}" role="note">
+    <div class="admonition-title">
+        <svg class="admonition-icon" width="18" height="18" aria-hidden="true" focusable="false">
+            <use href="{{ printf "icons.svg#%s" $icon | relURL }}"></use>
+        </svg>
+        <span class="admonition-title-text">{{ $title }}</span>
+    </div>
+    <div class="admonition-content">
+        {{- .content | safeHTML -}}
+    </div>
+</div>

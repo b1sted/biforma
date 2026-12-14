@@ -3,6 +3,8 @@ let mermaidPromise = null;
 let elkPromise = null;
 let elkRegistered = false;
 let currentConfiguredTheme = null;
+let renderAllInFlight = null;
+let printPrepareAttached = false;
 
 function assetUrl(file) {
     const basePath = document.documentElement.dataset.baseUrl || '/';
@@ -168,6 +170,7 @@ function configureMermaid(mermaid, force = false) {
 }
 
 async function renderMermaidElement(el, index = 0) {
+    if (el.dataset.rendered === 'true') return;
     const rawCode = el.dataset.diagram ? decodeDiagram(el.dataset.diagram) : el.textContent.trim();
     if (!rawCode) return;
 
@@ -222,9 +225,33 @@ export async function renderMermaidToSvgString(source) {
     return svg;
 }
 
+function setupPrintRender() {
+    if (printPrepareAttached) return;
+    printPrepareAttached = true;
+
+    const prepare = () => {
+        renderAllMermaid();
+    };
+
+    window.addEventListener('beforeprint', prepare);
+    if (typeof window.matchMedia === 'function') {
+        const printMedia = window.matchMedia('print');
+        const onChange = (event) => {
+            if (event.matches) prepare();
+        };
+        if (typeof printMedia.addEventListener === 'function') {
+            printMedia.addEventListener('change', onChange);
+        } else if (typeof printMedia.addListener === 'function') {
+            printMedia.addListener(onChange);
+        }
+    }
+}
+
 export function initMermaid() {
     const elements = Array.from(document.querySelectorAll('.mermaid:not([data-rendered="true"])'));
     if (!elements.length) return;
+
+    setupPrintRender();
 
     elements.forEach((el) => {
         if (!el.dataset.diagram) {
@@ -259,20 +286,31 @@ export function initMermaid() {
 }
 
 export async function renderAllMermaid() {
-    const elements = document.querySelectorAll('.mermaid:not([data-rendered="true"])');
-    if (!elements.length) return;
+    if (renderAllInFlight) return renderAllInFlight;
 
-    let mermaid;
+    renderAllInFlight = (async () => {
+        const elements = document.querySelectorAll('.mermaid:not([data-rendered="true"])');
+        if (!elements.length) return;
+
+        let mermaid;
+        try {
+            mermaid = await loadMermaid();
+        } catch (e) {
+            console.error('Failed to load Mermaid:', e);
+            return;
+        }
+
+        configureMermaid(mermaid, true);
+
+        for (let i = 0; i < elements.length; i++) {
+            if (elements[i].dataset.rendered === 'true') continue;
+            await renderMermaidElement(elements[i], i);
+        }
+    })();
+
     try {
-        mermaid = await loadMermaid();
-    } catch (e) {
-        console.error('Failed to load Mermaid:', e);
-        return;
-    }
-
-    configureMermaid(mermaid, true);
-
-    for (let i = 0; i < elements.length; i++) {
-        await renderMermaidElement(elements[i], i);
+        await renderAllInFlight;
+    } finally {
+        renderAllInFlight = null;
     }
 }

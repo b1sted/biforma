@@ -10,6 +10,7 @@ import { initServiceWorker } from './modules/service-worker.js';
 import { initPrefetch } from './modules/prefetch.js';
 import { initLazyLoading } from './modules/lazy-loading.js';
 import { initScrollTop } from './modules/scroll-top.js';
+import { initPrintLayout } from './modules/print.js';
 
 
 function initTaskCheckboxA11y() {
@@ -30,32 +31,6 @@ function trackLastPage() {
     try {
         sessionStorage.setItem('last_valid_page', window.location.href);
     } catch (error) {}
-}
-
-/**
- * Expand collapsed disclosure widgets for print/PDF output, then restore the
- * previous state afterwards. CSS can hide closed <details> content, so this
- * has to happen in JS; no inline handler is involved.
- */
-function setupPrintLayout() {
-    let openedForPrint = [];
-
-    const expand = () => {
-        openedForPrint = Array.from(document.querySelectorAll('details:not([open])'));
-        openedForPrint.forEach((details) => {
-            details.open = true;
-        });
-    };
-
-    const restore = () => {
-        openedForPrint.forEach((details) => {
-            if (details.isConnected) details.open = false;
-        });
-        openedForPrint = [];
-    };
-
-    window.addEventListener('beforeprint', expand);
-    window.addEventListener('afterprint', restore);
 }
 
 function scheduleTasks(tasks) {
@@ -90,7 +65,7 @@ export function boot(tasks = []) {
         initPrefetch();
         initLazyLoading();
         trackLastPage();
-        setupPrintLayout();
+        initPrintLayout();
 
         // Optional modules: esbuild replaces these identifiers with literals,
         // so the branch and its import disappear when the feature is off.

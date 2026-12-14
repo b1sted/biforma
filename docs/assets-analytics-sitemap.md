@@ -46,7 +46,9 @@ Content-driven modules are appended after the configured lists: `code` and
 every page while donations are enabled, because the shared modal is opened from
 the header, sidebar and footer. Requesting `code` or `chroma` also preloads the
 JetBrains Mono subset. `search-modal` and `license-modal` are removed from
-`core` when search or the license modal is disabled.
+`core` when search or the license modal is disabled. `print` is also in
+`core`, and `head.html` moves it to the very end of the bundle so `@media
+print` rules override every component module on every page kind.
 
 ## Tree-shaking with esbuild defines
 
@@ -116,6 +118,8 @@ The theme ships two sitemap templates:
 Both delegate to `layouts/partials/sitemap-urlset.html`, which:
 
 - writes `<loc>` and `<lastmod>` for every page;
+- uses the page's **HTML** output permalink only, so Markdown (`index.md`) and
+  `/llms.txt` outputs never create duplicate or non-HTML sitemap entries;
 - adds `<xhtml:link rel="alternate" hreflang="…">` for every translation and an
   `x-default` entry when `hugo.IsMultilingual`;
 - skips pages with `noindex: true`, `searchHidden: true`, kind `404`, or

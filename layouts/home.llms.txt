@@ -1,0 +1,86 @@
+{{- /*
+ * /llms.txt — a compact, LLM-friendly index of the site's Markdown outputs.
+ *
+ * Rendered once per language by the LLMS home output format. Pages that are
+ * hidden from search/sitemaps, marked noindex, or use a service type such as
+ * "about" are intentionally omitted, including every descendant of a hidden
+ * section. Only pages that actually have a Markdown output are listed.
+ */ -}}
+{{- $enabled := ne site.Params.enableLlmsTxt false -}}
+{{- if $enabled -}}
+# {{ site.Title }}
+
+{{- with site.Params.description }}
+{{ . }}
+{{- end }}
+
+> Site: {{ site.Home.Permalink }}
+> Markdown: every listed page also has a plain-text `.md` version at the same path with `index.md`. The `.md` files contain the original author Markdown source, including shortcodes when they are used on a page.
+
+{{- $groups := slice -}}
+{{- range site.Sections -}}
+    {{- $section := . -}}
+    {{- if not (partial "is-llms-hidden.html" $section) -}}
+        {{- $items := slice -}}
+        {{- range partial "llms-section-pages.html" $section -}}
+            {{- $page := . -}}
+            {{- $md := $page.OutputFormats.Get "Markdown" -}}
+            {{- if and $md (not (partial "is-llms-hidden.html" $page)) -}}
+                {{- $description := $page.Description -}}
+                {{- if not $description -}}
+                    {{- $description = $page.Summary | plainify | truncate 180 -}}
+                {{- end -}}
+                {{- $description = $description | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
+                {{- $items = $items | append (dict "Title" $page.Title "URL" $md.Permalink "Description" $description) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- range $section.RegularPagesRecursive -}}
+            {{- $page := . -}}
+            {{- $md := $page.OutputFormats.Get "Markdown" -}}
+            {{- if and $md (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
+                {{- $description := $page.Description -}}
+                {{- if not $description -}}
+                    {{- $description = $page.Summary | plainify | truncate 180 -}}
+                {{- end -}}
+                {{- $description = $description | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
+                {{- $items = $items | append (dict "Title" $page.Title "URL" $md.Permalink "Description" $description) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if $items -}}
+            {{- $groups = $groups | append (dict "Title" $section.Title "Description" $section.Description "Items" $items) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $rootItems := slice -}}
+{{- range site.Home.RegularPages -}}
+    {{- $page := . -}}
+    {{- $md := $page.OutputFormats.Get "Markdown" -}}
+    {{- if and $md (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
+        {{- $description := $page.Description -}}
+        {{- if not $description -}}
+            {{- $description = $page.Summary | plainify | truncate 180 -}}
+        {{- end -}}
+        {{- $description = $description | plainify | replaceRE `\s+` " " | strings.TrimSpace -}}
+        {{- $rootItems = $rootItems | append (dict "Title" $page.Title "URL" $md.Permalink "Description" $description) -}}
+    {{- end -}}
+{{- end -}}
+{{- if $rootItems -}}
+    {{- $groups = $groups | append (dict "Title" "General" "Description" "Top-level pages" "Items" $rootItems) -}}
+{{- end -}}
+
+{{- range $groups }}
+
+## {{ .Title }}
+{{ with .Description }}
+{{ . }}
+{{ end }}
+{{ range .Items }}- [{{ .Title }}]({{ .URL }}){{ with .Description }}: {{ . }}{{ end }}
+{{ end }}
+{{- end }}
+{{- else -}}
+# {{ site.Title }}
+
+LLMS output is disabled. Set `params.enableLlmsTxt = true` and keep `LLMS` in
+`[outputs].home` to enable it.
+{{- end -}}

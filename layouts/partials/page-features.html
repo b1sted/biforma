@@ -125,6 +125,7 @@
 {{- $hasAdmonition := and $rendersContent (or
     (.HasShortcode "admonition")
     (strings.Contains $content "admonition")
+    (.Store.Get "hasAdmonition")
 ) -}}
 {{- $hasMermaid := and $rendersContent (or
     .Params.mermaid

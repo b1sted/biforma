@@ -149,6 +149,31 @@ Danger blocks are reserved for destructive actions or security-sensitive
 mistakes.
 {{< /admonition >}}
 
+### Native GitHub-style callouts
+
+The theme also understands the standard blockquote alert syntax, so the same
+five callout types work in plain Markdown without a shortcode. The title falls
+back to the localized default when you omit it.
+
+> [!NOTE]
+> A note adds context without interrupting the main flow.
+
+> [!TIP]
+> Use tips for shortcuts, best practices, and optional improvements.
+
+> [!IMPORTANT]
+> Important callouts mark information the reader should not skip.
+
+> [!WARNING]
+> Warnings flag behavior that can surprise the reader, such as a required build
+> step.
+
+> [!CAUTION]
+> Caution is reserved for destructive actions or security-sensitive mistakes.
+
+> [!NOTE] Custom title
+> An alert title after the marker overrides the localized default.
+
 ## Tables
 
 | Component | Front matter or shortcode | Notes |

@@ -34,14 +34,20 @@
 {{- range $panel := $panels -}}
 {{- $trimmed := trim $panel " \n\r\t" -}}
 {{- if ne $trimmed "" -}}
-<div class="tab-panel{{ if eq $validIndex 0 }} active{{ end }}" role="tabpanel" id="panel-{{ $id }}-{{ $validIndex }}"{{ if $hasTabNames }} aria-labelledby="tab-{{ $id }}-{{ $validIndex }}"{{ end }} tabindex="0">
+{{- $tabLabel := "" -}}
+{{- if $hasTabNames -}}{{- $tabLabel = strings.TrimSpace (index $tabs $validIndex) -}}{{- end -}}
+{{- if not $tabLabel -}}{{- $tabLabel = printf "%s %d" (i18n "tab_label" | default "Tab") (add $validIndex 1) -}}{{- end -}}
+<div class="tab-panel{{ if eq $validIndex 0 }} active{{ end }}" role="tabpanel" id="panel-{{ $id }}-{{ $validIndex }}"{{ if $hasTabNames }} aria-labelledby="tab-{{ $id }}-{{ $validIndex }}"{{ end }} data-tab-label="{{ $tabLabel }}" tabindex="0">
 {{ $trimmed | $.Page.RenderString }}
 </div>
 {{- $validIndex = add $validIndex 1 -}}
 {{- end -}}
 {{- end -}}
 {{- else -}}
-<div class="tab-panel active" role="tabpanel" id="panel-{{ $id }}-0"{{ if $hasTabNames }} aria-labelledby="tab-{{ $id }}-0"{{ end }} tabindex="0">
+{{- $tabLabel := "" -}}
+{{- if $hasTabNames -}}{{- $tabLabel = strings.TrimSpace (index $tabs 0) -}}{{- end -}}
+{{- if not $tabLabel -}}{{- $tabLabel = printf "%s %d" (i18n "tab_label" | default "Tab") 1 -}}{{- end -}}
+<div class="tab-panel active" role="tabpanel" id="panel-{{ $id }}-0"{{ if $hasTabNames }} aria-labelledby="tab-{{ $id }}-0"{{ end }} data-tab-label="{{ $tabLabel }}" tabindex="0">
 {{ .Inner | $.Page.RenderString }}
 </div>
 {{- end -}}

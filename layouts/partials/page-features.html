@@ -221,7 +221,7 @@
 
 {{- $enableSW := and
     (ne site.Params.enableServiceWorker false)
-    (or (fileExists "static/sw.js") (fileExists "themes/biforma/static/sw.js"))
+    (partialCached "theme-asset-exists.html" "sw.js" "sw.js")
 -}}
 
 {{- $donationData := partialCached "donation-data.html" . site.Language.Lang -}}

@@ -1,8 +1,15 @@
-{{- /* Report whether an icon id is present in the theme/user icons.svg. */ -}}
+{{- /* Report whether an icon id is present in the site or theme icons.svg.
+ *
+ * Resolution goes through Hugo assets and the theme asset helpers instead of a
+ * hardcoded `themes/biforma/static/...` path, so Git submodules, Hugo Modules
+ * and site-level overrides all work.
+ */ -}}
 {{- $name := . -}}
 {{- $exists := false -}}
-{{- if and $name (fileExists "static/icons.svg") -}}
-    {{- $svg := readFile "static/icons.svg" -}}
-    {{- $exists = strings.Contains $svg (printf `id="icon-%s"` $name) -}}
+{{- if $name -}}
+    {{- $svg := partialCached "theme-asset-read.html" "icons.svg" "icons.svg" -}}
+    {{- if $svg -}}
+        {{- $exists = strings.Contains $svg (printf `id="icon-%s"` $name) -}}
+    {{- end -}}
 {{- end -}}
 {{- return $exists -}}

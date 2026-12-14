@@ -1,0 +1,28 @@
+{{- /* Report whether an asset exists in the site or in a theme.
+ *
+ * Accepts a bare asset name ("icons.svg") or a path relative to the site root
+ * ("static/icons.svg"). Lookup order:
+ *   1. site `static/` and Hugo assets (`resources.Get`),
+ *   2. `params.themeAssetsDir`,
+ *   3. every directory under `themes/<name>/static` and `themes/<name>/assets`.
+ */ -}}
+{{- $asset := . -}}
+{{- if reflect.IsMap . -}}{{- $asset = .name -}}{{- end -}}
+{{- $asset = strings.TrimPrefix "/" (printf "%v" $asset) -}}
+{{- $exists := false -}}
+{{- if $asset -}}
+    {{- if fileExists (printf "static/%s" $asset) -}}
+        {{- $exists = true -}}
+    {{- else if resources.Get $asset -}}
+        {{- $exists = true -}}
+    {{- else if resources.Get (printf "static/%s" $asset) -}}
+        {{- $exists = true -}}
+    {{- else -}}
+        {{- range partialCached "theme-asset-dirs.html" . "theme-asset-dirs" -}}
+            {{- if fileExists (path.Join . $asset) -}}
+                {{- $exists = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $exists -}}

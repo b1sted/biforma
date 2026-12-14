@@ -1,0 +1,23 @@
+{{- /* Roots that may contain theme assets, in lookup order.
+ *
+ * `params.themeAssetsDir` lets a site point at a theme checked out of the
+ * usual `themes/` folder (or at a Hugo Module directory). When it is unset we
+ * enumerate `themes/<name>/static` and `themes/<name>/assets`, so Git submodules
+ * work without hardcoding the theme name.
+ */ -}}
+{{- $dirs := slice -}}
+{{- with site.Params.themeAssetsDir -}}
+    {{- $root := printf "%v" . -}}
+    {{- $dirs = $dirs | append $root -}}
+    {{- $dirs = $dirs | append (path.Join $root "static") -}}
+    {{- $dirs = $dirs | append (path.Join $root "assets") -}}
+{{- end -}}
+{{- if fileExists "themes" -}}
+    {{- range os.ReadDir "themes" -}}
+        {{- if .IsDir -}}
+            {{- $dirs = $dirs | append (path.Join "themes" .Name "static") -}}
+            {{- $dirs = $dirs | append (path.Join "themes" .Name "assets") -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return ($dirs | uniq) -}}

@@ -41,11 +41,14 @@ promptly.
 
 ## Optional build-time rendering
 
-The theme can pre-render KaTeX and Mermaid output during the build:
+KaTeX and Mermaid are client-side and lazy-loaded by default. The theme can
+also pre-render them during the build with the optional scripts (dependencies
+are declared in `scripts/package.json`):
 
 ```bash
-node scripts/render-math.js public
-node scripts/render-mermaid.js public
+npm --prefix scripts install
+node scripts/render-math.js exampleSite/public
+node scripts/render-mermaid.js exampleSite/public
 ```
 
 Both scripts are optional. Without them, the client-side modules render the

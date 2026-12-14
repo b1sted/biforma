@@ -15,8 +15,9 @@ hero:
     accent: "in one Hugo site."
   tagline: >-
     One content tree for documentation, articles, and product pages. Switch
-    modes per site or per section, search statically with Pagefind, and ship
-    KaTeX and Mermaid as build-time HTML.
+    modes per site or per section, search statically with Pagefind, lazy-load
+    KaTeX and Mermaid in the browser, and optionally pre-render them to static
+    HTML/SVG with the build scripts in scripts/.
   badges:
     - "Hugo 0.156+"
     - "Dark & Light themes"
@@ -56,8 +57,8 @@ stats:
   items:
     - value: "3"
       label: "Layout modes"
-    - value: "0"
-      label: "Runtime JS for math and diagrams"
+    - value: "SSR"
+      label: "Optional pre-render via scripts/"
     - value: "2"
       label: "Built-in color schemes"
     - value: "100"
@@ -76,8 +77,9 @@ showcase:
       tagline: "A reference site with a tree sidebar, group toggles, and a page-level table of contents."
       description: >-
         Long-form guides keep their structure in the filesystem. Nested sections
-        become collapsible groups, headings feed the TOC, and math, diagrams, and
-        code comparisons are rendered before the page ships.
+        become collapsible groups, headings feed the TOC, code comparisons are
+        native shortcodes, and math and diagrams can be lazy-loaded or
+        pre-rendered before the page ships with the optional SSR scripts.
       screenshot:
         src: "/images/project-screenshot.png"
         alt: "The documentation layout with a tree sidebar and grouped cards"
@@ -85,7 +87,7 @@ showcase:
       chips: ["Tree navigation", "KaTeX", "Mermaid", "TOC"]
       features:
         - "Collapsible sections and grouped article lists"
-        - "Build-time KaTeX formulas and Mermaid diagrams"
+        - "KaTeX formulas and Mermaid diagrams (client lazy-load or optional build-time SSR)"
         - "Side-by-side code comparisons and callouts"
       links:
         - label: "Open Guides"
@@ -151,10 +153,11 @@ highlights:
         Pagefind indexes the built site, so search works from static files. A
         service worker keeps visited pages available offline.
     - icon: "🧮"
-      title: "Build-time KaTeX and Mermaid"
+      title: "Lazy KaTeX and Mermaid, optional SSR"
       text: >-
-        Math and diagrams are rendered during `hugo` and shipped as HTML. No
-        client-side math runtime delays the first paint.
+        Math and diagrams lazy-load in the browser by default. Run the optional
+        `scripts/render-*.js` post-build step to pre-render them as static
+        HTML/SVG without a client-side math or diagram runtime.
     - icon: "🌗"
       title: "Mixed modes in one content tree"
       text: >-

@@ -7,7 +7,7 @@ files a new project needs:
   sections;
 - `content/_index.md` — docs home page;
 - `content/docs/` — one nested documentation section and sample page;
-- `content/blog/` — one blog section and sample post.
+- `content/blog/` — one blog section and `hello.md` sample post.
 
 It deliberately does **not** ship `data/landing.yaml`, `data/donations.yaml`,
 `data/licenses.yaml`, or `data/listings.json`; those features stay off until

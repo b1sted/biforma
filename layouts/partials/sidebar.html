@@ -6,7 +6,7 @@
     {{- $drawerOnly = .drawerOnly | default false -}}
 {{- end -}}
 {{ $currentPage := $context }}
-{{ $pageMode := partial "page-mode.html" $context }}
+{{ $pageMode := partialCached "page-mode.html" $context (printf "%s|%s" $context.RelPermalink site.Language.Lang) }}
 {{ $isBlog := eq $pageMode "blog" }}
 {{ $themeMode := $pageMode }}
 {{- $donationModal := (partialCached "donation-data.html" $context site.Language.Lang).modal -}}
@@ -135,7 +135,7 @@
                 {{ $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
                 {{ $blogSections := slice }}
                 {{ range $sections }}
-                    {{ if eq (partial "page-mode.html" .) "blog" }}
+                    {{ if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" }}
                         {{ $blogSections = $blogSections | append . }}
                     {{ end }}
                 {{ end }}
@@ -153,16 +153,16 @@
                     {{ end }}
                 {{ end }}
 
-                {{ $blogRootURL := partial "blog-root-url.html" . }}
+                {{ $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang }}
                 <div class="sidebar-block">
                     <p class="sidebar-block-title">{{ i18n "blog_categories" | default "CATEGORIES" }}</p>
                     <ul class="category-list">
-                        {{ $validPosts := partial "blog-pages.html" . }}
+                        {{ $validPosts := partialCached "blog-pages.html" . site.Language.Lang }}
                         {{ $allCount := len $validPosts }}
 
                         {{ $allPostsActive := or
                             (eq $currentPage.RelPermalink $blogRootURL)
-                            (and $currentPage.IsHome (eq (partial "page-mode.html" site.Home) "blog"))
+                            (and $currentPage.IsHome (eq (partialCached "page-mode.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang)) "blog"))
                         }}
                         <li class="category-item">
                             <a href="{{ $blogRootURL }}" class="category-link{{ if $allPostsActive }} active{{ end }}">
@@ -230,14 +230,14 @@
 
             {{ $sections := where (where $context.Site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
             {{ range $sections }}
-                {{ if eq (partial "page-mode.html" .) "docs" }}
+                {{ if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" }}
                     {{ partial "nav-section.html" (dict "section" . "currentPage" $currentPage) }}
                 {{ end }}
             {{ end }}
         {{ end }}
 
         {{- $headerMenu := site.Menus.header -}}
-        {{- $contactLinks := partial "contact-links.html" $context -}}
+        {{- $contactLinks := partialCached "contact-links.html" $context site.Language.Lang -}}
         {{- $aboutPage := site.GetPage "about" -}}
         {{- $showAbout := true -}}
         {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}

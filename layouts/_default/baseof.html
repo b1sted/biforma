@@ -1,4 +1,4 @@
-{{- $features := partial "page-features.html" . -}}
+{{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language.Lang }}" data-theme="dark" data-base-url="{{ site.BaseURL | relURL }}">
 

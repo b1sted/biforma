@@ -21,7 +21,7 @@
     {{- if not (in $keys .) -}}{{- $keys = $keys | append . -}}{{- end -}}
 {{- end -}}
 
-{{- $links := partial "contact-links.html" $ctx -}}
+{{- $links := partialCached "contact-links.html" $ctx site.Language.Lang -}}
 {{- $entries := slice -}}
 {{- range $keys -}}
     {{- $key := . -}}

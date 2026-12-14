@@ -15,7 +15,7 @@
 {{ if $isLanding }}
     {{ partial "landing-main.html" . }}
 {{ else if $isBlog }}
-    {{ $feedPages := partial "blog-feed-pages.html" . }}
+    {{ $feedPages := partialCached "blog-feed-pages.html" . site.Language.Lang }}
 
     {{/* Posts per page on the blog home. Override via params.blogPageSize in hugo.toml.
          Note: the bento grid below assumes a full page (hero at index 0, wide cards at

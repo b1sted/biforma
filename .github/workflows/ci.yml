@@ -69,7 +69,7 @@ jobs:
           hugo --source starter --gc --minify --panicOnWarning --printPathWarnings
           test -f starter/public/index.html
           test -f starter/public/docs/getting-started/index.html
-          test -f starter/public/blog/hello-world/index.html
+          test -f starter/public/blog/hello/index.html
           if grep -q 'license-modal' starter/public/index.html; then
             echo "starter should not enable the license modal by default" >&2
             exit 1

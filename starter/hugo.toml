@@ -48,7 +48,7 @@ enableRobotsTXT = true
     pageRef = "/blog"
     weight = 20
     [menus.header.params]
-      icon = "📝"
+      icon = "file"
 
 # The minimal starter keeps Hugo's default HTML/RSS outputs. Add the theme's
 # Markdown/LLMS outputs (see exampleSite/hugo.toml) and params.editPage only

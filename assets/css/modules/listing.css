@@ -134,7 +134,11 @@
     text-align: left;
 }
 
-.listing-name-cell > a {
+.listing-entry {
+    min-width: 0;
+}
+
+.listing-name-cell a {
     display: inline-flex;
     min-width: 0;
     max-width: 100%;
@@ -149,20 +153,58 @@
     overflow-wrap: anywhere;
 }
 
-.listing-name-cell > a:hover {
+.listing-name-cell a:hover {
     color: var(--accent-primary);
     text-decoration: none;
 }
 
-.listing-name-cell > a:focus-visible {
+.listing-name-cell a:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
 }
 
+.listing-entry-desc {
+    margin: 4px 0 0;
+    color: var(--text-tertiary);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.listing-entry-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.listing-entry-badge {
+    padding: 1px 6px;
+    border: 1px solid var(--border-secondary);
+    border-radius: 999px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.listing-entry-sha256 {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: inherit;
+}
+
 .listing-entry-icon {
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 1.25em;
-    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+    color: var(--text-muted);
     font-size: 0.95em;
     line-height: 1;
     text-align: center;

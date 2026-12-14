@@ -139,7 +139,7 @@
                 <tr class="listing-row-parent">
                     <td class="listing-name-cell">
                         <a href="{{ $parentLink }}">
-                            <span class="listing-entry-icon" aria-hidden="true">📁</span>
+                            <span class="listing-entry-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 16) }}</span>
                             <span class="listing-entry-name">..</span>
                             <span class="visually-hidden">{{ i18n "listing_parent" }}</span>
                         </a>
@@ -160,12 +160,29 @@
                         {{- $name = printf "%s/" $name -}}
                     {{- end -}}
                     {{- $date := .date | default .datetime -}}
+                    {{- $description := .description | default "" -}}
+                    {{- $version := .version | default "" -}}
+                    {{- $platform := .platform | default "" -}}
+                    {{- $sha256 := .sha256 | default "" -}}
+                    {{- $hasMeta := or $version $platform $sha256 -}}
                     <tr class="{{ if $isDir }}listing-row-dir{{ else }}listing-row-file{{ end }}">
                         <td class="listing-name-cell">
-                            <a href="{{ $href }}">
-                                <span class="listing-entry-icon" aria-hidden="true">{{ if $isDir }}📁{{ else }}📄{{ end }}</span>
-                                <span class="listing-entry-name">{{ $name }}</span>
-                            </a>
+                            <div class="listing-entry">
+                                <a href="{{ $href }}">
+                                    <span class="listing-entry-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (cond $isDir "folder" "file") "size" 16 "fallback" "file") }}</span>
+                                    <span class="listing-entry-name">{{ $name }}</span>
+                                </a>
+                                {{- with $description }}
+                                <p class="listing-entry-desc">{{ . }}</p>
+                                {{- end }}
+                                {{- if $hasMeta }}
+                                <div class="listing-entry-meta">
+                                    {{- with $version }}<span class="listing-entry-badge">v{{ . }}</span>{{ end }}
+                                    {{- with $platform }}<span class="listing-entry-platform">{{ . }}</span>{{ end }}
+                                    {{- with $sha256 }}<code class="listing-entry-sha256" title="SHA-256: {{ . }}" data-sha256="{{ . }}">SHA-256 {{ substr . 0 16 }}…</code>{{ end }}
+                                </div>
+                                {{- end }}
+                            </div>
                         </td>
                         <td class="listing-size-cell">{{ with .size }}{{ . }}{{ else }}—{{ end }}</td>
                         <td class="listing-date-cell">

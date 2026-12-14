@@ -16,9 +16,17 @@ concurrency:
 
 jobs:
   build:
-    name: Build example site
+    name: Build example site (Hugo ${{ matrix.hugo }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - hugo: "0.156.0"
+            sha256: "88e28cdec01f4bb17bfc8173e6cbe9dc1df6fadb3874c6a659a9c1b860431e4c"
+          - hugo: "0.170.1"
+            sha256: "841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,8 +35,8 @@ jobs:
 
       - name: Install Hugo
         env:
-          HUGO_VERSION: 0.170.1
-          HUGO_SHA256: 841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8
+          HUGO_VERSION: ${{ matrix.hugo }}
+          HUGO_SHA256: ${{ matrix.sha256 }}
         run: |
           set -euo pipefail
           archive="hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
@@ -54,6 +62,7 @@ jobs:
           hugo --source exampleSite --gc --minify --panicOnWarning --printPathWarnings
 
       - name: Build search index
+        if: matrix.hugo == '0.170.1'
         run: |
           set -euo pipefail
           npx --yes pagefind@1.6.0 --site exampleSite/public
@@ -63,5 +72,91 @@ jobs:
           set -euo pipefail
           test -f exampleSite/public/index.html
           test -f exampleSite/public/sitemap.xml
-          test -f exampleSite/public/pagefind/pagefind.js
+          if [ "${{ matrix.hugo }}" = "0.170.1" ]; then
+            test -f exampleSite/public/pagefind/pagefind.js
+          fi
           echo "Build output OK"
+
+      - name: Smoke test minimal sites
+        env:
+          THEMES_DIR: ${{ github.workspace }}/..
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/biforma-smoke"
+          rm -rf "$root"
+
+          make_site() {
+            site="$1"
+            mkdir -p "$site/content"
+            cat > "$site/hugo.toml" <<'EOF'
+          baseURL = "https://smoke.example.org/"
+          title = "Biforma smoke"
+          disableKinds = ["taxonomy", "term", "sitemap", "robotsTXT"]
+
+          [params]
+            themeMode = "docs"
+          EOF
+          }
+
+          # a) Only content/_index.md in docs mode.
+          site="$root/docs-home"
+          make_site "$site"
+          cat > "$site/content/_index.md" <<'EOF'
+          ---
+          title: "Docs home"
+          ---
+
+          Minimal docs home.
+          EOF
+          hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+            --panicOnWarning --gc --minify
+          test -f "$site/public/index.html"
+
+          # b) Only content/_index.md in blog mode.
+          site="$root/blog-home"
+          make_site "$site"
+          sed -i 's/themeMode = "docs"/themeMode = "blog"/' "$site/hugo.toml"
+          cat > "$site/content/_index.md" <<'EOF'
+          ---
+          title: "Blog home"
+          ---
+
+          Minimal blog home.
+          EOF
+          hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+            --panicOnWarning --gc --minify
+          test -f "$site/public/index.html"
+
+          # c) Docs home + one docs page + a menu icon from icons.svg.
+          site="$root/menu-icon"
+          make_site "$site"
+          mkdir -p "$site/content/guides"
+          cat > "$site/content/_index.md" <<'EOF'
+          ---
+          title: "Docs home"
+          ---
+
+          Minimal docs home with one page.
+          EOF
+          cat > "$site/content/guides/page.md" <<'EOF'
+          ---
+          title: "File page"
+          ---
+
+          Page with a sprite icon in the header menu.
+          EOF
+          cat >> "$site/hugo.toml" <<'EOF'
+
+          [[menus.header]]
+            name = "File"
+            pageRef = "/guides/page"
+
+            [menus.header.params]
+              icon = "file"
+          EOF
+          hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+            --panicOnWarning --gc --minify
+          test -f "$site/public/index.html"
+          grep -q 'icon-file' "$site/public/index.html"
+
+          echo "Minimal site smoke tests OK"

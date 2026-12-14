@@ -25,6 +25,7 @@ function extractCleanCode(codeElement) {
 }
 
 export function initCopyButtons() {
+    if (!document.querySelector('.copy-code-button, .tab-copy-btn, .rss-copy-btn')) return;
     const defaultDone = window.i18n?.doneText || 'Done!';
     const defaultCopy = window.i18n?.copyText || 'Copy';
 

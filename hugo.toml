@@ -13,9 +13,6 @@
     source = "assets"
     target = "assets"
   [[module.mounts]]
-    source = "data"
-    target = "data"
-  [[module.mounts]]
     source = "i18n"
     target = "i18n"
   [[module.mounts]]
@@ -55,3 +52,9 @@
   # Set to false to disable the llms.txt link/content. For a project that does
   # not want the file at all, remove "LLMS" from [outputs].home instead.
   enableLlmsTxt = true
+
+  # Theme defaults: licenses stay off until a site supplies data/licenses.yaml
+  # and enables params.license. Donations stay off until a site opts in via
+  # data/donations.yaml / params.donations.enabled.
+  [params.license]
+    enable = false

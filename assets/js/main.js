@@ -1,21 +1,30 @@
 import { initTheme } from './modules/theme.js';
 import { initSidebar } from './modules/sidebar.js';
 import { initEmailProtection } from './modules/email-protection.js';
-import { initDefine } from './modules/define.js';
 import { initSearch } from './modules/search.js';
-import { initLicenseModal } from './modules/license.js';
-import { initDonation } from './modules/donation.js';
 import { initModalAnchors } from './modules/modal-anchors.js';
 import { initServiceWorker } from './modules/service-worker.js';
 import { initPrefetch } from './modules/prefetch.js';
 import { initLazyLoading } from './modules/lazy-loading.js';
 import { initScrollTop } from './modules/scroll-top.js';
 import { initPrintLayout } from './modules/print.js';
-
+import { initTocAndScroll, initHeadingAnchors, initContentAnchors } from './modules/toc.js';
+import { initTabs } from './modules/tabs.js';
+import { initCompareBlocks } from './modules/compare.js';
+import { initCopyButtons } from './modules/code-copy.js';
+import { initResponsiveTables } from './modules/tables.js';
+import { initSectionFilter } from './modules/section-filter.js';
+import { initSectionGroups } from './modules/section-groups.js';
+import { initSectionNavbox } from './modules/section-navbox.js';
+import { initAboutFilter } from './modules/about-filter.js';
+import { initErrorPage } from './modules/error-page.js';
 
 function initTaskCheckboxA11y() {
+    const checkboxes = document.querySelectorAll('.main-content input[type="checkbox"]');
+    if (!checkboxes.length) return;
+
     const defaultLabel = window.i18n?.ariaTaskCheckbox || 'Task checkbox';
-    document.querySelectorAll('.main-content input[type="checkbox"]').forEach((checkbox) => {
+    checkboxes.forEach((checkbox) => {
         if (!checkbox.hasAttribute('aria-label')) {
             const parentLi = checkbox.closest('li');
             const labelText = parentLi ? parentLi.textContent.trim() : defaultLabel;
@@ -25,65 +34,41 @@ function initTaskCheckboxA11y() {
 }
 
 function trackLastPage() {
-    const is404 = document.querySelector('.error-page-wrapper') !== null;
-    if (is404) return;
-
+    if (document.querySelector('.error-page-wrapper')) return;
     try {
         sessionStorage.setItem('last_valid_page', window.location.href);
     } catch (error) {}
 }
 
-function scheduleTasks(tasks) {
-    if (!tasks.length) return;
-
-    const processTaskQueue = () => {
-        const task = tasks.shift();
-        if (!task) return;
-        try {
-            task();
-        } catch (error) {}
-        if (tasks.length) scheduleNext(processTaskQueue);
-    };
-
-    scheduleNext(processTaskQueue);
+function run() {
+    initTheme();
+    initSidebar();
+    initEmailProtection();
+    initSearch();
+    initModalAnchors();
+    initServiceWorker();
+    initPrefetch();
+    initLazyLoading();
+    initScrollTop();
+    initPrintLayout();
+    initTaskCheckboxA11y();
+    trackLastPage();
+    initTocAndScroll();
+    initHeadingAnchors();
+    initContentAnchors();
+    initTabs();
+    initCompareBlocks();
+    initCopyButtons();
+    initResponsiveTables();
+    initSectionFilter();
+    initSectionGroups();
+    initSectionNavbox();
+    initAboutFilter();
+    initErrorPage();
 }
 
-function scheduleNext(callback) {
-    if ('requestIdleCallback' in window) {
-        requestIdleCallback(callback);
-    } else {
-        setTimeout(callback, 16);
-    }
-}
-
-export function boot(tasks = []) {
-    const run = () => {
-        // Core behaviour: always available on every page.
-        initTheme();
-        initTaskCheckboxA11y();
-        initScrollTop();
-        initPrefetch();
-        initLazyLoading();
-        trackLastPage();
-        initPrintLayout();
-
-        // Optional modules: esbuild replaces these identifiers with literals,
-        // so the branch and its import disappear when the feature is off.
-        if (__FEAT_SIDEBAR__) initSidebar();
-        if (__FEAT_EMAIL__) initEmailProtection();
-        if (__FEAT_DEFINE__) initDefine();
-        if (__FEAT_SEARCH__) initSearch();
-        if (__FEAT_LICENSE__) initLicenseModal();
-        if (__FEAT_DONATION__) initDonation();
-        if (__FEAT_MODAL_ANCHORS__) initModalAnchors();
-        if (__FEAT_SW__) initServiceWorker();
-
-        scheduleTasks(tasks);
-    };
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', run, { once: true });
-    } else {
-        run();
-    }
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run, { once: true });
+} else {
+    run();
 }

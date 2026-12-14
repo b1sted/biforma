@@ -7,16 +7,8 @@
     {{- $enabled = false -}}
 {{- end -}}
 
-{{- $isAboutPage := or (eq .Type "about") (eq .Layout "about") (eq .Section "about") -}}
-{{- if and (not $isAboutPage) .File (eq .File.ContentBaseName "about") (eq .Section "") -}}
-    {{- $isAboutPage = true -}}
-{{- end -}}
-
-{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) $isAboutPage (eq .Layout "listing") -}}
-    {{- $enabled = false -}}
-{{- end -}}
-
-{{- if or (eq .Layout "landing") (eq (partial "page-kind.html" .) "landing") -}}
+{{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) (in (slice "about" "listing" "landing" "404") $ctx.mode) -}}
     {{- $enabled = false -}}
 {{- end -}}
 

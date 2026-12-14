@@ -1,0 +1,177 @@
+{{- /*
+ * Single cached resolver for page mode/kind and the shell (sidebar) state.
+ * Cache key: (printf "%s|%s" .RelPermalink site.Language.Lang).
+ *
+ * mode: docs | blog | landing | listing | about | 404
+ * kind: internal template kind (home, list, single, about, listing, landing,
+ *       feeds, 404, fallback)
+ * themeMode: docs | blog (used by the sidebar's data-theme-mode attribute)
+ */ -}}
+{{- $page := . -}}
+{{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
+{{- $validModes := slice "docs" "blog" "landing" -}}
+{{- $resolved := "" -}}
+{{- $invalid := "" -}}
+
+{{- /* 1. Explicit page/section themeMode, then nearest ancestor section. */ -}}
+{{- with .Params.themeMode -}}
+    {{- $candidate := lower (printf "%v" .) -}}
+    {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
+{{- end -}}
+{{- if not $resolved -}}
+    {{- $current := .CurrentSection -}}
+    {{- if and $current (not $current.IsHome) -}}
+        {{- with $current.Params.themeMode -}}
+            {{- $candidate := lower (printf "%v" .) -}}
+            {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $resolved -}}
+    {{- range .Ancestors -}}
+        {{- if and (not $resolved) (not .IsHome) -}}
+            {{- with .Params.themeMode -}}
+                {{- $candidate := lower (printf "%v" .) -}}
+                {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if and $invalid (not (.Store.Get "themeModeWarned")) -}}
+    {{- warnf "page-context: invalid themeMode %q on %s; expected docs, blog or landing. Falling back to parent or site default." $invalid .RelPermalink -}}
+    {{- .Store.Set "themeModeWarned" true -}}
+{{- end -}}
+
+{{- /* 2. Legacy blogSections fallback, then site default. */ -}}
+{{- if not $resolved -}}
+    {{- with site.Params.blogSections -}}
+        {{- if and (not $page.IsHome) (in . $page.Section) -}}{{- $resolved = "blog" -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $resolved -}}
+    {{- $siteMode := lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
+    {{- if in $validModes $siteMode -}}
+        {{- $resolved = $siteMode -}}
+    {{- else -}}
+        {{- if not (site.Store.Get "themeModeWarned") -}}
+            {{- warnf "page-context: invalid site params.themeMode %q; expected docs, blog or landing. Falling back to docs." $siteMode -}}
+            {{- site.Store.Set "themeModeWarned" true -}}
+        {{- end -}}
+        {{- $resolved = "docs" -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Landing is only meaningful for the home page or layout: "landing". */ -}}
+{{- $effectiveTheme := $resolved -}}
+{{- if and (eq $resolved "landing") (not (or $page.IsHome (eq $page.Layout "landing"))) -}}
+    {{- $effectiveTheme = "docs" -}}
+{{- end -}}
+
+{{- $isAboutPage := or (eq .Type "about") (eq .Layout "about") (eq .Section "about") -}}
+{{- if and (not $isAboutPage) .File (eq .File.ContentBaseName "about") (eq .Section "") -}}
+    {{- $isAboutPage = true -}}
+{{- end -}}
+
+{{- $kind := "fallback" -}}
+{{- if eq .Kind "404" -}}
+    {{- $kind = "404" -}}
+{{- else if $isAboutPage -}}
+    {{- $kind = "about" -}}
+{{- else if eq .Layout "listing" -}}
+    {{- $kind = "listing" -}}
+{{- else if or (eq .Layout "landing") (and .IsHome (eq $effectiveTheme "landing")) -}}
+    {{- $kind = "landing" -}}
+{{- else if .IsHome -}}
+    {{- $kind = "home" -}}
+{{- else if or (eq .Section "rss") (in .RelPermalink "/rss/") -}}
+    {{- $kind = "feeds" -}}
+{{- else if or (eq .Kind "section") (eq .Kind "taxonomy") (eq .Kind "term") -}}
+    {{- $kind = "list" -}}
+{{- else if eq .Kind "page" -}}
+    {{- $kind = "single" -}}
+{{- end -}}
+
+{{- $mode := "docs" -}}
+{{- if eq $kind "404" -}}
+    {{- $mode = "404" -}}
+{{- else if eq $kind "about" -}}
+    {{- $mode = "about" -}}
+{{- else if eq $kind "listing" -}}
+    {{- $mode = "listing" -}}
+{{- else if eq $kind "landing" -}}
+    {{- $mode = "landing" -}}
+{{- else if eq $effectiveTheme "blog" -}}
+    {{- $mode = "blog" -}}
+{{- end -}}
+{{- $isBlog := and (eq $effectiveTheme "blog") (ne $mode "landing") -}}
+{{- $themeMode := cond $isBlog "blog" "docs" -}}
+
+{{- /* Sidebar shell: canonical page `sidebar` bool + params.sidebar.drawerOnly.
+       Legacy aliases still work but warn once per build. */ -}}
+{{- $showSidebar := true -}}
+{{- $drawerOnlyRequested := false -}}
+{{- $drawerOnlyCfg := false -}}
+{{- $hideOnHome := false -}}
+{{- $legacySidebar := false -}}
+{{- with site.Params.sidebar -}}
+    {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
+    {{- if isset . "hideonhome" -}}
+        {{- $hideOnHome = .hideOnHome -}}
+        {{- if .hideOnHome -}}{{- $legacySidebar = true -}}{{- end -}}
+    {{- end -}}
+    {{- if isset . "show" -}}
+        {{- $legacySidebar = true -}}
+        {{- if eq .show false -}}{{- $showSidebar = false -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if ne site.Params.sidebarDrawerOnly nil -}}
+    {{- $legacySidebar = true -}}
+    {{- if site.Params.sidebarDrawerOnly -}}{{- $drawerOnlyCfg = true -}}{{- end -}}
+{{- end -}}
+{{- $pageHasSidebar := isset .Params "sidebar" -}}
+{{- $pageSidebar := true -}}
+{{- if $pageHasSidebar -}}{{- $pageSidebar = .Params.sidebar -}}{{- end -}}
+{{- if ne .Params.sidebarDrawerOnly nil -}}
+    {{- $legacySidebar = true -}}
+    {{- if .Params.sidebarDrawerOnly -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- end -}}
+{{- if and $legacySidebar (not (site.Store.Get "sidebarLegacyWarned")) -}}
+    {{- warnf "sidebar: params.sidebarDrawerOnly, sidebarDrawerOnly front matter and params.sidebar.show/hideOnHome are deprecated; use page `sidebar: true|false` and params.sidebar.drawerOnly." -}}
+    {{- site.Store.Set "sidebarLegacyWarned" true -}}
+{{- end -}}
+{{- if and (in (slice "landing" "listing") $mode) (not $pageHasSidebar) -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if or $drawerOnlyCfg (and .IsHome $hideOnHome) (eq $mode "404") -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if $pageHasSidebar -}}
+    {{- if eq $pageSidebar false -}}
+        {{- $showSidebar = false -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- else if eq $pageSidebar true -}}
+        {{- $showSidebar = true -}}
+        {{- $drawerOnlyRequested = false -}}
+    {{- end -}}
+{{- end -}}
+{{- $hasMobileDrawer := false -}}
+{{- if $showSidebar -}}
+    {{- $hasMobileDrawer = partial "has-mobile-drawer.html" (dict "page" . "isBlog" $isBlog) -}}
+{{- end -}}
+{{- $drawerOnly := false -}}
+{{- if and $showSidebar $drawerOnlyRequested -}}
+    {{- if $hasMobileDrawer -}}{{- $drawerOnly = true -}}{{- else -}}{{- $showSidebar = false -}}{{- end -}}
+{{- end -}}
+{{- $hasDrawer := and $showSidebar $hasMobileDrawer -}}
+
+{{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
+
+{{- return (dict
+    "mode" $mode
+    "kind" $kind
+    "themeMode" $themeMode
+    "isBlog" $isBlog
+    "isHome" .IsHome
+    "isSection" .IsSection
+    "isPage" .IsPage
+    "rendersContent" $rendersContent
+    "showSidebar" $showSidebar
+    "drawerOnly" $drawerOnly
+    "hasDrawer" $hasDrawer
+) -}}

@@ -6,9 +6,9 @@
     {{- $drawerOnly = .drawerOnly | default false -}}
 {{- end -}}
 {{ $currentPage := $context }}
-{{ $pageMode := partialCached "page-mode.html" $context (printf "%s|%s" $context.RelPermalink site.Language.Lang) }}
-{{ $isBlog := eq $pageMode "blog" }}
-{{ $themeMode := $pageMode }}
+{{ $pageCtx := partialCached "page-context.html" $context (printf "%s|%s" $context.RelPermalink site.Language.Lang) }}
+{{ $isBlog := $pageCtx.isBlog }}
+{{ $themeMode := $pageCtx.themeMode }}
 {{- $donationModal := (partialCached "donation-data.html" $context site.Language.Lang).modal -}}
 
 <aside class="sidebar{{ if $drawerOnly }} sidebar--drawer-only{{ end }}" id="sidebar" data-theme-mode="{{ $themeMode }}" tabindex="-1">
@@ -135,7 +135,7 @@
                 {{ $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
                 {{ $blogSections := slice }}
                 {{ range $sections }}
-                    {{ if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" }}
+                    {{ if (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).isBlog }}
                         {{ $blogSections = $blogSections | append . }}
                     {{ end }}
                 {{ end }}
@@ -163,7 +163,7 @@
 
                         {{ $allPostsActive := or
                             (eq $currentPage.RelPermalink $blogRootURL)
-                            (and $currentPage.IsHome (eq (partialCached "page-mode.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang)) "blog"))
+                            (and $currentPage.IsHome (partialCached "page-context.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang)).isBlog)
                         }}
                         <li class="category-item">
                             <a href="{{ $blogRootURL }}" class="category-link{{ if $allPostsActive }} active{{ end }}">
@@ -247,7 +247,7 @@
 
             {{ $sections := where (where $context.Site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
             {{ range $sections }}
-                {{ if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" }}
+                {{ if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" }}
                     {{ partial "nav-section.html" (dict "section" . "currentPage" $currentPage) }}
                 {{ end }}
             {{ end }}

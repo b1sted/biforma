@@ -8,6 +8,7 @@
  * attributes; normal page loads keep native lazy loading untouched.
  */
 export function initPrintLayout() {
+    if (!document.querySelector('.main-content details, .main-content img[loading="lazy"], .main-content [data-src], .main-content [data-lazy]')) return;
     let expandedForPrint = [];
     let lazyTargetsForPrint = [];
     let printing = false;

@@ -1,7 +1,7 @@
 {{- $allSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
 {{- $sections := where $allSections "Section" "eq" "__never__" -}}
 {{- range $allSections -}}
-    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
+    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" -}}
         {{- $sections = $sections | append . -}}
     {{- end -}}
 {{- end -}}
@@ -11,7 +11,7 @@
        method and crashed minimal sites. */ -}}
 {{- $docsPages := where $allDocsPages "Section" "eq" "__never__" -}}
 {{- range $allDocsPages -}}
-    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "docs" -}}
+    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" -}}
         {{- $docsPages = $docsPages | append . -}}
     {{- end -}}
 {{- end -}}

@@ -26,18 +26,28 @@
 {{- $external := site.Params.externalLinks | default dict -}}
 {{- $legacyDonate := site.Params.donate | default $external.donateUrl -}}
 {{- $hasStructuredData := gt (len $raw) 0 -}}
+{{- $donationsConfig := site.Params.donations | default dict -}}
 
-{{- /* Donations are off by default. A site opts in either with
-       data/donations.yaml (enabled unless the file sets enabled: false) or
-       with the legacy params.donate / params.externalLinks.donateUrl link. */ -}}
+{{- /* Donations are opt-in and off by default. Canonical control is
+       data/donations.yaml (enabled unless it sets enabled: false) plus
+       params.donations.enabled as a global override. The legacy
+       params.donate / params.externalLinks.donateUrl link still works only
+       when there is no data file; it emits a deprecation warning. */ -}}
 {{- $enabled := false -}}
 {{- if $hasStructuredData -}}
     {{- $enabled = true -}}
 {{- end -}}
-{{- if $legacyDonate -}}
-    {{- $enabled = true -}}
-{{- end -}}
 {{- if isset $raw "enabled" -}}{{- $enabled = $raw.enabled -}}{{- end -}}
+{{- if $legacyDonate -}}
+    {{- if not (site.Store.Get "donationLegacyWarned") -}}
+        {{- warnf "donations: params.donate / params.externalLinks.donateUrl is deprecated; use data/donations.yaml with params.donations.enabled." -}}
+        {{- site.Store.Set "donationLegacyWarned" true -}}
+    {{- end -}}
+    {{- if not $hasStructuredData -}}{{- $enabled = true -}}{{- end -}}
+{{- end -}}
+{{- if reflect.IsMap $donationsConfig -}}
+    {{- if isset $donationsConfig "enabled" -}}{{- $enabled = $donationsConfig.enabled -}}{{- end -}}
+{{- end -}}
 
 {{- $cardRaw := $raw.card | default dict -}}
 {{- $cardDefaults := dict -}}

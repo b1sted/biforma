@@ -14,7 +14,7 @@ the minimal [`starter/`](../starter/) and the full [`exampleSite/`](../exampleSi
 | [Front matter](front-matter.md) | Page and section front matter keys |
 | [Shortcodes](shortcodes.md) | Admonitions, equations, citations, code, Mermaid, tabs, define, project boxes |
 | [Page components](components.md) | Section groups, blog bento and categories, series, About and project pages |
-| [Assets, analytics, sitemap](assets-analytics-sitemap.md) | `cssModules`, `jsModules`, tree-shaking, GTM, sitemap output |
+| [Assets, analytics, sitemap](assets-analytics-sitemap.md) | `main.css`/`app.bundle.js`, feature bundles, GTM, sitemap output |
 | [AI-ready outputs](llms-and-markdown.md) | Markdown page output, `/llms.txt`, exclusions, opt-out |
 | [Print and PDF](print-and-pdf.md) | print palette, page breaks, tabs/details, external URLs |
 

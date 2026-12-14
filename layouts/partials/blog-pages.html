@@ -6,7 +6,7 @@
        ByDate/ByWeight methods even when no page matches. */ -}}
 {{- $blogPages := where $pages "Section" "eq" "__never__" -}}
 {{- range $pages -}}
-    {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" -}}
+    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "blog" -}}
         {{- $blogPages = $blogPages | append . -}}
     {{- end -}}
 {{- end -}}

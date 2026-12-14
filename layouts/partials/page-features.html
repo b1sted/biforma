@@ -1,377 +1,100 @@
 {{- /*
- * Single source of truth for per-page feature detection.
- *
- * Both head.html (CSS) and scripts.html (JS tree-shaking) call this partial
- * so that content detection and the cssModules/jsModules extension points can
- * never drift apart.
- *
- * Extensibility:
- *   site.Params.cssModules.core / by_kind and .Params.cssModules
- *   site.Params.jsModules.core  / by_kind and .Params.jsModules
- * are merged into $cssExtra / $jsExtra. The theme still owns the defaults in
- * data/css_modules.yaml and data/js_modules.yaml, so sites can opt in to
- * additional modules without forking the theme.
+ * Per-page feature flags. Content is evaluated once here before <head> asks
+ * for assets, so render hooks/shortcodes can populate .Store first.
+ * CSS is always the shared bundles; JS uses these flags to emit fixed
+ * feature bundles only on pages that need them.
  */ -}}
-
-{{- $kind := partial "page-kind.html" . -}}
-{{- $pageMode := partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
-{{- $isBlog := eq $pageMode "blog" -}}
-
-{{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
-{{- $content := "" -}}
+{{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
+{{- $ctx := partialCached "page-context.html" . $key -}}
+{{- $rendersContent := $ctx.rendersContent -}}
+{{- if $rendersContent -}}{{- $_ := .Content -}}{{- end -}}
+{{- if not (site.Store.Get "cssModulesDeprecated") -}}
+    {{- if or site.Params.cssModules site.Params.jsModules -}}
+        {{- warnf "page-features: params.cssModules/jsModules are deprecated and ignored; assets are bundled automatically." -}}
+        {{- site.Store.Set "cssModulesDeprecated" true -}}
+    {{- end -}}
+{{- end -}}
+{{- if not (.Store.Get "pageModulesDeprecated") -}}
+    {{- if or .Params.cssModules .Params.jsModules -}}
+        {{- warnf "page-features: cssModules/jsModules front matter on %s is deprecated and ignored." .RelPermalink -}}
+        {{- .Store.Set "pageModulesDeprecated" true -}}
+    {{- end -}}
+{{- end -}}
+{{- /* Math: .Store from render-passthrough/shortcodes, explicit front matter,
+       and a RawContent delimiter fallback for sites without passthrough. */ -}}
+{{- $hasMath := false -}}
 {{- if $rendersContent -}}
-    {{- /* Evaluate .Content before head.html asks for the feature map. This
-           gives render hooks and shortcodes (including render-passthrough and
-           render-table) a chance to populate .Store first. */ -}}
-    {{- $_ := .Content -}}
-    {{- $content = .Content -}}
-{{- end -}}
-
-{{- /* Merge site-level and front-matter module requests. */ -}}
-{{- $cssExtra := slice -}}
-{{- with site.Params.cssModules -}}
-    {{- with .core -}}
-        {{- if reflect.IsSlice . -}}
-            {{- range . -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
-        {{- else -}}
-            {{- warnf "page-features: params.cssModules.core must be a slice of module names on %s" site.Home.RelPermalink -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with .by_kind -}}
-        {{- if reflect.IsMap . -}}
-            {{- with index . $kind -}}
-                {{- if reflect.IsSlice . -}}
-                    {{- range . -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
-                {{- else -}}
-                    {{- warnf "page-features: params.cssModules.by_kind.%s must be a slice of module names on %s" $kind site.Home.RelPermalink -}}
-                {{- end -}}
-            {{- end -}}
-        {{- else -}}
-            {{- warnf "page-features: params.cssModules.by_kind must be a map on %s" site.Home.RelPermalink -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- with .Params.cssModules -}}
-    {{- if reflect.IsSlice . -}}
-        {{- $cssExtra = $cssExtra | append . -}}
+    {{- if or (.Store.Get "hasMath") .Params.math (.Store.Get "hasDefineMath") (.HasShortcode "equation") (.HasShortcode "eqref") (.HasShortcode "where") -}}
+        {{- $hasMath = true -}}
     {{- else -}}
-        {{- warnf "page-features: cssModules must be a slice of module names on %s" $.RelPermalink -}}
-    {{- end -}}
-{{- end -}}
-{{- $cssExtra = $cssExtra | uniq -}}
-
-{{- $jsExtra := slice -}}
-{{- with site.Params.jsModules -}}
-    {{- with .core -}}
-        {{- if reflect.IsSlice . -}}
-            {{- range . -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+        {{- $raw := replaceRE "(?s)```.*?```" "" .RawContent -}}
+        {{- $raw = replaceRE "`[^`\\n]+`" "" $raw -}}
+        {{- if findRE `\\\(|\\\[|\$\$[^$]+\$\$` $raw -}}
+            {{- $hasMath = true -}}
         {{- else -}}
-            {{- warnf "page-features: params.jsModules.core must be a slice of module names on %s" site.Home.RelPermalink -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with .by_kind -}}
-        {{- if reflect.IsMap . -}}
-            {{- with index . $kind -}}
-                {{- if reflect.IsSlice . -}}
-                    {{- range . -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
-                {{- else -}}
-                    {{- warnf "page-features: params.jsModules.by_kind.%s must be a slice of module names on %s" $kind site.Home.RelPermalink -}}
-                {{- end -}}
-            {{- end -}}
-        {{- else -}}
-            {{- warnf "page-features: params.jsModules.by_kind must be a map on %s" site.Home.RelPermalink -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- with .Params.jsModules -}}
-    {{- if reflect.IsSlice . -}}
-        {{- $jsExtra = $jsExtra | append . -}}
-    {{- else -}}
-        {{- warnf "page-features: jsModules must be a slice of module names on %s" $.RelPermalink -}}
-    {{- end -}}
-{{- end -}}
-{{- $jsExtra = $jsExtra | uniq -}}
-
-{{- /* Content-driven feature detection. */ -}}
-{{- $hasCodeBlocks := and $rendersContent (or
-    (.HasShortcode "code")
-    (strings.Contains $content "<pre")
-    (.Scratch.Get "hasCode")
-    (in $cssExtra "code")
-    (in $cssExtra "chroma")
-) -}}
-{{- $hasRssFeeds := and $rendersContent (or
-    (eq $kind "feeds")
-    (.HasShortcode "rss-feeds")
-    (strings.Contains $content "rss-feeds-grid")
-) -}}
-{{- $hasTabs := and $rendersContent (or
-    (.HasShortcode "tabs")
-    (strings.Contains $content "code-tabs")
-    (strings.Contains $content "content-tabs")
-    (.Scratch.Get "hasTabs")
-) -}}
-{{- $hasCompare := and $rendersContent (or
-    (.HasShortcode "compare")
-    (strings.Contains $content "code-compare")
-    (.Scratch.Get "hasCompare")
-) -}}
-{{- $hasTables := and $rendersContent (strings.Contains $content "<table") -}}
-{{- $hasImages := and $rendersContent (or (strings.Contains $content "<img") .Params.screenshot) -}}
-{{- $hasProjectInfobox := and $rendersContent (or
-    (.HasShortcode "project-infobox")
-    (strings.Contains $content "project-infobox")
-) -}}
-{{- $hasAdmonition := and $rendersContent (or
-    (.HasShortcode "admonition")
-    (strings.Contains $content "admonition")
-    (.Store.Get "hasAdmonition")
-) -}}
-{{- $hasMermaid := and $rendersContent (or
-    .Params.mermaid
-    site.Params.mermaid
-    (.HasShortcode "mermaid")
-    (strings.Contains $content `class="mermaid`)
-    (.Scratch.Get "hasMermaid")
-) -}}
-{{- $hasDefineMath := .Scratch.Get "hasDefineMath" -}}
-{{- $hasDefine := and $rendersContent (or
-    (.HasShortcode "define")
-    (strings.Contains $content "define-trigger")
-    (strings.Contains $content "define-wrapper")
-    $hasDefineMath
-) -}}
-
-{{- /* Landing pages declare their features in data/front matter rather than in
-       rendered Markdown, so inspect the resolved landing configuration. */ -}}
-{{- $landingData := dict -}}
-{{- $hasLandingCode := false -}}
-{{- $hasLandingTerminal := false -}}
-{{- $hasLandingImages := false -}}
-{{- if eq $kind "landing" -}}
-    {{- $landingData = partialCached "landing-data.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
-    {{- with $landingData.channels -}}
-        {{- with .items -}}
-            {{- range . -}}
-                {{- if or .steps .code -}}{{- $hasLandingCode = true -}}{{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with $landingData.split -}}
-        {{- with .blocks -}}
-            {{- if gt (len .) 0 -}}{{- $hasLandingCode = true -}}{{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with $landingData.hero -}}
-        {{- with .terminal -}}{{- $hasLandingTerminal = true -}}{{- end -}}
-        {{- with .image -}}
-            {{- $lightbox := true -}}
-            {{- if reflect.IsMap . -}}
-                {{- if isset . "lightbox" -}}{{- $lightbox = .lightbox -}}{{- end -}}
-            {{- end -}}
-            {{- if $lightbox -}}{{- $hasLandingImages = true -}}{{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- with $landingData.showcase -}}
-        {{- with .items -}}
-            {{- range . -}}
-                {{- if .screenshot -}}{{- $hasLandingImages = true -}}{{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- if $hasLandingCode -}}{{- $hasCodeBlocks = true -}}{{- end -}}
-    {{- if $hasLandingImages -}}{{- $hasImages = true -}}{{- end -}}
-{{- end -}}
-
-{{- $contentForMath := "" -}}
-{{- if $rendersContent -}}
-    {{- $contentForMath = replaceRE `(?s)<pre[^>]*>.*?</pre>` "" $content -}}
-    {{- $contentForMath = replaceRE `(?s)<code[^>]*>.*?</code>` "" $contentForMath -}}
-{{- end -}}
-{{- /* A passthrough render hook is the authoritative signal: it only fires for
-       real math. Regex fallback is used only when no passthrough element was
-       rendered (for example sites that keep KaTeX input inside shortcodes). */ -}}
-{{- $storeHasMath := .Store.Get "hasMath" -}}
-{{- $contentHasMath := false -}}
-{{- if and $rendersContent (not $storeHasMath) -}}
-    {{- /* Unambiguous delimiters first. */ -}}
-    {{- $contentHasMath = gt (len (findRE `\\\(|\\\[|\$\$[^$]+\$\$` $contentForMath)) 0 -}}
-    {{- if not $contentHasMath -}}
-        {{- /* Single-dollar math: ignore shell variables such as
-               "$HOME and $PATH" by rejecting whitespace-adjacent content and
-               leading environment-style identifiers. */ -}}
-        {{- range findRESubmatch `\$([^$\n]+)\$` $contentForMath -}}
-            {{- if not $contentHasMath -}}
+            {{- range findRESubmatch `\$([^$\n]+)\$` $raw -}}
                 {{- $inner := index . 1 -}}
                 {{- $trimmed := strings.TrimSpace $inner -}}
-                {{- $envLike := findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $trimmed -}}
-                {{- if and $trimmed (eq $inner $trimmed) (not $envLike) -}}
-                    {{- $contentHasMath = true -}}
-                {{- end -}}
+                {{- if and $trimmed (eq $inner $trimmed) (not (findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $trimmed)) -}}{{- $hasMath = true -}}{{- end -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $hasMath := and $rendersContent (or
-    $storeHasMath
-    .Params.math
-    $hasDefineMath
-    $contentHasMath
-    (.HasShortcode "equation")
-    (.HasShortcode "eqref")
-    (.HasShortcode "where")
-    (.Scratch.Get "hasMath")
-    (.Scratch.Get "hasWhere")
-) -}}
-
-{{- /* Keep the section nav gate in sync with the template that renders it. */ -}}
-{{- $sectionNavEnabled := false -}}
-{{- if site.Params.sectionNav -}}{{- $sectionNavEnabled = true -}}{{- end -}}
-{{- if isset .Params "sectionnav" -}}{{- $sectionNavEnabled = .Params.sectionNav -}}{{- end -}}
-{{- $hasSectionNavbox := and $rendersContent $sectionNavEnabled .IsPage .Section (gt (len .CurrentSection.RegularPagesRecursive) 1) -}}
-
-{{- $hasLightbox := and $rendersContent (or
-    $hasImages
-    $hasProjectInfobox
-    $hasMermaid
-    (in $cssExtra "lightbox")
-    (in $jsExtra "lightbox")
-) -}}
-
-{{- /* Shell feature gates. */ -}}
-{{- $showSidebar := true -}}
-{{- $drawerOnlyRequested := false -}}
-{{- $hideOnHome := false -}}
-{{- $drawerOnlyCfg := false -}}
-{{- with site.Params.sidebar -}}
-    {{- if isset . "show" -}}{{- $showSidebar = .show -}}{{- end -}}
-    {{- if isset . "hideonhome" -}}{{- $hideOnHome = .hideOnHome -}}{{- end -}}
-    {{- if isset . "draweronly" -}}{{- $drawerOnlyCfg = .drawerOnly -}}{{- end -}}
-{{- end -}}
-{{- /* Landing and listing pages are full-width by default. Keep the mobile
-       drawer when a menu exists, but never reserve the desktop sidebar
-       column. */ -}}
-{{- if and (in (slice "landing" "listing") $kind) (not (isset .Params "sidebar")) -}}
-    {{- $drawerOnlyRequested = true -}}
-{{- end -}}
-{{- if or .Params.sidebarDrawerOnly site.Params.sidebarDrawerOnly $drawerOnlyCfg (and .IsHome $hideOnHome) (eq .Kind "404") -}}
-    {{- $drawerOnlyRequested = true -}}
-{{- end -}}
-{{- /* An explicit front-matter `sidebar` value outranks every config default. */ -}}
-{{- if isset .Params "sidebar" -}}
-    {{- if eq .Params.sidebar false -}}
-        {{- $showSidebar = false -}}
-        {{- $drawerOnlyRequested = false -}}
-    {{- else if eq .Params.sidebar true -}}
-        {{- $showSidebar = true -}}
-        {{- $drawerOnlyRequested = false -}}
+{{- $hasMermaid := and $rendersContent (or .Params.mermaid site.Params.mermaid (.Store.Get "hasMermaid") (.HasShortcode "mermaid")) -}}
+{{- $hasDefine := and $rendersContent (or (.Store.Get "hasDefine") (.HasShortcode "define") (.Store.Get "hasDefineMath")) -}}
+{{- /* Landing data declares images/screenshots without Markdown hooks. */ -}}
+{{- $landingData := dict -}}
+{{- $landingHasLightbox := false -}}
+{{- if eq $ctx.kind "landing" -}}
+    {{- $landingData = partialCached "landing-data.html" . $key -}}
+    {{- with $landingData.hero.image -}}
+        {{- $lb := true -}}
+        {{- if reflect.IsMap . -}}{{- if isset . "lightbox" -}}{{- $lb = .lightbox -}}{{- end -}}{{- end -}}
+        {{- if $lb -}}{{- $landingHasLightbox = true -}}{{- end -}}
+    {{- end -}}
+    {{- with $landingData.showcase.items -}}
+        {{- range . -}}{{- if and .screenshot (ne .screenshot_lightbox false) -}}{{- $landingHasLightbox = true -}}{{- end -}}{{- end -}}
     {{- end -}}
 {{- end -}}
-{{- $drawerOnly := false -}}
-{{- if and $showSidebar $drawerOnlyRequested -}}
-    {{- if partial "has-mobile-drawer.html" . -}}
-        {{- $drawerOnly = true -}}
-    {{- else -}}
-        {{- /* Nothing to draw in a drawer: skip both #sidebar and .menu-toggle. */ -}}
-        {{- $showSidebar = false -}}
-    {{- end -}}
-{{- end -}}
-{{- $hasDrawer := and $showSidebar (partial "has-mobile-drawer.html" .) -}}
-
-{{- $enableSearch := true -}}
-{{- if ne site.Params.enableSearch nil -}}{{- $enableSearch = site.Params.enableSearch -}}{{- end -}}
-{{- if ne .Params.enableSearch nil -}}{{- $enableSearch = .Params.enableSearch -}}{{- end -}}
-
-{{- /* License disclosure is opt-in: a new site must not inherit sample license
-       labels or texts in the footer. */ -}}
+{{- $hasLightbox := or (.Store.Get "hasLightbox") $hasMermaid $landingHasLightbox (and $rendersContent .Params.screenshot) -}}
+{{- /* Opt-in license disclosure and modal. */ -}}
 {{- $enableLicense := false -}}
 {{- with site.Params.license -}}
     {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
 {{- end -}}
 {{- with .Params.license -}}
-    {{- if reflect.IsMap . -}}
-        {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
-    {{- else if eq . false -}}
-        {{- $enableLicense = false -}}
-    {{- end -}}
+    {{- if reflect.IsMap . -}}{{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
+    {{- else if eq . false -}}{{- $enableLicense = false -}}{{- end -}}
 {{- end -}}
-{{- if $enableLicense -}}
-    {{- if not hugo.Data.licenses -}}
-        {{- warnf "license: params.license.enable is true on %s, but no data/licenses.yaml was found in this site; license footer/modal disabled." .RelPermalink -}}
-        {{- $enableLicense = false -}}
-    {{- end -}}
+{{- if and $enableLicense (not hugo.Data.licenses) -}}
+    {{- warnf "license: params.license.enable is true on %s, but no data/licenses.yaml was found; license UI disabled." .RelPermalink -}}
+    {{- $enableLicense = false -}}
 {{- end -}}
-
-{{- $enableSW := and
-    (ne site.Params.enableServiceWorker false)
-    (partialCached "theme-asset-exists.html" "sw.js" "sw.js")
--}}
-
+{{- $enableSearch := true -}}
+{{- if ne site.Params.enableSearch nil -}}{{- $enableSearch = site.Params.enableSearch -}}{{- end -}}
+{{- if ne .Params.enableSearch nil -}}{{- $enableSearch = .Params.enableSearch -}}{{- end -}}
+{{- $enableSW := and (ne site.Params.enableServiceWorker false) (partialCached "theme-asset-exists.html" "sw.js" "sw.js") -}}
 {{- $donationData := partialCached "donation-data.html" . site.Language.Lang -}}
-{{- $enableDonation := $donationData.enabled -}}
-{{- $enableDonationModal := $donationData.modal -}}
-
+{{- $hasDonation := $donationData.enabled -}}
+{{- $hasDonationModal := $donationData.modal -}}
+{{- $hasMonoFont := or (.Store.Get "hasCode") (.HasShortcode "code") (eq $ctx.kind "listing") -}}
+{{- if eq $ctx.kind "landing" -}}
+    {{- with $landingData.hero.terminal -}}{{- $hasMonoFont = true -}}{{- end -}}
+{{- end -}}
 {{- $tocEnabled := partial "toc-enabled.html" . -}}
-
-{{- /* Normalize every gate to a real boolean: templates may leave nil/empty
-     values behind when an `or` chain has no truthy input. */ -}}
-{{- $hasCodeBlocks = $hasCodeBlocks | default false -}}
-{{- $hasRssFeeds = $hasRssFeeds | default false -}}
-{{- $hasTabs = $hasTabs | default false -}}
-{{- $hasCompare = $hasCompare | default false -}}
-{{- $hasTables = $hasTables | default false -}}
-{{- $hasImages = $hasImages | default false -}}
-{{- $hasProjectInfobox = $hasProjectInfobox | default false -}}
-{{- $hasAdmonition = $hasAdmonition | default false -}}
-{{- $hasMermaid = $hasMermaid | default false -}}
-{{- $hasSectionNavbox = $hasSectionNavbox | default false -}}
-{{- $hasMath = $hasMath | default false -}}
-{{- $hasDefine = $hasDefine | default false -}}
-{{- $hasDefineMath = $hasDefineMath | default false -}}
-{{- $hasLightbox = $hasLightbox | default false -}}
-{{- /* Inline code spans also use the mono face, so preload it even when the
-       page has no full code block. */ -}}
-{{- $hasMonoFont := or $hasCodeBlocks $hasLandingTerminal (eq $kind "listing") (and $rendersContent (strings.Contains $content "<code")) -}}
-{{- $hasMonoFont = $hasMonoFont | default false -}}
-{{- $showSidebar = $showSidebar | default false -}}
-{{- $drawerOnly = $drawerOnly | default false -}}
-{{- $hasDrawer = $hasDrawer | default false -}}
-{{- $enableSearch = $enableSearch | default false -}}
-{{- $enableLicense = $enableLicense | default false -}}
-{{- $enableSW = $enableSW | default false -}}
-{{- $enableDonation = $enableDonation | default false -}}
-{{- $enableDonationModal = $enableDonationModal | default false -}}
-{{- $tocEnabled = $tocEnabled | default false -}}
-
-{{- return (dict
-    "kind" $kind
-    "pageMode" $pageMode
-    "isBlog" $isBlog
-    "rendersContent" $rendersContent
-    "cssExtra" $cssExtra
-    "jsExtra" $jsExtra
-    "hasCodeBlocks" $hasCodeBlocks
-    "hasRssFeeds" $hasRssFeeds
-    "hasMonoFont" $hasMonoFont
-    "hasTabs" $hasTabs
-    "hasCompare" $hasCompare
-    "hasTables" $hasTables
-    "hasImages" $hasImages
-    "hasProjectInfobox" $hasProjectInfobox
-    "hasAdmonition" $hasAdmonition
-    "hasMermaid" $hasMermaid
-    "hasSectionNavbox" $hasSectionNavbox
-    "hasMath" $hasMath
-    "hasDefine" $hasDefine
-    "hasDefineMath" $hasDefineMath
-    "hasLightbox" $hasLightbox
-    "showSidebar" $showSidebar
-    "drawerOnly" $drawerOnly
-    "hasDrawer" $hasDrawer
-    "enableSearch" $enableSearch
-    "enableLicense" $enableLicense
-    "enableSW" $enableSW
-    "enableDonation" $enableDonation
-    "enableDonationModal" $enableDonationModal
-    "tocEnabled" $tocEnabled
-) -}}
+{{- return (merge $ctx (dict
+    "hasMath" (not (not $hasMath))
+    "hasMermaid" (not (not $hasMermaid))
+    "hasDefine" (not (not $hasDefine))
+    "hasLightbox" (not (not $hasLightbox))
+    "hasDonation" (not (not $hasDonation))
+    "enableDonation" (not (not $hasDonation))
+    "enableDonationModal" (not (not $hasDonationModal))
+    "hasLicense" (not (not $enableLicense))
+    "enableLicense" (not (not $enableLicense))
+    "enableSearch" (not (not $enableSearch))
+    "enableSW" (not (not $enableSW))
+    "hasMonoFont" (not (not $hasMonoFont))
+    "tocEnabled" (not (not $tocEnabled))
+    "landingData" $landingData
+)) -}}

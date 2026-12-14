@@ -5,7 +5,7 @@
             <p class="footer-text footer-copyright">
                 &copy; {{ now.Year }}
                 {{ $author := site.Params.author }}
-                {{- $isBlog := eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" -}}
+                {{- $isBlog := (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).isBlog -}}
                 {{- if and (not $isBlog) site.Params.mainSite }}
                     <a href="{{ site.Params.mainSite }}">{{ $author }}</a>
                 {{- else }}
@@ -13,7 +13,7 @@
                 {{- end }}
             </p>
             {{- $licenseConfig := site.Params.license -}}
-            {{- $showLicenses := (partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).enableLicense -}}
+            {{- $showLicenses := (partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).hasLicense -}}
             {{- if $showLicenses -}}
                 {{- $codeKey := "polyform" -}}
                 {{- $codeName := "PolyForm NC 1.0" -}}

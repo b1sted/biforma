@@ -6,6 +6,7 @@ function extractCleanCode(codeElement) {
 }
 
 export function initCompareBlocks() {
+    if (!document.querySelector('.code-compare-header .copy-code-button')) return;
     initCompareCopyButtons();
 }
 

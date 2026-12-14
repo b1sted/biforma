@@ -291,6 +291,45 @@
     box-sizing: border-box;
 }
 
+/* Bento feed spans come from the template's data-bento-size attribute, so the
+   grid stays balanced for 1, 2, 3, 4, 5 and arbitrarily many posts. */
+.section-articles.blog-bento-feed {
+    grid-template-columns: 1fr;
+}
+
+.section-articles.blog-bento-feed > [data-bento-size] {
+    grid-column: span 1;
+}
+
+@media (min-width: 768px) {
+    .section-articles.blog-bento-feed {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .section-articles.blog-bento-feed > [data-bento-size="full"] {
+        grid-column: span 6;
+    }
+
+    .section-articles.blog-bento-feed > [data-bento-size="half"],
+    .section-articles.blog-bento-feed > [data-bento-size="third"] {
+        grid-column: span 3;
+    }
+}
+
+@media (min-width: 1024px) {
+    .section-articles.blog-bento-feed > [data-bento-size="third"] {
+        grid-column: span 2;
+    }
+
+    .section-articles.blog-bento-feed > [data-bento-size="half"] {
+        grid-column: span 3;
+    }
+
+    .section-articles.blog-bento-feed > [data-bento-size="full"] {
+        grid-column: span 6;
+    }
+}
+
 /* Vertical stack used by tag (term) pages in blog mode. */
 .blog-stream-list {
     display: flex;

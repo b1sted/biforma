@@ -1,5 +1,6 @@
 {{- $title := .Get "title" | default .Page.Title -}}
 {{- $image := .Get "image" -}}
+{{- if $image -}}{{- $_ := .Page.Store.Set "hasLightbox" true -}}{{- end -}}
 {{- $imageURL := "" -}}
 {{- $dims := dict "width" 0 "height" 0 -}}
 {{- if $image -}}

@@ -1,86 +1,36 @@
 # Assets, analytics, and sitemap
 
-## CSS and JS modules
+## CSS and JS bundles
 
-The theme selects assets per page kind from two data files:
+The theme ships a small, predictable asset set with no per-page module maps:
 
-- `data/css_modules.yaml` — `core` (always loaded) and `by_kind`;
-- `data/js_modules.yaml` — `entries` (the esbuild entry for each page kind).
-  JS feature gates are derived by `page-features.html`; the additive
-  `params.jsModules.core` / `params.jsModules.by_kind` extension points are
-  handled separately and are not stored in the theme data file.
+- **CSS**: one cacheable `main.css` bundle (tokens, typography, layout, docs,
+  blog, code/chroma, tables, admonitions, tabs, compare, define, citations,
+  modals/drawer, and `print.css` last). `landing.css` and `listing.css` are
+  emitted and linked only on those layouts, and `katex.min.css` only on pages
+  with math. `critical.html` inlines `variables.css` plus the tiny skeleton
+  from `critical.css`, so design tokens have a single source.
+- **JS**: one cacheable `app.bundle.js` for light UI modules. Every module
+  exits early when its selectors are absent, so the same file is cached once
+  across the site. Rare/heavy features (`hasDefine`, `hasLightbox`/Mermaid,
+  `hasLicense`, `hasDonation`/modal) are emitted as fixed conditionally-linked
+  bundles (`define.bundle.js`, `lightbox.bundle.js`, `license.bundle.js`,
+  `donation.bundle.js`) instead of per-page feature-hash combinations.
 
-`layouts/partials/page-features.html` merges three sources:
+`layouts/partials/page-features.html` evaluates the page content once before
+`<head>` and returns the feature flags (`hasMath`, `hasMermaid`, `hasLightbox`,
+`hasDefine`, `hasDonation`, `hasLicense`) together with the cached shell
+context from `page-context.html`. Render hooks and shortcodes set `.Store`
+flags; math additionally supports `math: true` and a RawContent fallback.
 
-1. the theme defaults from `hugo.Data`;
-2. site-level `params.cssModules` / `params.jsModules`;
-3. page-level `cssModules` / `jsModules` front matter.
-
-```toml
-[params.cssModules]
-  core = ["lightbox"]
-  [params.cssModules.by_kind]
-    single = ["section-navbox"]
-
-[params.jsModules]
-  core = ["tables"]
-  [params.jsModules.by_kind]
-    listing = ["toc"]
-```
-
-```yaml
----
-cssModules: ["code", "lightbox"]
-jsModules: ["toc", "tables"]
----
-```
-
-`core` is additive everywhere. `by_kind` keys are the page kinds: `home`,
-`list`, `single`, `about`, `feeds`, `listing`, `landing`, `404`, and
-`fallback`. A site can also replace the theme maps by placing its own
-`data/css_modules.yaml` or `data/js_modules.yaml` in the project root; for CSS
-keep `core` and `by_kind`, and for JS keep `entries`. `params.jsModules.core`
-and `params.jsModules.by_kind` remain available as additive overrides for JS
-feature gates.
-
-Content-driven modules are appended after the configured lists: `code` and
-`chroma` for code blocks, `lightbox` for images/project screenshots, `tables`,
-`tabs`, `compare`, `mermaid`, `math`, `admonition`, `project-meta`,
-`project-infobox`, and `section-navbox`. The `donation` module is loaded on
-every page while donations are enabled, because the shared modal is opened from
-the header, sidebar and footer. Requesting `code` or `chroma` also preloads the
-JetBrains Mono subset. `search-modal` and `license-modal` are removed from
-`core` when search or the license modal is disabled. `print` is also in
-`core`, and `head.html` moves it to the very end of the bundle so `@media
-print` rules override every component module on every page kind.
-
-## Tree-shaking with esbuild defines
-
-`layouts/partials/scripts.html` turns the feature gates into esbuild `defines`:
-
-```text
-__FEAT_SIDEBAR__  __FEAT_SEARCH__   __FEAT_LICENSE__  __FEAT_DEFINE__
-__FEAT_SW__       __FEAT_TOC__      __FEAT_TABS__     __FEAT_COMPARE__
-__FEAT_TABLES__   __FEAT_COPY__     __FEAT_LIGHTBOX__ __FEAT_MERMAID__
-__FEAT_NAVBOX__   __FEAT_EMAIL__    __FEAT_ERROR_PAGE__ …
-```
-
-Each page kind loads an entry from `assets/js/entries/`. The entry imports the
-shared boot module and `initContent`; the defines let esbuild remove the
-imports and branches a page cannot use. The defines are serialized, hashed, and
-included in `targetPath`:
-
-```text
-js/<entry>.<hash-of-defines>.bundle.js
-```
-
-Pages with the same entry but different features therefore get separate bundles
-instead of overwriting a shared file. During `hugo server` the bundle is not
-minified; production builds minify and fingerprint it.
-
-For example, `landing` uses the `home` entry and enables only the modules
-detected in the landing data, while `listing` uses the `single` entry with the
-`listing` CSS module.
+- **Math**: `katex.min.css`, `katex.min.js`, `auto-render.min.js`, and
+  `math-fallback.js` load only on math pages.
+- **Mermaid**: the runtime (`mermaid.min.js`) is injected lazily only when a
+  `.mermaid` element is present.
+- **Search**: Pagefind is dynamically imported only when the search modal
+  opens.
+- **Deprecated keys**: `params.cssModules`, `params.jsModules`, and
+  `cssModules`/`jsModules` front matter are ignored with a build warning.
 
 ## Analytics: GA, GTM, and Yandex Metrika
 

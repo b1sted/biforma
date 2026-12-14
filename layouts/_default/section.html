@@ -3,7 +3,8 @@
 {{ end }}
 
 {{ define "main" }}
-{{- $pageMode := partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $pageCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $pageMode := $pageCtx.mode -}}
 {{- $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang -}}
 {{- $isBlogFeed := and (eq $pageMode "blog") (eq .RelPermalink $blogRootURL) -}}
 {{ if $isBlogFeed }}

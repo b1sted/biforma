@@ -34,6 +34,7 @@ function htmlToText(html) {
 }
 
 export function setupLightboxTriggers() {
+    if (!document.querySelector('.js-lightbox-trigger, .article img, .about-content img, .mermaid.js-mermaid-lightbox')) return;
     document.addEventListener('click', (e) => {
         const trigger = e.target.closest?.('.js-lightbox-trigger');
 
@@ -63,12 +64,10 @@ export function setupLightboxTriggers() {
             return;
         }
 
-        if (__FEAT_MERMAID__) {
-            const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
-            if (mermaidTarget) {
-                e.preventDefault();
-                openMermaid(mermaidTarget);
-            }
+        const mermaidTarget = e.target.closest('.mermaid.js-mermaid-lightbox');
+        if (mermaidTarget) {
+            e.preventDefault();
+            openMermaid(mermaidTarget);
         }
     });
 
@@ -96,13 +95,11 @@ function openTrigger(trigger) {
         return;
     }
 
-    if (__FEAT_MERMAID__) {
-        const mermaidTarget = trigger.matches('.mermaid.js-mermaid-lightbox')
-            ? trigger
-            : trigger.querySelector('.mermaid.js-mermaid-lightbox');
-        if (mermaidTarget) {
-            openMermaid(mermaidTarget);
-        }
+    const mermaidTarget = trigger.matches('.mermaid.js-mermaid-lightbox')
+        ? trigger
+        : trigger.querySelector('.mermaid.js-mermaid-lightbox');
+    if (mermaidTarget) {
+        openMermaid(mermaidTarget);
     }
 }
 

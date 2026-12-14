@@ -1,20 +1,16 @@
 {{ define "breadcrumbs" }}
-    {{ $themeMode := lower (printf "%v" (site.Params.themeMode | default "docs")) }}
-    {{ $isBlog := eq $themeMode "blog" }}
-    {{ $isLanding := eq $themeMode "landing" }}
-    {{ if and (not $isBlog) (not $isLanding) }}
+    {{ $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) }}
+    {{ if not (in (slice "blog" "landing") $ctx.mode) }}
         {{ partial "breadcrumbs.html" . }}
     {{ end }}
 {{ end }}
 
 {{ define "main" }}
-{{ $themeMode := lower (printf "%v" (site.Params.themeMode | default "docs")) }}
-{{ $isBlog := eq $themeMode "blog" }}
-{{ $isLanding := eq $themeMode "landing" }}
+{{ $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) }}
 
-{{ if $isLanding }}
+{{ if eq $ctx.mode "landing" }}
     {{ partial "landing-main.html" . }}
-{{ else if $isBlog }}
+{{ else if eq $ctx.mode "blog" }}
     {{ $feedPages := partialCached "blog-feed-pages.html" . site.Language.Lang }}
     {{ $pageSize := site.Params.blogPageSize | default 14 }}
     {{ $paginator := .Paginate $feedPages $pageSize }}

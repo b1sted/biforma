@@ -1,4 +1,5 @@
 {{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $printAuthor := site.Params.author | default site.Title -}}
 {{- $printFooter := printf "© %s %s — %s" (now.Format "2006") $printAuthor .Permalink -}}
 <!DOCTYPE html>
@@ -8,19 +9,18 @@
     {{- partial "head.html" . -}}
 </head>
 
-<body{{ if not $features.showSidebar }} class="no-sidebar"{{ end }}>
-    {{- $pageMode := $features.pageMode -}}
+<body{{ if not $ctx.showSidebar }} class="no-sidebar"{{ end }}>
     {{- if hugo.IsMultilingual -}}<span class="pagefind-language" data-pagefind-filter="language">{{ site.Language.Lang }}</span>{{- end -}}
     {{- partial "header.html" . -}}
 
-    {{- if $features.showSidebar }}
+    {{- if $ctx.showSidebar }}
     <div class="overlay" id="overlay"></div>
     {{- end }}
 
     <div class="docs-wrapper">
-        <div class="docs-container{{ if not $features.showSidebar }} no-sidebar{{ else if $features.drawerOnly }} sidebar-drawer-only{{ end }}">
-            {{- if $features.showSidebar -}}
-                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $features.drawerOnly) -}}
+        <div class="docs-container{{ if not $ctx.showSidebar }} no-sidebar{{ else if $ctx.drawerOnly }} sidebar-drawer-only{{ end }}">
+            {{- if $ctx.showSidebar -}}
+                {{- partial "sidebar.html" (dict "page" . "drawerOnly" $ctx.drawerOnly) -}}
             {{- end -}}
 
             {{- $tocEnabled := $features.tocEnabled -}}
@@ -39,7 +39,7 @@
                     </div>
                     {{- end -}}
                 </div>
-                {{- partialCached "footer.html" . (printf "%s-%s-%t" site.Language.Lang $pageMode $features.enableLicense) -}}
+                {{- partialCached "footer.html" . (printf "%s-%s-%t" site.Language.Lang $ctx.mode $features.hasLicense) -}}
             </main>
 
             {{- if $tocEnabled -}}
@@ -51,7 +51,7 @@
     {{- if $features.enableSearch -}}
         {{- partialCached "search-modal.html" . site.Language.Lang -}}
     {{- end -}}
-    {{- if $features.enableLicense -}}
+    {{- if $features.hasLicense -}}
         {{- partialCached "license-modal.html" . site.Language.Lang -}}
     {{- end -}}
     {{- if $features.enableDonationModal -}}

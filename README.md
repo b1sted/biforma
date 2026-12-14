@@ -129,6 +129,19 @@ paths relative if the site is hosted under a subpath.
 root and under a base path. The service worker skips Pagefind assets to avoid
 caching the search index.
 
+### Theme Assets and Hugo Modules
+
+The root `go.mod` makes the theme installable as a Hugo Module. Templates look
+up theme-owned static assets (icons, the manifest, the service worker) through
+Hugo assets first; the theme's `hugo.toml` mounts `static` to `assets/static`
+so this works for Git submodules and Hugo Modules alike. If you vendor the
+theme outside `themes/`, point `params.themeAssetsDir` at its directory:
+
+```toml
+[params]
+  themeAssetsDir = "vendor/biforma"
+```
+
 ---
 
 ## Configuration

@@ -1,0 +1,35 @@
+{{- /* Read a text asset from the site or from a theme. Used for icons.svg.
+ *
+ * Accepts the same asset names as theme-asset-exists.html and returns the file
+ * contents, or an empty string when the asset cannot be found.
+ */ -}}
+{{- $asset := . -}}
+{{- if reflect.IsMap . -}}{{- $asset = .name -}}{{- end -}}
+{{- $asset = strings.TrimPrefix "/" (printf "%v" $asset) -}}
+{{- $content := "" -}}
+{{- if $asset -}}
+    {{- $staticPath := printf "static/%s" $asset -}}
+    {{- if fileExists $staticPath -}}
+        {{- $content = readFile $staticPath -}}
+    {{- else -}}
+        {{- with resources.Get $asset -}}
+            {{- $content = .Content -}}
+        {{- end -}}
+        {{- if not $content -}}
+            {{- with resources.Get $staticPath -}}
+                {{- $content = .Content -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if not $content -}}
+            {{- range partialCached "theme-asset-dirs.html" . "theme-asset-dirs" -}}
+                {{- if not $content -}}
+                    {{- $candidate := path.Join . $asset -}}
+                    {{- if fileExists $candidate -}}
+                        {{- $content = readFile $candidate -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $content -}}

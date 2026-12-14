@@ -1,13 +1,15 @@
 {{- /*
  * Report whether the mobile drawer has navigation to show.
  *
- * Header links are hidden in the top bar at <= 1024px, so the drawer must
- * stay available whenever there are navigation links that would otherwise
- * become unreachable. One-page sites without any navigation can safely hide
- * the menu toggle in a later step.
+ * Accepts either a page or a dict with `page` and `isBlog` (page-context
+ * passes isBlog to avoid a recursive lookup).
  */ -}}
 {{- $page := . -}}
-{{- $isBlog := eq (partialCached "page-mode.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang)) "blog" -}}
+{{- $isBlog := false -}}
+{{- if reflect.IsMap . -}}
+    {{- with .page }}{{ $page = . }}{{ end -}}
+    {{- if isset . "isBlog" -}}{{- $isBlog = .isBlog -}}{{- end -}}
+{{- end -}}
 {{- $hasHeaderMenu := false -}}
 {{- with site.Menus.header -}}{{- $hasHeaderMenu = gt (len .) 0 -}}{{- end -}}
 

@@ -13,9 +13,10 @@
  * additional modules without forking the theme.
  */ -}}
 
-{{- $kind := partial "page-kind.html" . -}}
-{{- $pageMode := partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
-{{- $isBlog := eq $pageMode "blog" -}}
+{{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $kind := $ctx.kind -}}
+{{- $pageMode := $ctx.mode -}}
+{{- $isBlog := $ctx.isBlog -}}
 
 {{- $rendersContent := or .IsPage (in (slice "home" "section" "taxonomy" "term") .Kind) -}}
 {{- $content := "" -}}
@@ -369,6 +370,7 @@
     "drawerOnly" $drawerOnly
     "hasDrawer" $hasDrawer
     "enableSearch" $enableSearch
+    "hasLicense" $enableLicense
     "enableLicense" $enableLicense
     "enableSW" $enableSW
     "enableDonation" $enableDonation

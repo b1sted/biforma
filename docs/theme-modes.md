@@ -21,7 +21,7 @@ mode is one of `docs` or `blog`; `landing` is selected by the home page or by
 
 ## Resolution order
 
-`layouts/partials/page-mode.html` resolves the mode for every page and section:
+`layouts/partials/page-context.html` (cached by path + language) resolves the mode, kind, and shell state for every page and section:
 
 1. the page's own `.Params.themeMode`;
 2. the nearest parent section (`CurrentSection`) when it is not the home page;
@@ -63,7 +63,7 @@ keep the documentation sidebar. The home page still follows
 site value.
 
 The example site uses exactly this configuration. Because the docs home filters
-sections through `page-mode.html`, `/blog/` is not listed as a documentation
+sections through `page-context.html`, `/blog/` is not listed as a documentation
 section card, but it remains reachable from the header menu (`Guides`, `Blog`,
 `Files`, `About`) and the drawer.
 
@@ -110,7 +110,7 @@ that do not define `menus.header`.
 
 `layouts/partials/has-mobile-drawer.html` decides whether there is drawer
 content at all. It returns true when `menus.header` is non-empty or a legacy link
-is available. `page-features.html` uses that result to keep the `menu-toggle`
+is available. `page-context.html` uses that result to keep the `menu-toggle`
 button and the drawer in sync; a one-page site with no navigation can therefore
 drop both.
 

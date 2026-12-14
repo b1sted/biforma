@@ -145,16 +145,14 @@ enableRobotsTXT = true
 
   # Sidebar -------------------------------------------------------------------
   # Shell options are opt-in; the demo keeps the desktop sidebar everywhere it
-  # is useful. Uncomment to preview the other behaviours:
-  #   hideOnHome = true   -> no desktop sidebar on the home page
+  # is useful. Canonical global switch:
   #   drawerOnly = true   -> mobile-only drawer on every page
-  # `params.sidebarDrawerOnly = true` does the same as `drawerOnly`; a page can
-  # also set `sidebarDrawerOnly: true` or `sidebar: false` in front matter.
-  # Landing pages are drawer-only automatically, and the 404 page always is.
+  # A page controls the sidebar with `sidebar: false` (hide it) or
+  # `sidebar: true` (force the full sidebar). Landing/listing pages and the
+  # 404 page are drawer-only automatically.
   [params.sidebar]
     generalTitle = "Start Here"
     hideGeneralTitle = false
-    # hideOnHome = true
     # drawerOnly = true
 
   # Content licenses ----------------------------------------------------------

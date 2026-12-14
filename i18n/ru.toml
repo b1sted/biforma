@@ -115,6 +115,29 @@ other = "Скопировано!"
 [done_text]
 other = "Готово!"
 
+# Admonitions / Callouts
+
+[admonition_note]
+other = "Примечание"
+
+[admonition_tip]
+other = "Совет"
+
+[admonition_important]
+other = "Важно"
+
+[admonition_warning]
+other = "Предупреждение"
+
+[admonition_caution]
+other = "Осторожно"
+
+[admonition_danger]
+other = "Опасно"
+
+[admonition_error]
+other = "Ошибка"
+
 # Sources & Citations
 
 [sources_title]

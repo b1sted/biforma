@@ -59,8 +59,9 @@ jsModules: ["toc", "tables"]
 
 {{< admonition type="warning" title="Keep the schema" >}}
 If you copy a complete module map into your site's `data/` directory, preserve
-the `core`, `by_kind`, and (for JavaScript) `entries` keys. Missing keys fall
-back to the theme defaults.
+`core` and `by_kind` for CSS, and only `entries` for JavaScript (JS features
+are gated from content and `params.jsModules`). Missing keys fall back to the
+theme defaults.
 {{< /admonition >}}
 
 ## Change navigation labels

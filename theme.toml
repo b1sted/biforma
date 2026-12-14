@@ -23,7 +23,32 @@ features = [
   "toc",
   "search",
   "dual-mode",
-  "katex"
+  "docs",
+  "blog",
+  "landing",
+  "listing",
+  "katex",
+  "mermaid",
+  "syntax-highlighting",
+  "admonitions",
+  "shortcodes",
+  "tabs",
+  "compare",
+  "define",
+  "citations",
+  "project-infobox",
+  "about",
+  "multilingual",
+  "pwa",
+  "offline",
+  "print",
+  "llms.txt",
+  "markdown-output",
+  "donations",
+  "license-modal",
+  "analytics",
+  "sitemap",
+  "structured-data"
 ]
 
 [author]

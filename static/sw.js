@@ -40,6 +40,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
     if (url.origin !== self.location.origin) return;
     if (url.pathname.startsWith(`${BASE}pagefind/`)) return;
+    // AI-ready plain-text exports are not part of the offline app shell. Let
+    // the browser fetch them directly so they never consume navigation cache.
+    if (url.pathname.endsWith('.md') || url.pathname.endsWith('/llms.txt')) return;
 
     if (isStaticAsset(url.pathname)) {
         const isCode = /\.(?:js|css)$/.test(url.pathname);

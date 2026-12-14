@@ -102,6 +102,13 @@ enableRobotsTXT = true
   rssSections = ["blog", "guides"]
   rssFullContent = true
 
+  # AI-ready documentation ----------------------------------------------------
+  # Every content page also gets a plain Markdown copy (index.md), and each
+  # language gets /llms.txt with a grouped index of those files. Set this to
+  # false to stop advertising llms.txt; remove "LLMS"/"Markdown" from
+  # [outputs] below to stop generating the files entirely.
+  enableLlmsTxt = true
+
   # Donation call-to-action ---------------------------------------------------
   # Used as the card button label when crypto is disabled. The full donation
   # setup lives in data/donations.yaml; see guides/advanced/donations.
@@ -286,11 +293,27 @@ enableRobotsTXT = true
     limit = 20
 
 [outputs]
-  home = ["HTML", "RSS"]
-  section = ["HTML", "RSS"]
-  page = ["HTML"]
+  home = ["HTML", "RSS", "LLMS"]
+  section = ["HTML", "RSS", "Markdown"]
+  page = ["HTML", "Markdown"]
 
 [outputFormats]
   [outputFormats.RSS]
     mediaType = "application/rss+xml"
     baseName = "rss"
+
+  [outputFormats.Markdown]
+    mediaType = "text/markdown"
+    baseName = "index"
+    isPlainText = true
+    rel = "alternate"
+
+  [outputFormats.LLMS]
+    mediaType = "text/plain"
+    baseName = "llms"
+    isPlainText = true
+    notAlternative = true
+
+[mediaTypes]
+  [mediaTypes."text/markdown"]
+    suffixes = ["md"]

@@ -1,0 +1,16 @@
+{{- /*
+ * Returns true when a page is hidden from llms.txt / Markdown listings,
+ * either directly or through any ancestor section. Hidden parents therefore
+ * keep their whole subtree out of machine-readable indexes.
+ */ -}}
+{{- $hidden := false -}}
+{{- $nodes := slice . -}}
+{{- range .Ancestors -}}
+    {{- $nodes = $nodes | append . -}}
+{{- end -}}
+{{- range $node := $nodes -}}
+    {{- if or $node.Params.searchHidden $node.Params.noindex $node.Params.llmsHidden (eq $node.Type "about") -}}
+        {{- $hidden = true -}}
+    {{- end -}}
+{{- end -}}
+{{- return $hidden -}}

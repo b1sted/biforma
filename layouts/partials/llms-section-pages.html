@@ -1,0 +1,14 @@
+{{- /*
+ * Returns the section page itself followed by all nested descendant section
+ * pages, depth-first. Used by home.llms.txt to list visible section overview
+ * Markdown pages without relying on the deprecated .Site.AllPages.
+ */ -}}
+{{- $pages := slice . -}}
+{{- range .Pages -}}
+    {{- if eq .Kind "section" -}}
+        {{- range partial "llms-section-pages.html" . -}}
+            {{- $pages = $pages | append . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $pages -}}

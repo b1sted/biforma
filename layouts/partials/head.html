@@ -312,7 +312,17 @@
 <meta name="twitter:description" content="{{ $description }}">
 
 {{- range .AlternativeOutputFormats -}}
+{{- if ne .MediaType.Type "text/markdown" -}}
 <link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink | safeURL }}">
+{{- end -}}
+{{- end -}}
+{{- with .OutputFormats.Get "Markdown" }}
+<link rel="alternate" type="text/markdown" href="{{ .Permalink | safeURL }}" title="{{ $.Title }} (Markdown)">
+{{- end }}
+{{- if ne site.Params.enableLlmsTxt false -}}
+{{- with site.Home.OutputFormats.Get "LLMS" }}
+<link rel="alternate" type="text/plain" href="{{ .Permalink | safeURL }}" title="{{ site.Title }} (llms.txt)">
+{{- end -}}
 {{- end }}
 
 {{- $faviconSvg := site.Params.faviconSvg -}}

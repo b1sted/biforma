@@ -40,6 +40,7 @@
 - **Performance First**: Zero-FOUC dark/light theme toggle, local variable fonts (*Inter*, *JetBrains Mono*), lazy-loaded analytics, lazy license texts, and a strict script CSP without `unsafe-inline`.
 - **Instant Search**: Powered by Pagefind for zero-config, ultra-fast client-side search.
 - **Math & Typography**: Built-in KaTeX math rendering (including optional build-time SSR), Chroma syntax highlighting, side-by-side code comparison, tabs, inline/modal `define` explanations, and admonitions (shortcode and GitHub-style `> [!NOTE]` callouts).
+- **AI-Ready Output**: Optional Markdown mirror pages (`index.md`) and a per-language `/llms.txt` index for LLMs, editors, and copy/paste workflows, with sitemap/Pagefind/SW-safe defaults.
 - **Diagrams (Mermaid.js)**: Lazy-loaded (IntersectionObserver) offline Mermaid rendering that auto-switches between dark/light themes, with a zoom & pan lightbox for every diagram. Build-time SSR renders both themes and avoids shipping the Mermaid runtime.
 - **Enhanced Media**: Auto-calculated image dimensions for page resources and site `static/` files (prevents CLS), eager/high priority for the first article image, and a built-in image zoom lightbox.
 - **Heading Anchors**: Hover-revealed anchor links next to headings (up to the configured TOC depth), with TOC-consistent smooth scrolling.

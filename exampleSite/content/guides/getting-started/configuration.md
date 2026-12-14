@@ -104,6 +104,27 @@ Build the index after Hugo:
 npx pagefind --site exampleSite/public
 ```
 
+## AI-ready Markdown and llms.txt
+
+The demo enables plain Markdown mirror pages and a per-language `llms.txt`:
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "LLMS"]
+  section = ["HTML", "RSS", "Markdown"]
+  page = ["HTML", "Markdown"]
+
+[params]
+  enableLlmsTxt = true
+```
+
+Hugo merges the theme's output format definitions, but not the `[outputs]`
+table, so copy those three lines into your project. Set `enableLlmsTxt = false`
+to stop advertising the index, or remove `"LLMS"`/`"Markdown"` to stop
+generating the files. See
+[AI Output & Print](/guides/advanced/ai-ready-and-print/) for the generated
+URLs and exclusions.
+
 {{< admonition type="tip" title="Keep the TOC depth in sync" >}}
 `params.tocMaxLevel` controls heading anchors. Set it to the same value as
 `markup.tableOfContents.endLevel`; Hugo does not expose that setting to

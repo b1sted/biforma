@@ -116,6 +116,8 @@ The theme ships two sitemap templates:
 Both delegate to `layouts/partials/sitemap-urlset.html`, which:
 
 - writes `<loc>` and `<lastmod>` for every page;
+- uses the page's **HTML** output permalink only, so Markdown (`index.md`) and
+  `/llms.txt` outputs never create duplicate or non-HTML sitemap entries;
 - adds `<xhtml:link rel="alternate" hreflang="…">` for every translation and an
   `x-default` entry when `hugo.IsMultilingual`;
 - skips pages with `noindex: true`, `searchHidden: true`, kind `404`, or

@@ -42,24 +42,32 @@ profile and the About page; `avatarEmoji` takes precedence in blog mode.
 ## Navigation
 
 ```toml
+[[menus.header]]
+  identifier = "guides"
+  name = "Guides"
+  pageRef = "/guides"
+  weight = 10
+  [menus.header.params]
+    icon = "file"
+
 [params]
-  mainSite = "https://example.org"
   showAbout = true
 
   [params.social]
     github = "https://github.com/example"
     telegram = "https://t.me/example"
     email = "hello@example.org"
-    packages = "https://github.com/example/example/packages"
+    packages = "https://github.com/example/biforma/packages"
 
   [params.externalLinks]
     donateUrl = "https://example.org/donate"
     # packagesUrl = "https://example.org/packages"  # fallback for social.packages
 ```
 
-The header, footer, sidebar, and donation block share the same contact-link
-fallback chain. `packages` (or `externalLinks.packagesUrl`) adds an optional
-package-repository icon to the blog sidebar profile when `themeMode = "blog"`.
+`menus.header` drives the desktop header and mobile drawer. The header, footer,
+sidebar, and donation block share the same contact-link fallback chain.
+`packages` (or `externalLinks.packagesUrl`) adds an optional package-repository
+icon to the blog sidebar profile when `themeMode = "blog"`.
 
 ## Manual ordering
 

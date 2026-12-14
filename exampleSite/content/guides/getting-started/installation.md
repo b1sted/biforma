@@ -24,7 +24,7 @@ The example site uses a relative `themesDir` so it can run directly from the
 theme repository. For a real project, add the theme as a Git submodule:
 
 ```bash
-git submodule add https://github.com/example/biforma.git themes/biforma
+git submodule add https://github.com/b1sted/biforma.git themes/biforma
 ```
 
 Then set the theme in `hugo.toml`:

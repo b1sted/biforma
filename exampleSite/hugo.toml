@@ -66,9 +66,9 @@ enableRobotsTXT = true
   defaultImage = "/images/og-default.png"
 
   # Navigation and contact links ---------------------------------------------
-  # The home page is the site entry point, so no external `mainSite` link is
-  # needed. The footer and sidebar use the same contact fallback chain as
-  # params.social / params.externalLinks.
+  # Header navigation is defined in [[menus.header]] below. The footer and
+  # sidebar use the same contact fallback chain as params.social /
+  # params.externalLinks.
   showAbout = true
 
   # Search --------------------------------------------------------------------
@@ -89,8 +89,8 @@ enableRobotsTXT = true
   tocMaxLevel = 4
 
   # Blog feed ----------------------------------------------------------------
-  # Posts per page on the blog home. The bento grid is designed for a full
-  # page; keep this >= 8 when you have enough articles.
+  # Posts per page on the blog home. The bento grid rebalances any count,
+  # including short pages with only a few posts.
   blogPageSize = 14
   # Limit the blog home and blog sidebar to these sections. Remove the key to
   # include every regular page except the RSS and About pages.
@@ -158,11 +158,10 @@ enableRobotsTXT = true
   # They do not change the license of the Biforma theme itself, which is
   # GPL-3.0 (see the repository LICENSE file).
   #
-  # Keys must match data/licenses.yaml either in the theme or in your own
-  # site. The example uses a site-owned `data/licenses.yaml` with the neutral,
-  # GPL-compatible MIT license for the demo code, and the theme's CC BY-NC
-  # entry for the prose. The footer opens the built-in license modal with
-  # permissions and the full license text.
+  # Keys must match the site-owned data/licenses.yaml. The theme ships no
+  # license catalogue and keeps the license footer/modal disabled by default;
+  # copy exampleSite/data/licenses.yaml to your site and enable it explicitly.
+  # The example uses MIT for the demo code and CC BY-NC 4.0 for the prose.
   [params.license]
     enable = true
     code = "mit"
@@ -212,10 +211,8 @@ enableRobotsTXT = true
   # mermaid = false
 
 # Navigation menus ------------------------------------------------------------
-# The demo deliberately keeps `menus.header` empty: the header stays a clean
-# [logo] [search] ... [About] [Donate] [theme] bar, and the landing page routes
-# to every section. Add `[[menus.header]]` entries if your own site needs a top
-# navigation; at <= 1024px they move into the mobile drawer automatically.
+# Top-bar navigation on desktop; at <= 1024px the same entries move into the
+# mobile drawer automatically.
 #
 # `icon` may be a sprite id from icons.svg ("file", "list", "eye") or an emoji.
 # `iconName` is an alias for sites that keep the sprite id separately.
@@ -228,25 +225,37 @@ enableRobotsTXT = true
 #   weight = 100
 #   [menus.header.params]
 #     donation = true
-[menus]
-  # Hugo's generic menu API is still available for custom templates.
-  [[menus.main]]
-    identifier = "docs"
-    name = "Documentation"
-    pageRef = "/guides"
-    weight = 10
+[[menus.header]]
+  identifier = "guides"
+  name = "Guides"
+  pageRef = "/guides"
+  weight = 10
+  [menus.header.params]
+    icon = "file"
 
-  [[menus.main]]
-    identifier = "blog"
-    name = "Blog"
-    pageRef = "/blog"
-    weight = 20
+[[menus.header]]
+  identifier = "blog"
+  name = "Blog"
+  pageRef = "/blog"
+  weight = 20
+  [menus.header.params]
+    icon = "📝"
 
-  [[menus.main]]
-    identifier = "about"
-    name = "About"
-    pageRef = "/about"
-    weight = 30
+[[menus.header]]
+  identifier = "files"
+  name = "Files"
+  pageRef = "/files"
+  weight = 30
+  [menus.header.params]
+    icon = "list"
+
+[[menus.header]]
+  identifier = "about"
+  name = "About"
+  pageRef = "/about"
+  weight = 40
+  [menus.header.params]
+    icon = "user"
 
 # Markdown, math and syntax highlighting -------------------------------------
 [markup]
@@ -296,6 +305,10 @@ enableRobotsTXT = true
   home = ["HTML", "RSS", "LLMS"]
   section = ["HTML", "RSS", "Markdown"]
   page = ["HTML", "Markdown"]
+  # Taxonomy terms are linked from cards and articles; keep them HTML-only so
+  # the site does not publish dozens of duplicate per-tag/category RSS feeds.
+  taxonomy = ["HTML"]
+  term = ["HTML"]
 
 [outputFormats]
   [outputFormats.RSS]

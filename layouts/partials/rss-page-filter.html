@@ -1,0 +1,9 @@
+{{- /* Unified feed filter: apply the same visibility rules to home, section
+       and UI feed counts. */ -}}
+{{- $pages := . -}}
+{{- if not (reflect.IsSlice $pages) -}}{{- $pages = slice -}}{{- end -}}
+{{- $pages = where $pages "Params.searchHidden" "!=" true -}}
+{{- $pages = where $pages "Params.noindex" "!=" true -}}
+{{- $pages = where $pages "Type" "ne" "about" -}}
+{{- $pages = where $pages "Section" "ne" "rss" -}}
+{{- return $pages -}}

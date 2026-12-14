@@ -164,8 +164,11 @@
 {{- with $fontsCSS -}}{{- $bundleFiles = $bundleFiles | append . -}}{{- end -}}
 
 {{- range ($pageModules | uniq) -}}
-    {{- with resources.Get (printf "css/modules/%s.css" .) -}}
+    {{- $moduleName := . -}}
+    {{- with resources.Get (printf "css/modules/%s.css" $moduleName) -}}
         {{- $bundleFiles = $bundleFiles | append . -}}
+    {{- else -}}
+        {{- warnf "head.html: CSS module %q requested on %s does not exist in assets/css/modules; skipped." $moduleName $.RelPermalink -}}
     {{- end -}}
 {{- end -}}
 

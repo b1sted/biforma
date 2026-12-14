@@ -15,7 +15,16 @@
 */ -}}
 
 {{- $dataName := .Params.listing_data | default site.Params.listingData | default "listings" -}}
-{{- $allListings := index hugo.Data $dataName | default dict -}}
+{{- $dataNameExplicit := false -}}
+{{- if or .Params.listing_data site.Params.listingData -}}{{- $dataNameExplicit = true -}}{{- end -}}
+{{- $allListingsRaw := index hugo.Data $dataName -}}
+{{- if and $dataNameExplicit (not $allListingsRaw) -}}
+    {{- warnf "listing: data/%s.yaml or data/%s.json is missing on %s" $dataName $dataName .RelPermalink -}}
+{{- end -}}
+{{- if and $allListingsRaw (not (reflect.IsMap $allListingsRaw)) -}}
+    {{- warnf "listing: data file %q must contain a map of directory keys, got %T on %s" $dataName $allListingsRaw .RelPermalink -}}
+{{- end -}}
+{{- $allListings := $allListingsRaw | default dict -}}
 {{- if not (reflect.IsMap $allListings) -}}
     {{- $allListings = dict -}}
 {{- end -}}
@@ -35,6 +44,8 @@
 {{- with .Params.listing -}}
     {{- if reflect.IsMap . -}}
         {{- $listing = . -}}
+    {{- else -}}
+        {{- warnf "listing: front-matter listing must be a map on %s" $.RelPermalink -}}
     {{- end -}}
 {{- end -}}
 
@@ -74,6 +85,7 @@
 
 {{- $entries := $listing.entries | default slice -}}
 {{- if not (reflect.IsSlice $entries) -}}
+    {{- warnf "listing: entries must be a slice on %s" .RelPermalink -}}
     {{- $entries = slice -}}
 {{- end -}}
 {{- $path := $listing.path | default "/" -}}

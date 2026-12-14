@@ -17,7 +17,35 @@
     {{- $eyebrow := partial "landing-text.html" (dict "value" $hero.eyebrow "lang" $lang) -}}
     {{- $eyebrowDot := false -}}
     {{- if or $hero.eyebrow_dot $hero.dot -}}{{- $eyebrowDot = true -}}{{- end -}}
-    {{- $title := $hero.title -}}
+    {{- $titleSource := $hero.title -}}
+    {{- $titleText := "" -}}
+    {{- $titleLead := "" -}}
+    {{- $titleAccent := "" -}}
+    {{- if reflect.IsMap $titleSource -}}
+        {{- if or (isset $titleSource "lead") (isset $titleSource "accent") -}}
+            {{- $titleLead = partial "landing-text.html" (dict "value" $titleSource.lead "lang" $lang) -}}
+            {{- $titleAccent = partial "landing-text.html" (dict "value" $titleSource.accent "lang" $lang) -}}
+        {{- else -}}
+            {{- /* Resolve the language key first: hero.title may be
+                   {ru: {lead, accent}, en: {lead, accent}}. */ -}}
+            {{- $resolvedTitle := partial "landing-text.html" (dict "value" $titleSource "lang" $lang) -}}
+            {{- if reflect.IsMap $resolvedTitle -}}
+                {{- if or (isset $resolvedTitle "lead") (isset $resolvedTitle "accent") -}}
+                    {{- $titleLead = partial "landing-text.html" (dict "value" $resolvedTitle.lead "lang" $lang) -}}
+                    {{- $titleAccent = partial "landing-text.html" (dict "value" $resolvedTitle.accent "lang" $lang) -}}
+                {{- else -}}
+                    {{- warnf "landing-main: hero.title map on %s must contain lead and/or accent (or language keys pointing to such a map)." $page.RelPermalink -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $titleText = printf "%v" $resolvedTitle -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $titleText = partial "landing-text.html" (dict "value" $titleSource "lang" $lang) -}}
+    {{- end -}}
+    {{- if and $titleSource (not (or $titleText $titleLead $titleAccent)) -}}
+        {{- warnf "landing-main: hero.title on %s resolved to an empty value. Expected a string or a map with lead/accent." $page.RelPermalink -}}
+    {{- end -}}
     {{- $tagline := partial "landing-text.html" (dict "value" $hero.tagline "lang" $lang) -}}
     {{- $badges := $hero.badges -}}
     {{- $note := partial "landing-text.html" (dict "value" $hero.note "lang" $lang) -}}
@@ -57,20 +85,13 @@
             </p>
             {{- end }}
 
-            {{- with $title }}
-                {{- if and (reflect.IsMap .) (or (isset . "lead") (isset . "accent")) -}}
-                    {{- $lead := partial "landing-text.html" (dict "value" .lead "lang" $lang) -}}
-                    {{- $accent := partial "landing-text.html" (dict "value" .accent "lang" $lang) -}}
-                    {{- if or $lead $accent }}
-                    <h1 class="landing-title">
-                        {{- with $lead }}<span class="landing-title-lead">{{ . }}</span> {{ end -}}
-                        {{- with $accent }}<span class="landing-title-accent">{{ . }}</span>{{ end -}}
-                    </h1>
-                    {{- end -}}
-                {{- else -}}
-                    {{- $titleText := partial "landing-text.html" (dict "value" . "lang" $lang) -}}
-                    {{- with $titleText }}<h1 class="landing-title">{{ . }}</h1>{{ end -}}
-                {{- end -}}
+            {{- if or $titleLead $titleAccent }}
+            <h1 class="landing-title">
+                {{- with $titleLead }}<span class="landing-title-lead">{{ . }}</span> {{ end -}}
+                {{- with $titleAccent }}<span class="landing-title-accent">{{ . }}</span>{{ end -}}
+            </h1>
+            {{- else -}}
+                {{- with $titleText }}<h1 class="landing-title">{{ . }}</h1>{{ end -}}
             {{- end }}
 
             {{- with $tagline }}

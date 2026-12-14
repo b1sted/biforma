@@ -263,6 +263,15 @@ other = "%d заметок с этим тегом"
 [tag_articles_title]
 other = "Статьи с этим тегом"
 
+[category_notes_count]
+one = "%d статья в этой категории"
+few = "%d статьи в этой категории"
+many = "%d статей в этой категории"
+other = "%d статей в этой категории"
+
+[category_articles_title]
+other = "Статьи в этой категории"
+
 # Article actions (Markdown mirror, GitHub edit, metadata)
 
 [view_markdown]

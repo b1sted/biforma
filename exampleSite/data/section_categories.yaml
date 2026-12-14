@@ -1,30 +1,14 @@
-# Shared metadata for collapsible article groups.
-# The `key` is the stable group ID and must match the `group` front matter
-# value exactly. The optional `group_title` front matter key supplies the
-# displayed, localizable title; when it is absent the theme falls back to
-# `group`. `group_title` can be translated per language in each content file.
-# These values are used by section pages and the article section navbox.
-
-- key: "Orientation"
+# Shared metadata for collapsible documentation groups.
+# `key` must match the `group` front matter value; group_title stays in the
+# localized content file, and descriptions can be language-keyed maps.
+- key: "getting-started"
   icon: "🚀"
-  description: "A short tour before you dive into the guides"
+  description:
+    en: "Install the CLI, pin a toolchain, and run your first environment."
+    ru: "Установите CLI, зафиксируйте тулчейн и запустите первое окружение."
 
-- key: "Release Notes"
-  icon: "🗒️"
-  description: "What changed in this demo"
-
-- key: "Overview"
-  icon: "🗺️"
-  description: "How the guides are organized"
-
-- key: "Fundamentals"
-  icon: "📦"
-  description: "The minimum steps to get a working site"
-
-- key: "Extending the theme"
-  icon: "🧩"
-  description: "Make the theme match your project"
-
-- key: "Shipping"
-  icon: "🚢"
-  description: "Build and publish the generated site"
+- key: "architecture"
+  icon: "🧠"
+  description:
+    en: "Resolver internals, lockfile format, binary inspection, and publishing."
+    ru: "Внутренности резолвера, формат lockfile, разбор бинарников и публикация."

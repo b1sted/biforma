@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img" aria-labelledby="title desc">
-  <title id="title">Static publishing pipeline (dark)</title>
-  <desc id="desc">Markdown flows into a Hugo build, which produces HTML, SVG diagrams, and a Pagefind index.</desc>
+  <title id="title">Kestrel docs pipeline (dark)</title>
+  <desc id="desc">Markdown flows into a docs build, which produces HTML, Markdown mirrors, SVG diagrams, and a Pagefind index.</desc>
   <rect width="960" height="280" rx="18" fill="#0f172a"/>
   <rect x="1" y="1" width="958" height="278" rx="17" fill="none" stroke="#273449"/>
-  <text x="48" y="58" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#e2e8f0">Static publishing pipeline</text>
+  <text x="48" y="58" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="700" fill="#e2e8f0">Kestrel docs pipeline</text>
   <text x="48" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#94a3b8">Content in, static files out. No runtime math or diagram service.</text>
 
   <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">

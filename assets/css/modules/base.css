@@ -92,3 +92,169 @@ input:focus-visible,
         scroll-behavior: auto !important;
     }
 }
+
+/* -------------------------------------------------------------------------
+ * Print / PDF
+ *
+ * The screen shell uses fixed viewport heights and scroll containers. Reset
+ * them so the whole document is paginated, expose hidden tab/group panels,
+ * and force a readable black-on-white palette regardless of the active theme.
+ * ---------------------------------------------------------------------- */
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    html,
+    body {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 11pt;
+        line-height: 1.5;
+    }
+
+    .header,
+    .sidebar,
+    .toc,
+    .toc-nav,
+    .toc-sidebar,
+    .overlay,
+    .scroll-top,
+    .footer,
+    .header-actions,
+    .menu-toggle,
+    .theme-toggle,
+    .search-trigger,
+    .search-trigger-mobile,
+    .search-modal,
+    .modal-backdrop,
+    .donation-block,
+    .page-nav,
+    .section-toolbar,
+    .section-filter-bar,
+    .section-expand-all,
+    .section-navbox-toggle,
+    .sidebar-drawer-header,
+    .pagefind-language {
+        display: none !important;
+    }
+
+    .docs-wrapper,
+    .docs-container,
+    .main-content {
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .docs-container {
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .article {
+        max-width: 100% !important;
+    }
+
+    .main-content-body {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .article,
+    .article table,
+    table {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .article table,
+    table {
+        border-collapse: collapse;
+    }
+
+    .table-scroll-wrapper,
+    .article table,
+    pre,
+    .highlight,
+    .katex-display,
+    .mermaid {
+        overflow: visible !important;
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    .table-scroll-wrapper {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    pre,
+    code {
+        white-space: pre-wrap !important;
+        word-break: break-word;
+    }
+
+    pre {
+        border: 1px solid #ccc;
+    }
+
+    .mermaid svg {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        transform: none !important;
+    }
+
+    .section-group-content,
+    .tab-panel {
+        display: block !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }
+
+    .section-group-block,
+    .section-group-content,
+    .tab-panel,
+    details > *:not(summary),
+    .katex-display,
+    figure,
+    img,
+    svg {
+        break-inside: avoid;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        color: #000 !important;
+        break-after: avoid;
+    }
+
+    a {
+        color: #000 !important;
+        text-decoration: underline;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+}

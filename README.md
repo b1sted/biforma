@@ -658,14 +658,26 @@ Group metadata is resolved in this order:
      icon: "🚀"
      description: "Installation, configuration and first steps"
    ```
-   The `key` must match the `group` value exactly.
+   The `key` is the stable group ID and must match the `group` value exactly.
+   The optional `group_title` front matter key supplies the displayed title
+   for a group, so the ID can stay language-neutral while the label is
+   translated per page:
+   ```yaml
+   ---
+   title: "Installation"
+   group: "getting-started"
+   group_title: "Начало работы"
+   ---
+   ```
+   When `group_title` is absent the theme falls back to `group`.
 2. `group_icon` / `group_description` params on the first page in the group.
 3. Neutral defaults (`📁`, no description).
 
 ```yaml
 ---
 title: "Installation"
-group: "Getting Started"
+group: "getting-started"
+group_title: "Getting Started"
 group_icon: "🚀"
 group_description: "Installation, configuration and first steps"
 ---

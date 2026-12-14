@@ -1,5 +1,8 @@
 # Shared metadata for collapsible article groups.
-# The `key` must match the `group` front matter value exactly.
+# The `key` is the stable group ID and must match the `group` front matter
+# value exactly. The optional `group_title` front matter key supplies the
+# displayed, localizable title; when it is absent the theme falls back to
+# `group`. `group_title` can be translated per language in each content file.
 # These values are used by section pages and the article section navbox.
 
 - key: "Orientation"

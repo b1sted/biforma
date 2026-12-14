@@ -124,8 +124,9 @@ export function formatSearchExcerpt(html) {
 }
 
 export function initSearch() {
-    const searchTrigger = document.querySelector('.search-trigger');
     const modal = document.getElementById('search-modal');
+    if (!modal) return;
+    const searchTrigger = document.querySelector('.search-trigger');
     const input = document.getElementById('search-input');
     const resultsContainer = document.getElementById('search-results');
     const closeBtn = document.querySelector('.search-modal-close');

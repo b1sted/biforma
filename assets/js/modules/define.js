@@ -272,6 +272,7 @@ function handleTriggerAction(trigger, e) {
 }
 
 export function initDefine() {
+    if (!document.querySelector('.define-trigger, .define-wrapper, .define-math-templates, template.define-modal-template')) return;
     normalizeDefineSpacing();
     initDefineMathTriggers();
 

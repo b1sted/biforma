@@ -1,4 +1,11 @@
-{{ with resources.Get "css/critical.css" }}
-    {{- $critical := . | minify -}}
-    <style>{{ $critical.Content | safeCSS }}</style>
-{{ end }}
+{{- /* Inline tokens come from the single source variables.css so critical CSS
+       never duplicates design tokens. */ -}}
+{{- $tokens := resources.Get "css/modules/variables.css" -}}
+{{- $critical := resources.Get "css/critical.css" -}}
+{{- $files := slice -}}
+{{- with $tokens -}}{{- $files = $files | append . -}}{{- end -}}
+{{- with $critical -}}{{- $files = $files | append . -}}{{- end -}}
+{{- with $files -}}
+    {{- $inline := . | resources.Concat "css/critical.inline.css" | minify -}}
+    <style>{{ $inline.Content | safeCSS }}</style>
+{{- end -}}

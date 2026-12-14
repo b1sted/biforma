@@ -1,4 +1,5 @@
 export function initTabs() {
+    if (!document.querySelector('.code-tabs, .content-tabs')) return;
     document.querySelectorAll('.code-tabs, .content-tabs').forEach((container) => {
         const content = container.querySelector(':scope > .tabs-content');
         const nav = container.querySelector(':scope > .tabs-header > .tabs-nav');

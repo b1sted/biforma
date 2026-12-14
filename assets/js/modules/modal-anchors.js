@@ -42,5 +42,6 @@ function handleAnchorClick(event) {
 }
 
 export function initModalAnchors() {
+    if (!document.querySelector('.modal-container, .define-modal-container, .define-trigger, #license-modal, #search-modal')) return;
     document.addEventListener('click', handleAnchorClick);
 }

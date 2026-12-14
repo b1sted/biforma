@@ -1,4 +1,4 @@
-{{- $_ := .Page.Scratch.Set "hasTabs" true -}}
+{{- $_ := .Page.Store.Set "hasTabs" true -}}
 {{- $id := .Get "id" | default (printf "tabs-%d" .Ordinal) -}}
 {{- $tabs := slice -}}
 {{- with .Get "tabs" -}}

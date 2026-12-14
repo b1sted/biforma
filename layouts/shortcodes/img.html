@@ -1,3 +1,4 @@
+{{- $_ := .Page.Store.Set "hasLightbox" true -}}
 {{- $src := .Get "src" | default (.Get 0) -}}
 {{- $srcLight := .Get "src-light" | default (.Get "light") -}}
 {{- $srcDark := .Get "src-dark" | default (.Get "dark") -}}

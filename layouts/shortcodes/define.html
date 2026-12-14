@@ -1,8 +1,9 @@
+{{- $_ := .Page.Store.Set "hasDefine" true -}}
 {{- $rawTerm := .Get "term" | default (.Get 0) -}}
 {{- $rawInnerForMath := trim .Inner " \n\r\t" -}}
 {{- $mathDollarRE := `(?:^|[^\\])\$` -}}
 {{- if or (gt (len (findRE $mathDollarRE $rawTerm)) 0) (gt (len (findRE $mathDollarRE $rawInnerForMath)) 0) -}}
-    {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
+    {{- $_ := .Page.Store.Set "hasDefineMath" true -}}
 {{- end -}}
 {{- $termHtml := $rawTerm | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
 {{- $titleParam := .Get "title" -}}
@@ -10,7 +11,7 @@
 {{- if $titleParam -}}
     {{- $titleHtml = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
     {{- if gt (len (findRE $mathDollarRE $titleParam)) 0 -}}
-        {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
+        {{- $_ := .Page.Store.Set "hasDefineMath" true -}}
     {{- end -}}
 {{- else -}}
     {{- $titleHtml = $termHtml -}}
@@ -21,7 +22,7 @@
 {{- $isMath := or (eq (.Get "math") "true") (eq $modeParam "math") -}}
 {{- $res := "" -}}
 {{- if $isMath -}}
-    {{- $_ := .Page.Scratch.Set "hasDefineMath" true -}}
+    {{- $_ := .Page.Store.Set "hasDefineMath" true -}}
     {{- $current := .Page.Scratch.Get "define-math-counter" | default 0 -}}
     {{- $number := add $current 1 -}}
     {{- $_ := .Page.Scratch.Set "define-math-counter" $number -}}

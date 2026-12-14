@@ -2,6 +2,7 @@
  * Prefetches internal links when the user shows intent (hover or touch).
  */
 export function initPrefetch() {
+    if (!document.querySelector('a[href]')) return;
     if (navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''))) {
         return;
     }

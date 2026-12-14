@@ -312,62 +312,17 @@ examples. Replace its demo addresses before using them.
 
 ## Asset Loading
 
-CSS and JS are selected per page kind from data files, not from hard-coded
-lists in templates.
+Assets are bundled automatically without per-page data files:
 
-- `data/css_modules.yaml` defines `core` modules (loaded everywhere) and
-  `by_kind` modules. The theme also appends content-specific modules when a
-  page actually needs them: code blocks (`chroma`, `code`), tables, tabs, compare
-  blocks, images/lightbox, mermaid, math, project meta/infobox and section
-  navbox. The donation module loads on every page while donations are enabled,
-  because the header, sidebar and footer triggers share one modal. Content
-  modules are detected on `single`, `home`, `section`, `taxonomy` and `term`
-  pages. Shortcodes set page-scratch flags so
-  nested content (for example math inside `define`) is detected reliably. The
-  responsive shell rules (header, mobile drawer, sidebar overlays, breakpoints)
-  live in the `sidebar-overlay` module, which is part of `core` in
-  `data/css_modules.yaml`. Core modules are concatenated first, so page-specific
-  modules (`by_kind` and content-detected ones) come later in the bundle and can
-  override the shared breakpoint rules. The exception is `print`, which is
-  appended last so `@media print` styles always override component modules.
-- `data/js_modules.yaml` maps each page kind to an entry in
-  `assets/js/entries/`. The entry imports only its own modules; `fallback`
-  loads everything for unknown page kinds. `layouts/partials/scripts.html` turns the detected
-  features into esbuild `defines`, so unused imports are removed from each
-  page bundle. The defines are hashed into `targetPath`, which keeps pages
-  with the same entry but different features in separate bundle files.
-
-Site-level `data/css_modules.yaml` and `data/js_modules.yaml` files override
-the theme maps, so you can tune the module sets per site. Keep the same schema:
-for CSS, `core` and `by_kind`; for JS, `entries` only (page-specific JS
-features are gated by `page-features.html`, and `params.jsModules.core` /
-`params.jsModules.by_kind` remain available as additive extension points).
-`by_kind` keys are `home`, `list`, `single`, `about`, `listing`, `landing`,
-`feeds`, `404` and `fallback`.
-
-You can also extend the module lists without copying the theme data files:
-
-```toml
-[params.cssModules]
-  core = ["lightbox"]
-  [params.cssModules.by_kind]
-    single = ["section-navbox"]
-
-[params.jsModules]
-  core = ["tables"]
-```
-
-Front matter can request modules for a single page:
-
-```yaml
-cssModules: ["code", "lightbox"]
-jsModules: ["toc", "tables"]
-```
-
-`layouts/partials/page-features.html` merges these requests with the rendered
-content, so `search-modal`/`license-modal` CSS and the corresponding JS are
-dropped when `enableSearch`/`license.enable` is false, and requesting `code`
-or `chroma` preloads the JetBrains Mono subset.
+- `main.css` is built once from the theme token/base/layout/component modules
+  (with `print.css` last); `landing.css` and `listing.css` are linked only on
+  those layouts; `katex.min.css` only on math pages.
+- `app.bundle.js` contains all light UI modules with early returns when their
+  selectors are absent. Feature bundles for define, lightbox/Mermaid, license,
+  and donation modal are linked conditionally using flags in
+  `layouts/partials/page-features.html`.
+- The deprecated `params.cssModules`/`params.jsModules` and
+  `cssModules`/`jsModules` front matter keys are ignored with a build warning.
 
 ---
 

@@ -83,7 +83,7 @@ When no entries are found, the layout renders the localized
 
 ## Full-width shell by default
 
-`layout: "listing"` is treated like `landing` and `404`: `page-features.html`
+`layout: "listing"` is treated like `landing` and `404`: `page-context.html`
 requests a drawer-only sidebar when the front matter does not set `sidebar`
 explicitly. On desktop the listing uses the full container width (no docs
 sidebar column and no `border-left`), while at `<= 1024px` the mobile drawer
@@ -98,9 +98,9 @@ small horizontal padding on desktop, `44px` on touch-sized viewports), so the
 
 - `layouts/partials/toc-enabled.html` disables the table of contents for
   `layout: "listing"`; the page navigation is not rendered either.
-- `page-kind.html` classifies the page as `listing`, so `head.html` uses
-  `CollectionPage` structured data, and `data/css_modules.yaml` loads only
-  `listing.css` plus content modules requested by the intro.
+- `page-context.html` classifies the page as `listing`, so `head.html` uses
+  `CollectionPage` structured data and links the dedicated `listing.css`
+  alongside the shared `main.css`.
 - If the page has no `description`, `head.html` builds one from
   `listing_path`/`listing_key` and the localized “Index of” label.
 - The table wrapper scrolls horizontally on narrow screens instead of forcing

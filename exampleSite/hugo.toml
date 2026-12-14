@@ -190,18 +190,6 @@ enableRobotsTXT = true
   # googleVerification = "example-google-verification-code"
   # yandexVerification = "example-yandex-verification-code"
 
-  # Asset extension points ----------------------------------------------------
-  # Merge extra CSS/JS modules without copying the theme data files. Content
-  # modules are still detected automatically; these are additive.
-  # [params.cssModules]
-  #   core = ["lightbox"]
-  #   [params.cssModules.by_kind]
-  #     single = ["section-navbox"]
-  # [params.jsModules]
-  #   core = ["tables"]
-  #   [params.jsModules.by_kind]
-  #     listing = ["toc"]
-
   # Content Security Policy ---------------------------------------------------
   # Leave unset to use the theme's strict default policy. Override with a full
   # policy string if your site needs additional origins.

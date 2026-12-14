@@ -1,4 +1,5 @@
-{{- $_ := .Page.Scratch.Set "hasMermaid" true -}}
+{{- $_ := .Page.Store.Set "hasMermaid" true -}}
+{{- $_ := .Page.Store.Set "hasLightbox" true -}}
 {{- $scale := .Get "scale" | default "" -}}
 {{- $caption := .Get "caption" | default (.Get "title") | default "" -}}
 {{- $raw := trim .Inner "\n\r" -}}

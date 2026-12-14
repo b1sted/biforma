@@ -6,7 +6,7 @@
 {{- $center := .center | default false -}}
 {{- $lineNos := .lineNos | default false -}}
 {{- $options := .options | default dict -}}
-{{- with .page -}}{{- $_ := .Scratch.Set "hasCode" true -}}{{- end -}}
+{{- with .page -}}{{- $_ := .Store.Set "hasCode" true -}}{{- end -}}
 
 {{- $options = merge (dict "lineNos" $lineNos "lineNumbersInTable" false "noClasses" false) $options -}}
 {{- $options = merge $options (dict "noClasses" false) -}}

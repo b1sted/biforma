@@ -4,47 +4,6 @@ html {
     scrollbar-gutter: stable;
 }
 
-:root {
-    --bg-primary: #0d0d0d;
-    --bg-secondary: #141414;
-    --bg-tertiary: #1a1a1a;
-    --bg-hover: #202020;
-    --border-primary: #2a2a2a;
-    --border-secondary: #3a3a3a;
-    --text-primary: #ffffff;
-    --text-secondary: #e0e0e0;
-    --text-tertiary: #b0b0b0;
-    --text-muted: #888888;
-    --accent-primary: #5ca1f1;
-    --font-size-base: 15px;
-    --font-size-3xl: 2.375rem;
-    --header-height: 60px;
-    --container-max-width: 1400px;
-    --spacing-xs: 6px;
-    --spacing-sm: 12px;
-    --spacing-md: 16px;
-    --spacing-lg: 20px;
-    --spacing-xl: 24px;
-    --radius-sm: 4px;
-    --radius-md: 6px;
-    --radius-lg: 8px;
-    --transition: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="light"] {
-    --bg-primary: #f8f8f8;
-    --bg-secondary: #ffffff;
-    --bg-tertiary: #fafafa;
-    --bg-hover: #f0f0f0;
-    --border-primary: #e0e0e0;
-    --border-secondary: #d0d0d0;
-    --text-primary: #0a0a0a;
-    --text-secondary: #2a2a2a;
-    --text-tertiary: #4a4a4a;
-    --text-muted: #595959;
-    --accent-primary: #1d4ed8;
-}
-
 body {
     background: var(--bg-primary);
     color: var(--text-secondary);

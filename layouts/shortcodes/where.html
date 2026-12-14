@@ -1,7 +1,7 @@
-{{- $_ := .Page.Scratch.Set "hasWhere" true -}}
+{{- $_ := .Page.Store.Set "hasWhere" true -}}
 {{- $mathRE := `(?:^|[^\\])\$|\\\(|\\\[` -}}
 {{- if gt (len (findRE $mathRE .Inner)) 0 -}}
-    {{- $_ := .Page.Scratch.Set "hasMath" true -}}
+    {{- $_ := .Page.Store.Set "hasMath" true -}}
 {{- end -}}
 
 {{- $label := i18n "equation_where" -}}

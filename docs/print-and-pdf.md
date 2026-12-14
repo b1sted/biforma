@@ -5,11 +5,10 @@ CSP-safe JavaScript module (`assets/js/modules/print.js`). Pressing `Ctrl+P`
 (or using “Save as PDF” in the browser) turns an article into a clean document
 without changing the screen layout.
 
-`print.css` is part of the `core` CSS module list in `data/css_modules.yaml`
-and is always appended last in the bundle by `layouts/partials/head.html`, so
-its `@media print` rules load on every page kind (`docs`, `blog`, `landing`,
-`listing`, `about`, `404`) and override component modules such as
-`chroma.css` and `landing.css`.
+`print.css` is always appended last in the shared `main.css` bundle by
+`layouts/partials/head.html`, so its `@media print` rules load on every page
+kind (`docs`, `blog`, `landing`, `listing`, `about`, `404`) and override
+component modules such as `chroma.css` and `landing.css`.
 
 ## What the print stylesheet does
 

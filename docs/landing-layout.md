@@ -152,16 +152,13 @@ through `render-content.html` when the body is not empty.
 
 `page-features.html` inspects the resolved landing configuration:
 
-- code in `channels` or `split` enables the `code` and `chroma` CSS modules and
-  the copy-button JavaScript;
 - a hero `terminal` enables the JetBrains Mono font preload;
 - a hero image (with lightbox) or any showcase screenshot enables the
-  `lightbox` CSS and JavaScript.
+  lightbox bundle.
 
-`data/css_modules.yaml` maps kind `landing` to `landing.css`.
-`data/js_modules.yaml` maps kind `landing` to the `home` entry, which boots
-`initContent` and removes unused imports through the esbuild `defines` described
-in [Assets, analytics, sitemap](assets-analytics-sitemap.md).
+Landing pages link the dedicated `landing.css` in addition to the shared
+`main.css` bundle (which contains the code/highlight styles and the light UI
+`app.bundle.js`). See [Assets, analytics, sitemap](assets-analytics-sitemap.md).
 
 Landing pages default to a **drawer-only** sidebar unless the page sets
 `sidebar` explicitly. See [Shell options](shell-options.md).

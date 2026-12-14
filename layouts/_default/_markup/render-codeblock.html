@@ -2,7 +2,8 @@
 {{- $lang := .Type | default "text" -}}
 
 {{- if eq $lang "mermaid" -}}
-{{- $_ := .Page.Scratch.Set "hasMermaid" true -}}
+{{- $_ := .Page.Store.Set "hasMermaid" true -}}
+{{- $_ := .Page.Store.Set "hasLightbox" true -}}
 {{- $scale := .Attributes.scale | default "" -}}
 {{- $caption := .Attributes.caption | default .Attributes.title | default "" -}}
 {{- $raw := trim .Inner "\n\r" -}}
@@ -23,7 +24,7 @@
     {{- end -}}
 </figure>
 {{- else -}}
-{{- $_ := .Page.Scratch.Set "hasCode" true -}}
+{{- $_ := .Page.Store.Set "hasCode" true -}}
 {{- $options := merge (dict "lineNos" false "lineNumbersInTable" false "noClasses" false) (.Options | default dict) -}}
 {{- $options = merge $options (dict "noClasses" false) -}}
 {{- $title := .Attributes.title | default .Attributes.filename | default $lang -}}

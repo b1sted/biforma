@@ -1,10 +1,9 @@
-# Single source of truth for JS bundle selection.
+# Single source of truth for JS bundle entry selection.
 # Used in layouts/partials/scripts.html.
 #
 # Each page kind loads a dedicated entry from assets/js/entries/. The entry
-# imports the core boot module plus only the page-specific modules it needs.
-# `core` and `by_kind` document the composition; `entries` maps a page kind to
-# the entry file name (without the .js extension).
+# imports the shared boot module plus the page-specific modules it needs.
+# `entries` maps a page kind to the entry file name (without the .js extension).
 #
 # Tree-shaking:
 #   page-features.html derives per-page feature gates from the rendered
@@ -21,64 +20,6 @@
 #
 #   # Front matter:
 #   jsModules: ["toc", "tables"]
-
-core:
-  - theme
-  - sidebar
-  - email-protection
-  - define
-  - search
-  - license
-  - modal-anchors
-  - service-worker
-  - prefetch
-  - lazy-loading
-  - scroll-top
-  - error-page
-
-by_kind:
-  home: []
-  list:
-    - section-filter
-    - section-groups
-  single:
-    - toc
-    - tabs
-    - compare
-    - tables
-    - code-copy
-    - lightbox
-    - mermaid
-    - section-navbox
-  about:
-    - toc
-    - tabs
-    - compare
-    - tables
-    - code-copy
-    - lightbox
-    - mermaid
-    - section-navbox
-    - about-filter
-  listing: []
-  landing:
-    - code-copy
-    - lightbox
-  feeds:
-    - code-copy
-  "404": []
-  fallback:
-    - toc
-    - tabs
-    - compare
-    - tables
-    - code-copy
-    - lightbox
-    - mermaid
-    - section-filter
-    - section-groups
-    - section-navbox
-    - about-filter
 
 entries:
   home: home

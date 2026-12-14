@@ -140,9 +140,10 @@
                     {{ end }}
                 {{ end }}
 
-                {{/* A single top-level blog root (e.g. /blog/) exposes its own
-                     subsections as categories; a flat blog keeps the top-level
-                     sections as categories for backward compatibility. */}}
+                {{/* Use the real `categories` taxonomy when blog pages define it.
+                     Sites that only organize posts into subsections keep the old
+                     section-based category list as a fallback. */}}
+                {{ $categoryTerms := partialCached "blog-category-terms.html" . site.Language.Lang }}
                 {{ $categories := sort $blogSections "Weight" "asc" }}
                 {{ if eq (len $blogSections) 1 }}
                     {{ $blogRoot := index $blogSections 0 }}
@@ -170,15 +171,28 @@
                                 <span class="category-count">{{ $allCount }}</span>
                             </a>
                         </li>
-                        {{ range $categories }}
-                            {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
-                            {{ if and (gt $count 0) (ne .RelPermalink $blogRootURL) }}
-                                <li class="category-item">
-                                    <a href="{{ .RelPermalink }}" class="category-link{{ if or (eq $currentPage.RelPermalink .RelPermalink) ($currentPage.IsDescendant .) }} active{{ end }}">
-                                        <span class="category-name">{{ .Title }}</span>
-                                        <span class="category-count">{{ $count }}</span>
-                                    </a>
-                                </li>
+                        {{ if $categoryTerms }}
+                            {{ range $categoryTerms }}
+                                {{ if gt .Count 0 }}
+                                    <li class="category-item">
+                                        <a href="{{ .RelPermalink }}" class="category-link{{ if eq $currentPage.RelPermalink .RelPermalink }} active{{ end }}">
+                                            <span class="category-name">{{ .Title }}</span>
+                                            <span class="category-count">{{ .Count }}</span>
+                                        </a>
+                                    </li>
+                                {{ end }}
+                            {{ end }}
+                        {{ else }}
+                            {{ range $categories }}
+                                {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
+                                {{ if and (gt $count 0) (ne .RelPermalink $blogRootURL) }}
+                                    <li class="category-item">
+                                        <a href="{{ .RelPermalink }}" class="category-link{{ if or (eq $currentPage.RelPermalink .RelPermalink) ($currentPage.IsDescendant .) }} active{{ end }}">
+                                            <span class="category-name">{{ .Title }}</span>
+                                            <span class="category-count">{{ $count }}</span>
+                                        </a>
+                                    </li>
+                                {{ end }}
                             {{ end }}
                         {{ end }}
                     </ul>

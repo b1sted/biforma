@@ -498,7 +498,9 @@
 
 .blog-home-wrapper .blog-meta-category,
 .blog-home-wrapper .meta-category-link,
-.blog-home-wrapper .card-category {
+.blog-home-wrapper .card-category,
+.blog-stream-list .meta-category-link,
+.blog-stream-list .card-category {
     color: var(--text-tertiary);
     text-decoration: none;
     transition: color var(--transition);
@@ -513,7 +515,9 @@
 
 .blog-home-wrapper .blog-meta-category:hover,
 .blog-home-wrapper .meta-category-link:hover,
-.blog-home-wrapper .card-category:hover {
+.blog-home-wrapper .card-category:hover,
+.blog-stream-list .meta-category-link:hover,
+.blog-stream-list .card-category:hover {
     color: var(--accent-primary);
 }
 
@@ -566,7 +570,8 @@
 
 .blog-home-wrapper .tag-chip,
 .blog-home-wrapper .blog-tag-link,
-.blog-stream-list .tag-chip {
+.blog-stream-list .tag-chip,
+.article-card .tag-chip {
     font-size: 12px;
     font-weight: 500;
     color: var(--text-muted) !important;
@@ -575,12 +580,15 @@
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     text-decoration: none;
+    position: relative;
+    z-index: 2;
 }
 
 .blog-home-wrapper .tag-chip:hover,
-.blog-stream-list .tag-chip:hover {
-    color: var(--text-muted) !important;
-    border-color: transparent;
+.blog-stream-list .tag-chip:hover,
+.article-card .tag-chip:hover {
+    color: var(--accent-primary) !important;
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
 }
 
 .difficulty-badge {
@@ -689,6 +697,12 @@
     color: var(--text-tertiary);
     border-radius: var(--radius-sm);
     text-decoration: none;
+    transition: border-color var(--transition), color var(--transition);
+}
+
+.single-meta-tags .tag-chip:hover {
+    color: var(--accent-primary) !important;
+    border-color: var(--accent-primary);
 }
 
 .blog-pagination {

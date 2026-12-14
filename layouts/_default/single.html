@@ -59,9 +59,7 @@
     <div class="article-footer-tags">
         <span class="article-tags-label">{{ i18n "article_tags_label" | default "Article tags" }}</span>
         <div class="single-meta-tags">
-            {{ range . }}
-                <span class="tag-chip">#{{ . }}</span>
-            {{ end }}
+            {{ partial "card-tags.html" (dict "page" $ "limit" (len .)) }}
         </div>
     </div>
 {{ end }}

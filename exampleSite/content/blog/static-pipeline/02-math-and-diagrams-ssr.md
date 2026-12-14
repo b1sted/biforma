@@ -12,12 +12,14 @@ math: true
 mermaid: true
 ---
 
-Client-side math is a layout shift with good marketing. The page paints, the
-formula library loads, and every equation reflows a moment later. Diagrams have
-the same problem, only larger.
+By default, Biforma lazy-loads KaTeX and Mermaid in the browser when a page
+contains math or diagrams. Client-side math can still cause a layout shift:
+the page paints, the formula library loads, and every equation reflows a moment
+later. Diagrams have the same problem, only larger.
 
-The fix is to render at build time. KaTeX can convert a formula to HTML, and
-Mermaid can convert a diagram to SVG before the site is uploaded.
+The optional fix is to render at build time with the scripts in `scripts/`.
+KaTeX can convert a formula to HTML, and Mermaid can convert a diagram to SVG
+before the site is uploaded.
 
 ## Formulas become HTML
 

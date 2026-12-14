@@ -1,0 +1,137 @@
+# Shortcodes
+
+- **Admonitions (`admonition.html`)**:
+  `{{< admonition type="note" title="Note" >}}Content{{< /admonition >}}`
+  *(Types: `note`, `tip`, `important`, `warning`, `caution`; `danger` and
+  `error` remain accepted for backwards compatibility.)*
+
+  Native GitHub-style blockquote alerts work without the shortcode:
+
+  ```markdown
+  > [!NOTE]
+  > The title is localized and can be overridden with `> [!NOTE] Custom title`.
+  ```
+
+  Supported alert types: `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, `CAUTION`.
+
+- **Quotes (`quote.html`)**:  
+  `{{< quote translation="Перевод цитаты" source="Автор, «Источник»" >}}Original quote{{< /quote >}}`  
+  *(Both `translation` and `source` are optional. `source` supports Markdown links; it is always separated by a horizontal rule.)*
+
+- **Numbered Equations (`equation.html`, `eqref.html`)**:  
+  ```markdown
+  {{< equation label="mass-energy" >}}
+  E = mc^2
+  {{< /equation >}}
+
+  Формула {{< eqref "mass-energy" >}} ...
+  ```
+  *(Equations are numbered automatically in document order. The label is used for the anchor and for `eqref` links.)*
+
+- **Citations & Sources (`cite.html`, `sources.html`)**:  
+  Define sources in the page front matter:
+  ```yaml
+  sources:
+    - id: knuth-taocp
+      author: "Donald E. Knuth"
+      title: "The Art of Computer Programming"
+      publisher: "Addison-Wesley"
+      year: 1997
+      url: "https://example.com"
+  ```
+  Then cite them in the text: `{{< cite "knuth-taocp" >}}`. The sources block is rendered automatically at the end of the article; inline citations link to the matching entry. A source entry may also use a free-form `text` field instead of structured fields.
+
+- **Custom Code Block (`code.html`)**:  
+  `{{< code lang="c" title="main.c" >}}code{{< /code >}}`  
+  *(Options: `noheader="true"`, `center="true"`)*
+
+- **Diagrams (Mermaid.js)**: use a fenced code block with the `mermaid` language:
+  ````markdown
+  ```mermaid
+  graph TD
+    A[Start] --> B[End]
+  ```
+  ````
+  *(Optional attributes: `scale="1.5"` to resize, `caption="..."` / `title="..."` for a figure caption. By default the Mermaid runtime is lazy-loaded when a diagram approaches the viewport, re-renders on theme switch, and has a zoom & pan lightbox. When the optional `scripts/render-mermaid.js` build step runs, both themes are pre-rendered to static SVG and no client Mermaid runtime is needed.)*
+
+  The shortcode form is equivalent and is useful when attributes are easier to
+  pass explicitly:
+  ```markdown
+  {{< mermaid scale="1.5" caption="Request flow" >}}
+  graph TD
+    A[Start] --> B[End]
+  {{< /mermaid >}}
+  ```
+
+  ELK is available as an opt-in layout engine (usually better for large
+  flowcharts and orthogonal edge routing). Select it per diagram with front
+  matter:
+  ````markdown
+  ```mermaid
+  ---
+  config:
+    layout: elk
+  ---
+  flowchart TD
+    A[Start] --> B[End]
+  ```
+  ````
+  or with an init directive: `%%{init: {"layout": "elk"}}%%`. The older
+  `%%{init: {'flowchart': {'defaultRenderer': 'elk'}}}%%` form is supported as
+  well. The available layouts are `elk` (default layered), `elk.stress`,
+  `elk.force`, `elk.mrtree` and `elk.sporeOverlap`. They are registered
+  automatically; the vendored `@mermaid-js/layout-elk` 0.2.2 bundle is loaded
+  only when a diagram requests one.
+
+- **Code Compare (`compare.html`, `compare-left.html`, `compare-right.html`)**:  
+  ```markdown
+  {{< compare copy="true" >}}
+    {{< compare-left title="Old Way" lang="c" >}}old code{{< /compare-left >}}
+    {{< compare-right title="New Way" lang="c" >}}new code{{< /compare-right >}}
+  {{< /compare >}}
+  ```
+
+- **Tabs (`tabs.html`)**:  
+  ```markdown
+  {{< tabs tabs="C++, Rust" >}}
+  // C++ code
+  <!-- tab -->
+  // Rust code
+  {{< /tabs >}}
+  ```  
+  *(Use `style="content"` for Markdown content tabs)*
+
+- **Definitions (`define.html`)**: inline or modal explanations for terms,
+  with KaTeX support and keyboard-accessible triggers.
+
+  ```markdown
+  {{< define term="RAII" >}}Resource Acquisition Is Initialization — a C++
+  idiom that ties resource lifetime to object scope.{{< /define >}}
+  ```
+
+  The term itself is rendered as Markdown, so inline math works:
+  `{{< define term="$O(1)$" >}}Constant time.{{< /define >}}`
+
+  - `term` (or the first positional argument) — the visible term. Defaults to
+    the plain-text form of the argument.
+  - `mode` — `auto` (default), `inline`, or `modal`. In `auto` mode the theme
+    uses a modal for multi-paragraph content, lists, code blocks, or text
+    longer than 140 characters; otherwise the explanation is revealed inline.
+  - `title` — modal heading. Markdown and KaTeX are rendered, so inline code
+    and math work: ``title="`RFLAGS` and $O(1)$"``. Defaults to the rendered term.
+  - `kind` — optional semantic label (defaults to `term`).
+
+  Inline definitions toggle on click, `Enter`, or `Space`. Modal definitions
+  open a focus-trapped dialog with `Escape` to close. Math inside both forms is
+  pre-rendered at build time when `scripts/render-math.js` is used.
+
+- **Dividers (`divider.html`)**:  
+  `{{< divider type="dots" >}}` *(Types: `dots`, `decorated`, `section`, `thin`)*
+
+- **Images (`img.html`)**:  
+  `{{< img src="/image.png" alt="Alt text" caption="Caption" loading="lazy" >}}`
+
+- **RSS Feeds Grid (`rss-feeds.html`)**:  
+  `{{< rss-feeds >}}` — renders an interactive grid of RSS links for all site sections.
+
+---

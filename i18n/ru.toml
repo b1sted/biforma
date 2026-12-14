@@ -45,9 +45,6 @@ other = "Следующая"
 
 # Blog, Categories & Pagination
 
-[blog_recent_posts]
-other = "Свежие записи"
-
 [blog_all_posts]
 other = "Все посты"
 
@@ -162,9 +159,6 @@ other = "Полезный материал?"
 [donate_desc]
 other = "Если статья помогла разобраться в теме, вы можете поддержать автора любой комфортной суммой."
 
-[donate_button]
-other = "Поддержать автора"
-
 [donate_card]
 other = "Картой"
 
@@ -245,9 +239,6 @@ other = "Развернуть все"
 [section_collapse_all]
 other = "Свернуть все"
 
-[section_toggle_group]
-other = "Развернуть или свернуть группу"
-
 [section_navbox_toggle]
 other = "Развернуть или свернуть навигацию по разделу"
 
@@ -282,9 +273,6 @@ other = "Ошибка: Индекс поиска не найден.<br>Выпо�
 
 [rss_feed]
 other = "RSS-лента"
-
-[rss_open_feed]
-other = "🔗 Открыть ленту"
 
 [rss_open_feed_named]
 other = "Открыть RSS-ленту: %s"

@@ -5,8 +5,10 @@
 The theme selects assets per page kind from two data files:
 
 - `data/css_modules.yaml` — `core` (always loaded) and `by_kind`;
-- `data/js_modules.yaml` — `core`, `by_kind`, and `entries` (the esbuild entry
-  for each page kind).
+- `data/js_modules.yaml` — `entries` (the esbuild entry for each page kind).
+  JS feature gates are derived by `page-features.html`; the additive
+  `params.jsModules.core` / `params.jsModules.by_kind` extension points are
+  handled separately and are not stored in the theme data file.
 
 `layouts/partials/page-features.html` merges three sources:
 
@@ -36,8 +38,10 @@ jsModules: ["toc", "tables"]
 `core` is additive everywhere. `by_kind` keys are the page kinds: `home`,
 `list`, `single`, `about`, `feeds`, `listing`, `landing`, `404`, and
 `fallback`. A site can also replace the theme maps by placing its own
-`data/css_modules.yaml` or `data/js_modules.yaml` in the project root; keep the
-same schema so the templates can read it.
+`data/css_modules.yaml` or `data/js_modules.yaml` in the project root; for CSS
+keep `core` and `by_kind`, and for JS keep `entries`. `params.jsModules.core`
+and `params.jsModules.by_kind` remain available as additive overrides for JS
+feature gates.
 
 Content-driven modules are appended after the configured lists: `code` and
 `chroma` for code blocks, `lightbox` for images/project screenshots, `tables`,
@@ -124,6 +128,11 @@ Both delegate to `layouts/partials/sitemap-urlset.html`, which:
   `x-default` entry when `hugo.IsMultilingual`;
 - skips pages with `noindex: true`, `searchHidden: true`, kind `404`, or
   `sitemap.disable`.
+
+Taxonomy and term HTML pages are kept because tags and categories are linked
+throughout the UI; the example site sets `taxonomy = ["HTML"]` and
+`term = ["HTML"]` in `[outputs]` so it does not publish dozens of duplicate
+per-tag/per-category RSS feeds.
 
 `head.html` mirrors the same rules: those pages get
 `<meta name="robots" content="noindex, nofollow">`, and production pages that

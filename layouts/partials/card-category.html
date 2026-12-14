@@ -1,0 +1,15 @@
+{{- $page := . -}}
+{{- $terms := slice -}}
+{{- if and $page.Params.categories (index site.Taxonomies "categories") -}}
+    {{- $terms = $page.GetTerms "categories" -}}
+{{- end -}}
+{{- if $terms -}}
+    {{- range first 1 $terms -}}
+        <a href="{{ .RelPermalink }}" class="card-category">📁 {{ .LinkTitle }}</a>
+    {{- end -}}
+{{- else -}}
+    {{- $section := site.GetPage $page.Section -}}
+    {{- with $section -}}
+        <a href="{{ .RelPermalink }}" class="card-category">📁 {{ .Title }}</a>
+    {{- end -}}
+{{- end -}}

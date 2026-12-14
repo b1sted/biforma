@@ -32,10 +32,11 @@ The Markdown response is advertised in `<head>`:
 ## Configuration
 
 The theme ships the output format definitions in its `hugo.toml`, and the
-example site enables them. Hugo merges theme `outputFormats`/`mediaTypes` and
-`params`, but it does not merge `[outputs]` from a theme, so add the `[outputs]`
-block to your project configuration (copy it from the example site) to turn the
-feature on. Project values always win.
+example and starter sites enable them. Hugo merges theme
+`outputFormats`/`mediaTypes` and `params`, but it does not merge `[outputs]`
+from a theme, so add the `[outputs]` block to your project configuration (copy
+it from `exampleSite/hugo.toml` or `starter/hugo.toml`) to turn the feature on.
+Project values always win.
 
 ```toml
 [mediaTypes."text/markdown"]
@@ -77,8 +78,10 @@ There are two levels:
 | Stop generating Markdown/LLMS files entirely | remove `"LLMS"` and/or `"Markdown"` from `[outputs]` |
 | Exclude one page (and its descendants) from `llms.txt` and Markdown listings | front matter `llmsHidden: true` |
 
-Because Hugo merges theme and project configuration, a project `[outputs]`
-table always wins over the theme defaults.
+The theme intentionally defines no `[outputs]` table (Hugo would ignore it
+anyway). The project owns that table, so enabling or disabling these outputs is
+always explicit in the site configuration (`exampleSite/hugo.toml` and
+`starter/hugo.toml` include a working example).
 
 ## What is excluded
 

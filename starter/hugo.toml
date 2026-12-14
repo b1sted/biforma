@@ -1,0 +1,58 @@
+baseURL = "https://example.org/"
+title = "My Biforma Site"
+theme = "biforma"
+# Keeps this starter buildable directly from the theme repository. Remove this
+# line when the theme is installed as ./themes/biforma in your own site.
+themesDir = "../.."
+
+defaultContentLanguage = "en"
+enableRobotsTXT = true
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[params]
+  themeMode = "docs"
+  description = "A minimal Biforma site."
+  author = "Your Name"
+  keywords = ["hugo", "documentation", "blog"]
+
+  [params.sidebar]
+    generalTitle = "Docs"
+
+[markup]
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 4
+
+  [markup.goldmark.renderer]
+    unsafe = true
+
+  [markup.highlight]
+    style = "dracula"
+    noClasses = false
+
+[menus]
+  [[menus.header]]
+    identifier = "docs"
+    name = "Docs"
+    pageRef = "/docs"
+    weight = 10
+    [menus.header.params]
+      icon = "file"
+
+  [[menus.header]]
+    identifier = "blog"
+    name = "Blog"
+    pageRef = "/blog"
+    weight = 20
+    [menus.header.params]
+      icon = "📝"
+
+[outputs]
+  home = ["HTML", "RSS", "LLMS"]
+  section = ["HTML", "RSS", "Markdown"]
+  page = ["HTML", "Markdown"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]

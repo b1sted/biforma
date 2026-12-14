@@ -29,11 +29,10 @@
     target = "assets/static"
 
 # AI-ready outputs -------------------------------------------------------------
-# These define the output formats and document the intended defaults for the
-# example site. Hugo merges outputFormats/mediaTypes from themes, but NOT the
-# [outputs] table, so a project must add the [outputs] block shown below (or
-# copy exampleSite/hugo.toml) to enable the feature. A project can override any
-# value:
+# These define the output formats used by the Markdown and llms.txt features.
+# Hugo merges outputFormats/mediaTypes from themes, but NOT the [outputs] table,
+# so a project must add its own [outputs] block (see exampleSite/hugo.toml or
+# starter/hugo.toml) to enable the feature. A project can override any value:
 #   - remove "Markdown" / "LLMS" from [outputs] to stop generating files;
 #   - set params.enableLlmsTxt = false to hide the llms.txt link and template
 #     content while keeping a placeholder file.
@@ -51,11 +50,6 @@
   baseName = "llms"
   isPlainText = true
   notAlternative = true
-
-[outputs]
-  home = ["HTML", "RSS", "LLMS"]
-  section = ["HTML", "RSS", "Markdown"]
-  page = ["HTML", "Markdown"]
 
 [params]
   # Set to false to disable the llms.txt link/content. For a project that does

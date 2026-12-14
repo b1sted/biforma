@@ -7,7 +7,7 @@ is self-contained: `hugo.toml` points at the parent theme directory through
 ## Requirements
 
 - Hugo Extended **0.156.0** or newer
-- Node.js and `npx` only if you want to generate the Pagefind search index
+- Node.js and `npx` for Pagefind and the optional `scripts/render-*.js` steps
 
 ## Run locally
 
@@ -28,19 +28,31 @@ HUGO_ENV=production hugo --source exampleSite --gc --minify --panicOnWarning
 The output is written to `exampleSite/public/`. Warnings are promoted to build
 errors, so the demo stays clean as templates and content change.
 
-## Enable search
-
-Pagefind indexes the generated HTML after Hugo finishes:
+Generate the search index after Hugo:
 
 ```bash
-hugo --source exampleSite --gc --minify
 npx pagefind --site exampleSite/public
 ```
 
 The theme lazy-loads `/pagefind/pagefind.js` when the search modal opens. Without
 the index, the modal shows a short instruction instead of results.
 
-## Mixed modes
+### Optional build-time rendering
+
+KaTeX and Mermaid are client-side and lazy-loaded by default. To pre-render
+them to static HTML/SVG after the Hugo build:
+
+```bash
+npm --prefix scripts install
+node scripts/render-math.js exampleSite/public
+node scripts/render-mermaid.js exampleSite/public
+```
+
+Dependencies (`jsdom`, `puppeteer-core`) and npm scripts are declared in
+`scripts/package.json`; `render-mermaid.js` also needs a local Chromium/Chrome
+binary (set `PUPPETEER_EXECUTABLE_PATH` if it is not in a standard path).
+
+## Mixed modes and navigation
 
 The site ships with `themeMode = "landing"`, so `/` is the product landing page,
 then overrides individual sections:
@@ -60,20 +72,36 @@ The section overrides still keep `/guides/` in docs mode and `/blog/` in blog
 mode. A standalone landing page remains possible with `layout: "landing"` in
 front matter.
 
-`exampleSite/hugo.toml` intentionally leaves `menus.header` empty: the header
-stays a clean `[logo] [search] ... [About] [Donate] [theme]` bar, and the
-landing page routes to every section. Adding `[[menus.header]]` entries brings
-the optional top navigation back; at 1024px and below those entries move into
-the mobile drawer.
+`menus.header` links to the key demo sections (`Guides`, `Blog`, `Files`,
+`About`) in the desktop header; at 1024px and below the same entries move into
+the mobile drawer. `menus.main` and `params.mainSite` are legacy/optional and
+are not used by the built-in demo templates.
+
+## Blog, tags and categories
+
+The blog bento feed works with any number of posts, including pagination pages
+with fewer than eight cards. Tags and categories on cards, term pages and
+article footers are clickable links to their taxonomy pages, and the blog
+sidebar lists the `categories` taxonomy terms used by blog posts. The example
+site sets `taxonomy = ["HTML"]` and `term = ["HTML"]` in `[outputs]` so it keeps
+the linked taxonomy pages without generating dozens of duplicate RSS feeds.
 
 ## Donations
 
 `data/donations.yaml` enables the shared card + crypto donation block on every
-single page. The article block shows both methods, while the header, sidebar,
-and footer donate icons open the same modal. The guide at
-`/guides/advanced/donations/` documents the full schema and the card-only and
-crypto-only variants. Replace the demo EVM, TON, and Solana addresses before
-using the configuration outside the demo.
+single page in the demo. The article block shows both methods, while the header,
+sidebar, and footer donate icons open the same modal. Donations are disabled by
+default in the theme; without `data/donations.yaml` (or a legacy donate URL)
+nothing is rendered. The guide at `/guides/advanced/donations/` documents the
+full schema and the card-only and crypto-only variants. Replace the demo EVM,
+TON, and Solana addresses before using the configuration outside the demo.
+
+## Licenses
+
+The theme ships no license catalogue and keeps the license footer/modal
+disabled by default. This demo opts in with `[params.license] enable = true`
+and uses the site-owned `data/licenses.yaml`, which includes `mit`, `polyform`
+and `cc_by_nc` entries with full permission lists and license texts.
 
 ## Standalone layouts
 
@@ -106,22 +134,18 @@ extra route.
 | `content/rss/` | RSS directory built with the `rss-feeds` shortcode |
 | `data/section_categories.yaml` | Shared group icons and descriptions |
 | `data/donations.yaml` | Card providers, EVM/TON/Solana wallets, networks and QR settings |
+| `data/licenses.yaml` | Site-owned license catalogue (`mit`, `polyform`, `cc_by_nc`) |
 | `data/landing.yaml` | Landing sections with real static images and internal links on `/` |
 | `data/listings.json` | Directory entries keyed by `listing_key` |
 
 ## Performance notes
 
-The demo keeps the theme's JetBrains Mono face for code and terminal blocks, but
-overrides `assets/css/fonts.css` to use the system UI sans stack instead of
-loading the 64 KB Inter subset. The override is local to `exampleSite/`; the
-theme still ships both variable fonts. Removing the body webfont keeps every
-page inside the Lighthouse 100 performance budget without a third-party font
-host.
-
-`layouts/partials/head.html` preloads the first content or hero image, and
-`assets/css/critical.css` reserves image width before the deferred page bundle
-arrives. Both changes keep the LCP image from rendering at its intrinsic width
-during the first paint.
+The demo uses the theme's own fonts.css (Inter and JetBrains Mono local subsets)
+and theme-owned PWA assets; there are no shadow copies under
+`exampleSite/static/` or `exampleSite/assets/`. `layouts/partials/head.html`
+preloads the landing hero image, and `assets/css/critical.css` reserves space
+before the deferred page bundle arrives so the LCP image does not render at its
+intrinsic width during first paint.
 
 ## Placeholder assets
 
@@ -133,4 +157,5 @@ All names, links, social handles, and images are generic placeholders:
 - Telegram: `https://t.me/example`
 - Base URL: `https://example.org/`
 
-Replace the files in `static/` with your own brand assets before publishing.
+Replace the remaining files in `static/` (images, logo, pipeline diagrams) with
+your own brand assets before publishing.

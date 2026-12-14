@@ -45,8 +45,8 @@ and blog were separated into explicit modes.
 
 - `/` now renders `data/landing.yaml` instead of the documentation home.
 - `guides/` keeps the docs layout; `blog/` renders the bento feed.
-- The header no longer uses a `menus.header` table by default, so it stays a
-  clean logo, search, About, and theme bar.
+- Header navigation is configured through `menus.header`; the demo links the
+  key guides, blog, files and about pages there.
 
 **For template authors**
 

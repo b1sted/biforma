@@ -45,9 +45,6 @@ other = "Next"
 
 # Blog, Categories & Pagination
 
-[blog_recent_posts]
-other = "Recent posts"
-
 [blog_all_posts]
 other = "All posts"
 
@@ -160,9 +157,6 @@ other = "Found this helpful?"
 [donate_desc]
 other = "If this article helped you, consider supporting the author with a donation."
 
-[donate_button]
-other = "Support the author"
-
 [donate_card]
 other = "Card"
 
@@ -243,9 +237,6 @@ other = "Expand all"
 [section_collapse_all]
 other = "Collapse all"
 
-[section_toggle_group]
-other = "Expand or collapse this group"
-
 [section_navbox_toggle]
 other = "Expand or collapse section navigation"
 
@@ -276,9 +267,6 @@ other = "Error: Search index not found.<br>Run: <code>npx pagefind --site public
 
 [rss_feed]
 other = "RSS Feed"
-
-[rss_open_feed]
-other = "🔗 Open Feed"
 
 [rss_open_feed_named]
 other = "Open RSS feed: %s"

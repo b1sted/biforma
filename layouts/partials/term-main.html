@@ -1,19 +1,31 @@
 {{ $count := len .Pages }}
-{{ $isBlog := eq (site.Params.themeMode | default "docs") "blog" }}
+{{- $pageCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{ $isBlog := $pageCtx.isBlog }}
+{{- $singular := lower (printf "%v" (.Data.Singular | default "")) -}}
+{{- $plural := lower (printf "%v" (.Data.Plural | default "")) -}}
+{{- $type := lower (printf "%v" (.Type | default "")) -}}
+{{- $isCategory := or
+    (in (slice "category" "categories") $singular)
+    (in (slice "category" "categories") $plural)
+    (in (slice "category" "categories") $type)
+-}}
+{{- $countKey := cond $isCategory "category_notes_count" "tag_notes_count" -}}
+{{- $titleKey := cond $isCategory "category_articles_title" "tag_articles_title" -}}
+{{- $iconName := cond $isCategory "folder" "tag" -}}
 
 <header class="page-header">
     <h1 class="page-title">
-        <span class="page-title-icon">🏷️</span>
+        <span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $iconName "size" 24) }}</span>
         {{- .Title -}}
     </h1>
-    <p class="page-subtitle">{{ printf (i18n "tag_notes_count" $count) $count }}</p>
+    <p class="page-subtitle">{{ printf (i18n $countKey $count) $count }}</p>
 </header>
 
 <article class="article">
     {{ partial "render-content.html" . }}
 
     {{ if .Pages }}
-        <h2 class="visually-hidden">{{ i18n "tag_articles_title" }}</h2>
+        <h2 class="visually-hidden">{{ i18n $titleKey }}</h2>
         {{ $termPages := partial "sort-pages-by-rank.html" .Pages.ByDate.Reverse }}
         {{ if $isBlog }}
             <div class="blog-stream-list">
@@ -26,10 +38,14 @@
                                     <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format (i18n "date_format") }}</time>
                                     <span class="meta-sep">•</span>
                                 {{ end }}
-                                <span>⏱ {{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+                                <span class="reading-time"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
                                 {{ with (partial "card-category.html" .) }}
                                     <span class="meta-sep">•</span>
                                     {{ . | safeHTML }}
+                                {{ end }}
+                                {{ if .Params.series }}
+                                    <span class="meta-sep">•</span>
+                                    <span class="blog-series-badge">{{ i18n "blog_series_badge" | default "Article series" }}</span>
                                 {{ end }}
                             </div>
 

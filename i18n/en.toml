@@ -257,6 +257,13 @@ other = "%d notes with this tag"
 [tag_articles_title]
 other = "Articles with this tag"
 
+[category_notes_count]
+one = "%d article in this category"
+other = "%d articles in this category"
+
+[category_articles_title]
+other = "Articles in this category"
+
 # Article actions (Markdown mirror, GitHub edit, metadata)
 
 [view_markdown]

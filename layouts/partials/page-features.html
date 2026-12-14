@@ -24,22 +24,66 @@
 {{- /* Merge site-level and front-matter module requests. */ -}}
 {{- $cssExtra := slice -}}
 {{- with site.Params.cssModules -}}
-    {{- range .core -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+    {{- with .core -}}
+        {{- if reflect.IsSlice . -}}
+            {{- range . -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+        {{- else -}}
+            {{- warnf "page-features: params.cssModules.core must be a slice of module names on %s" site.Home.RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
     {{- with .by_kind -}}
-        {{- range (index . $kind) -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+        {{- if reflect.IsMap . -}}
+            {{- with index . $kind -}}
+                {{- if reflect.IsSlice . -}}
+                    {{- range . -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+                {{- else -}}
+                    {{- warnf "page-features: params.cssModules.by_kind.%s must be a slice of module names on %s" $kind site.Home.RelPermalink -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else -}}
+            {{- warnf "page-features: params.cssModules.by_kind must be a map on %s" site.Home.RelPermalink -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- with .Params.cssModules -}}{{- $cssExtra = $cssExtra | append . -}}{{- end -}}
+{{- with .Params.cssModules -}}
+    {{- if reflect.IsSlice . -}}
+        {{- $cssExtra = $cssExtra | append . -}}
+    {{- else -}}
+        {{- warnf "page-features: cssModules must be a slice of module names on %s" $.RelPermalink -}}
+    {{- end -}}
+{{- end -}}
 {{- $cssExtra = $cssExtra | uniq -}}
 
 {{- $jsExtra := slice -}}
 {{- with site.Params.jsModules -}}
-    {{- range .core -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+    {{- with .core -}}
+        {{- if reflect.IsSlice . -}}
+            {{- range . -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+        {{- else -}}
+            {{- warnf "page-features: params.jsModules.core must be a slice of module names on %s" site.Home.RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
     {{- with .by_kind -}}
-        {{- range (index . $kind) -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+        {{- if reflect.IsMap . -}}
+            {{- with index . $kind -}}
+                {{- if reflect.IsSlice . -}}
+                    {{- range . -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+                {{- else -}}
+                    {{- warnf "page-features: params.jsModules.by_kind.%s must be a slice of module names on %s" $kind site.Home.RelPermalink -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else -}}
+            {{- warnf "page-features: params.jsModules.by_kind must be a map on %s" site.Home.RelPermalink -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
-{{- with .Params.jsModules -}}{{- $jsExtra = $jsExtra | append . -}}{{- end -}}
+{{- with .Params.jsModules -}}
+    {{- if reflect.IsSlice . -}}
+        {{- $jsExtra = $jsExtra | append . -}}
+    {{- else -}}
+        {{- warnf "page-features: jsModules must be a slice of module names on %s" $.RelPermalink -}}
+    {{- end -}}
+{{- end -}}
 {{- $jsExtra = $jsExtra | uniq -}}
 
 {{- /* Content-driven feature detection. */ -}}

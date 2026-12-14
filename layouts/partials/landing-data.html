@@ -30,13 +30,26 @@
 
     {{- /* 3. Data files: prefer the language-specific name, then the shared one. */ -}}
     {{- if not $data -}}
+        {{- $dataNameExplicit := false -}}
+        {{- if or .Params.landing_data site.Params.landingData -}}{{- $dataNameExplicit = true -}}{{- end -}}
         {{- $dataName := .Params.landing_data | default site.Params.landingData | default "landing" -}}
-        {{- $localized := index hugo.Data (printf "%s_%s" $dataName site.Language.Lang) -}}
+        {{- $localizedName := printf "%s_%s" $dataName site.Language.Lang -}}
+        {{- $localized := index hugo.Data $localizedName -}}
+        {{- if and $localized (not (reflect.IsMap $localized)) -}}
+            {{- warnf "landing-data: data/%s.yaml must contain a map, got %T on %s" $localizedName $localized $page.RelPermalink -}}
+        {{- end -}}
         {{- if reflect.IsMap $localized -}}
             {{- $data = $localized -}}
         {{- else -}}
             {{- $shared := index hugo.Data $dataName -}}
-            {{- if reflect.IsMap $shared -}}{{- $data = $shared -}}{{- end -}}
+            {{- if and $shared (not (reflect.IsMap $shared)) -}}
+                {{- warnf "landing-data: data/%s.yaml must contain a map, got %T on %s" $dataName $shared $page.RelPermalink -}}
+            {{- end -}}
+            {{- if reflect.IsMap $shared -}}
+                {{- $data = $shared -}}
+            {{- else if $dataNameExplicit -}}
+                {{- warnf "landing-data: landing data file %q is missing (checked data/%s.yaml and data/%s.yaml) on %s" $dataName $dataName $localizedName $page.RelPermalink -}}
+            {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}

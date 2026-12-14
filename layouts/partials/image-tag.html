@@ -51,6 +51,28 @@
     {{- end -}}
 {{- end -}}
 
+{{- /* Warn about local images that resolve to neither a page resource, a
+       content-relative file, a site/theme static file nor a Hugo asset. The
+       URL fallback still renders, but a typo would otherwise fail silently. */ -}}
+{{- if and $src (not $isRemote) (not $res) (not (hasPrefix $src "data:")) $u.Path -}}
+    {{- $clean := strings.TrimPrefix "/" $u.Path -}}
+    {{- $found := partialCached "theme-asset-exists.html" $clean $clean -}}
+    {{- if not $found -}}
+        {{- with $page -}}
+            {{- with .File -}}
+                {{- if fileExists (path.Join "content" .Dir $clean) -}}{{- $found = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $found -}}
+        {{- $warnKey := printf "imageWarn:%s" $clean -}}
+        {{- if and $page (not ($page.Store.Get $warnKey)) -}}
+            {{- warnf "image-tag: local image %q was not found for page %s; rendering the URL as-is." $src $page.RelPermalink -}}
+            {{- $page.Store.Set $warnKey true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
 {{- $attrs := printf `alt="%s" loading="%s" decoding="%s"` ($alt | plainify | htmlEscape) $loading $decoding -}}
 {{- with $class -}}{{- $attrs = printf `%s class="%s"` $attrs (htmlEscape .) -}}{{- end -}}
 {{- with $fetchpriority -}}{{- $attrs = printf `%s fetchpriority="%s"` $attrs (htmlEscape .) -}}{{- end -}}

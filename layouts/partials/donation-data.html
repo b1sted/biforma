@@ -27,7 +27,16 @@
 {{- $legacyDonate := site.Params.donate | default $external.donateUrl -}}
 {{- $hasStructuredData := gt (len $raw) 0 -}}
 
-{{- $enabled := true -}}
+{{- /* Donations are off by default. A site opts in either with
+       data/donations.yaml (enabled unless the file sets enabled: false) or
+       with the legacy params.donate / params.externalLinks.donateUrl link. */ -}}
+{{- $enabled := false -}}
+{{- if $hasStructuredData -}}
+    {{- $enabled = true -}}
+{{- end -}}
+{{- if $legacyDonate -}}
+    {{- $enabled = true -}}
+{{- end -}}
 {{- if isset $raw "enabled" -}}{{- $enabled = $raw.enabled -}}{{- end -}}
 
 {{- $cardRaw := $raw.card | default dict -}}

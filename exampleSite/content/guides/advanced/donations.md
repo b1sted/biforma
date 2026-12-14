@@ -12,8 +12,10 @@ tags: ["donations", "crypto", "configuration"]
 difficulty: "Easy"
 ---
 
-The donation block is data-driven. The theme contains no payment provider URL
-and no wallet address: everything comes from `data/donations.yaml`.
+The donation block is data-driven and disabled by default. The theme contains
+no payment provider URL and no wallet address: everything comes from
+`data/donations.yaml` (or the legacy single donate URL); without either, no
+donation UI is rendered.
 
 This demo site includes that file, so you can try the result right now:
 
@@ -195,7 +197,9 @@ When the data file exists it is authoritative. You do not need to remove
 
 ## Disable donations
 
-Use `enabled: false` to hide the article block and the automatic donate links.
+Donations are already off when no `data/donations.yaml` (and no legacy donate
+URL) exists. Use `enabled: false` in the data file to hide the article block and
+the automatic donate links while keeping the configuration around.
 If you use a manual donate entry in `menus.header`, add
 `params.donation = true` so it follows the data file and disappears when
 donations are disabled:

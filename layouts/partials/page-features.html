@@ -282,7 +282,9 @@
 {{- if ne site.Params.enableSearch nil -}}{{- $enableSearch = site.Params.enableSearch -}}{{- end -}}
 {{- if ne .Params.enableSearch nil -}}{{- $enableSearch = .Params.enableSearch -}}{{- end -}}
 
-{{- $enableLicense := true -}}
+{{- /* License disclosure is opt-in: a new site must not inherit sample license
+       labels or texts in the footer. */ -}}
+{{- $enableLicense := false -}}
 {{- with site.Params.license -}}
     {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
 {{- end -}}
@@ -290,6 +292,12 @@
     {{- if reflect.IsMap . -}}
         {{- if isset . "enable" -}}{{- $enableLicense = .enable -}}{{- end -}}
     {{- else if eq . false -}}
+        {{- $enableLicense = false -}}
+    {{- end -}}
+{{- end -}}
+{{- if $enableLicense -}}
+    {{- if not hugo.Data.licenses -}}
+        {{- warnf "license: params.license.enable is true on %s, but no data/licenses.yaml was found in this site; license footer/modal disabled." .RelPermalink -}}
         {{- $enableLicense = false -}}
     {{- end -}}
 {{- end -}}

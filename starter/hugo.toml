@@ -50,9 +50,6 @@ enableRobotsTXT = true
     [menus.header.params]
       icon = "📝"
 
-[outputs]
-  home = ["HTML", "RSS", "LLMS"]
-  section = ["HTML", "RSS", "Markdown"]
-  page = ["HTML", "Markdown"]
-  taxonomy = ["HTML"]
-  term = ["HTML"]
+# The minimal starter keeps Hugo's default HTML/RSS outputs. Add the theme's
+# Markdown/LLMS outputs (see exampleSite/hugo.toml) and params.editPage only
+# when you want the "View Markdown", "Edit on GitHub", and llms.txt controls.

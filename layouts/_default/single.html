@@ -23,6 +23,8 @@
             <span class="single-meta-item"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ . }} {{ i18n "reading_time_min" }}</span>
         {{ end }}
     </div>
+
+    {{ partial "article-actions.html" . }}
 </header>
 
 {{- if partial "toc-enabled.html" . -}}

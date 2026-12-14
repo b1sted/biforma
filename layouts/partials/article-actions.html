@@ -1,0 +1,68 @@
+{{- /*
+ * Compact article action bar: Last updated, Edit on GitHub, View Markdown.
+ * Every item is conditional; the wrapper is omitted when there is nothing to
+ * show (for example on a minimal site without output formats/editPage config).
+ */ -}}
+{{- $page := . -}}
+{{- $editURL := partial "edit-url.html" $page -}}
+
+{{- $md := $page.OutputFormats.Get "Markdown" -}}
+{{- $showMarkdown := false -}}
+{{- if $md -}}
+    {{- $showMarkdown = true -}}
+    {{- if ne site.Params.showMarkdownLink nil -}}{{- $showMarkdown = site.Params.showMarkdownLink -}}{{- end -}}
+    {{- if ne site.Params.showMarkdownButton nil -}}{{- $showMarkdown = site.Params.showMarkdownButton -}}{{- end -}}
+    {{- with site.Params.ai -}}
+        {{- if ne .showMarkdownButton nil -}}{{- $showMarkdown = .showMarkdownButton -}}{{- end -}}
+        {{- if ne .showMarkdownLink nil -}}{{- $showMarkdown = .showMarkdownLink -}}{{- end -}}
+    {{- end -}}
+    {{- if ne $page.Params.markdownLink nil -}}{{- $showMarkdown = $page.Params.markdownLink -}}{{- end -}}
+    {{- if ne $page.Params.showMarkdownLink nil -}}{{- $showMarkdown = $page.Params.showMarkdownLink -}}{{- end -}}
+    {{- if and $showMarkdown (eq $page.Kind "section") -}}
+        {{- if not (gt (len (strings.TrimSpace $page.Content)) 0) -}}{{- $showMarkdown = false -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $showUpdated := false -}}
+{{- if not $page.Lastmod.IsZero -}}
+    {{- if $page.Date.IsZero -}}
+        {{- $showUpdated = true -}}
+    {{- else if ne ($page.Lastmod.Format "2006-01-02") ($page.Date.Format "2006-01-02") -}}
+        {{- $showUpdated = true -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if or $editURL $showMarkdown $showUpdated -}}
+<div class="article-actions">
+    {{- if $showUpdated -}}
+    <span class="article-action article-action-updated">
+        <svg class="meta-icon" width="14" height="14" aria-hidden="true">
+            <use href="{{ "icons.svg#icon-clock" | relURL }}"></use>
+        </svg>
+        <span>{{ i18n "last_updated" | default "Last updated" }}
+            <time datetime="{{ $page.Lastmod.Format "2006-01-02" }}">{{ $page.Lastmod | time.Format (i18n "date_format") }}</time>
+        </span>
+    </span>
+    {{- end -}}
+    {{- if $editURL -}}
+    <a href="{{ $editURL }}" class="article-action article-action-edit" target="_blank" rel="noopener noreferrer"
+       title="{{ i18n "edit_github" | default "Edit on GitHub" }}"
+       aria-label="{{ i18n "aria_edit_github" | default "Edit this page on GitHub" }}">
+        <svg width="14" height="14" aria-hidden="true">
+            <use href="{{ "icons.svg#icon-edit" | relURL }}"></use>
+        </svg>
+        <span>{{ i18n "edit_github" | default "Edit on GitHub" }}</span>
+    </a>
+    {{- end -}}
+    {{- if $showMarkdown -}}
+    <a href="{{ $md.Permalink }}" class="article-action article-action-markdown" rel="alternate" type="{{ $md.MediaType.Type }}"
+       title="{{ i18n "aria_view_markdown" | default "View this page as Markdown" }}"
+       aria-label="{{ i18n "aria_view_markdown" | default "View this page as Markdown" }}">
+        <svg width="14" height="14" aria-hidden="true">
+            <use href="{{ "icons.svg#icon-markdown" | relURL }}"></use>
+        </svg>
+        <span>{{ i18n "view_markdown" | default "View Markdown" }}</span>
+    </a>
+    {{- end -}}
+</div>
+{{- end -}}

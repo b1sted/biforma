@@ -107,6 +107,26 @@
     background: rgba(242, 101, 34, 0.1);
 }
 
+.footer-link-llms {
+    width: auto;
+    min-width: 0;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.footer-link-label {
+    line-height: 1;
+}
+
+.footer-link-llms:hover {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+}
+
 .footer-link-heart:hover {
     color: #e91e63;
     background: rgba(233, 30, 99, 0.1);

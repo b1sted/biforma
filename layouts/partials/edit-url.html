@@ -1,0 +1,51 @@
+{{- /*
+ * Resolve the "Edit on GitHub" URL for a page.
+ *
+ * Configuration (site/language):
+ *   [params.editPage]
+ *     enable = true
+ *     baseURL = "https://github.com/user/repo/edit/main"
+ *     contentDir = "content"          # e.g. "content/en" per language
+ *
+ * Front matter overrides:
+ *   editPage: false                   # hide on this page
+ *   editURL: "https://..."            # explicit URL, wins over config
+ *
+ * Hugo strips the language contentDir from .File.Path, so when
+ * languages.<lang>.contentDir points at content/en (or content/ru), the
+ * language-level params.editPage.contentDir must supply that prefix.
+ */ -}}
+{{- $page := . -}}
+{{- $cfg := dict -}}
+{{- with site.Params.editPage -}}{{- $cfg = . -}}{{- end -}}
+{{- $enabled := false -}}
+{{- if isset $cfg "enable" -}}{{- $enabled = $cfg.enable -}}{{- end -}}
+{{- $baseURL := "" -}}
+{{- if isset $cfg "baseurl" -}}{{- $baseURL = printf "%v" $cfg.baseURL -}}{{- else if isset $cfg "baseURL" -}}{{- $baseURL = printf "%v" $cfg.baseURL -}}{{- end -}}
+{{- $contentDir := "content" -}}
+{{- if isset $cfg "contentdir" -}}{{- $contentDir = printf "%v" $cfg.contentDir -}}{{- end -}}
+
+{{- $url := "" -}}
+{{- $pageURL := printf "%v" ($page.Params.editURL | default "") -}}
+{{- $hasPageEdit := isset $page.Params "editpage" -}}
+{{- $pageEdit := $page.Params.editPage -}}
+
+{{- if $pageURL -}}
+    {{- $url = $pageURL -}}
+{{- else if and $hasPageEdit (eq $pageEdit false) -}}
+    {{- $url = "" -}}
+{{- else if $page.File -}}
+    {{- $active := $enabled -}}
+    {{- if and $hasPageEdit (eq $pageEdit true) -}}{{- $active = true -}}{{- end -}}
+    {{- if and $active $baseURL -}}
+        {{- $base := strings.TrimSuffix "/" $baseURL -}}
+        {{- $dir := strings.TrimPrefix "/" (strings.TrimSuffix "/" $contentDir) -}}
+        {{- $file := strings.TrimPrefix "/" (replace (printf "%v" $page.File.Path) "\\" "/") -}}
+        {{- if $dir -}}
+            {{- $url = printf "%s/%s/%s" $base $dir $file -}}
+        {{- else -}}
+            {{- $url = printf "%s/%s" $base $file -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $url -}}

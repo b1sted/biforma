@@ -184,7 +184,10 @@
                     </ul>
                 </div>
 
-                {{ $allRegular := partial "sort-pages-by-rank.html" ((partial "blog-pages.html" .).ByDate.Reverse) }}
+                {{ $allRegular := slice }}
+                {{- with partialCached "blog-pages.html" . site.Language.Lang -}}
+                    {{ $allRegular = partial "sort-pages-by-rank.html" .ByDate.Reverse }}
+                {{- end }}
 
                 {{ $featuredCandidates := where $allRegular "Params.featured" true | first (site.Params.blogFeaturedLimit | default 3) }}
                 {{ if not $featuredCandidates }}

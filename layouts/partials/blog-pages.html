@@ -2,7 +2,9 @@
 {{- $pages = where $pages "Params.searchHidden" "!=" true -}}
 {{- $pages = where $pages "Type" "ne" "about" -}}
 
-{{- $blogPages := slice -}}
+{{- /* Start from an empty page.Pages collection so the result keeps the
+       ByDate/ByWeight methods even when no page matches. */ -}}
+{{- $blogPages := where $pages "Section" "eq" "__never__" -}}
 {{- range $pages -}}
     {{- if eq (partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)) "blog" -}}
         {{- $blogPages = $blogPages | append . -}}

@@ -263,6 +263,26 @@ other = "%d заметок с этим тегом"
 [tag_articles_title]
 other = "Статьи с этим тегом"
 
+# Article actions (Markdown mirror, GitHub edit, metadata)
+
+[view_markdown]
+other = "Просмотр в Markdown"
+
+[aria_view_markdown]
+other = "Открыть эту страницу в Markdown"
+
+[edit_github]
+other = "Редактировать на GitHub"
+
+[aria_edit_github]
+other = "Редактировать эту страницу на GitHub"
+
+[last_updated]
+other = "Обновлено"
+
+[aria_llms]
+other = "Индекс сайта для LLM (llms.txt)"
+
 # Search & RSS
 
 [search_no_results]

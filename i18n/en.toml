@@ -257,6 +257,26 @@ other = "%d notes with this tag"
 [tag_articles_title]
 other = "Articles with this tag"
 
+# Article actions (Markdown mirror, GitHub edit, metadata)
+
+[view_markdown]
+other = "View Markdown"
+
+[aria_view_markdown]
+other = "View this page as Markdown"
+
+[edit_github]
+other = "Edit on GitHub"
+
+[aria_edit_github]
+other = "Edit this page on GitHub"
+
+[last_updated]
+other = "Last updated"
+
+[aria_llms]
+other = "LLM-friendly site index (llms.txt)"
+
 # Search & RSS
 
 [search_no_results]

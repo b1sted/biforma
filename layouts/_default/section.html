@@ -18,6 +18,7 @@
     {{ with .Description | default .Params.description }}
         <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
+    {{ partial "article-actions.html" . }}
 </header>
 
 <article class="article">

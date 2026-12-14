@@ -66,6 +66,27 @@
             </a>
             {{- end }}
 
+            {{- $showLlms := false -}}
+            {{- if ne site.Params.enableLlmsTxt false -}}
+                {{- if ne site.Params.showLlmsLink nil -}}
+                    {{- $showLlms = site.Params.showLlmsLink -}}
+                {{- else -}}
+                    {{- $showLlms = true -}}
+                {{- end -}}
+            {{- end -}}
+            {{- with site.Home.OutputFormats.Get "LLMS" -}}
+                {{- if $showLlms -}}
+                <a href="{{ .RelPermalink }}" class="footer-link footer-link-llms"
+                   title="{{ i18n "aria_llms" | default "llms.txt" }}"
+                   aria-label="{{ i18n "aria_llms" | default "llms.txt" }}">
+                    <svg width="20" height="20" aria-hidden="true">
+                        <use href="{{ "icons.svg#icon-llms" | relURL }}"></use>
+                    </svg>
+                    <span class="footer-link-label">llms.txt</span>
+                </a>
+                {{- end -}}
+            {{- end }}
+
             {{- range $socialLinks }}
             {{- if and (eq .key "donate") $donationModal }}
             <button type="button"

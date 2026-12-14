@@ -1,0 +1,17 @@
+{{- $page := .page | default . -}}
+{{- $limit := site.Params.cardTagsLimit | default 3 -}}
+{{- if isset . "limit" -}}{{- $limit = .limit -}}{{- end -}}
+{{- $fallback := $page.Params.tags -}}
+{{- $terms := slice -}}
+{{- if and $fallback (index site.Taxonomies "tags") -}}
+    {{- $terms = $page.GetTerms "tags" -}}
+{{- end -}}
+{{- if $terms -}}
+    {{- range first $limit $terms -}}
+        <a href="{{ .RelPermalink }}" class="tag-chip">#{{ .LinkTitle }}</a>
+    {{- end -}}
+{{- else if $fallback -}}
+    {{- range first $limit $fallback -}}
+        <span class="tag-chip">#{{ . }}</span>
+    {{- end -}}
+{{- end -}}

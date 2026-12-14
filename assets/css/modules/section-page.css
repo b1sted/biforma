@@ -391,6 +391,17 @@
     word-break: break-word;
 }
 
+.article-card-title a {
+    color: inherit !important;
+}
+
+.article-card-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
 .article-card:hover .article-card-title {
     color: var(--accent-primary) !important;
 }
@@ -430,6 +441,13 @@
     padding: 2px 8px;
     border-radius: var(--radius-sm);
     text-decoration: none !important;
+    position: relative;
+    z-index: 2;
+}
+
+.tag-chip:hover {
+    color: var(--accent-primary) !important;
+    border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
 }
 
 .difficulty-badge {

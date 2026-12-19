@@ -10,6 +10,7 @@
 {{- $items := .items | default slice -}}
 {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
 {{- $sortMode := lower (printf "%v" (.sort | default "")) -}}
+{{- $result := slice -}}
 {{- if eq $sortMode "status" -}}
     {{- $decorated := slice -}}
     {{- range $index, $item := $items -}}
@@ -33,10 +34,10 @@
         {{- $decorated = $decorated | append (dict "sortKey" $sortKey "item" $item) -}}
     {{- end -}}
     {{- $decorated = sort $decorated "sortKey" "asc" -}}
-    {{- $result := slice -}}
     {{- range $decorated -}}
         {{- $result = $result | append .item -}}
     {{- end -}}
-    {{- return $result -}}
+{{- else -}}
+    {{- $result = partial "sort-items-by-weight.html" $items -}}
 {{- end -}}
-{{- return (partial "sort-items-by-weight.html" $items) -}}
+{{- return $result -}}

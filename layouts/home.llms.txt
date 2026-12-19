@@ -8,15 +8,11 @@
  */ -}}
 {{- $enabled := ne site.Params.enableLlmsTxt false -}}
 {{- if $enabled -}}
-# {{ site.Title }}
-
-{{- with site.Params.description }}
-{{ . }}
-{{- end }}
-
-> Site: {{ site.Home.Permalink }}
-> Markdown: every listed page also has a plain-text `.md` version at the same path with `index.md`. The `.md` files contain the original author Markdown source, including shortcodes when they are used on a page.
-
+{{- $out := printf "# %s" site.Title -}}
+{{- with site.Params.description -}}
+    {{- $out = printf "%s\n\n%s" $out . -}}
+{{- end -}}
+{{- $out = printf "%s\n\n> Site: %s\n> Markdown: every listed page also has a plain-text `.md` version at the same path with `index.md`. The `.md` files contain the original author Markdown source, including shortcodes when they are used on a page." $out site.Home.Permalink -}}
 {{- $groups := slice -}}
 {{- range site.Sections -}}
     {{- $section := . -}}
@@ -69,18 +65,24 @@
     {{- $groups = $groups | append (dict "Title" "General" "Description" "Top-level pages" "Items" $rootItems) -}}
 {{- end -}}
 
-{{- range $groups }}
-
-## {{ .Title }}
-{{ with .Description }}
-{{ . }}
-{{ end }}
-{{ range .Items }}- [{{ .Title }}]({{ .URL }}){{ with .Description }}: {{ . }}{{ end }}
-{{ end }}
-{{- end }}
+{{- range $groups -}}
+    {{- $out = printf "%s\n\n## %s" $out .Title -}}
+    {{- with .Description -}}
+        {{- $out = printf "%s\n\n%s" $out . -}}
+    {{- end -}}
+    {{- $lines := slice -}}
+    {{- range .Items -}}
+        {{- $line := printf "- [%s](%s)" .Title .URL -}}
+        {{- with .Description -}}
+            {{- $line = printf "%s: %s" $line . -}}
+        {{- end -}}
+        {{- $lines = $lines | append $line -}}
+    {{- end -}}
+    {{- $out = printf "%s\n\n%s" $out (delimit $lines "\n") -}}
+{{- end -}}
+{{- printf "%s\n" $out -}}
 {{- else -}}
-# {{ site.Title }}
-
-LLMS output is disabled. Set `params.enableLlmsTxt = true` and keep `LLMS` in
-`[outputs].home` to enable it.
+{{- $out := printf "# %s" site.Title -}}
+{{- $out = printf "%s\n\nLLMS output is disabled. Set `params.enableLlmsTxt = true` and keep `LLMS` in `[outputs].home` to enable it." $out -}}
+{{- printf "%s\n" $out -}}
 {{- end -}}

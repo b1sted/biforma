@@ -16,7 +16,7 @@
            site's content mode; only docs/blog shells do. */ -}}
     {{- if or .IsPage .IsSection .IsHome -}}
         {{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
-        {{- $ctx := partialCached "page-context.html" . $key -}}
+        {{- $ctx := partialCached "page-mode.html" . $key -}}
         {{- if eq $ctx.mode "blog" -}}
             {{- $hasBlog = true -}}
         {{- else if eq $ctx.mode "docs" -}}

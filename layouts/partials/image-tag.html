@@ -44,6 +44,17 @@
     {{- end -}}
 {{- end -}}
 
+{{- /* Site static files are not resources by default. Sites that mount their
+       static directory into assets (directly or under assets/static) get the
+       same responsive processing instead of a full-size fallback. */ -}}
+{{- if and (not $res) $src (not $isRemote) $u.Path -}}
+    {{- $clean := strings.TrimPrefix "/" $u.Path -}}
+    {{- with resources.Get $clean -}}{{- $res = . -}}{{- end -}}
+    {{- if not $res -}}
+        {{- with resources.Get (printf "static/%s" $clean) -}}{{- $res = . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+
 {{- $isRaster := false -}}
 {{- with $res -}}
     {{- if in (slice "png" "jpeg" "webp" "avif") .MediaType.SubType -}}

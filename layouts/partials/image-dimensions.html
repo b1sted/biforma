@@ -10,6 +10,7 @@
     {{- $clean := strings.TrimPrefix "/" $u.Path -}}
     {{- $ext := lower (path.Ext $clean) -}}
     {{- $measurable := in $imageExts $ext -}}
+    {{- $isSvg := eq $ext ".svg" -}}
     {{- $found := false -}}
 
     {{- with $page -}}
@@ -64,6 +65,47 @@
                     {{- $cfg := imageConfig $contentPath -}}
                     {{- $width = $cfg.Width -}}
                     {{- $height = $cfg.Height -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if and (not $found) $isSvg -}}
+        {{- $svg := "" -}}
+        {{- $staticPath := printf "static/%s" $clean -}}
+        {{- if fileExists $staticPath -}}
+            {{- $svg = readFile $staticPath -}}
+        {{- else -}}
+            {{- $svg = partialCached "theme-asset-read.html" $clean $clean -}}
+        {{- end -}}
+        {{- if not $svg -}}
+            {{- with $page -}}
+                {{- with .File -}}
+                    {{- $contentPath := path.Join "content" .Dir $clean -}}
+                    {{- if fileExists $contentPath -}}{{- $svg = readFile $contentPath -}}{{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with $svg -}}
+            {{- with findRE `(?s)<svg[^>]*>` . 1 -}}
+                {{- $tag := index . 0 -}}
+                {{- with findRESubmatch `\swidth="([0-9.]+)(pt|px)?"` $tag 1 -}}
+                    {{- $m := index . 0 -}}
+                    {{- $w := float (index $m 1) -}}
+                    {{- if eq (index $m 2) "pt" -}}{{- $w = div (mul $w 4.0) 3.0 -}}{{- end -}}
+                    {{- $width = int (math.Round $w) -}}
+                {{- end -}}
+                {{- with findRESubmatch `\sheight="([0-9.]+)(pt|px)?"` $tag 1 -}}
+                    {{- $m := index . 0 -}}
+                    {{- $h := float (index $m 1) -}}
+                    {{- if eq (index $m 2) "pt" -}}{{- $h = div (mul $h 4.0) 3.0 -}}{{- end -}}
+                    {{- $height = int (math.Round $h) -}}
+                {{- end -}}
+                {{- if or (eq $width 0) (eq $height 0) -}}
+                    {{- with findRESubmatch `\bviewBox="\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*"` $tag 1 -}}
+                        {{- $width = int (math.Round (float (index (index . 0) 3))) -}}
+                        {{- $height = int (math.Round (float (index (index . 0) 4))) -}}
+                    {{- end -}}
                 {{- end -}}
             {{- end -}}
         {{- end -}}

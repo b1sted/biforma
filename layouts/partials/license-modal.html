@@ -1,6 +1,7 @@
 {{- $licenseDataURL := partialCached "license-data.html" . "licenses" -}}
 {{- /* Build the language tabs from the keys actually present in
-       data/licenses.yaml (`text_xx`, `html_xx`, `title_xx`). */ -}}
+       data/licenses.yaml (`text_xx` Markdown, `html_xx` raw HTML with
+       `params.license.allowRawHTML`, `title_xx`). */ -}}
 {{- $availableLangs := slice -}}
 {{- range $key, $entry := hugo.Data.licenses -}}
     {{- range $field, $value := $entry -}}

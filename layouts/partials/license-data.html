@@ -1,10 +1,30 @@
 {{- $licenses := dict -}}
+{{- $licenseCatalog := hugo.Data.licenses | default dict -}}
+{{- with site.Params.license -}}
+    {{- if reflect.IsMap . -}}
+        {{- with .code -}}
+            {{- if and (reflect.IsMap $licenseCatalog) (not (isset $licenseCatalog .)) -}}
+                {{- warnf "license: params.license.code %q is not defined in data/licenses.yaml." . -}}
+            {{- end -}}
+        {{- end -}}
+        {{- with .content -}}
+            {{- if and (reflect.IsMap $licenseCatalog) (not (isset $licenseCatalog .)) -}}
+                {{- warnf "license: params.license.content %q is not defined in data/licenses.yaml." . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- $licenseConfig := site.Params.license | default dict -}}
 {{- $prependConfig := "" -}}
 {{- $appendConfig := "" -}}
+{{- $allowRawHTML := false -}}
 {{- if reflect.IsMap $licenseConfig -}}
     {{- $prependConfig = $licenseConfig.prepend -}}
     {{- $appendConfig = $licenseConfig.append -}}
+    {{- /* Hugo lowercases param map keys; docs use allowRawHTML. */ -}}
+    {{- if isset $licenseConfig "allowrawhtml" -}}
+        {{- $allowRawHTML = index $licenseConfig "allowrawhtml" -}}
+    {{- end -}}
 {{- end -}}
 {{- with hugo.Data.licenses -}}
     {{- range $key, $val := . -}}
@@ -41,10 +61,22 @@
                 {{- end -}}
             {{- end -}}
 
+            {{- $htmlKey := printf "html_%s" $lang -}}
+            {{- $textKey := printf "text_%s" $lang -}}
+            {{- $rawHTML := index $val $htmlKey -}}
+            {{- $text := index $val $textKey -}}
             {{- $html := "" -}}
-            {{- with index $val (printf "text_%s" $lang) -}}
-                {{- $html = . | markdownify -}}
+
+            {{- if and $rawHTML (not $allowRawHTML) -}}
+                {{- warnf "license: %q defines %s but params.license.allowRawHTML is false; raw HTML body ignored." $key $htmlKey -}}
             {{- end -}}
+
+            {{- if and $allowRawHTML $rawHTML -}}
+                {{- $html = printf "%s" $rawHTML -}}
+            {{- else if $text -}}
+                {{- $html = $text | markdownify -}}
+            {{- end -}}
+
             {{- if $before -}}
                 {{- $html = printf `<div class="license-notice license-notice-before">%s</div>%s` $before $html -}}
             {{- end -}}
@@ -52,7 +84,10 @@
                 {{- $html = printf `%s<div class="license-notice license-notice-after">%s</div>` $html $after -}}
             {{- end -}}
             {{- if $html -}}
-                {{- $item = merge $item (dict (printf "html_%s" $lang) $html) -}}
+                {{- $item = merge $item (dict $htmlKey $html) -}}
+            {{- else if $rawHTML -}}
+                {{- /* Never ship disabled raw HTML to the browser. */ -}}
+                {{- $item = merge $item (dict $htmlKey "") -}}
             {{- end -}}
         {{- end -}}
         {{- $licenses = merge $licenses (dict $key $item) -}}

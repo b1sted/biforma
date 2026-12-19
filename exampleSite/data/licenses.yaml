@@ -1,6 +1,7 @@
 # Kestrel content licence catalogue.
 # Override or extend these entries to match the terms you publish under.
-# `can_*`, `cannot_*`, `must_*` and `text_*` can be provided per language.
+# `can_*`, `cannot_*`, `must_*` permissions and `text_*` Markdown bodies
+# can be provided per language. See `html_*` for opt-in raw HTML bodies.
 
 mit:
   title: "MIT License"
@@ -20,53 +21,22 @@ mit:
     must_ru:
       - "Сохранять уведомление об авторских правах и разрешение MIT"
   text_en: |
-    MIT License
+    **Copyright (c) 2026 Kestrel Maintainers**
 
-    Copyright (c) 2026 Kestrel Maintainers
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
+    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE.
   text_ru: |
-    Лицензия MIT
+    **Copyright (c) 2026 Kestrel Maintainers**
 
-    Copyright (c) 2026 Kestrel Maintainers
+    Настоящим предоставляется бесплатное разрешение любому лицу, получившему копию данного программного обеспечения и связанных с ним файлов документации (далее — «Программное обеспечение»), использовать Программное обеспечение без ограничений, включая, помимо прочего, права использовать, копировать, изменять, объединять, публиковать, распространять, сублицензировать и/или продавать копии Программного обеспечения, а также разрешать лицам, которым предоставляется Программное обеспечение, делать то же самое при соблюдении следующих условий:
 
-    Настоящим предоставляется бесплатное разрешение любому лицу, получившему
-    копию данного программного обеспечения и связанных с ним файлов
-    документации (далее — «Программное обеспечение»), использовать
-    Программное обеспечение без ограничений, включая, помимо прочего, права
-    использовать, копировать, изменять, объединять, публиковать,
-    распространять, сублицензировать и/или продавать копии Программного
-    обеспечения, а также разрешать лицам, которым предоставляется
-    Программное обеспечение, делать то же самое при соблюдении следующих
-    условий:
+    Указанное выше уведомление об авторских правах и настоящее уведомление о разрешении должны быть включены во все копии или существенные части Программного обеспечения.
 
-    Указанное выше уведомление об авторских правах и настоящее уведомление о
-    разрешении должны быть включены во все копии или существенные части
-    Программного обеспечения.
-
-    ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО
-    ГАРАНТИЙ, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ, ПОМИМО ПРОЧЕГО, ГАРАНТИИ
-    ТОВАРНОЙ ПРИГОДНОСТИ, ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ И ОТСУТСТВИЯ
-    НАРУШЕНИЙ ПРАВ. АВТОРЫ ИЛИ ПРАВООБЛАДАТЕЛИ НИ ПРИ КАКИХ ОБСТОЯТЕЛЬСТВАХ НЕ
-    НЕСУТ ОТВЕТСТВЕННОСТИ ПО ИСКАМ, УЩЕРБУ ИЛИ ИНЫМ ОБЯЗАТЕЛЬСТВАМ, БУДЬ ТО В
-    РАМКАХ ДОГОВОРА, ДЕЛИКТА ИЛИ ИНОГО, ВОЗНИКАЮЩИМ ИЗ ПРОГРАММНОГО
-    ОБЕСПЕЧЕНИЯ ИЛИ В СВЯЗИ С НИМ ИЛИ ЕГО ИСПОЛЬЗОВАНИЕМ.
+    ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ ПРЕДОСТАВЛЯЕТСЯ «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ, ЯВНЫХ ИЛИ ПОДРАЗУМЕВАЕМЫХ, ВКЛЮЧАЯ, ПОМИМО ПРОЧЕГО, ГАРАНТИИ ТОВАРНОЙ ПРИГОДНОСТИ, ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ И ОТСУТСТВИЯ НАРУШЕНИЙ ПРАВ. АВТОРЫ ИЛИ ПРАВООБЛАДАТЕЛИ НИ ПРИ КАКИХ ОБСТОЯТЕЛЬСТВАХ НЕ НЕСУТ ОТВЕТСТВЕННОСТИ ПО ИСКАМ, УЩЕРБУ ИЛИ ИНЫМ ОБЯЗАТЕЛЬСТВАМ, БУДЬ ТО В РАМКАХ ДОГОВОРА, ДЕЛИКТА ИЛИ ИНОГО, ВОЗНИКАЮЩИМ ИЗ ПРОГРАММНОГО ОБЕСПЕЧЕНИЯ ИЛИ В СВЯЗИ С НИМ ИЛИ ЕГО ИСПОЛЬЗОВАНИЕМ.
 
 apache_2_0:
   title: "Apache License 2.0"
@@ -94,153 +64,168 @@ apache_2_0:
       - "Указывать существенные изменения в модифицированной версии"
       - "Прикладывать копию Apache License 2.0"
   text_en: |
-    Apache License
-    Version 2.0, January 2004
-    http://www.apache.org/licenses/
+    **Version 2.0, January 2004** · <http://www.apache.org/licenses/>
 
-    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+    ### TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
-    1. Definitions.
+    #### 1. Definitions
 
-    "License" shall mean the terms and conditions for use, reproduction, and
-    distribution as defined by Sections 1 through 9 of this document.
+    **"License"** shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.
 
-    "Licensor" shall mean the copyright owner or entity authorized by the
-    copyright owner that is granting the License.
+    **"Licensor"** shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.
 
-    "Legal Entity" shall mean the union of the acting entity and all other
-    entities that control, are controlled by, or are under common control with
-    that entity.
+    **"Legal Entity"** shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
 
-    "You" (or "Your") shall mean an individual or Legal Entity exercising
-    permissions granted by this License.
+    **"You" (or "Your")** shall mean an individual or Legal Entity exercising permissions granted by this License.
 
-    "Source" form shall mean the preferred form for making modifications,
-    including but not limited to software source code, documentation source,
-    and configuration files.
+    **"Source"** form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.
 
-    "Object" form shall mean any form resulting from mechanical transformation
-    or translation of a Source form, including but not limited to compiled
-    object code, generated documentation, and conversions to other media types.
+    **"Object"** form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.
 
-    "Work" shall mean the work of authorship made available under the License,
-    as indicated by a copyright notice included in or attached to the work.
+    **"Work"** shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work (an example is provided in the Appendix below).
 
-    "Derivative Works" shall mean any work, whether in Source or Object form,
-    that is based on (or derived from) the Work and for which the editorial
-    revisions, annotations, elaborations, or other modifications represent, as
-    a whole, an original work of authorship.
+    **"Derivative Works"** shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.
 
-    "Contribution" shall mean any work of authorship intentionally submitted to
-    Licensor for inclusion in the Work by the copyright owner or by an
-    individual or Legal Entity authorized to submit on behalf of the copyright
-    owner.
+    **"Contribution"** shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as "Not a Contribution."
 
-    "Contributor" shall mean Licensor and any individual or Legal Entity on
-    behalf of whom a Contribution has been received by Licensor and
-    subsequently incorporated within the Work.
+    **"Contributor"** shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.
 
-    2. Grant of Copyright License. Subject to the terms and conditions of this
-    License, each Contributor hereby grants to You a perpetual, worldwide,
-    non-exclusive, no-charge, royalty-free, irrevocable copyright license to
-    reproduce, prepare Derivative Works of, publicly display, publicly perform,
-    sublicense, and distribute the Work and such Derivative Works in Source or
-    Object form.
+    #### 2. Grant of Copyright License
 
-    3. Grant of Patent License. Subject to the terms and conditions of this
-    License, each Contributor hereby grants to You a perpetual, worldwide,
-    non-exclusive, no-charge, royalty-free, irrevocable (except as stated in
-    this section) patent license to make, have made, use, offer to sell, sell,
-    import, and otherwise transfer the Work, where such license applies only to
-    those patent claims licensable by such Contributor that are necessarily
-    infringed by their Contribution(s) alone or by combination of their
-    Contribution(s) with the Work to which such Contribution(s) was submitted.
-    If You institute patent litigation against any entity alleging that the
-    Work or a Contribution incorporated within the Work constitutes direct or
-    contributory patent infringement, then any patent licenses granted to You
-    under this License for that Work shall terminate as of the date such
-    litigation is filed.
+    Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.
 
-    4. Redistribution. You may reproduce and distribute copies of the Work or
-    Derivative Works thereof in any medium, with or without modifications, and
-    in Source or Object form, provided that You meet the following conditions:
+    #### 3. Grant of Patent License
 
-    (a) You must give any other recipients of the Work or Derivative Works a
-    copy of this License; and
+    Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.
 
-    (b) You must cause any modified files to carry prominent notices stating
-    that You changed the files; and
+    #### 4. Redistribution
 
-    (c) You must retain, in the Source form of any Derivative Works that You
-    distribute, all copyright, patent, trademark, and attribution notices from
-    the Source form of the Work, excluding those notices that do not pertain to
-    any part of the Derivative Works; and
+    You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:
 
-    (d) If the Work includes a "NOTICE" text file as part of its distribution,
-    then any Derivative Works that You distribute must include a readable copy
-    of the attribution notices contained within such NOTICE file.
+    - **(a)** You must give any other recipients of the Work or Derivative Works a copy of this License; and
+    - **(b)** You must cause any modified files to carry prominent notices stating that You changed the files; and
+    - **(c)** You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and
+    - **(d)** If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.
 
-    5. Submission of Contributions. Unless You explicitly state otherwise, any
-    Contribution intentionally submitted for inclusion in the Work by You to
-    the Licensor shall be under the terms and conditions of this License,
-    without any additional terms or conditions.
+    You may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.
 
-    6. Trademarks. This License does not grant permission to use the trade
-    names, trademarks, service marks, or product names of the Licensor, except
-    as required for reasonable and customary use in describing the origin of
-    the Work and reproducing the content of the NOTICE file.
+    #### 5. Submission of Contributions
 
-    7. Disclaimer of Warranty. Unless required by applicable law or agreed to in
-    writing, Licensor provides the Work on an "AS IS" BASIS, WITHOUT WARRANTIES
-    OR CONDITIONS OF ANY KIND, either express or implied, including, without
-    limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT,
-    MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE.
+    Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.
 
-    8. Limitation of Liability. In no event and under no legal theory, whether
-    in tort (including negligence), contract, or otherwise, unless required by
-    applicable law, shall any Contributor be liable to You for damages,
-    including any direct, indirect, special, incidental, or consequential
-    damages of any character arising as a result of this License or out of the
-    use or inability to use the Work.
+    #### 6. Trademarks
 
-    9. Accepting Warranty or Additional Liability. While redistributing the Work
-    or Derivative Works thereof, You may choose to offer, and charge a fee for,
-    acceptance of support, warranty, indemnity, or other liability obligations
-    and/or rights consistent with this License. However, in accepting such
-    obligations, You may act only on Your own behalf and on Your sole
-    responsibility, not on behalf of any other Contributor.
+    This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.
 
-    END OF TERMS AND CONDITIONS
+    #### 7. Disclaimer of Warranty
 
-    Copyright 2026 Kestrel Maintainers
+    Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
+    #### 8. Limitation of Liability
 
-        http://www.apache.org/licenses/LICENSE-2.0
+    In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.
 
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
+    #### 9. Accepting Warranty or Additional Liability
+
+    While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.
+
+    ---
+
+    ### END OF TERMS AND CONDITIONS
+
+    ### APPENDIX: How to apply the Apache License to your work.
+
+    To apply the Apache License to your work, attach the following boilerplate notice, with the fields enclosed by brackets "[]" replaced with your own identifying information. (Don't include the brackets!)  The text should be enclosed in the appropriate comment syntax for the file format. We also recommend that a file or class name and description of purpose be included on the same "printed page" as the copyright notice for easier identification within third-party archives.
+
+    **Copyright [yyyy] [name of copyright owner]**
+
+    Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at
+
+    <http://www.apache.org/licenses/LICENSE-2.0>
+
+    Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.
+
   text_ru: |
-    Лицензия Apache, версия 2.0, январь 2004
-    http://www.apache.org/licenses/
+    **Версия 2.0, январь 2004 г.** · <http://www.apache.org/licenses/>
 
-    Copyright 2026 Kestrel Maintainers
+    ### УСЛОВИЯ ИСПОЛЬЗОВАНИЯ, ВОСПРОИЗВЕДЕНИЯ И РАСПРОСТРАНЕНИЯ
 
-    На условиях Apache License 2.0 предоставляется бессрочная, всемирная,
-    безвозмездная, неисключительная лицензия на использование, воспроизведение,
-    изменение и распространение программного обеспечения, включая патентные
-    права участников проекта. При распространении производных работ необходимо
-    сохранять уведомления об авторских правах и прикладывать копию лицензии,
-    а также указывать существенные изменения. Программное обеспечение
-    предоставляется «как есть», без явных или подразумеваемых гарантий.
+    #### 1. Определения
 
-    Полный юридический текст на английском языке приведён во вкладке EN;
-    официальный текст доступен на http://www.apache.org/licenses/LICENSE-2.0.
+    **«Лицензия»** означает условия использования, воспроизведения и распространения, изложенные в разделах 1–9 настоящего документа.
+
+    **«Лицензиар»** означает обладателя авторских прав либо лицо, уполномоченное правообладателем на предоставление настоящей Лицензии.
+
+    **«Юридическое лицо»** означает действующую организацию в совокупности со всеми иными организациями, которые контролируют её, находятся под её контролем либо находятся с ней под общим контролем. Для целей настоящего определения «контроль» означает: (i) прямое или косвенное право определять решения или управлять деятельностью такой организации — на основании договора или иным образом, либо (ii) владение пятьюдесятью процентами (50%) или более размещённых акций (долей участия), либо (iii) бенефициарное владение такой организацией.
+
+    **«Вы»** (или «Ваш» в соответствующих падежах) означает физическое или Юридическое лицо, осуществляющее права, предоставленные настоящей Лицензией.
+
+    **«Исходная форма»** означает форму представления произведения, предпочтительную для внесения изменений, включая, помимо прочего, исходный код программного обеспечения, исходные файлы документации и файлы конфигурации.
+
+    **«Объектная форма»** означает любую форму, полученную в результате автоматического преобразования или трансляции Исходной формы, включая, помимо прочего, скомпилированный объектный код, сгенерированную документацию и преобразования в иные форматы представления данных.
+
+    **«Произведение»** означает авторское произведение в Исходной или Объектной форме, предоставляемое на условиях настоящей Лицензии, на что указывает уведомление об авторских правах, включённое в произведение или приложенное к нему (образец приведён в Приложении ниже).
+
+    **«Производные произведения»** означают любое произведение в Исходной или Объектной форме, которое основано на Произведении (или создано на его базе) и в котором редакционные правки, аннотации, доработки или иные модификации в совокупности представляют собой самостоятельное (оригинальное) авторское произведение. Для целей настоящей Лицензии к Производным произведениям не относятся произведения, которые остаются отделимыми от Произведения и его Производных произведений либо лишь связываются (компонуются или обращаются по имени) с интерфейсами Произведения и его Производных произведений.
+
+    **«Вклад»** означает любое авторское произведение — включая исходную версию Произведения и любые модификации или дополнения к Произведению либо к его Производным произведениям, — которое умышленно направлено Лицензиару для включения в Произведение правообладателем либо физическим или Юридическим лицом, уполномоченным на направление таких материалов от имени правообладателя. Для целей настоящего определения термин «направлено» означает любую форму электронного, устного или письменного сообщения, переданного Лицензиару или его представителям, включая, помимо прочего, переписку в электронных списках рассылки, системы контроля версий исходного кода и системы отслеживания ошибок, которые администрируются Лицензиаром или от его имени в целях обсуждения и совершенствования Произведения, но исключая сообщения, явным образом помеченные или иным образом обозначенные правообладателем в письменной форме как «Не является вкладом» («Not a Contribution»).
+
+    **«Участник»** означает Лицензиара, а также любое физическое или Юридическое лицо, от имени которого Лицензиаром был получен Вклад, впоследствии включённый в Произведение.
+
+    #### 2. Предоставление авторско-правовой лицензии
+
+    При условии соблюдения положений и условий настоящей Лицензии каждый Участник настоящим предоставляет Вам бессрочную, действующую на территории всего мира, неисключительную, бесплатную (без взимания платы и выплаты роялти), безотзывную лицензию в рамках авторского права на воспроизведение, создание Производных произведений, публичный показ, публичное исполнение, сублицензирование и распространение Произведения и таких Производных произведений в Исходной или Объектной форме.
+
+    #### 3. Предоставление патентной лицензии
+
+    При условии соблюдения положений и условий настоящей Лицензии каждый Участник настоящим предоставляет Вам бессрочную, действующую на территории всего мира, неисключительную, бесплатную (без взимания платы и выплаты роялти), безотзывную (за исключением случаев, указанных в настоящем разделе) патентную лицензию на изготовление, заказ изготовления, использование, предложение к продаже, продажу, ввоз (импорт) и иную передачу Произведения. Такая лицензия распространяется только на те патентные притязания, в отношении которых данный Участник вправе предоставлять лицензию и которые неизбежно нарушаются его Вкладом (Вкладами) самим по себе либо в сочетании с Произведением, в состав которого такой Вклад (Вклады) был направлен. Если Вы инициируете судебное разбирательство по вопросу нарушения патентных прав против какого-либо лица (включая предъявление встречного или перекрёстного иска в рамках судебного процесса), заявляя, что Произведение или включённый в него Вклад представляет собой прямое или косвенное нарушение патентных прав, то действие всех патентных лицензий, предоставленных Вам по настоящей Лицензии в отношении данного Произведения, прекращается с даты подачи такого иска.
+
+    #### 4. Дальнейшее распространение
+
+    Вы вправе воспроизводить и распространять копии Произведения или его Производных произведений на любом носителе, с модификациями или без таковых, в Исходной или Объектной форме при соблюдении следующих условий:
+
+    - **(a)** Вы обязаны предоставить любым другим получателям Произведения или Производных произведений копию настоящей Лицензии; и
+    - **(b)** Вы обязаны снабдить все изменённые Вами файлы заметными уведомлениями о том, что файлы были изменены Вами; и
+    - **(c)** Вы обязаны сохранить в Исходной форме любых распространяемых Вами Производных произведений все уведомления об авторских правах, патентах, товарных знаках и об авторстве (атрибуции), содержащиеся в Исходной форме Произведения, за исключением тех уведомлений, которые не относятся ни к какой части Производных произведений; и
+    - **(d)** Если Произведение включает текстовый файл «NOTICE» в составе дистрибутива, то любые распространяемые Вами Производные произведения должны содержать читаемую копию уведомлений об атрибуции, содержащихся в таком файле NOTICE — за исключением уведомлений, не относящихся ни к какой части Производных произведений, — по крайней мере в одном из следующих мест: в текстовом файле NOTICE, распространяемом в составе Производных произведений; в Исходной форме или в документации, если они предоставляются вместе с Производными произведениями; либо в интерфейсе (экранном уведомлении), формируемом Производными произведениями, — в том месте и в тех случаях, где обычно отображаются подобные уведомления о правах третьих лиц. Содержимое файла NOTICE носит исключительно информационный характер и не изменяет условий настоящей Лицензии. Вы вправе добавлять собственные уведомления об атрибуции в распространяемые Вами Производные произведения — наряду с текстом NOTICE из Произведения или в качестве дополнения к нему — при условии, что такие дополнительные уведомления не могут быть истолкованы как изменяющие настоящую Лицензию.
+
+    Вы вправе добавить собственное заявление об авторских правах к внесённым Вами модификациям, а также предусмотреть дополнительные или иные лицензионные условия использования, воспроизведения или распространения Ваших модификаций либо таких Производных произведений в целом при условии, что использование, воспроизведение и распространение Вами Произведения во всём остальном соответствует условиям настоящей Лицензии.
+
+    #### 5. Направление Вкладов
+
+    Если Вы прямо не заявили об ином, любой Вклад, умышленно направленный Вами Лицензиару для включения в Произведение, предоставляется на условиях настоящей Лицензии без каких-либо дополнительных условий или оговорок. Независимо от сказанного выше, ничто в настоящем документе не отменяет и не изменяет условия какого-либо отдельного лицензионного соглашения, которое Вы могли заключить с Лицензиаром в отношении таких Вкладов.
+
+    #### 6. Товарные знаки
+
+    Настоящая Лицензия не предоставляет права использовать фирменные наименования, товарные знаки, знаки обслуживания или наименования продуктов Лицензиара, за исключением случаев, когда это необходимо для разумного и общепринятого указания на происхождение Произведения и воспроизведения содержимого файла NOTICE.
+
+    #### 7. Отказ от гарантий
+
+    За исключением случаев, предусмотренных применимым законодательством или прямо согласованных в письменной форме, Лицензиар предоставляет Произведение (а каждый Участник — свои Вклады) на условиях «КАК ЕСТЬ» («AS IS»), БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ ИЛИ УСЛОВИЙ, явных или подразумеваемых, включая, помимо прочего, любые гарантии или условия НАЛИЧИЯ ПРАВА СОБСТВЕННОСТИ (ТИТУЛА), НЕНАРУШЕНИЯ ПРАВ ТРЕТЬИХ ЛИЦ, КОММЕРЧЕСКОЙ ПРИГОДНОСТИ ИЛИ ПРИГОДНОСТИ ДЛЯ КОНКРЕТНОЙ ЦЕЛИ. Вы несёте единоличную ответственность за оценку целесообразности использования или дальнейшего распространения Произведения и принимаете на себя все риски, связанные с осуществлением прав, предоставленных Вам по настоящей Лицензии.
+
+    #### 8. Ограничение ответственности
+
+    Ни при каких обстоятельствах и ни по каким правовым основаниям — будь то из деликта (включая неосторожность), договора или иного основания — за исключением случаев, предусмотренных применимым законодательством (таких как умышленные действия или грубая неосторожность) либо согласованных в письменной форме, ни один Участник не несёт перед Вами ответственности за какие бы то ни было убытки, включая любые прямые, косвенные, особые, случайные или опосредованные убытки любого характера, возникшие в связи с настоящей Лицензией либо в результате использования или невозможности использования Произведения (включая, помимо прочего, убытки от утраты деловой репутации, остановки работы, сбоя или неисправности компьютерного оборудования, а также любые иные коммерческие убытки или потери), даже если такой Участник был уведомлён о возможности возникновения подобных убытков.
+
+    #### 9. Принятие гарантийных обязательств или дополнительной ответственности
+
+    При дальнейшем распространении Произведения или его Производных произведений Вы вправе по собственному выбору предлагать — в том числе за плату — поддержку, гарантийные обязательства, обязательства по возмещению потерь (имущественных убытков) или иные обязательства по ответственности и (или) права, совместимые с настоящей Лицензией. Однако, принимая на себя такие обязательства, Вы можете действовать исключительно от собственного имени и под свою исключительную ответственность, а не от имени какого-либо другого Участника, и лишь при условии, что Вы обязуетесь возместить убытки, обеспечить защиту и оградить каждого Участника от любой ответственности, понесённой таким Участником, или любых требований, предъявленных к нему вследствие принятия Вами подобных гарантийных или дополнительных обязательств.
+
+    ---
+
+    ### КОНЕЦ УСЛОВИЙ
+
+    ### ПРИЛОЖЕНИЕ: Как применить лицензию Apache к Вашему произведению.
+
+    Чтобы применить лицензию Apache к Вашему произведению, приложите приведённое ниже типовое уведомление, заменив поля в квадратных скобках «[]» на Ваши собственные идентификационные данные. (Не включайте сами квадратные скобки!) Текст должен быть оформлен с использованием синтаксиса комментариев, принятого для данного формата файлов. Мы также рекомендуем указывать имя файла или класса и описание его назначения на той же «печатной странице», где размещено уведомление об авторских правах, для упрощения идентификации в архивах третьих лиц.
+
+    **Copyright [гггг] [имя или наименование правообладателя]**
+
+    Лицензировано по лицензии Apache, версия 2.0 («Лицензия»); вы не вправе использовать данный файл иначе как в соответствии с Лицензией. Получить копию Лицензии можно по адресу:
+
+    <http://www.apache.org/licenses/LICENSE-2.0>
+
+    Если иное не предусмотрено применимым законодательством или не согласовано в письменной форме, программное обеспечение, распространяемое по данной Лицензии, предоставляется на условиях «КАК ЕСТЬ», БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ ИЛИ УСЛОВИЙ, явных или подразумеваемых. Ознакомьтесь с текстом Лицензии для получения подробной информации о правах и ограничениях, предусмотренных Лицензией.
 
 cc_by_sa:
   title: "Creative Commons Attribution-ShareAlike 4.0 International"
@@ -264,45 +249,31 @@ cc_by_sa:
       - "Отмечать, были ли внесены изменения"
       - "Распространять производные работы под той же лицензией"
   text_en: |
-    Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    ### You are free to
 
-    You are free to:
-    - Share — copy and redistribute the material in any medium or format.
-    - Adapt — remix, transform, and build upon the material for any purpose,
-      even commercially.
+    - **Share** — copy and redistribute the material in any medium or format.
+    - **Adapt** — remix, transform, and build upon the material for any purpose, even commercially.
 
-    Under the following terms:
-    - Attribution — You must give appropriate credit, provide a link to the
-      license, and indicate if changes were made. You may do so in any reasonable
-      manner, but not in any way that suggests the licensor endorses you or your
-      use.
-    - ShareAlike — If you remix, transform, or build upon the material, you must
-      distribute your contributions under the same license as the original.
-    - No additional restrictions — You may not apply legal terms or technological
-      measures that legally restrict others from doing anything the license
-      permits.
+    ### Under the following terms
 
-    No warranties are given. The license may not give you all of the permissions
-    necessary for your intended use.
+    - **Attribution** — You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.
+    - **ShareAlike** — If you remix, transform, or build upon the material, you must distribute your contributions under the same license as the original.
+    - **No additional restrictions** — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
 
-    Full legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+    **No warranties are given.** The license may not give you all of the permissions necessary for your intended use.
+
+    **Full legal code:** <https://creativecommons.org/licenses/by-sa/4.0/legalcode>
+
   text_ru: |
-    Creative Commons «С указанием авторства — С сохранением условий» 4.0
-    Международная (CC BY-SA 4.0)
+    ### Вы можете свободно
 
-    Вы можете свободно:
-    - Делиться — копировать и распространять материал на любом носителе и в
-      любом формате.
-    - Адаптировать — ремикшировать, преобразовывать и создавать производные
-      работы на основе материала, в том числе в коммерческих целях.
+    - **Делиться** — копировать и распространять материал на любом носителе и в любом формате.
+    - **Адаптировать** — ремикшировать, преобразовывать и создавать производные работы на основе материала, в том числе в коммерческих целях.
 
-    При обязательном соблюдении условий:
-    - Атрибуция — необходимо указывать автора, ссылку на лицензию и сообщать,
-      были ли внесены изменения.
-    - С сохранением условий — производные работы должны распространяться под
-      той же лицензией, что и оригинал.
-    - Без дополнительных ограничений — нельзя применять юридические условия или
-      технические меры, ограничивающие права других лиц по лицензии.
+    ### При обязательном соблюдении условий
 
-    Гарантии не предоставляются. Полный текст лицензии:
-    https://creativecommons.org/licenses/by-sa/4.0/legalcode
+    - **Атрибуция** — необходимо указывать автора, ссылку на лицензию и сообщать, были ли внесены изменения.
+    - **С сохранением условий** — производные работы должны распространяться под той же лицензией, что и оригинал.
+    - **Без дополнительных ограничений** — нельзя применять юридические условия или технические меры, ограничивающие права других лиц по лицензии.
+
+    **Гарантии не предоставляются.** Полный текст лицензии: <https://creativecommons.org/licenses/by-sa/4.0/legalcode>

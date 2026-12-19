@@ -11,10 +11,10 @@
         {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "file") }}</span> {{- end -}}
         {{- .Title -}}
     </h1>
-    {{ with .Description | default .Params.description }}
+    {{ with .Description }}
         <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
-    {{ partial "article-actions.html" . }}
+    {{ partial "page-meta-row.html" (dict "page" .) }}
 </header>
 
 {{ with .Content }}
@@ -28,7 +28,7 @@
     {{ $paginator := .Paginate $feedPages $pageSize }}
 
     <div class="blog-home-wrapper blog-section-feed">
-        {{ partial "blog-bento.html" (dict "pages" $paginator.Pages) }}
+        {{ partial "blog-bento.html" (dict "pages" $paginator.Pages "context" .) }}
 
         {{ if gt $paginator.TotalPages 1 }}
             <nav class="blog-pagination" aria-label="{{ i18n "aria_pagination" | default "Pagination" }}">
@@ -75,48 +75,6 @@
 
     {{ with $pages }}
         <h2 class="visually-hidden">{{ i18n "tag_articles_title" }}</h2>
-        <div class="blog-stream-list">
-            {{ range . }}
-                {{ $page := . }}
-                <article class="blog-stream-item">
-                    <div class="blog-stream-body">
-                        <div class="blog-item-meta-top">
-                            {{ if not .Date.IsZero }}
-                                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format (i18n "date_format") }}</time>
-                                <span class="meta-sep">•</span>
-                            {{ end }}
-                            <span class="reading-time"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
-                            <span class="meta-sep">•</span>
-                            {{ partial "card-category.html" . }}
-                        </div>
-
-                        <h2 class="blog-item-title">
-                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-                        </h2>
-
-                        {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
-                        {{- $descHTML := false -}}
-                        {{- with .Description -}}
-                            {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-                            {{- $descHTML = true -}}
-                        {{- end -}}
-                        {{ with $desc }}
-                            <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
-                        {{ end }}
-
-                        {{ if or .Params.tags .Params.difficulty }}
-                            <div class="card-footer">
-                                {{ with .Params.tags }}
-                                    <div class="blog-tag-list">
-                                        {{ partial "card-tags.html" (dict "page" $page) }}
-                                    </div>
-                                {{ end }}
-                                {{ partial "difficulty-badge.html" . }}
-                            </div>
-                        {{ end }}
-                    </div>
-                </article>
-            {{ end }}
-        </div>
+        {{ partial "blog-bento.html" (dict "pages" . "context" $) }}
     {{ end }}
 {{ end }}

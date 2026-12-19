@@ -1,0 +1,12 @@
+{{- /* Locates the optional all-sections catalog page rendered by the
+       `blog-sections` layout, without hardcoding a language prefix. */ -}}
+{{- $page := false -}}
+{{- range site.Pages -}}
+    {{- if and (not $page) (eq .Layout "blog-sections") -}}
+        {{- $page = . -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $page -}}
+    {{- with site.GetPage "blog/sections" -}}{{- $page = . -}}{{- end -}}
+{{- end -}}
+{{- return $page -}}

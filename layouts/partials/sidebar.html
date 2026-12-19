@@ -132,29 +132,38 @@
 
                 <hr class="sidebar-divider">
 
-                {{ $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" }}
-                {{ $blogSections := slice }}
-                {{ range $sections }}
-                    {{ if (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).isBlog }}
-                        {{ $blogSections = $blogSections | append . }}
-                    {{ end }}
-                {{ end }}
+                {{- $blogSections := partialCached "blog-sections.html" . site.Language.Lang -}}
+                {{- $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang -}}
+                {{- $limit := 4 -}}
+                {{- with site.Params.blog -}}
+                    {{- if reflect.IsMap . -}}
+                        {{- if isset . "sidebarCategoriesLimit" -}}{{- $limit = int (index . "sidebarCategoriesLimit") -}}
+                        {{- else if isset . "sidebarcategorieslimit" -}}{{- $limit = int (index . "sidebarcategorieslimit") -}}{{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $totalSections := len $blogSections -}}
+                {{- $visibleSections := $blogSections -}}
+                {{- $showMoreSections := false -}}
+                {{- if and (gt $limit 0) (gt $totalSections $limit) -}}
+                    {{- $showMoreSections = true -}}
+                    {{- $visibleSections = first $limit $blogSections -}}
+                    {{- $activeIndex := -1 -}}
+                    {{- range $i, $item := $blogSections -}}
+                        {{- if or (eq $currentPage.RelPermalink $item.section.RelPermalink) ($currentPage.IsDescendant $item.section) -}}
+                            {{- $activeIndex = $i -}}
+                        {{- end -}}
+                    {{- end -}}
+                    {{- if ge $activeIndex $limit -}}
+                        {{- $activeItem := index $blogSections $activeIndex -}}
+                        {{- if gt $limit 1 -}}
+                            {{- $visibleSections = first (sub $limit 1) $blogSections -}}
+                            {{- $visibleSections = $visibleSections | append $activeItem -}}
+                        {{- else -}}
+                            {{- $visibleSections = slice $activeItem -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
 
-                {{/* Use the real `categories` taxonomy when blog pages define it.
-                     Sites that only organize posts into subsections keep the old
-                     section-based category list as a fallback. */}}
-                {{ $categoryTerms := partialCached "blog-category-terms.html" . site.Language.Lang }}
-                {{ $categories := sort $blogSections "Weight" "asc" }}
-                {{ if eq (len $blogSections) 1 }}
-                    {{ $blogRoot := index $blogSections 0 }}
-                    {{ with $blogRoot.Sections }}
-                        {{ if . }}
-                            {{ $categories = .ByWeight }}
-                        {{ end }}
-                    {{ end }}
-                {{ end }}
-
-                {{ $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang }}
                 <div class="sidebar-block">
                     <p class="sidebar-block-title">{{ i18n "blog_categories" | default "CATEGORIES" }}</p>
                     <ul class="category-list">
@@ -171,28 +180,24 @@
                                 <span class="category-count">{{ $allCount }}</span>
                             </a>
                         </li>
-                        {{ if $categoryTerms }}
-                            {{ range $categoryTerms }}
-                                {{ if gt .Count 0 }}
-                                    <li class="category-item">
-                                        <a href="{{ .RelPermalink }}" class="category-link{{ if eq $currentPage.RelPermalink .RelPermalink }} active{{ end }}">
-                                            <span class="category-name">{{ .Title }}</span>
-                                            <span class="category-count">{{ .Count }}</span>
-                                        </a>
-                                    </li>
-                                {{ end }}
-                            {{ end }}
-                        {{ else }}
-                            {{ range $categories }}
-                                {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
-                                {{ if and (gt $count 0) (ne .RelPermalink $blogRootURL) }}
-                                    <li class="category-item">
-                                        <a href="{{ .RelPermalink }}" class="category-link{{ if or (eq $currentPage.RelPermalink .RelPermalink) ($currentPage.IsDescendant .) }} active{{ end }}">
-                                            <span class="category-name">{{ .Title }}</span>
-                                            <span class="category-count">{{ $count }}</span>
-                                        </a>
-                                    </li>
-                                {{ end }}
+                        {{ range $visibleSections }}
+                            {{ $section := .section }}
+                            {{ $isActive := or (eq $currentPage.RelPermalink $section.RelPermalink) ($currentPage.IsDescendant $section) }}
+                            <li class="category-item">
+                                <a href="{{ $section.RelPermalink }}" class="category-link{{ if $isActive }} active{{ end }}">
+                                    <span class="category-name">{{ $section.Title }}</span>
+                                    <span class="category-count">{{ .count }}</span>
+                                </a>
+                            </li>
+                        {{ end }}
+                        {{ if $showMoreSections }}
+                            {{ $sectionsPage := partialCached "blog-sections-page.html" . site.Language.Lang }}
+                            {{ with $sectionsPage }}
+                            <li class="category-item category-item-more">
+                                <a href="{{ .RelPermalink }}" class="category-link category-link-more{{ if eq $currentPage.RelPermalink .RelPermalink }} active{{ end }}">
+                                    <span class="category-name">{{ printf (i18n "blog_all_sections" $totalSections) $totalSections }}</span>
+                                </a>
+                            </li>
                             {{ end }}
                         {{ end }}
                     </ul>
@@ -200,7 +205,7 @@
 
                 {{ $allRegular := slice }}
                 {{- with partialCached "blog-pages.html" . site.Language.Lang -}}
-                    {{ $allRegular = partial "sort-pages-by-rank.html" .ByDate.Reverse }}
+                    {{ $allRegular = .ByDate.Reverse }}
                 {{- end }}
 
                 {{ $featuredCandidates := where $allRegular "Params.featured" true | first (site.Params.blogFeaturedLimit | default 3) }}

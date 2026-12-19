@@ -1,15 +1,31 @@
-{{- $page := . -}}
-{{- $terms := slice -}}
-{{- if and $page.Params.categories (index site.Taxonomies "categories") -}}
-    {{- $terms = $page.GetTerms "categories" -}}
+{{- /* Categories are real blog sections: link to the article's own section
+       instead of a taxonomy term. Hide the badge when the card belongs to the
+       current open section or sits directly in the primary blog root (the
+       root itself is not a category). Subsection and extra blogSection badges
+       remain visible in mixed feeds such as All posts. */ -}}
+{{- $page := .page -}}
+{{- $context := .context | default false -}}
+{{- $section := $page.CurrentSection -}}
+{{- if and $section $section.IsHome -}}
+    {{- $section = false -}}
 {{- end -}}
-{{- if $terms -}}
-    {{- range first 1 $terms -}}
-        <a href="{{ .RelPermalink }}" class="card-category">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 14) }} {{ .LinkTitle }}</a>
+{{- if $section -}}
+    {{- $hide := false -}}
+    {{- if $context -}}
+        {{- $contextSection := $context.CurrentSection -}}
+        {{- if and $contextSection (eq $contextSection.RelPermalink $section.RelPermalink) -}}
+            {{- $hide = true -}}
+        {{- end -}}
     {{- end -}}
-{{- else -}}
-    {{- $section := site.GetPage $page.Section -}}
-    {{- with $section -}}
-        <a href="{{ .RelPermalink }}" class="card-category">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 14) }} {{ .Title }}</a>
+    {{- $firstSection := false -}}
+    {{- range $page.Ancestors -}}
+        {{- if not .IsHome -}}{{- $firstSection = . -}}{{- end -}}
+    {{- end -}}
+    {{- $primaryRootURL := partialCached "blog-primary-root-url.html" $page $page.Language.Lang -}}
+    {{- if and $firstSection (eq $firstSection.RelPermalink $section.RelPermalink) (eq $section.RelPermalink $primaryRootURL) -}}
+        {{- $hide = true -}}
+    {{- end -}}
+    {{- if not $hide -}}
+        <a href="{{ $section.RelPermalink }}" class="card-category">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 14) }} {{ $section.Title }}</a>
     {{- end -}}
 {{- end -}}

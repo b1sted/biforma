@@ -2,7 +2,7 @@
 
 <p align="center">
     <strong>
-    A minimal, fast, and feature-rich dual-mode Hugo theme for documentation, blogs, and product pages.
+    A minimal, fast, and feature-rich multi-mode Hugo theme for documentation, blogs, and product pages.
     </strong>
 </p>
 <p align="center">
@@ -23,7 +23,7 @@
 <hr>
 
 <p align="center">
-  <img src=".github/assets/demo.webp" alt="biforma demo" width="600"/>
+  <img src="https://raw.githubusercontent.com/b1sted/biforma/main/images/screenshot.png" alt="biforma demo" width="600"/>
 </p>
 
 ## Features

@@ -1,7 +1,7 @@
 name = "Biforma"
 license = "GPL-3.0"
 licenselink = "https://github.com/b1sted/biforma/blob/main/LICENSE"
-description = "Dual-mode Hugo theme for Documentation, Knowledge Bases, and Personal Blogs"
+description = "Multi-mode Hugo theme for documentation, blogs, landing pages, and listings"
 homepage = "https://github.com/b1sted/biforma"
 
 min_version = "0.158.0"
@@ -26,7 +26,7 @@ features = [
   "sidebar",
   "toc",
   "search",
-  "dual-mode",
+  "multi-mode",
   "docs",
   "blog",
   "series",

@@ -24,6 +24,8 @@
   [[module.mounts]]
     source = "static"
     target = "assets/static"
+  [module.hugoVersion]
+    min = "0.158.0"
 
 # AI-ready outputs -------------------------------------------------------------
 # These define the output formats used by the Markdown and llms.txt features.

@@ -47,11 +47,14 @@ of blindly falling back to the docs mode:
 - mixed terms and empty taxonomies get no forced sidebar, and
   `params.taxonomySidebar = false` opts every taxonomy page out of sidebars.
 
-A standalone root-level About page keeps a clean, centered layout without a
-desktop sidebar, but keeps a drawer-only mobile navigation so the header menu
-remains reachable at ≤1024px. Put it inside a section or set `sidebar: true` in
-its front matter to keep the section sidebar; an explicit `sidebar: false`
-removes both the sidebar and the mobile drawer toggle.
+On mixed sites, a standalone root-level About page keeps a clean, centered
+layout without a desktop sidebar, but keeps a drawer-only mobile navigation so
+the header menu remains reachable at ≤1024px. The RSS feeds overview page uses
+the same drawer-only shell on mixed sites. On single-mode sites both pages keep
+the full desktop sidebar, since the header does not render `menus.header` there.
+Put About inside a section or set `sidebar: true` in its front matter to keep
+the section sidebar on mixed sites; an explicit `sidebar: false` removes both
+the sidebar and the mobile drawer toggle.
 
 ## A mixed site in one content tree
 

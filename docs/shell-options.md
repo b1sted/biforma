@@ -69,7 +69,10 @@ Otherwise, a drawer is requested when any of these is true:
 - the page kind is `404`;
 - the page kind is `landing` or `listing` and `sidebar` is not set in front
   matter;
-- a standalone root-level About page when `sidebar` is not set in front matter.
+- on mixed-mode sites, a standalone root-level About page or the RSS feeds
+  overview page when `sidebar` is not set in front matter. Single-mode sites
+  keep the full desktop sidebar on those pages because their header has no
+  top-bar menu, so the sidebar remains the primary navigation.
 
 If a drawer is requested but `has-mobile-drawer.html` finds no navigation, the
 theme hides the sidebar entirely instead of rendering an empty drawer or an

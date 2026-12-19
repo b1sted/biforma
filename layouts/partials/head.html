@@ -448,9 +448,16 @@
     {{- with site.Params.github -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
     {{- with site.Params.telegram -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
     {{- with site.Params.social -}}
-        {{- with .github -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
-        {{- with .telegram -}}{{- $sameAs = $sameAs | append . -}}{{- end -}}
+        {{- if reflect.IsMap . -}}
+            {{- range $key, $value := . -}}
+                {{- $url := printf "%v" $value -}}
+                {{- if and $value (ne (lower $key) "email") (or (strings.HasPrefix $url "https://") (strings.HasPrefix $url "http://")) -}}
+                    {{- $sameAs = $sameAs | append $url -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
     {{- end -}}
+    {{- $sameAs = $sameAs | uniq -}}
 
     {{- $person := dict
         "@context" "https://schema.org"

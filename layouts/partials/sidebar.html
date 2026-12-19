@@ -118,7 +118,7 @@
                                 </button>
                                 {{- else }}
                                 <a href="{{ if .email }}#{{ else }}{{ .url }}{{ end }}"
-                                   {{ if .email }}data-email="{{ .dataEmail }}"{{ else }}target="_blank" rel="noopener noreferrer"{{ end }}
+                                   {{ if .email }}data-email="{{ .dataEmail }}"{{ else }}target="_blank" rel="{{ .rel }}"{{ end }}
                                    {{ if eq .key "donate" }}data-donation-open="all"{{ end }}
                                    class="profile-social-link{{ if eq .key "donate" }} profile-social-donate{{ end }}"
                                    aria-label="{{ .label }}">

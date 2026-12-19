@@ -4,6 +4,7 @@
 {{- $headerMenu := site.Menus.header -}}
 <header class="header">
     <div class="header-container">
+        <div class="header-left">
         {{- if $features.showSidebar }}
         <button type="button" class="menu-toggle" aria-label="{{ i18n "aria_open_menu" }}" aria-controls="sidebar" aria-expanded="false">
             <svg width="20" height="20" aria-hidden="true">
@@ -71,6 +72,7 @@
             {{- end }}
         </nav>
         {{- end }}
+        </div>
 
         {{- if $features.enableSearch }}
         <div class="header-search">
@@ -154,7 +156,8 @@
                                 {{ $targetURL = (index . 0).RelPermalink }}
                             {{ end }}
                         {{ end }}
-                        <a href="{{ $targetURL }}" class="header-link lang-toggle" aria-label="{{ printf (i18n "aria_switch_language") (.Language.Label | default $targetLang) }}">
+                        {{- $langCode := $targetLang | upper -}}
+                        <a href="{{ $targetURL }}" class="header-link lang-toggle" hreflang="{{ $targetLang }}" lang="{{ $targetLang }}" aria-label="{{ $langCode }} — {{ printf (i18n "aria_switch_language") (.Language.Label | default $targetLang) }}">
                             <svg width="18" height="18" aria-hidden="true">
                                 <use href="{{ "icons.svg#icon-globe" | relURL }}"></use>
                             </svg>

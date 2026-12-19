@@ -1,3 +1,5 @@
+import { isFocusVisible, restoreFocus } from './focus.js';
+
 function escapeHTML(str) {
     if (!str) return '';
     return String(str)
@@ -136,6 +138,7 @@ export function initSearch() {
     let timeoutId = null;
     let currentSearchId = 0;
     let previousActiveElement = null;
+    let shouldRestoreFocus = false;
 
     const noResultsText = window.i18n?.searchNoResults || 'No results found';
     const indexMissingText = window.i18n?.searchIndexMissing || 'Error: search index not found.<br>Run: <code>npx pagefind --site public</code>';
@@ -165,9 +168,10 @@ export function initSearch() {
         document.querySelector('.menu-toggle')?.setAttribute('aria-expanded', 'false');
     };
 
-    const openModal = async () => {
+    const openModal = async (openedByKeyboard = false) => {
         if (!modal) return;
         previousActiveElement = document.activeElement;
+        shouldRestoreFocus = openedByKeyboard || isFocusVisible(previousActiveElement);
         closeSidebar();
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
@@ -185,9 +189,8 @@ export function initSearch() {
         if (input) input.value = '';
         if (resultsContainer) resultsContainer.innerHTML = '';
         currentSearchId++;
-        if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-            previousActiveElement.focus();
-        }
+        restoreFocus(previousActiveElement, shouldRestoreFocus, modal);
+        shouldRestoreFocus = false;
     };
 
     const renderResults = async (searchResult, searchId) => {
@@ -255,7 +258,7 @@ export function initSearch() {
     document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
             e.preventDefault();
-            modal?.classList.contains('active') ? closeModal() : openModal();
+            modal?.classList.contains('active') ? closeModal() : openModal(true);
             return;
         }
 

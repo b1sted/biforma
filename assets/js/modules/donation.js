@@ -1,3 +1,5 @@
+import { isFocusVisible, restoreFocus } from './focus.js';
+
 let initialized = false;
 
 async function copyText(text) {
@@ -35,6 +37,7 @@ export function initDonation() {
     const walletPanels = Array.from(modal.querySelectorAll('[data-donation-wallet-panel]'));
     const status = modal.querySelector('[data-donation-status]');
     let previousActiveElement = null;
+    let shouldRestoreFocus = false;
     let copyTimer = null;
     let copiedButton = null;
     let copiedLabel = null;
@@ -128,6 +131,7 @@ export function initDonation() {
         }
 
         previousActiveElement = document.activeElement;
+        shouldRestoreFocus = isFocusVisible(previousActiveElement);
         modal.showModal();
         document.body.classList.add('donation-modal-open');
 
@@ -155,9 +159,8 @@ export function initDonation() {
     modal.addEventListener('close', () => {
         if (modal.open) return;
         document.body.classList.remove('donation-modal-open');
-        if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-            previousActiveElement.focus();
-        }
+        restoreFocus(previousActiveElement, shouldRestoreFocus, modal);
+        shouldRestoreFocus = false;
         previousActiveElement = null;
     });
 

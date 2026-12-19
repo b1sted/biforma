@@ -1,3 +1,5 @@
+import { isFocusVisible, restoreFocus as restoreFocusTo } from './focus.js';
+
 const MOBILE_QUERY = '(max-width: 1024px)';
 const FOCUSABLE_SELECTOR = [
     'a[href]',
@@ -18,6 +20,7 @@ export function initSidebar() {
 
     const mobileQuery = window.matchMedia(MOBILE_QUERY);
     let lastFocusedElement = null;
+    let shouldRestoreFocus = false;
 
     const isMobile = () => mobileQuery.matches;
     const isOpen = () => sidebar.classList.contains('open');
@@ -54,12 +57,14 @@ export function initSidebar() {
         if (wasOpen && restoreFocus) {
             const target =
                 lastFocusedElement && lastFocusedElement.isConnected ? lastFocusedElement : toggle;
-            target.focus({ preventScroll: true });
+            restoreFocusTo(target, shouldRestoreFocus, sidebar);
         }
+        if (wasOpen) shouldRestoreFocus = false;
     }
 
     function openSidebar() {
         lastFocusedElement = document.activeElement;
+        shouldRestoreFocus = isFocusVisible(lastFocusedElement);
         sidebar.classList.add('open');
         overlay.classList.add('show');
         toggle.setAttribute('aria-expanded', 'true');

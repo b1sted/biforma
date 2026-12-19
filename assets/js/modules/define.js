@@ -1,7 +1,10 @@
+import { isFocusVisible, restoreFocus } from './focus.js';
+
 let modalBackdrop = null;
 let modalTitleEl = null;
 let modalBodyEl = null;
 let previousActiveElement = null;
+let shouldRestoreFocus = false;
 let closeTimer = null;
 
 const MODAL_ANIMATION_DURATION = 200;
@@ -101,6 +104,7 @@ function openModal(title, htmlContent) {
     clearTimeout(closeTimer);
     closeTimer = null;
     previousActiveElement = document.activeElement;
+    shouldRestoreFocus = isFocusVisible(previousActiveElement);
 
     modalTitleEl.innerHTML = title || '';
     modalBodyEl.innerHTML = htmlContent;
@@ -154,9 +158,8 @@ function closeModal() {
     closeTimer = setTimeout(() => {
         modalBackdrop.style.display = 'none';
         document.body.style.overflow = '';
-        if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-            previousActiveElement.focus();
-        }
+        restoreFocus(previousActiveElement, shouldRestoreFocus, modalBackdrop);
+        shouldRestoreFocus = false;
         closeTimer = null;
     }, MODAL_ANIMATION_DURATION);
 }

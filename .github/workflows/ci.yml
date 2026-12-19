@@ -23,8 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - hugo: "0.156.0"
-            sha256: "88e28cdec01f4bb17bfc8173e6cbe9dc1df6fadb3874c6a659a9c1b860431e4c"
+          - hugo: "0.158.0"
+            sha256: "c2a724ac3c8e949fca56dd438b868b2128837754420c20a6e7ae345616c4e625"
           - hugo: "0.170.1"
             sha256: "841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8"
     steps:
@@ -54,12 +54,28 @@ jobs:
         with:
           node-version: 24
 
+      - name: Run JavaScript unit tests
+        run: node --test scripts/test/*.test.mjs
+
       - name: Build site
         env:
           HUGO_ENV: production
         run: |
           set -euo pipefail
           hugo --source exampleSite --gc --minify --panicOnWarning --printPathWarnings
+
+      - name: Install script dependencies
+        if: matrix.hugo == '0.170.1'
+        run: |
+          set -euo pipefail
+          npm --prefix scripts install --no-package-lock --no-audit --no-fund
+
+      - name: Pre-render math and Mermaid
+        if: matrix.hugo == '0.170.1'
+        run: |
+          set -euo pipefail
+          node scripts/render-math.js exampleSite/public
+          node scripts/render-mermaid.js exampleSite/public
 
       - name: Build starter site
         env:
@@ -76,11 +92,29 @@ jobs:
           fi
           echo "Starter build OK"
 
+      - name: Validate built output
+        run: |
+          set -euo pipefail
+          node scripts/validate-build.mjs exampleSite/public
+          node scripts/validate-build.mjs starter/public
+
       - name: Build search index
         if: matrix.hugo == '0.170.1'
         run: |
           set -euo pipefail
           npx --yes pagefind@1.6.0 --site exampleSite/public
+
+      - name: Run UI audit
+        if: matrix.hugo == '0.170.1'
+        run: |
+          set -euo pipefail
+          node scripts/ui-audit.mjs
+
+      - name: Run Lighthouse CI
+        if: matrix.hugo == '0.170.1'
+        run: |
+          set -euo pipefail
+          npx --yes @lhci/cli@0.18.0 autorun
 
       - name: Smoke test build output
         run: |
@@ -174,4 +208,102 @@ jobs:
           test -f "$site/public/index.html"
           grep -q 'icon-file' "$site/public/index.html"
 
+          # d) License modal: Markdown bodies plus opt-in raw HTML bodies.
+          site="$root/licenses"
+          make_site "$site"
+          mkdir -p "$site/data"
+          cat >> "$site/hugo.toml" <<'EOF'
+
+          [params.license]
+            enable = true
+            allowRawHTML = true
+            code = "markdown_demo"
+            codeName = "Markdown demo"
+            content = "raw_demo"
+            contentName = "Raw demo"
+          EOF
+          cat > "$site/data/licenses.yaml" <<'EOF'
+          markdown_demo:
+            title: "Markdown demo"
+            text_en: |
+              **Parsed Markdown**
+          raw_demo:
+            title: "Raw demo"
+            html_en: |
+              <p data-raw="true">Raw <strong>HTML</strong></p>
+          EOF
+          hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+            --panicOnWarning --gc --minify
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const pub = process.argv[1];
+            const file = fs.readdirSync(pub).find((name) => /^licenses\..+\.json$/.test(name));
+            if (!file) throw new Error("licenses.json was not emitted");
+            const data = JSON.parse(fs.readFileSync(path.join(pub, file), "utf8"));
+            if (!data.markdown_demo.html_en.includes("<strong>Parsed Markdown</strong>")) {
+              throw new Error("Markdown license body was not rendered");
+            }
+            if (data.raw_demo.html_en.trim() !== "<p data-raw=\"true\">Raw <strong>HTML</strong></p>") {
+              throw new Error("Raw HTML license body was not preserved");
+            }
+          ' "$site/public"
+
           echo "Minimal site smoke tests OK"
+
+      - name: Validate dynamic CSP variants
+        env:
+          THEMES_DIR: ${{ github.workspace }}/..
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/biforma-csp"
+          rm -rf "$root"
+
+          make_csp_site() {
+            site="$root/$1"
+            shift
+            mkdir -p "$site/content"
+            cat > "$site/content/_index.md" <<'EOF'
+          ---
+          title: "CSP test"
+          ---
+
+          Minimal CSP test page.
+          EOF
+            cat > "$site/hugo.toml" <<'EOF'
+          baseURL = "https://csp.example.org/"
+          title = "CSP test"
+          theme = "biforma"
+          disableKinds = ["taxonomy", "term", "sitemap", "robotsTXT"]
+
+          [params]
+            themeMode = "docs"
+          EOF
+            printf '%s\n' "$@" >> "$site/hugo.toml"
+            HUGO_ENV=production hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+              --panicOnWarning --gc --minify
+          }
+
+          make_csp_site ga '  googleAnalytics = "G-TEST123"'
+          node scripts/validate-build.mjs "$root/ga/public" --analytics=ga
+
+          make_csp_site gtm '  googleTagManager = "GTM-TEST123"'
+          node scripts/validate-build.mjs "$root/gtm/public" --analytics=gtm
+
+          make_csp_site ym '  yandexMetrika = 12345678'
+          node scripts/validate-build.mjs "$root/ym/public" --analytics=ym
+
+          make_csp_site custom-script-src "  csp = \"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:\""
+          node scripts/validate-build.mjs "$root/custom-script-src/public"
+
+          make_csp_site custom-default-src "  csp = \"default-src 'self'; style-src 'self' 'unsafe-inline'\""
+          node scripts/validate-build.mjs "$root/custom-default-src/public" --allow-external-theme-init
+
+          make_csp_site csp-off "  csp = false"
+          if grep -q 'Content-Security-Policy' "$root/csp-off/public/index.html"; then
+            echo "csp = false should omit the CSP meta tag" >&2
+            exit 1
+          fi
+          grep -q 'localStorage.getItem' "$root/csp-off/public/index.html"
+
+          echo "Dynamic CSP variants OK"

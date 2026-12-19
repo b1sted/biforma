@@ -108,6 +108,9 @@ other = "About sections"
 [about_tab_default]
 other = "Tab %d"
 
+[about_reason_label]
+other = "Reason"
+
 # Code Blocks & Copy Buttons
 
 [copy_code]

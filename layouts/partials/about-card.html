@@ -13,6 +13,7 @@
 {{- $badge := .badge | default "" -}}
 {{- $badgeIcon := .badgeIcon | default "" -}}
 {{- $academic := .academic | default false -}}
+{{- $reason := .reason | default "" -}}
 <div class="project-showcase-card{{ if $academic }} project-academic{{ end }}"{{ if $academic }} data-academic="true"{{ end }}>
     <div class="project-showcase-header">
         <div class="project-showcase-header-left">
@@ -29,6 +30,13 @@
 
     {{ with $item.description }}
     <div class="project-showcase-desc">{{ . | markdownify }}</div>
+    {{ end }}
+
+    {{ with $reason }}
+    <div class="project-showcase-reason">
+        <span class="project-showcase-reason-label">{{ i18n "about_reason_label" | default "Reason" }}:</span>
+        <span class="project-showcase-reason-text">{{ . }}</span>
+    </div>
     {{ end }}
 
     <div class="project-showcase-footer">

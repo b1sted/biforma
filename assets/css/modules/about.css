@@ -393,6 +393,26 @@
 
 /* The description is rendered from Markdown, so reset the default block
    margins of the generated paragraphs and keep the card spacing intact. */
+.project-showcase-reason {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-muted);
+}
+
+.project-showcase-reason-label {
+    flex-shrink: 0;
+    color: var(--text-tertiary);
+    font-weight: 600;
+}
+
+.project-showcase-reason-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .project-showcase-desc > :first-child {
     margin-top: 0;
 }

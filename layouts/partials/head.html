@@ -2,9 +2,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark light">
 
-{{- $defaultCSP := "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://mc.yandex.ru; font-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://googletagmanager.com https://mc.yandex.ru wss://mc.yandex.ru wss://*.yandex.ru; frame-src 'self' https://www.googletagmanager.com https://mc.yandex.ru; media-src 'self'; manifest-src 'self'; worker-src 'self' blob:;" -}}
+{{- /* Inline theme bootstrap: hash the exact minified body so CSP can allow it
+       without a render-blocking external request. */ -}}
+{{- $themeInitContent := "" -}}
+{{- $themeInitHash := "" -}}
+{{- $themeInitAsset := "" -}}
+{{- with resources.Get "js/theme-init.js" -}}
+    {{- $minified := . | minify -}}
+    {{- $themeInitContent = $minified.Content -}}
+    {{- $themeInitAsset = $minified | fingerprint "sha256" -}}
+    {{- $themeInitHash = printf "'%s'" $themeInitAsset.Data.Integrity -}}
+{{- end -}}
+
+{{- $gaID := site.Params.googleAnalytics | default site.Config.Services.GoogleAnalytics.ID -}}
+{{- $gtmID := site.Params.googleTagManager -}}
+{{- $ymID := site.Params.yandexMetrika -}}
+
+{{- $scriptSrc := slice "'self'" "'wasm-unsafe-eval'" -}}
+{{- with $themeInitHash -}}{{- $scriptSrc = $scriptSrc | append . -}}{{- end -}}
+{{- $imgSrc := slice "'self'" "data:" -}}
+{{- $connectSrc := slice "'self'" -}}
+{{- $frameSrc := slice "'self'" -}}
+{{- if $gaID -}}
+    {{- $scriptSrc = $scriptSrc | append "https://www.googletagmanager.com" "https://www.google-analytics.com" -}}
+    {{- $imgSrc = $imgSrc | append "https://www.googletagmanager.com" "https://*.googletagmanager.com" "https://www.google-analytics.com" "https://*.google-analytics.com" -}}
+    {{- $connectSrc = $connectSrc | append "https://www.google-analytics.com" "https://*.google-analytics.com" "https://analytics.google.com" "https://googletagmanager.com" -}}
+{{- end -}}
+{{- if $gtmID -}}
+    {{- $scriptSrc = $scriptSrc | append "https://www.googletagmanager.com" -}}
+    {{- $imgSrc = $imgSrc | append "https://www.googletagmanager.com" "https://*.googletagmanager.com" -}}
+    {{- $connectSrc = $connectSrc | append "https://googletagmanager.com" -}}
+    {{- $frameSrc = $frameSrc | append "https://www.googletagmanager.com" -}}
+{{- end -}}
+{{- if $ymID -}}
+    {{- $scriptSrc = $scriptSrc | append "https://mc.yandex.ru" "https://yastatic.net" -}}
+    {{- $imgSrc = $imgSrc | append "https://mc.yandex.ru" -}}
+    {{- $connectSrc = $connectSrc | append "https://mc.yandex.ru" "wss://mc.yandex.ru" "wss://*.yandex.ru" -}}
+    {{- $frameSrc = $frameSrc | append "https://mc.yandex.ru" -}}
+{{- end -}}
+{{- $defaultCSP := printf "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src %s; style-src 'self' 'unsafe-inline'; img-src %s; font-src 'self' data:; connect-src %s; frame-src %s; media-src 'self'; manifest-src 'self'; worker-src 'self' blob:;" (delimit (uniq $scriptSrc) " ") (delimit (uniq $imgSrc) " ") (delimit (uniq $connectSrc) " ") (delimit (uniq $frameSrc) " ") -}}
 {{- $csp := $defaultCSP -}}
-{{- if ne site.Params.csp nil -}}{{- $csp = site.Params.csp -}}{{- end -}}
+{{- $inlineThemeInit := ne $themeInitContent "" -}}
+{{- if ne site.Params.csp nil -}}
+    {{- $customCSP := site.Params.csp -}}
+    {{- if not $customCSP -}}
+        {{- $csp = $customCSP -}}
+    {{- else -}}
+        {{- $cspText := printf "%v" $customCSP -}}
+        {{- if and $themeInitHash (findRE `(?i)(^|;\s*)script-src\s+` $cspText) -}}
+            {{- $csp = replaceRE `(?i)(^|;\s*)(script-src\s+)` (printf `${1}${2}%s ` $themeInitHash) $cspText -}}
+        {{- else -}}
+            {{- $csp = $customCSP -}}
+            {{- $inlineThemeInit = false -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- with $csp -}}
 <meta http-equiv="Content-Security-Policy" content="{{ . }}">
 {{- end -}}
@@ -37,8 +89,13 @@
 <link rel="preload" as="image" href="{{ partial "image-url.html" (dict "src" $preloadImage "page" .) }}" fetchpriority="high">
 {{- end }}
 
-{{- $themeInit := resources.Get "js/theme-init.js" | minify | fingerprint -}}
-<script src="{{ $themeInit.RelPermalink }}" integrity="{{ $themeInit.Data.Integrity }}"></script>
+{{- if $inlineThemeInit -}}
+<script>{{ $themeInitContent | safeJS }}</script>
+{{- else -}}
+{{- with $themeInitAsset -}}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end -}}
+{{- end -}}
 
 {{- $i18nMessages := dict
     "copyText" (i18n "copy_text")

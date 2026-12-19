@@ -206,9 +206,11 @@ tabs:
     - id: "pull-requests"
       title: "Pull requests"
       icon: "list"
+      sort: "status"        # merged -> open -> closed, then alphabetically by name
       items:
         - name: "Add schema validation"
           icon: "file"
+          state: "merged"    # merged, open or closed
           description: "Strict validation before writes, with fixtures."
           meta: "owner/repo #421 • +312 −48"
           badge: "Merged"
@@ -217,6 +219,18 @@ tabs:
             - text: "Pull request"
               icon: "github"
               url: "https://github.com/owner/repo/pull/421"
+        - name: "Replace storage backend"
+          icon: "file"
+          state: "closed"
+          reason: "Superseded by the content-addressed store"  # shown for closed, unmerged items
+          description: "Alternative backend proposal."
+          meta: "owner/repo #287 • +940 −120"
+          badge: "Closed"
+          badge_icon: "caution"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/owner/repo/pull/287"
 ---
 Regular Markdown body content is rendered here.
 ```
@@ -275,7 +289,11 @@ Notes:
   bare repository names (`kestrel`); reserve `owner/repo` for third-party
   contributions. Any tab may define its own `filter` block with the same keys
   as `projects.filter`; matching items start hidden behind the tab's toggle
-  and show the configured badge. Tab panels keep accessible
+  and show the configured badge. Set `sort: "status"` on a tab (typically
+  Issues or Pull requests) with item `state: merged|open|closed` to group
+  merged first, then open, then closed, alphabetically by `name`/`title`
+  inside each group. A `reason` on a closed item is rendered as its own note
+  under the description. Tab panels keep accessible
   `role="tab"`/`role="tabpanel"` markup, keyboard navigation, deep links such
   as `#about-tab-repositories` (projects default to `#about-tab-projects`),
   and print as labeled sections. Tab icons and card icons use the same sprite

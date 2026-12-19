@@ -1,9 +1,11 @@
 import { decodeDiagram, renderMermaidToSvgString } from './mermaid.js';
+import { isFocusVisible, restoreFocus } from './focus.js';
 
 let lightboxEl = null;
 let mediaContainer = null;
 let captionEl = null;
 let previousActiveElement = null;
+let shouldRestoreFocus = false;
 
 let closeTimer = null;
 
@@ -421,6 +423,7 @@ function show(el, captionHtml, getIntrinsicSize) {
     clearTimeout(closeTimer);
     closeTimer = null;
     previousActiveElement = document.activeElement;
+    shouldRestoreFocus = isFocusVisible(previousActiveElement);
 
     setCaption(captionHtml);
 
@@ -599,7 +602,6 @@ function close() {
         resetZoom();
         closeTimer = null;
     }, 250);
-    if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-        previousActiveElement.focus();
-    }
+    restoreFocus(previousActiveElement, shouldRestoreFocus, lightboxEl);
+    shouldRestoreFocus = false;
 }

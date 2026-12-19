@@ -232,10 +232,11 @@
             </div>
 
         {{ else }}
-            {{- /* Feeds overview pages are site utilities, not documentation:
-                   keep the mobile drawer for site navigation but omit the docs
-                   section tree from it. */ -}}
-            {{- if ne $pageCtx.kind "feeds" -}}
+            {{- /* Drawer-only feeds overview pages are site utilities, not
+                   documentation: keep the mobile drawer for site navigation but
+                   omit the docs section tree from it. When the sidebar is shown
+                   on desktop (single-mode sites), keep the docs tree. */ -}}
+            {{- if or (ne $pageCtx.kind "feeds") (not $drawerOnly) -}}
             {{ $rootPages := where (where $context.Site.RegularPages "Section" "").ByWeight "Params.searchHidden" "!=" true }}
             {{ $rootPages = where $rootPages "Type" "ne" "about" }}
             {{ $rootPages = where $rootPages "Layout" "not in" (slice "listing" "landing") }}

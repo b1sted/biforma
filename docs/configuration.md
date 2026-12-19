@@ -75,7 +75,8 @@ defaultContentLanguage = "ru"
 
   # Taxonomies / terms: when true (default), a term page inherits a blog or
   # docs shell from its pages. Mixed taxonomies and standalone root-level About
-  # pages default to no sidebar; set false to hide taxonomy sidebars entirely.
+  # pages on mixed-mode sites default to no sidebar; set false to hide taxonomy
+  # sidebars entirely.
   taxonomySidebar = true
 
   # AI-ready controls (default: true whenever the matching Hugo output exists).
@@ -196,8 +197,9 @@ defaultContentLanguage = "ru"
   # page only; `drawerOnly` keeps a mobile drawer everywhere. The top-level
   # `params.sidebarDrawerOnly` and per-page `sidebarDrawerOnly: true` are
   # aliases for drawer-only. A page may also set `sidebar: false` or
-  # `sidebar: true`; landing pages, the RSS feeds overview page and the 404
-  # page are drawer-only by default.
+  # `sidebar: true`; landing pages and the 404 page are drawer-only by default,
+  # and mixed-mode sites also render the RSS feeds overview and standalone
+  # About pages as drawer-only.
   [params.sidebar]
     generalTitle = "General"           # Rename root section (default: "Общее")
     hideGeneralTitle = false           # Set true to hide root section title

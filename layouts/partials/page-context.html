@@ -18,6 +18,8 @@
 {{- $taxonomyContext := $pageMode.taxonomyContext -}}
 {{- $taxonomyMixed := $pageMode.taxonomyMixed -}}
 {{- $taxonomyHasPages := $pageMode.taxonomyHasPages -}}
+{{- $siteModes := partialCached "site-modes.html" . site.Language.Lang -}}
+{{- $isMultimodal := $siteModes.isMultimodal -}}
 
 {{- /* Sidebar shell: canonical page `sidebar` bool + params.sidebar.drawerOnly.
        Legacy aliases still work but warn once per build. */ -}}
@@ -39,10 +41,11 @@
 {{- end -}}
 
 {{- /* A standalone root-level About page keeps a clean, centered layout without
-       a desktop sidebar, but still requests a drawer so the header navigation
-       remains reachable on tablet and mobile. Nesting About inside a regular
-       section or setting `sidebar: true` in front matter restores the section
-       sidebar. */ -}}
+       a desktop sidebar on mixed sites, but still requests a drawer so the
+       header navigation remains reachable on tablet and mobile. On single-mode
+       sites the desktop sidebar is the primary navigation, so it stays
+       visible. Nesting About inside a regular section or setting `sidebar: true`
+       in front matter restores the section sidebar. */ -}}
 {{- $isStandaloneAbout := false -}}
 {{- if $isAboutPage -}}
     {{- $aboutNested := false -}}
@@ -82,8 +85,8 @@
     {{- site.Store.Set "sidebarLegacyWarned" true -}}
 {{- end -}}
 {{- if and (in (slice "landing" "listing") $mode) (not $pageHasSidebar) -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
-{{- if $isStandaloneAbout -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
-{{- if eq $kind "feeds" -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if and $isMultimodal $isStandaloneAbout -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if and $isMultimodal (eq $kind "feeds") -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
 {{- if or $drawerOnlyCfg (and .IsHome $hideOnHome) (eq $mode "404") -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
 {{- if $pageHasSidebar -}}
     {{- if eq $pageSidebar false -}}

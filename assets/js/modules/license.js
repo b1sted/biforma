@@ -1,3 +1,14 @@
+import { isFocusVisible, restoreFocus } from './focus.js';
+
+export function escapeHTML(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 export function initLicenseModal() {
     const modal = document.getElementById('license-modal');
     if (!modal) return;
@@ -22,7 +33,23 @@ export function initLicenseModal() {
             : (availableLangs.includes('en') ? 'en' : (availableLangs[0] || 'en')));
     let currentView = 'permissions';
     let previousActiveElement = null;
+    let shouldRestoreFocus = false;
     let closeTimer = null;
+
+    function setControlsDisabled(disabled) {
+        langTabs.forEach((tab) => { tab.disabled = disabled; });
+        viewBtns.forEach((btn) => { btn.disabled = disabled; });
+    }
+
+    function unavailableMessage(loadFailed = false) {
+        return loadFailed
+            ? (window.i18n?.licenseLoadError || 'Failed to load license data. Please try again later.')
+            : (window.i18n?.licenseTextUnavailable || 'License text is unavailable.');
+    }
+
+    function renderUnavailable(message) {
+        if (modalBody) modalBody.innerHTML = `<p>${escapeHTML(message)}</p>`;
+    }
 
     function languageCandidates() {
         return Array.from(new Set([currentLang, 'en', defaultLang, ...availableLangs].filter(Boolean)));
@@ -61,21 +88,32 @@ export function initLicenseModal() {
         clearTimeout(closeTimer);
         closeTimer = null;
         previousActiveElement = document.activeElement;
+        shouldRestoreFocus = isFocusVisible(previousActiveElement);
         currentLicense = licenseKey;
+
+        let loadFailed = false;
         try {
             await loadLicenseData();
         } catch (e) {
             console.error('Failed to load license data', e);
-            return;
+            loadFailed = true;
         }
-        renderContent();
+
+        if (!loadFailed && licenseData && licenseData[currentLicense]) {
+            setControlsDisabled(false);
+            renderContent();
+        } else {
+            setControlsDisabled(true);
+            renderUnavailable(unavailableMessage(loadFailed));
+        }
+
         modal.style.display = 'flex';
         modal.offsetHeight;
         modal.classList.add('visible');
         document.body.style.overflow = 'hidden';
 
         setTimeout(() => {
-            const activeTab = modal.querySelector('.modal-tab.active') || closeBtn;
+            const activeTab = modal.querySelector('.modal-tab.active:not([disabled])') || closeBtn;
             activeTab?.focus();
         }, 50);
     }
@@ -87,15 +125,18 @@ export function initLicenseModal() {
         closeTimer = setTimeout(() => {
             modal.style.display = 'none';
             document.body.style.overflow = '';
-            if (previousActiveElement && typeof previousActiveElement.focus === 'function') {
-                previousActiveElement.focus();
-            }
+            restoreFocus(previousActiveElement, shouldRestoreFocus, modal);
+            shouldRestoreFocus = false;
             closeTimer = null;
         }, 200);
     }
 
     function renderContent() {
-        if (!currentLicense || !licenseData || !licenseData[currentLicense]) return;
+        if (!currentLicense || !licenseData || !licenseData[currentLicense]) {
+            setControlsDisabled(true);
+            renderUnavailable(unavailableMessage(false));
+            return;
+        }
         const data = licenseData[currentLicense];
 
         modalTitle.textContent = data.title;
@@ -105,8 +146,8 @@ export function initLicenseModal() {
         if (currentView === 'permissions') {
             modalBody.innerHTML = renderPermissions(data);
         } else {
-            const textHtml = pickLocalized(data, 'html') || pickLocalized(data, 'text');
-            modalBody.innerHTML = textHtml || '<p>License text is unavailable.</p>';
+            const textHtml = pickLocalized(data, 'html');
+            modalBody.innerHTML = textHtml || `<p>${escapeHTML(unavailableMessage(false))}</p>`;
         }
     }
 
@@ -132,20 +173,22 @@ export function initLicenseModal() {
             must: window.i18n?.permMust || 'Must'
         };
 
-        const renderList = (items) => items.length ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : '';
+        const renderList = (items) => items.length
+            ? `<ul>${items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>`
+            : '';
 
         return `
             <div class="permissions-grid">
                 <div class="permission-column perm-can">
-                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> ${labels.can}</h3>
+                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg> ${escapeHTML(labels.can)}</h3>
                     ${renderList(can)}
                 </div>
                 <div class="permission-column perm-cannot">
-                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg> ${labels.cannot}</h3>
+                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg> ${escapeHTML(labels.cannot)}</h3>
                     ${renderList(cannot)}
                 </div>
                 <div class="permission-column perm-must">
-                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> ${labels.must}</h3>
+                    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> ${escapeHTML(labels.must)}</h3>
                     ${renderList(must)}
                 </div>
             </div>
@@ -191,6 +234,7 @@ export function initLicenseModal() {
 
     langTabs.forEach(tab => {
         tab.addEventListener('click', () => {
+            if (!licenseData) return;
             currentLang = tab.dataset.lang;
             renderContent();
         });
@@ -198,6 +242,7 @@ export function initLicenseModal() {
 
     viewBtns.forEach(btn => {
         btn.addEventListener('click', () => {
+            if (!licenseData) return;
             currentView = btn.dataset.view;
             renderContent();
         });

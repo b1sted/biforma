@@ -15,14 +15,30 @@
             {{- $licenseConfig := site.Params.license -}}
             {{- $showLicenses := (partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).hasLicense -}}
             {{- if $showLicenses -}}
-                {{- $codeKey := "polyform" -}}
-                {{- $codeName := "PolyForm NC 1.0" -}}
-                {{- $contentKey := "cc_by_nc" -}}
-                {{- $contentName := "CC BY-NC 4.0" -}}
+                {{- $licenseData := hugo.Data.licenses | default dict -}}
+                {{- $licenseKeys := slice -}}
+                {{- range $key, $_ := $licenseData -}}{{- $licenseKeys = $licenseKeys | append $key -}}{{- end -}}
+                {{- $codeKey := "" -}}
+                {{- $contentKey := "" -}}
+                {{- if $licenseKeys -}}
+                    {{- $codeKey = index $licenseKeys 0 -}}
+                    {{- $contentKey = $codeKey -}}
+                    {{- if gt (len $licenseKeys) 1 -}}{{- $contentKey = index $licenseKeys 1 -}}{{- end -}}
+                {{- end -}}
                 {{- with $licenseConfig -}}
                     {{- with .code }}{{ $codeKey = . }}{{ end -}}
-                    {{- with .codeName }}{{ $codeName = . }}{{ end -}}
                     {{- with .content }}{{ $contentKey = . }}{{ end -}}
+                {{- end -}}
+                {{- $codeName := $codeKey -}}
+                {{- $contentName := $contentKey -}}
+                {{- with $codeKey -}}
+                    {{- with index $licenseData . -}}{{- $codeName = .title | default $codeKey -}}{{- end -}}
+                {{- end -}}
+                {{- with $contentKey -}}
+                    {{- with index $licenseData . -}}{{- $contentName = .title | default $contentKey -}}{{- end -}}
+                {{- end -}}
+                {{- with $licenseConfig -}}
+                    {{- with .codeName }}{{ $codeName = . }}{{ end -}}
                     {{- with .contentName }}{{ $contentName = . }}{{ end -}}
                 {{- end -}}
                 <p class="footer-text footer-license">

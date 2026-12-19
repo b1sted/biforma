@@ -340,6 +340,12 @@ other = "Нельзя"
 [perm_must]
 other = "Нужно"
 
+[license_load_error]
+other = "Не удалось загрузить данные лицензии. Попробуйте позже."
+
+[license_text_unavailable]
+other = "Текст лицензии недоступен."
+
 # Lightbox (Image Viewer)
 
 [lightbox_title]

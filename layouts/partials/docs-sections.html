@@ -1,0 +1,42 @@
+{{- /*
+    Resolve the root documentation sections for the current language.
+
+    `params.docsSections` (optional) selects and orders root sections by their
+    content section name (for example ["docs", "guides"]). When it is omitted
+    (or matches nothing), every top-level section resolved to docs mode is
+    returned in `weight` order. The result is always a slice of page objects.
+*/ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $allRoots := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+{{- $docsRoots := slice -}}
+{{- range $allRoots -}}
+    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink $lang)).mode "docs" -}}
+        {{- $docsRoots = $docsRoots | append . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $configured := site.Params.docsSections -}}
+{{- if $configured -}}
+    {{- if not (reflect.IsSlice $configured) -}}
+        {{- $configured = slice $configured -}}
+    {{- end -}}
+    {{- $selected := slice -}}
+    {{- $names := slice -}}
+    {{- range $configured -}}
+        {{- $name := printf "%v" . | strings.TrimSpace -}}
+        {{- $name = strings.TrimPrefix "/" (strings.TrimSuffix "/" $name) -}}
+        {{- if and $name (not (in $names $name)) -}}
+            {{- $names = $names | append $name -}}
+            {{- range $docsRoots -}}
+                {{- if eq .Section $name -}}
+                    {{- $selected = $selected | append . -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $selected -}}
+        {{- $docsRoots = $selected -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $docsRoots -}}

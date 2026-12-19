@@ -26,6 +26,9 @@ other = "General"
 [sidebar_section]
 other = "Section"
 
+[sidebar_section_overview]
+other = "Overview"
+
 [page_default_title]
 other = "Page"
 

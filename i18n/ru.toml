@@ -26,6 +26,9 @@ other = "Общее"
 [sidebar_section]
 other = "Раздел"
 
+[sidebar_section_overview]
+other = "Обзор"
+
 [page_default_title]
 other = "Страница"
 

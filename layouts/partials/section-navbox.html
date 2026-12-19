@@ -1,5 +1,11 @@
 {{- $currentPage := . -}}
 {{- $section := .CurrentSection -}}
+{{- $pageCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- if eq $pageCtx.mode "docs" -}}
+    {{- range partialCached "docs-sections.html" . site.Language.Lang -}}
+        {{- if or ($currentPage.Eq .) ($currentPage.IsDescendant .) -}}{{- $section = . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- $sectionPages := slice -}}
 {{- with $section -}}
     {{- $sectionPages = where .RegularPagesRecursive "Params.searchHidden" "!=" true -}}

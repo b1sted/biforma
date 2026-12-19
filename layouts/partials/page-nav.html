@@ -1,6 +1,12 @@
 {{- $currentPage := . -}}
 {{- $pages := slice -}}
 {{- $isBlog := (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).isBlog -}}
+{{- $docsRoot := false -}}
+{{- if and (not $isBlog) (ne $currentPage.Section "") -}}
+    {{- range partialCached "docs-sections.html" . site.Language.Lang -}}
+        {{- if or ($currentPage.Eq .) ($currentPage.IsDescendant .) -}}{{- $docsRoot = . -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
 
 {{- if eq $currentPage.Section "" -}}
     {{- $rootPages := where site.RegularPages "Section" "" -}}
@@ -8,11 +14,34 @@
     {{- $rootPages = where $rootPages "Type" "ne" "about" -}}
     {{- $rootPages = where $rootPages "Layout" "not in" (slice "listing" "landing") -}}
     {{- $pages = $rootPages.ByWeight -}}
+{{- else if $docsRoot -}}
+    {{- $docsRootPages := where $docsRoot.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+    {{- $docsRootPages = where $docsRootPages "Type" "ne" "about" -}}
+    {{- $pages = $docsRootPages.ByWeight -}}
 {{- else if $currentPage.CurrentSection -}}
     {{- $pages = (where $currentPage.CurrentSection.RegularPagesRecursive "Params.searchHidden" "!=" true).ByWeight -}}
 {{- end -}}
 
 {{- if $isBlog -}}
+    {{- /* A blog series navigates only within itself; its articles must not
+           leak into the page navigation of the surrounding blog section. */ -}}
+    {{- $currentInSeries := false -}}
+    {{- range $currentPage.Ancestors -}}
+        {{- if eq .Params.series true -}}{{- $currentInSeries = true -}}{{- end -}}
+    {{- end -}}
+    {{- if not $currentInSeries -}}
+        {{- $filtered := where $pages "Section" "eq" "__never__" -}}
+        {{- range $pages -}}
+            {{- $inSeries := false -}}
+            {{- range .Ancestors -}}
+                {{- if eq .Params.series true -}}{{- $inSeries = true -}}{{- end -}}
+            {{- end -}}
+            {{- if not $inSeries -}}
+                {{- $filtered = $filtered | append . -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $pages = $filtered -}}
+    {{- end -}}
     {{- $pages = where $pages "Type" "ne" "about" -}}
     {{- $pages = $pages.ByDate -}}
 {{- end -}}

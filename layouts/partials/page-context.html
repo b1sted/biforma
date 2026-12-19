@@ -8,156 +8,16 @@
  * themeMode: docs | blog (used by the sidebar's data-theme-mode attribute)
  */ -}}
 {{- $page := . -}}
-{{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
-{{- $validModes := slice "docs" "blog" "landing" -}}
-{{- $resolved := "" -}}
-{{- $invalid := "" -}}
-
-{{- /* 1. Explicit page/section themeMode, then nearest ancestor section. */ -}}
-{{- with .Params.themeMode -}}
-    {{- $candidate := lower (printf "%v" .) -}}
-    {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
-{{- end -}}
-{{- if not $resolved -}}
-    {{- $current := .CurrentSection -}}
-    {{- if and $current (not $current.IsHome) -}}
-        {{- with $current.Params.themeMode -}}
-            {{- $candidate := lower (printf "%v" .) -}}
-            {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- if not $resolved -}}
-    {{- range .Ancestors -}}
-        {{- if and (not $resolved) (not .IsHome) -}}
-            {{- with .Params.themeMode -}}
-                {{- $candidate := lower (printf "%v" .) -}}
-                {{- if in $validModes $candidate -}}{{- $resolved = $candidate -}}{{- else -}}{{- $invalid = printf "%v" . -}}{{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- if and $invalid (not (.Store.Get "themeModeWarned")) -}}
-    {{- warnf "page-context: invalid themeMode %q on %s; expected docs, blog or landing. Falling back to parent or site default." $invalid .RelPermalink -}}
-    {{- .Store.Set "themeModeWarned" true -}}
-{{- end -}}
-
-{{- /* 1b. Taxonomy/term pages inherit the mode of the content they group.
-         A blog category/tag should not fall back to the docs sidebar just
-         because the site uses a hybrid/landing theme mode. */ -}}
-{{- $isTaxonomyKind := or (eq .Kind "term") (eq .Kind "taxonomy") -}}
-{{- $taxonomyContext := "" -}}
-{{- $taxonomyMixed := false -}}
-{{- $taxonomyHasPages := false -}}
-{{- if $isTaxonomyKind -}}
-    {{- $related := slice -}}
-    {{- if eq .Kind "term" -}}
-        {{- range .Pages -}}{{- $related = $related | append . -}}{{- end -}}
-    {{- else if eq .Kind "taxonomy" -}}
-        {{- range .Pages -}}
-            {{- range .Pages -}}{{- $related = $related | append . -}}{{- end -}}
-        {{- end -}}
-    {{- end -}}
-    {{- $hasBlog := false -}}
-    {{- $hasDocs := false -}}
-    {{- range $related -}}
-        {{- $taxonomyHasPages = true -}}
-        {{- $childCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
-        {{- if eq $childCtx.mode "blog" -}}
-            {{- $hasBlog = true -}}
-        {{- else if eq $childCtx.mode "docs" -}}
-            {{- $hasDocs = true -}}
-        {{- end -}}
-    {{- end -}}
-    {{- if and $hasBlog (not $hasDocs) -}}
-        {{- $taxonomyContext = "blog" -}}
-    {{- else if and $hasDocs (not $hasBlog) -}}
-        {{- $taxonomyContext = "docs" -}}
-    {{- else if and $hasBlog $hasDocs -}}
-        {{- $taxonomyMixed = true -}}
-    {{- end -}}
-    {{- if and $taxonomyContext (not $resolved) -}}
-        {{- $resolved = $taxonomyContext -}}
-    {{- end -}}
-{{- end -}}
-
-{{- /* 2. Legacy blogSections/docsSections fallbacks, then site default. */ -}}
-{{- if not $resolved -}}
-    {{- with site.Params.blogSections -}}
-        {{- if and (not $page.IsHome) (in . $page.Section) -}}{{- $resolved = "blog" -}}{{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- if not $resolved -}}
-    {{- with site.Params.docsSections -}}
-        {{- $configuredDocs := . -}}
-        {{- if not (reflect.IsSlice $configuredDocs) -}}{{- $configuredDocs = slice $configuredDocs -}}{{- end -}}
-        {{- $sectionName := $page.Section -}}
-        {{- if and $sectionName (not $page.IsHome) -}}
-            {{- range $configuredDocs -}}
-                {{- $name := printf "%v" . | strings.TrimSpace -}}
-                {{- $name = strings.TrimPrefix "/" (strings.TrimSuffix "/" $name) -}}
-                {{- if eq $sectionName $name -}}{{- $resolved = "docs" -}}{{- end -}}
-            {{- end -}}
-        {{- end -}}
-    {{- end -}}
-{{- end -}}
-{{- if not $resolved -}}
-    {{- $siteMode := lower (printf "%v" (site.Params.themeMode | default "docs")) -}}
-    {{- if in $validModes $siteMode -}}
-        {{- $resolved = $siteMode -}}
-    {{- else -}}
-        {{- if not (site.Store.Get "themeModeWarned") -}}
-            {{- warnf "page-context: invalid site params.themeMode %q; expected docs, blog or landing. Falling back to docs." $siteMode -}}
-            {{- site.Store.Set "themeModeWarned" true -}}
-        {{- end -}}
-        {{- $resolved = "docs" -}}
-    {{- end -}}
-{{- end -}}
-
-{{- /* Landing is only meaningful for the home page or layout: "landing". */ -}}
-{{- $effectiveTheme := $resolved -}}
-{{- if and (eq $resolved "landing") (not (or $page.IsHome (eq $page.Layout "landing"))) -}}
-    {{- $effectiveTheme = "docs" -}}
-{{- end -}}
-
-{{- $isAboutPage := or (eq .Type "about") (eq .Layout "about") (eq .Section "about") -}}
-{{- if and (not $isAboutPage) .File (eq .File.ContentBaseName "about") (eq .Section "") -}}
-    {{- $isAboutPage = true -}}
-{{- end -}}
-
-{{- $kind := "fallback" -}}
-{{- if eq .Kind "404" -}}
-    {{- $kind = "404" -}}
-{{- else if $isAboutPage -}}
-    {{- $kind = "about" -}}
-{{- else if eq .Layout "listing" -}}
-    {{- $kind = "listing" -}}
-{{- else if or (eq .Layout "landing") (and .IsHome (eq $effectiveTheme "landing")) -}}
-    {{- $kind = "landing" -}}
-{{- else if .IsHome -}}
-    {{- $kind = "home" -}}
-{{- else if or (eq .Section "rss") (in .RelPermalink "/rss/") -}}
-    {{- $kind = "feeds" -}}
-{{- else if or (eq .Kind "section") (eq .Kind "taxonomy") (eq .Kind "term") -}}
-    {{- $kind = "list" -}}
-{{- else if eq .Kind "page" -}}
-    {{- $kind = "single" -}}
-{{- end -}}
-
-{{- $mode := "docs" -}}
-{{- if eq $kind "404" -}}
-    {{- $mode = "404" -}}
-{{- else if eq $kind "about" -}}
-    {{- $mode = "about" -}}
-{{- else if eq $kind "listing" -}}
-    {{- $mode = "listing" -}}
-{{- else if eq $kind "landing" -}}
-    {{- $mode = "landing" -}}
-{{- else if eq $effectiveTheme "blog" -}}
-    {{- $mode = "blog" -}}
-{{- end -}}
-{{- $isBlog := and (eq $effectiveTheme "blog") (ne $mode "landing") -}}
-{{- $themeMode := cond $isBlog "blog" "docs" -}}
+{{- $pageMode := partialCached "page-mode.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $mode := $pageMode.mode -}}
+{{- $kind := $pageMode.kind -}}
+{{- $themeMode := $pageMode.themeMode -}}
+{{- $isBlog := $pageMode.isBlog -}}
+{{- $isAboutPage := $pageMode.isAboutPage -}}
+{{- $isTaxonomyKind := $pageMode.isTaxonomyKind -}}
+{{- $taxonomyContext := $pageMode.taxonomyContext -}}
+{{- $taxonomyMixed := $pageMode.taxonomyMixed -}}
+{{- $taxonomyHasPages := $pageMode.taxonomyHasPages -}}
 
 {{- /* Sidebar shell: canonical page `sidebar` bool + params.sidebar.drawerOnly.
        Legacy aliases still work but warn once per build. */ -}}

@@ -39,7 +39,7 @@
                     </div>
                     {{- end -}}
                 </div>
-                {{- partialCached "footer.html" . (printf "%s-%s-%t" site.Language.Lang $ctx.mode $features.hasLicense) -}}
+                {{- partialCached "footer.html" . (printf "%s|%s|%t|%s" site.Language.Lang $ctx.mode $features.hasLicense .RelPermalink) -}}
             </main>
 
             {{- if $tocEnabled -}}

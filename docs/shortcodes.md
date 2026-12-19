@@ -24,14 +24,14 @@
   E = mc^2
   {{< /equation >}}
 
-  {{< where label="Where" >}}
+  {{< where >}}
   $E$ :: total energy
   $m$ :: rest mass
   {{< /where >}}
 
   Формула {{< eqref "mass-energy" >}} ...
   ```
-  *(Equations are numbered automatically in document order. The label is used for the anchor and for `eqref` links. `where` renders a definition list of equation symbols; use `term :: description` or `term — description` lines.)*
+  *(Equations are numbered automatically in document order. The label is used for the anchor and for `eqref` links. `where` renders a definition list of equation symbols with a localized default label — `where` in English and `где` in Russian — which can be overridden with `label`; use `term :: description` or `term — description` lines.)*
 
 - **Citations & Sources (`cite.html`, `sources.html`)**:  
   Define sources in the page front matter:
@@ -152,6 +152,9 @@
   opens closed blocks automatically when printing.)*
 
 - **RSS Feeds Grid (`rss-feeds.html`)**:  
-  `{{< rss-feeds >}}` — renders an interactive grid of RSS links for all site sections.
+  `{{< rss-feeds >}}` — renders an interactive grid of RSS links for the home feed,
+  documentation roots (combined by default via `params.rssCombineDocs`), top-level
+  sections, and nested blog sections/series grouped under their parent section
+  (`params.rssShowBlogSections`).
 
 ---

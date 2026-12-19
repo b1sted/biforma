@@ -15,6 +15,7 @@ They complement the main [README](../README.md), the minimal
 | [Front matter](front-matter.md) | Page and section front matter keys |
 | [Shortcodes](shortcodes.md) | Admonitions, equations, citations, code, disassembly, Mermaid, tabs, define, project boxes |
 | [Page components](components.md) | Section groups, blog bento and categories, series, About and project pages |
+| [Icons and social links](icons-and-social.md) | Sprite ids, `params.social`, custom networks, About social list, overriding `icons.svg` |
 | [Assets, analytics, sitemap](assets-analytics-sitemap.md) | `main.css`/`app.bundle.js`, feature bundles, GTM, sitemap output |
 | [AI-ready outputs](llms-and-markdown.md) | Markdown page output, `/llms.txt`, exclusions, opt-out |
 | [Print and PDF](print-and-pdf.md) | print palette, page breaks, tabs/details, external URLs |
@@ -54,7 +55,7 @@ matching `translationKey` values in `content/en/` and `content/ru/`:
   `data/landing_en.yaml` / `data/landing_ru.yaml`;
 - `/packages/` and `/packages/plugins/` — `layout: "listing"` with
   `data/listings_en.json` / `data/listings_ru.json`;
-- `/docs/` — `themeMode: "docs"` with grouped documentation pages;
+- `/docs/` and `/guides/` — two `themeMode: "docs"` roots with grouped documentation pages;
 - `/blog/` — `themeMode: "blog"` with a bento feed and a `series: true` section;
 - `/about/` — `type: "about"` with donations and license modal data.
 

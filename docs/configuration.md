@@ -50,10 +50,14 @@ defaultContentLanguage = "ru"
   author = "Your Name"
   keywords = ["hugo", "documentation", "blog"]  # Default <meta name="keywords"> fallback
 
-  # Content-Security-Policy. The theme ships a policy that allows local assets,
-  # Pagefind WASM and the built-in analytics. All scripts are external files;
-  # inline styles (critical CSS) still require style-src 'unsafe-inline'.
-  # Set to false to disable the meta tag, or replace it with your own policy.
+  # Content-Security-Policy. By default the theme builds a policy that allows
+  # local assets, Pagefind WASM, the inline theme bootstrap hash, and only the
+  # Google/Yandex analytics origins matching the analytics IDs configured above.
+  # All other scripts are external files; inline styles (critical CSS) still
+  # require style-src 'unsafe-inline'. Set to false to disable the meta tag, or
+  # replace it with your own policy. When a custom policy has a script-src
+  # directive, the theme adds the bootstrap hash to it automatically; without
+  # script-src, it keeps loading theme-init.js as an external file.
   csp = "default-src 'self'; ..."
 
   # Navigation & Links
@@ -91,8 +95,10 @@ defaultContentLanguage = "ru"
   #     email = "you@example.com"
   #     packages = "https://github.com/.../packages"  # optional package repository
   #     obtainium = "https://..."                      # optional Obtainium instance
+  #     # Any other lowercase key works too: mastodon, youtube, bluesky, etc.
+  #     # The icon id is icon-<key> (see docs/icons-and-social.md).
   #   [params.externalLinks]
-  #     donateUrl = "https://..."
+  #     donateUrl = "https://..."                      # optional legacy donate link
   #     packagesUrl = "https://..."  # fallback for params.social.packages
   #     obtainiumUrl = "https://..."  # fallback for params.social.obtainium
   # Header, footer, sidebar and donation blocks share the same fallback chain.
@@ -125,6 +131,15 @@ defaultContentLanguage = "ru"
                                     # When omitted, all regular pages except `rss`,
                                     # `searchHidden` and `type: about` are included,
                                     # including pages stored in the content root.
+  docsSections = ["docs", "guides"] # Optional: select and order root documentation
+                                    # sections. When omitted, every top-level section
+                                    # resolved to docs mode is auto-discovered by weight.
+
+  # Blog sidebar section list. Sets the maximum number of sections/series shown
+  # before the "All sections (N) →" link to the blog-sections catalog page.
+  # Use 0 to show every section. Default: 4.
+  [params.blog]
+    sidebarCategoriesLimit = 4
 
   # Footer Theme Credit
   showThemeCredit = true                            # Set false to hide the "Theme: Biforma" footer line
@@ -143,6 +158,9 @@ defaultContentLanguage = "ru"
   #   codeName = "Apache-2.0"
   #   content = "cc_by_sa"
   #   contentName = "CC BY-SA 4.0"
+  #   # Opt-in: use trusted `html_<lang>` bodies verbatim instead of parsing
+  #   # `text_<lang>` Markdown. Defaults to false. See "Licenses" below.
+  #   allowRawHTML = false
   #
   # Optional Markdown prepended/appended to a license body in the modal.
   # Keys are license IDs; values can be plain strings (both languages) or
@@ -159,12 +177,24 @@ defaultContentLanguage = "ru"
                                       # pages marked `searchHidden`/`type: about` are included.
   rssFullContent = true               # Include full rendered article HTML in <description>.
                                       # Set false to fall back to description/summary.
+  rssCombineDocs = true               # Default: multiple docsSections share the primary
+                                      # root's feed (for example /docs/index.xml contains
+                                      # /docs/ and /guides/ pages). Set false to publish and
+                                      # list each documentation root's feed separately.
+  rssShowBlogSections = true          # Default: list nested blog sections and article
+                                      # series in a grouped section below the main cards
+                                      # in `/rss/` (for example
+                                      # /blog/migrating-a-monorepo/index.xml). Set false to
+                                      # show only top-level section cards.
+  # The footer RSS icon links to the `/rss/` overview page when it exists and
+  # falls back to the current language's home feed XML otherwise.
 
   # Sidebar customization. `hideOnHome` hides the desktop column on the home
   # page only; `drawerOnly` keeps a mobile drawer everywhere. The top-level
   # `params.sidebarDrawerOnly` and per-page `sidebarDrawerOnly: true` are
   # aliases for drawer-only. A page may also set `sidebar: false` or
-  # `sidebar: true`; landing pages and the 404 page are drawer-only by default.
+  # `sidebar: true`; landing pages, the RSS feeds overview page and the 404
+  # page are drawer-only by default.
   [params.sidebar]
     generalTitle = "General"           # Rename root section (default: "Общее")
     hideGeneralTitle = false           # Set true to hide root section title
@@ -219,7 +249,17 @@ enableRobotsTXT = true
 
 Sections are not paginated: only the blog home uses `blogPageSize`. This avoids
 duplicate `/section/page/N/` pages with identical content. Use
-`params.blogSections` to control which sections appear in the blog feed.
+`params.blogSections` to control which sections appear in the blog feed, and
+`params.docsSections` to select/order root documentation sections (see
+[Theme modes and mixed layouts](theme-modes.md#multiple-documentation-root-sections)).
+
+Every content section emits a feed at `<section>/index.xml`, including nested
+blog sections and article series. `params.rssCombineDocs` (default `true`) folds
+all resolved documentation roots into the primary root's feed and shows one
+Documentation card in `/rss/`; set it to `false` to keep and list each root
+separately. `params.rssShowBlogSections` (default `true`) exposes nested blog
+sections/series in a grouped section under their parent feed in the RSS
+directory; the site home feed stays controlled by `params.rssSections`.
 
 ---
 
@@ -343,6 +383,67 @@ shipped for English and Russian.
 
 ---
 
+## Licenses
+
+The license modal is disabled by default. Enable it with
+`params.license.enable = true` and supply site-owned `data/licenses.yaml`
+entries (see `exampleSite/data/licenses.yaml`). Language tabs are derived from
+the `text_<lang>`, `html_<lang>`, and `title_<lang>` keys actually present in
+the file, and each field falls back independently to the active/default
+language.
+
+License bodies support two rendering modes:
+
+- **Parsed Markdown (default).** `text_<lang>` is rendered at build time with
+  Hugo's Goldmark (`markdownify`) into the modal's `html_<lang>` output. Raw
+  HTML embedded in Markdown still follows the site's
+  `markup.goldmark.renderer.unsafe` setting.
+- **Raw HTML (opt-in).** Set `params.license.allowRawHTML = true` and provide
+  `html_<lang>` in `data/licenses.yaml`; the value is inserted into the modal
+  verbatim. Only enable this for trusted, site-owned data. When both
+  `text_<lang>` and `html_<lang>` exist, raw HTML takes precedence. Without the
+  opt-in, `html_<lang>` is ignored with a build warning and is not shipped to
+  the browser.
+
+```yaml
+# data/licenses.yaml
+mit:
+  title: "MIT License"
+  text_en: |
+    **Markdown** body, rendered by Hugo at build time.
+  text_ru: |
+    **Markdown**-текст, который Hugo преобразует при сборке.
+
+polyform:
+  title: "PolyForm Noncommercial 1.0.0"
+  html_en: |
+    <p>Trusted, pre-rendered <strong>HTML</strong> body.</p>
+  html_ru: |
+    <p>Доверенный HTML-текст.</p>
+```
+
+```toml
+[params.license]
+  enable = true
+  allowRawHTML = true   # opt-in for html_<lang> bodies
+  code = "mit"
+  codeName = "MIT"
+  content = "polyform"
+  contentName = "PolyForm NC 1.0"
+```
+
+`params.license.prepend` and `.append` always accept Markdown and are wrapped
+in `license-notice` blocks around either body mode. Permission lists (`can_*`,
+`cannot_*`, `must_*`) are plain strings rendered as list items; they are not
+parsed as Markdown.
+
+When `code` or `content` is omitted, the footer falls back to the first keys in
+`data/licenses.yaml` (alphabetical order) and uses each entry's `title` for the
+link label. Setting a key that does not exist in the data file emits a build
+warning.
+
+---
+
 ## Asset Loading
 
 Assets are bundled automatically without per-page data files:
@@ -368,10 +469,18 @@ Assets are bundled automatically without per-page data files:
   inside the theme's `static/` directory are not visible to Hugo's
   `fileExists`, so put theme-shipped images in `assets/` and use
   `resources.Get` if you need automatic dimensions.
-- **Responsive images**: the theme does not generate `srcset`/AVIF/WebP
-  variants automatically; provide appropriately sized files in content.
-- **Mermaid SSR** is performed by `scripts/render-mermaid.js`, not by Hugo. If
-  the script is skipped, the client fallback loads the Mermaid runtime on
+- **Responsive images**: page-bundle raster resources (PNG/JPEG/WebP/AVIF)
+  are converted to WebP and rendered with a responsive `srcset` (widths up to
+  the original, capped at 3840px). Remote URLs, SVGs and other content images
+  render as a plain `<img>` (static raster files still get detected
+  `width`/`height` attributes). Static files get the responsive treatment too
+  when the site mounts its `static/` directory into Hugo's `assets` (see
+  `exampleSite/hugo.toml`); the source file is still published at its original
+  URL, while `data-full` keeps the full-size image for the lightbox. AVIF
+  output is not generated.
+- **Mermaid SSR** is performed by `scripts/render-mermaid.js`, not by Hugo.
+  Production builds should run it (CI does): without it, diagrams near the
+  viewport make the client fallback load the multi-megabyte Mermaid runtime on
   demand via `IntersectionObserver`.
 - **KaTeX SSR** is performed by `scripts/render-math.js`. Without it, math pages
   load `katex.min.js` and `auto-render.min.js` and render on the client.

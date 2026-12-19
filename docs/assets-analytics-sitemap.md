@@ -14,7 +14,10 @@ The theme ships a small, predictable asset set with no per-page module maps:
   early when its selectors are absent, so the same file is cached once across
   the site. Rare/heavy features are emitted as fixed conditionally-linked
   bundles (`define.bundle.js`, `lightbox.bundle.js`, `license.bundle.js`,
-  `donation.bundle.js`) instead of per-page feature-hash combinations.
+  `donation.bundle.js`) instead of per-page feature-hash combinations. The tiny
+  `theme-init.js` bootstrap is inlined in `<head>` with its SHA-256 hash added
+  to the default CSP `script-src`, so theme initialization needs no blocking
+  request.
 
 `layouts/partials/page-features.html` evaluates the page content once before
 `<head>` and returns the feature flags (`hasMath`, `hasMermaid`, `hasLightbox`,
@@ -51,10 +54,18 @@ fallback.
 - `yandexMetrika` adds the Metrika loader and its `<noscript>` pixel;
 - `yandexWebvisor` controls the Webvisor option.
 
-The default Content-Security-Policy already allows
-`https://www.googletagmanager.com`, `https://www.google-analytics.com`,
-`https://mc.yandex.ru`, and the Yandex WebSocket origins. Override
-`params.csp` if you add other vendors.
+The default Content-Security-Policy is assembled per site:
+
+- Google Analytics adds the Google Tag Manager/Analytics script, image, and
+  connect origins;
+- Google Tag Manager adds the Google Tag Manager origins and frame-src entry;
+- Yandex Metrika adds `https://mc.yandex.ru`, `https://yastatic.net`, and the
+  Yandex WebSocket origins.
+
+No third-party analytics origins are emitted when the matching IDs are not
+configured. Override `params.csp` if you add other vendors; a custom policy with
+`script-src` receives the inline bootstrap hash automatically, while a custom
+policy without `script-src` keeps the external `theme-init.js` fallback.
 
 ## Sitemap and robots.txt
 
@@ -77,13 +88,13 @@ Both delegate to `layouts/partials/sitemap-urlset.html`, which:
 - skips pages with `noindex: true`, `searchHidden: true`, kind `404`, or
   `sitemap.disable`.
 
-Tags and categories are linked as clickable term chips from cards and article
-footers. The bilingual example keeps four shared tags and two shared categories,
-sets `taxonomy = ["HTML"]` and `term = ["HTML"]` so no per-term RSS feeds are
-published, and adds `disableKinds = ["taxonomy"]` to omit the empty `/tags/` and
-`/categories/` index pages. Term pages remain generated and reachable from the
-linked chips, so every sitemap entry is reachable from site navigation. Remove
-`disableKinds` if you want taxonomy index pages as well.
+Tags are linked as clickable term chips from cards and article footers. Blog
+categories are real content sections (not a Hugo taxonomy): the bilingual
+example keeps four shared tags, sets `taxonomy = ["HTML"]` and `term = ["HTML"]`
+so no per-term RSS feeds are published, and adds `disableKinds = ["taxonomy"]`
+to omit the empty `/tags/` index page. Tag term pages remain generated and
+reachable from the linked chips; remove `disableKinds` if you want taxonomy
+index pages as well.
 
 `head.html` mirrors the same rules: `noindex`/`searchHidden` pages get
 `<meta name="robots" content="noindex, nofollow">`, and production pages that
@@ -107,8 +118,22 @@ grep -E "<loc>|<xhtml:link" /tmp/biforma-check/sitemap.xml
 ```
 
 The unified sitemap should contain the English pages at `/` and the Russian
-mirrors under `/ru/`: `/packages/`, `/packages/plugins/`, `/docs/` with its four
-articles, `/blog/` with three standalone posts and the two-part series,
-`/about/`, and the shared taxonomy term pages (`/tags/…/`, `/categories/…/` and
-their `/ru/` equivalents). It should exclude `/404.html`, Markdown outputs, and
-`/llms.txt`; no empty `/tags/` or `/categories/` index pages are generated.
+mirrors under `/ru/`: `/packages/`, `/packages/plugins/`, `/docs/` and
+`/guides/` documentation roots, `/blog/` with three standalone posts and the two-part series,
+`/about/`, and the shared tag term pages (`/tags/…/` and their `/ru/`
+equivalents). It should exclude `/404.html`, Markdown outputs, and `/llms.txt`;
+no empty `/tags/` index page and no `/categories/` routes are generated.
+
+Run the built-output and JavaScript checks from the repository root:
+
+```bash
+node --test scripts/test/*.test.mjs
+node scripts/validate-build.mjs /tmp/biforma-check
+npm --prefix scripts run audit:ui
+```
+
+`validate-build.mjs` verifies the CSP meta tag, the inline theme bootstrap
+hash, analytics origin scoping, and local asset references on every built HTML
+page. It accepts `--analytics=ga`, `--analytics=gtm`, `--analytics=ym` (or a
+comma-separated combination) for analytics-enabled builds and
+`--allow-external-theme-init` for custom CSP policies without `script-src`.

@@ -9,69 +9,110 @@
 {{- $allPages := partial "rss-page-filter.html" site.RegularPages -}}
 {{- $allPagesCount := len $allPages -}}
 
-{{- $feeds := slice -}}
-{{- $feeds = $feeds | append (dict
+{{- $combineDocs := true -}}
+{{- if ne site.Params.rssCombineDocs nil -}}{{- $combineDocs = site.Params.rssCombineDocs -}}{{- end -}}
+{{- $docsRoots := partialCached "docs-sections.html" . site.Language.Lang -}}
+{{- $combinedDocs := and $combineDocs (gt (len $docsRoots) 1) -}}
+{{- $primaryDocsURL := "" -}}
+{{- if $docsRoots -}}{{- $primaryDocsURL = (index $docsRoots 0).RelPermalink -}}{{- end -}}
+{{- $showBlogSections := true -}}
+{{- if ne site.Params.rssShowBlogSections nil -}}{{- $showBlogSections = site.Params.rssShowBlogSections -}}{{- end -}}
+
+{{- /* The home feed stays first; every other feed is sorted by title. */ -}}
+{{- $homeFeed := dict
     "url" $homeRss
     "title" (i18n "rss_all_articles" | default "All site articles")
     "count" $allPagesCount
     "icon" ""
     "iconID" "icon-globe"
-) -}}
+-}}
+{{- $sectionFeeds := slice -}}
 
 {{- range site.Sections.ByWeight -}}
-    {{- $sectionPages := partial "rss-page-filter.html" .RegularPagesRecursive -}}
-    {{- if and (ne .Section "rss") $sectionPages -}}
-        {{- $sectionRss := "" -}}
-        {{- with .OutputFormats.Get "RSS" -}}
-            {{- $sectionRss = .Permalink -}}
-        {{- else -}}
-            {{- $sectionRss = printf "%srss.xml" .Permalink -}}
+    {{- $section := . -}}
+    {{- $isDocsRoot := false -}}
+    {{- range $docsRoots -}}
+        {{- if eq .RelPermalink $section.RelPermalink -}}{{- $isDocsRoot = true -}}{{- end -}}
+    {{- end -}}
+    {{- $skipDocsRoot := and $combinedDocs $isDocsRoot (ne $section.RelPermalink $primaryDocsURL) -}}
+    {{- if not $skipDocsRoot -}}
+        {{- $sectionPages := partial "rss-page-filter.html" $section.RegularPagesRecursive -}}
+        {{- if and $combinedDocs $isDocsRoot -}}
+            {{- $sectionPages = partial "rss-docs-pages.html" $section -}}
         {{- end -}}
-        {{- $feeds = $feeds | append (dict
-            "url" $sectionRss
-            "title" .Title
-            "count" (len $sectionPages)
-            "icon" (.Params.icon | default "")
-            "iconID" "icon-rss"
-        ) -}}
+        {{- /* Expose nested blog sections and article series as individual
+               subscriptions (for example /blog/assembler/index.xml) inside
+               their parent card. The all-sections catalog page is a listing,
+               not a feed. */ -}}
+        {{- $sectionCtx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink site.Language.Lang) -}}
+        {{- $children := slice -}}
+        {{- if and $showBlogSections $section.Sections -}}
+            {{- if $sectionCtx.isBlog -}}
+                {{- range $section.Sections.ByWeight -}}
+                    {{- $child := . -}}
+                    {{- $isCatalog := or (eq $child.Layout "blog-sections") (eq $child.Params.layout "blog-sections") -}}
+                    {{- if not $isCatalog -}}
+                        {{- $childPages := partial "rss-page-filter.html" $child.RegularPagesRecursive -}}
+                        {{- if $childPages -}}
+                            {{- $childRss := "" -}}
+                            {{- with $child.OutputFormats.Get "RSS" -}}
+                                {{- $childRss = .Permalink -}}
+                            {{- else -}}
+                                {{- $childRss = printf "%srss.xml" $child.Permalink -}}
+                            {{- end -}}
+                            {{- $children = $children | append (dict
+                                "url" $childRss
+                                "title" $child.Title
+                                "sortTitle" (lower $child.Title)
+                                "count" (len $childPages)
+                                "icon" ""
+                                "iconID" "icon-rss"
+                            ) -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if and (ne $section.Section "rss") $sectionPages -}}
+            {{- $sectionRss := "" -}}
+            {{- with $section.OutputFormats.Get "RSS" -}}
+                {{- $sectionRss = .Permalink -}}
+            {{- else -}}
+                {{- $sectionRss = printf "%srss.xml" $section.Permalink -}}
+            {{- end -}}
+            {{- $children = sort $children "sortTitle" "asc" -}}
+            {{- $sectionFeeds = $sectionFeeds | append (dict
+                "url" $sectionRss
+                "title" $section.Title
+                "sortTitle" (lower $section.Title)
+                "count" (len $sectionPages)
+                "icon" ($section.Params.icon | default "")
+                "iconID" "icon-rss"
+                "children" $children
+            ) -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
+{{- $sectionFeeds = sort $sectionFeeds "sortTitle" "asc" -}}
+{{- $feeds := slice $homeFeed -}}
+{{- $feeds = $feeds | append $sectionFeeds -}}
 
 <div class="rss-feeds-grid">
     {{- range $feeds -}}
-        {{- $openLabel := printf (i18n "rss_open_feed_named" | default "Open RSS feed: %s") .title -}}
-        <div class="rss-feed-card" data-rss-url="{{ .url }}">
-            <div class="rss-card-header">
-                <div class="rss-card-icon-box" aria-hidden="true">
-                    {{- if .icon -}}
-                        <span class="rss-card-icon-emoji">{{ .icon }}</span>
-                    {{- else -}}
-                        <svg class="rss-card-icon-svg" width="20" height="20" aria-hidden="true"><use href="{{ printf "icons.svg#%s" .iconID | relURL }}"></use></svg>
-                    {{- end -}}
-                </div>
-                <div class="rss-card-info">
-                    <h3 class="rss-card-title">{{ .title }}</h3>
-                    <span class="rss-card-subtitle">{{ printf (i18n "notes_count" .count) .count }}</span>
-                </div>
-            </div>
-
-            <div class="rss-card-bottom">
-                <div class="rss-url-bar">
-                    <span class="rss-url-text" title="{{ .url }}">
-                        <code>{{ .url }}</code>
-                    </span>
-                    <div class="rss-url-actions">
-                        <button type="button" class="rss-copy-btn" aria-label="{{ i18n "copy_text" | default "Copy" }}">
-                            <svg class="rss-action-icon rss-icon-copy" width="15" height="15" aria-hidden="true"><use href="{{ "icons.svg#icon-copy" | relURL }}"></use></svg>
-                            <svg class="rss-action-icon rss-icon-check" width="15" height="15" aria-hidden="true"><use href="{{ "icons.svg#icon-check" | relURL }}"></use></svg>
-                            <span class="copy-text" role="status" aria-live="polite">{{ i18n "copy_text" | default "Copy" }}</span>
-                        </button>
-                        <a href="{{ .url }}" target="_blank" rel="noopener noreferrer" class="rss-view-link" aria-label="{{ $openLabel }}" title="{{ $openLabel }}">
-                            <svg class="rss-action-icon" width="15" height="15" aria-hidden="true"><use href="{{ "icons.svg#icon-external" | relURL }}"></use></svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        {{ partial "rss-feed-card.html" . }}
     {{- end -}}
 </div>
+
+{{- range $feed := $feeds -}}
+    {{- with $feed.children -}}
+        {{- $groupLabel := printf "%s · %s" $feed.title (i18n "rss_subfeeds" | default "Sections & series") -}}
+        <section class="rss-subfeeds-group" aria-label="{{ $groupLabel }}">
+            <h3 class="rss-subfeeds-heading">{{ $groupLabel }}</h3>
+            <div class="rss-subfeeds-grid">
+                {{- range . -}}
+                    {{ partial "rss-feed-card.html" . }}
+                {{- end -}}
+            </div>
+        </section>
+    {{- end -}}
+{{- end -}}

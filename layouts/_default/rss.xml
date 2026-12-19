@@ -1,6 +1,20 @@
 {{- $pctx := . -}}
 {{- if .IsHome -}}{{ $pctx = site }}{{- end -}}
 
+{{- /* By default multiple documentation roots (for example /docs/ and
+       /guides/) share the primary root's RSS feed. Set rssCombineDocs = false
+       to keep each root's feed separate. */ -}}
+{{- $combineDocs := true -}}
+{{- if ne site.Params.rssCombineDocs nil -}}{{- $combineDocs = site.Params.rssCombineDocs -}}{{- end -}}
+{{- $isPrimaryDocsRoot := false -}}
+{{- if and $.IsSection (not $.IsHome) $combineDocs -}}
+    {{- $docsRoots := partialCached "docs-sections.html" . site.Language.Lang -}}
+    {{- if gt (len $docsRoots) 1 -}}
+        {{- $primaryDocs := index $docsRoots 0 -}}
+        {{- if eq $primaryDocs.RelPermalink $.RelPermalink -}}{{- $isPrimaryDocsRoot = true -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+
 {{- $base := slice -}}
 {{- if $.IsHome -}}
     {{- $sections := site.Params.rssSections -}}
@@ -9,6 +23,8 @@
     {{- else -}}
         {{- $base = site.RegularPages -}}
     {{- end -}}
+{{- else if $isPrimaryDocsRoot -}}
+    {{- $base = partial "rss-docs-pages.html" . -}}
 {{- else if $.IsSection -}}
     {{- /* Include nested docs pages in their section feed. */ -}}
     {{- $base = $pctx.RegularPagesRecursive -}}

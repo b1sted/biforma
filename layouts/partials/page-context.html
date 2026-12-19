@@ -81,10 +81,24 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* 2. Legacy blogSections fallback, then site default. */ -}}
+{{- /* 2. Legacy blogSections/docsSections fallbacks, then site default. */ -}}
 {{- if not $resolved -}}
     {{- with site.Params.blogSections -}}
         {{- if and (not $page.IsHome) (in . $page.Section) -}}{{- $resolved = "blog" -}}{{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $resolved -}}
+    {{- with site.Params.docsSections -}}
+        {{- $configuredDocs := . -}}
+        {{- if not (reflect.IsSlice $configuredDocs) -}}{{- $configuredDocs = slice $configuredDocs -}}{{- end -}}
+        {{- $sectionName := $page.Section -}}
+        {{- if and $sectionName (not $page.IsHome) -}}
+            {{- range $configuredDocs -}}
+                {{- $name := printf "%v" . | strings.TrimSpace -}}
+                {{- $name = strings.TrimPrefix "/" (strings.TrimSuffix "/" $name) -}}
+                {{- if eq $sectionName $name -}}{{- $resolved = "docs" -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- if not $resolved -}}

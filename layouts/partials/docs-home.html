@@ -1,18 +1,22 @@
-{{- $allSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
-{{- $sections := where $allSections "Section" "eq" "__never__" -}}
-{{- range $allSections -}}
-    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" -}}
-        {{- $sections = $sections | append . -}}
-    {{- end -}}
-{{- end -}}
+{{- $sections := partialCached "docs-sections.html" . site.Language.Lang -}}
 {{- $allDocsPages := where (where site.RegularPages "Params.searchHidden" "!=" true) "Type" "ne" "about" -}}
 {{- $allDocsPages = where $allDocsPages "Layout" "not in" (slice "listing" "landing") -}}
 {{- /* Keep page.Pages semantics: an empty generic slice has no ByLastmod
        method and crashed minimal sites. */ -}}
 {{- $docsPages := where $allDocsPages "Section" "eq" "__never__" -}}
-{{- range $allDocsPages -}}
-    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" -}}
-        {{- $docsPages = $docsPages | append . -}}
+{{- with site.Params.docsSections -}}
+    {{- range $sections -}}
+        {{- range where .RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+            {{- if and (ne .Type "about") (not (in (slice "listing" "landing") .Layout)) -}}
+                {{- $docsPages = $docsPages | append . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- range $allDocsPages -}}
+        {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "docs" -}}
+            {{- $docsPages = $docsPages | append . -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- $recent := slice -}}
@@ -39,7 +43,7 @@
                     <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "book") }}</span>
                     <div class="section-info">
                         <h3>{{ .Title }}</h3>
-                        <p>{{ printf (i18n "notes_count" $count) $count }}</p>
+                        <p>{{ printf (i18n "articles_count" $count) $count }}</p>
                     </div>
                 </a>
             {{ end }}

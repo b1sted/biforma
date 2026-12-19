@@ -31,5 +31,41 @@
             {{- end -}}
         {{- end -}}
     {{- end -}}
+    {{- /* Multiple documentation roots (for example /docs/ and /guides/) share
+           one "Docs" menu entry by default. When a menu item points at one
+           documentation root, treat it as the docs group entry for every other
+           docs root that does not have its own header menu item. */ -}}
+    {{- if not (or $active $exact) -}}
+        {{- $url := $href | default "" -}}
+        {{- $internal := and $url (not (strings.HasPrefix $url "http")) (not (strings.HasPrefix $url "//")) (not (strings.HasPrefix $url "#")) (not (strings.HasPrefix $url "mailto:")) (not (strings.HasPrefix $url "tel:")) -}}
+        {{- if $internal -}}
+            {{- $docsRoots := partialCached "docs-sections.html" . site.Language.Lang -}}
+            {{- $target := strings.TrimSuffix "/" $url -}}
+            {{- $targetIsDocsRoot := false -}}
+            {{- range $docsRoots -}}
+                {{- if eq $target (strings.TrimSuffix "/" .RelPermalink) -}}
+                    {{- $targetIsDocsRoot = true -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if $targetIsDocsRoot -}}
+                {{- $current := strings.TrimSuffix "/" .RelPermalink -}}
+                {{- range $docsRoots -}}
+                    {{- $rootURL := strings.TrimSuffix "/" .RelPermalink -}}
+                    {{- if and (ne $rootURL $target) (or (eq $current $rootURL) (hasPrefix $current (printf "%s/" $rootURL))) -}}
+                        {{- $hasOwnEntry := false -}}
+                        {{- range site.Menus.header -}}
+                            {{- $otherHref := partial "menu-href.html" . | strings.TrimSuffix "/" -}}
+                            {{- if eq $otherHref $rootURL -}}
+                                {{- $hasOwnEntry = true -}}
+                            {{- end -}}
+                        {{- end -}}
+                        {{- if not $hasOwnEntry -}}
+                            {{- $active = true -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
 {{- end -}}
 {{- return (dict "active" (or $active $exact) "exact" $exact) -}}

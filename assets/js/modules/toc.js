@@ -16,29 +16,228 @@ function getScrollContainer() {
     return scrollable ? container : null;
 }
 
+const ARRIVAL_TOLERANCE = 1.5;
+const SCROLL_SETTLE_DELAY = 160;
+const LAYOUT_SETTLE_DELAY = 60;
+const USER_SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '
+]);
+
 function getHeaderOffset() {
     const header = document.querySelector('.header');
     const height = header ? header.getBoundingClientRect().height : 60;
     return height + 10;
 }
 
-function scrollToElement(targetElement, smooth = true) {
-    if (!targetElement) return;
+function readScrollTop(container) {
+    if (container) return container.scrollTop;
+    const root = document.documentElement;
+    return Math.max(
+        window.scrollY || 0,
+        root ? root.scrollTop || 0 : 0,
+        document.body ? document.body.scrollTop || 0 : 0
+    );
+}
 
-    const scrollContainer = getScrollContainer();
+function getMaxScrollTop(container) {
+    if (container) return Math.max(0, container.scrollHeight - container.clientHeight);
+    const root = document.documentElement;
+    const body = document.body;
+    const scrollHeight = Math.max(
+        root ? root.scrollHeight : 0,
+        body ? body.scrollHeight : 0
+    );
+    const viewportHeight = window.innerHeight || (root ? root.clientHeight : 0);
+    return Math.max(0, scrollHeight - viewportHeight);
+}
+
+function computeScrollTarget(targetElement, container) {
+    let top;
+    if (!container) {
+        top = targetElement.getBoundingClientRect().top + readScrollTop(null) - getHeaderOffset();
+    } else {
+        const offset = 24;
+        top = targetElement.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - offset;
+    }
+    return Math.min(Math.max(0, top), getMaxScrollTop(container));
+}
+
+function scrollToPosition(container, top, behavior) {
+    if (container) {
+        container.scrollTo({ top, behavior });
+    } else {
+        window.scrollTo({ top, behavior });
+    }
+}
+
+let activeScrollSession = null;
+
+function cancelActiveScrollSession() {
+    if (!activeScrollSession) return;
+    const session = activeScrollSession;
+    activeScrollSession = null;
+    session.cancelled = true;
+    session.dispose();
+}
+
+function scrollToElement(targetElement, smooth = true) {
+    if (!targetElement || !targetElement.isConnected) return;
+
+    cancelActiveScrollSession();
+
+    const container = getScrollContainer();
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const behavior = smooth && !reduceMotion ? 'smooth' : 'auto';
 
-    if (!scrollContainer) {
-        const top = Math.max(0, targetElement.getBoundingClientRect().top + window.scrollY - getHeaderOffset());
-        window.scrollTo({ top, behavior });
-        return;
+    const session = {
+        target: targetElement,
+        cancelled: false,
+        programmatic: false,
+        layoutDirty: false,
+        sawScroll: false,
+        settleTimer: null,
+        layoutTimer: null,
+        fallbackTimer: null,
+        resizeObserver: null,
+        dispose: null,
+    };
+
+    function clearTimer(key) {
+        if (session[key] === null) return;
+        clearTimeout(session[key]);
+        session[key] = null;
     }
 
-    const offset = 24;
-    const top = targetElement.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top + scrollContainer.scrollTop - offset;
-    const max = Math.max(0, scrollContainer.scrollHeight - scrollContainer.clientHeight);
-    scrollContainer.scrollTo({ top: Math.min(Math.max(0, top), max), behavior });
+    function issueScroll() {
+        if (session.cancelled) return;
+        const desired = computeScrollTarget(targetElement, container);
+        const current = readScrollTop(container);
+        session.layoutDirty = false;
+        if (Math.abs(current - desired) <= ARRIVAL_TOLERANCE) {
+            session.programmatic = false;
+            return;
+        }
+
+        session.programmatic = true;
+        session.sawScroll = false;
+        clearTimer('fallbackTimer');
+        scrollToPosition(container, desired, behavior);
+        session.fallbackTimer = setTimeout(() => {
+            session.fallbackTimer = null;
+            if (session.cancelled || !session.programmatic) return;
+            if (!session.sawScroll) {
+                session.programmatic = false;
+                verify();
+            }
+        }, 350);
+    }
+
+    function verify() {
+        if (session.cancelled) return;
+        if (!targetElement.isConnected) {
+            cancelActiveScrollSession();
+            return;
+        }
+        const desired = computeScrollTarget(targetElement, container);
+        const current = readScrollTop(container);
+        if (Math.abs(current - desired) <= ARRIVAL_TOLERANCE) {
+            session.programmatic = false;
+            session.layoutDirty = false;
+            return;
+        }
+        issueScroll();
+    }
+
+    function onScroll() {
+        if (session.cancelled) return;
+        /*
+         * A scroll that we did not start and that was not caused by a layout
+         * change means the reader took over (for example by dragging the
+         * scrollbar, which does not always fire pointerdown). Stop chasing the
+         * anchor instead of fighting the user.
+         */
+        if (!session.programmatic && !session.layoutDirty) {
+            cancelActiveScrollSession();
+            return;
+        }
+        session.sawScroll = true;
+        clearTimer('settleTimer');
+        session.settleTimer = setTimeout(() => {
+            session.settleTimer = null;
+            session.programmatic = false;
+            session.sawScroll = false;
+            verify();
+        }, SCROLL_SETTLE_DELAY);
+    }
+
+    function onLayoutChange() {
+        if (session.cancelled) return;
+        if (!targetElement.isConnected) {
+            cancelActiveScrollSession();
+            return;
+        }
+        session.layoutDirty = true;
+        clearTimer('layoutTimer');
+        session.layoutTimer = setTimeout(() => {
+            session.layoutTimer = null;
+            if (session.cancelled || session.programmatic) return;
+            verify();
+        }, LAYOUT_SETTLE_DELAY);
+    }
+
+    const onUserInput = () => cancelActiveScrollSession();
+    const onKeyDown = (event) => {
+        if (USER_SCROLL_KEYS.has(event.key)) cancelActiveScrollSession();
+    };
+
+    document.addEventListener('pointerdown', onUserInput, true);
+    window.addEventListener('touchstart', onUserInput, { passive: true });
+    window.addEventListener('wheel', onUserInput, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (container) container.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('load', onLayoutChange, true);
+    window.addEventListener('load', onLayoutChange);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            if (!session.cancelled) onLayoutChange();
+        }).catch(() => {});
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+        session.resizeObserver = new ResizeObserver(onLayoutChange);
+        const observed = new Set();
+        const observe = (element) => {
+            if (!element || observed.has(element)) return;
+            observed.add(element);
+            session.resizeObserver.observe(element);
+        };
+        observe(document.querySelector('.article'));
+        observe(document.querySelector('.main-content-body'));
+        observe(document.body);
+        if (container) observe(container);
+    }
+
+    session.dispose = () => {
+        clearTimer('settleTimer');
+        clearTimer('layoutTimer');
+        clearTimer('fallbackTimer');
+        document.removeEventListener('pointerdown', onUserInput, true);
+        window.removeEventListener('touchstart', onUserInput);
+        window.removeEventListener('wheel', onUserInput);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('scroll', onScroll);
+        if (container) container.removeEventListener('scroll', onScroll);
+        document.removeEventListener('load', onLayoutChange, true);
+        window.removeEventListener('load', onLayoutChange);
+        if (session.resizeObserver) {
+            session.resizeObserver.disconnect();
+            session.resizeObserver = null;
+        }
+    };
+
+    activeScrollSession = session;
+    issueScroll();
 }
 
 export function initHeadingAnchors() {
@@ -65,12 +264,16 @@ export function initHeadingAnchors() {
     });
 }
 
-function decodeHashId(href) {
+export function decodeURIComponentSafe(value) {
     try {
-        return decodeURIComponent(href.slice(1));
+        return decodeURIComponent(value);
     } catch (error) {
-        return href.slice(1);
+        return value;
     }
+}
+
+function decodeHashId(href) {
+    return decodeURIComponentSafe(href.slice(1));
 }
 
 /*
@@ -147,7 +350,7 @@ function getCleanHeadingTocHtml(header) {
     return clone.innerHTML.replace(/\s+/g, ' ').trim();
 }
 
-function slugify(text) {
+export function slugify(text) {
     return text
         .toLowerCase()
         .trim()
@@ -156,8 +359,37 @@ function slugify(text) {
         .replace(/^-+|-+$/g, '');
 }
 
+/* Index of the last heading at or above the activation line. */
+export function findActiveHeadingIndex(offsets, sorted, currentScrollTop) {
+    const limit = currentScrollTop + 100;
+    const last = offsets.length - 1;
+    if (last < 0) return 0;
+
+    if (!sorted) {
+        let linearIndex = 0;
+        for (let i = 0; i <= last; i++) {
+            if (offsets[i] <= limit) linearIndex = i;
+        }
+        return linearIndex;
+    }
+
+    let low = 0;
+    let high = last;
+    let result = 0;
+    while (low <= high) {
+        const mid = (low + high) >> 1;
+        if (offsets[mid] <= limit) {
+            result = mid;
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return result;
+}
+
 function cleanIdKey(str) {
-    return decodeURIComponent(str).replace(/^-+|-+$/g, '');
+    return decodeURIComponentSafe(str).replace(/^-+|-+$/g, '');
 }
 
 export function initTocAndScroll() {
@@ -199,7 +431,7 @@ export function initTocAndScroll() {
 
     function handleInitialHash() {
         if (!window.location.hash) return;
-        const rawId = decodeURIComponent(window.location.hash.substring(1));
+        const rawId = decodeURIComponentSafe(window.location.hash.substring(1));
         const target = idToHeaderMap.get(rawId) || idToHeaderMap.get(cleanIdKey(rawId)) || idToHeaderMap.get(slugify(rawId));
         if (target) {
             requestAnimationFrame(() => scrollToElement(target, false));
@@ -209,7 +441,7 @@ export function initTocAndScroll() {
     tocLinks.forEach((link) => {
         const href = link.getAttribute('href');
         if (!href || !href.startsWith('#')) return;
-        const rawId = decodeURIComponent(href.substring(1));
+        const rawId = decodeURIComponentSafe(href.substring(1));
         const header = idToHeaderMap.get(rawId) || idToHeaderMap.get(cleanIdKey(rawId));
 
         if (header) {
@@ -309,8 +541,9 @@ export function initTocAndScroll() {
         }
     }
 
-    const scrollContainer = getScrollContainer();
-    const article = document.querySelector('.article');
+    let scrollContainer = null;
+    let article = null;
+    let layoutReady = false;
     const visibleHeadings = new Set();
 
     /*
@@ -337,35 +570,6 @@ export function initTocAndScroll() {
         offsetsSorted = headingOffsets.every((value, index) => index === 0 || value >= headingOffsets[index - 1]);
     }
 
-    /* Index of the last heading at or above the activation line. */
-    function findActiveIndex(currentScrollTop) {
-        const limit = currentScrollTop + 100;
-        const last = headingOffsets.length - 1;
-        if (last < 0) return 0;
-
-        if (!offsetsSorted) {
-            let linearIndex = 0;
-            for (let i = 0; i <= last; i++) {
-                if (headingOffsets[i] <= limit) linearIndex = i;
-            }
-            return linearIndex;
-        }
-
-        let low = 0;
-        let high = last;
-        let result = 0;
-        while (low <= high) {
-            const mid = (low + high) >> 1;
-            if (headingOffsets[mid] <= limit) {
-                result = mid;
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return result;
-    }
-
     function updateActive() {
         const isMobile = window.innerWidth <= 1024;
         const currentScrollTop = (isMobile || !scrollContainer) ? window.scrollY : scrollContainer.scrollTop;
@@ -388,7 +592,7 @@ export function initTocAndScroll() {
             computeHeadingOffsets();
         }
 
-        setActiveHeading(observedHeadings[findActiveIndex(currentScrollTop)]);
+        setActiveHeading(observedHeadings[findActiveHeadingIndex(headingOffsets, offsetsSorted, currentScrollTop)]);
     }
 
     let observer = null;
@@ -418,53 +622,73 @@ export function initTocAndScroll() {
         observedHeadings.forEach((h) => observer.observe(h));
     }
 
-    computeHeadingOffsets();
-    setupObserver();
-    updateActive();
+    let ticking = false;
+    const onScroll = () => {
+        if (!layoutReady || ticking) return;
+        requestAnimationFrame(() => {
+            updateActive();
+            ticking = false;
+        });
+        ticking = true;
+    };
+
+    function initLayout() {
+        if (layoutReady) return;
+        /*
+         * Reading scroll offsets and heading rects synchronously during the
+         * deferred bundle task forces a full-document layout before first
+         * paint (Lighthouse long task / forced reflow on long articles). Wait
+         * until the browser has painted once; by then the layout is already
+         * warm and the observer has real geometry to work with.
+         */
+        scrollContainer = getScrollContainer();
+        article = document.querySelector('.article');
+        layoutReady = true;
+        computeHeadingOffsets();
+        setupObserver();
+        updateActive();
+
+        if (typeof ResizeObserver !== 'undefined') {
+            let layoutResizeTimer;
+            const layoutObserver = new ResizeObserver(() => {
+                clearTimeout(layoutResizeTimer);
+                layoutResizeTimer = setTimeout(() => {
+                    computeHeadingOffsets();
+                    updateActive();
+                }, 50);
+            });
+
+            /*
+             * The article observer catches growth inside the prose (inline define
+             * expansion, <details>, lazy images). The scroll container observer is
+             * needed on mobile, where the collapsible TOC sits above the article:
+             * opening it moves every heading without changing the article height.
+             */
+            if (article) layoutObserver.observe(article);
+            if (scrollContainer && scrollContainer !== article) layoutObserver.observe(scrollContainer);
+        }
+
+        if (scrollContainer) {
+            scrollContainer.addEventListener('scroll', onScroll, { passive: true });
+        }
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => requestAnimationFrame(initLayout));
+    } else {
+        setTimeout(initLayout, 0);
+    }
 
     let resizeTimer;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
+            if (!layoutReady) return;
             computeHeadingOffsets();
             setupObserver();
             updateActive();
         }, 100);
     }, { passive: true });
 
-    if (typeof ResizeObserver !== 'undefined') {
-        let layoutResizeTimer;
-        const layoutObserver = new ResizeObserver(() => {
-            clearTimeout(layoutResizeTimer);
-            layoutResizeTimer = setTimeout(() => {
-                computeHeadingOffsets();
-                updateActive();
-            }, 50);
-        });
-
-        /*
-         * The article observer catches growth inside the prose (inline define
-         * expansion, <details>, lazy images). The scroll container observer is
-         * needed on mobile, where the collapsible TOC sits above the article:
-         * opening it moves every heading without changing the article height.
-         */
-        if (article) layoutObserver.observe(article);
-        if (scrollContainer && scrollContainer !== article) layoutObserver.observe(scrollContainer);
-    }
-
-    let ticking = false;
-    const onScroll = () => {
-        if (!ticking) {
-            requestAnimationFrame(() => {
-                updateActive();
-                ticking = false;
-            });
-            ticking = true;
-        }
-    };
-
     window.addEventListener('scroll', onScroll, { passive: true });
-    if (scrollContainer) {
-        scrollContainer.addEventListener('scroll', onScroll, { passive: true });
-    }
 }

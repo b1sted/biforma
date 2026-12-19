@@ -4,7 +4,10 @@
   "description": "Optional build-time KaTeX and Mermaid rendering scripts for the Biforma Hugo theme.",
   "scripts": {
     "render:math": "node render-math.js",
-    "render:mermaid": "node render-mermaid.js"
+    "render:mermaid": "node render-mermaid.js",
+    "audit:ui": "node ui-audit.mjs",
+    "test": "node --test test/*.test.mjs",
+    "validate:build": "node validate-build.mjs"
   },
   "dependencies": {
     "jsdom": "^27.0.0",

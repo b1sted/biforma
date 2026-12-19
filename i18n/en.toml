@@ -332,6 +332,12 @@ other = "Cannot"
 [perm_must]
 other = "Must"
 
+[license_load_error]
+other = "Failed to load license data. Please try again later."
+
+[license_text_unavailable]
+other = "License text is unavailable."
+
 # Lightbox (Image Viewer)
 
 [lightbox_title]

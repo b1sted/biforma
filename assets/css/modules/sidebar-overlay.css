@@ -15,7 +15,7 @@
     opacity: 1;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1319px) {
     .toc-sidebar {
         display: none;
     }
@@ -81,7 +81,10 @@
         padding: 0;
         display: flex;
         flex-direction: column;
+        overflow-y: auto;
+        overflow-x: hidden;
         overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
     }
 
     [data-theme="light"] .sidebar {
@@ -89,10 +92,14 @@
     }
 
     .sidebar-drawer-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         height: var(--header-height);
         min-height: var(--header-height);
         padding: 0 var(--spacing-md) 0 var(--spacing-lg);
         border-bottom: 1px solid var(--border-primary);
+        background: var(--bg-secondary);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -140,12 +147,9 @@
     .sidebar .sidebar-nav {
         display: flex;
         flex-direction: column;
-        flex: 1;
+        flex: 1 0 auto;
         min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-gutter: stable;
+        overflow-y: visible;
         padding: var(--spacing-lg);
         padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     }
@@ -331,6 +335,27 @@
         min-height: 44px;
     }
 
+    a.article-action {
+        min-height: 44px;
+        padding: 8px 10px;
+    }
+
+    .breadcrumb {
+        min-height: 44px;
+        padding: 4px 2px;
+    }
+
+    .project-infobox-btn {
+        min-height: 44px;
+    }
+
+    .footer-license a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 2px;
+    }
+
     .heading-anchor-link {
         min-width: 44px;
         min-height: 44px;
@@ -367,7 +392,7 @@
     }
 
     .footer-links {
-        gap: var(--spacing-md);
+        gap: 10px;
     }
 
     .header-logo-text {
@@ -379,7 +404,7 @@
     }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
     .footer {
         padding: var(--spacing-lg) 16px;
         padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));

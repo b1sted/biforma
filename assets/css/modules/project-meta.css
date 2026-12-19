@@ -31,7 +31,8 @@
     transition: border-color var(--transition);
 }
 
-.project-meta-screenshot:hover img {
+.project-meta-screenshot:hover img,
+.project-meta-screenshot:focus-visible img {
     border-color: var(--border-secondary);
 }
 
@@ -47,7 +48,8 @@
     transition: opacity var(--transition);
 }
 
-.project-meta-screenshot:hover .project-meta-screenshot-overlay {
+.project-meta-screenshot:hover .project-meta-screenshot-overlay,
+.project-meta-screenshot:focus-visible .project-meta-screenshot-overlay {
     opacity: 1;
 }
 
@@ -131,7 +133,7 @@
     fill: currentColor;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
     .project-meta {
         padding: var(--spacing-md);
     }

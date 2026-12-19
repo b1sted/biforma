@@ -16,9 +16,9 @@
     --chroma-number: #bd93f9;
     --chroma-op: #ff79c6;
     --chroma-comment: #94a3b8;
-    --chroma-da-addr: #6272a4;
+    --chroma-da-addr: #94a3b8;
     --chroma-da-qual: #f1fa8c;
-    --chroma-da-muted: #6272a4;
+    --chroma-da-muted: #94a3b8;
     color: var(--chroma-fg);
     background-color: transparent;
     font-size: 13px;
@@ -111,7 +111,7 @@
     --chroma-number: #005cc5;
     --chroma-op: #b31d28;
     --chroma-comment: #57606a;
-    --chroma-da-addr: #6e7781;
+    --chroma-da-addr: #57606a;
     --chroma-da-qual: #6f42c1;
-    --chroma-da-muted: #6e7781;
+    --chroma-da-muted: #57606a;
 }

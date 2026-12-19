@@ -9,7 +9,7 @@ group: "getting-started"
 group_title: "Getting started"
 sectionNav: true
 tags: []
-difficulty: "Easy"
+difficulty: "Beginner"
 translationKey: "docs-install"
 ---
 

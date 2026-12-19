@@ -7,8 +7,7 @@ lastmod: 2026-11-06
 weight: 10
 series: true
 tags: ["architecture", "performance"]
-categories: ["Engineering"]
-difficulty: "Medium"
+difficulty: "Intermediate"
 translationKey: "blog-series"
 ---
 

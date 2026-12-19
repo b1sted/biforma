@@ -5,10 +5,9 @@ date: 2026-12-10
 lastmod: 2026-12-10
 weight: 10
 tags: ["release", "performance"]
-categories: ["Releases"]
-image: "/images/cover-release.svg"
+image: "/images/cover-release.webp"
 featured: true
-difficulty: "Легко"
+difficulty: "Средний"
 translationKey: "blog-release"
 ---
 
@@ -17,7 +16,7 @@ Kestrel 2.4.1 — первый стабильный релиз, построен
 принял каждое решение, поэтому сообщения о конфликтах читаются как короткое
 объяснение, а не как стопка диапазонов версий.
 
-{{< img src="/images/cover-release.svg" alt="Обложка релиза Kestrel 2.4 с девизом резолвера" caption="Kestrel 2.4: lockfile v3 и резолвер, объясняющий свои решения." loading="eager" fetchpriority="high" />}}
+{{< img src="/images/cover-release.webp" alt="Обложка релиза Kestrel 2.4 с девизом резолвера" caption="Kestrel 2.4: lockfile v3 и резолвер, объясняющий свои решения." loading="eager" fetchpriority="high" />}}
 
 ## Что изменилось
 

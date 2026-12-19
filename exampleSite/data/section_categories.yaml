@@ -10,5 +10,5 @@
 - key: "architecture"
   icon: "🧠"
   description:
-    en: "Resolver internals, lockfile format, binary inspection, and publishing."
-    ru: "Внутренности резолвера, формат lockfile, разбор бинарников и публикация."
+    en: "Resolver internals, lockfile format, and binary inspection."
+    ru: "Внутренности резолвера, формат lockfile и разбор бинарников."

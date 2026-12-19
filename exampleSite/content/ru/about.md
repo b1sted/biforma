@@ -46,6 +46,14 @@ bio:
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
 projects:
   title: "Связанные подпроекты"
+  filter:
+    field: "research"
+    badge: "Исследование"
+    icon: "search"
+    show: "Показать исследования"
+    hide: "Скрыть исследования"
+    showTitle: "Показать исследовательские проекты"
+    hideTitle: "Скрыть исследовательские проекты"
   items:
     - name: "kestrel-resolver"
       icon: "🧭"
@@ -54,7 +62,6 @@ projects:
         как отдельный crate для инструментов, которым нужны те же объяснения
         конфликтов.
       tech: "Rust • Cargo"
-      academic: false
       links:
         - text: "GitHub"
           icon: "github"
@@ -68,7 +75,6 @@ projects:
         Офлайн-верификатор релизных архивов и встроенных аттестаций бинарников.
         Без резолвера, клиента реестра и загрузчика плагинов.
       tech: "Rust • ELF / Mach-O / PE"
-      academic: false
       links:
         - text: "GitHub"
           icon: "github"
@@ -82,7 +88,7 @@ projects:
         Формализованные инварианты и бенчмарки property-тестов для пересечения
         множеств версий и возвратов в резолвере Kestrel.
       tech: "Rust • Property testing"
-      academic: true
+      research: true
       links:
         - text: "Читать конспект"
           icon: "external"

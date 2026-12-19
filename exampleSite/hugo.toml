@@ -5,6 +5,9 @@ title = "Kestrel"
 
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
+# The example site keeps the output tree free of redirect-only duplicates
+# (/en/ and /blog/page/1/).
+disableDefaultSiteRedirect = true
 enableRobotsTXT = true
 
 # Term pages stay reachable from card/article chips; empty taxonomy indexes are
@@ -13,7 +16,9 @@ disableKinds = ["taxonomy"]
 
 [taxonomies]
   tag = "tags"
-  category = "categories"
+
+[pagination]
+  disableAliases = true
 
 [languages]
   [languages.en]
@@ -33,10 +38,10 @@ disableKinds = ["taxonomy"]
 
     [languages.en.menus]
       header = [
-        { identifier = "docs", name = "Docs", pageRef = "/docs", weight = 10, params = { icon = "file" } },
-        { identifier = "packages", name = "Packages", pageRef = "/packages", weight = 20, params = { icon = "list" } },
-        { identifier = "blog", name = "Blog", pageRef = "/blog", weight = 30, params = { icon = "file" } },
-        { identifier = "about", name = "About", pageRef = "/about", weight = 40, params = { icon = "user" } },
+        { identifier = "about", name = "About", pageRef = "/about", weight = 10, params = { icon = "user" } },
+        { identifier = "blog", name = "Blog", pageRef = "/blog", weight = 20, params = { icon = "file" } },
+        { identifier = "docs", name = "Docs", pageRef = "/docs", weight = 30, params = { icon = "file" } },
+        { identifier = "packages", name = "Packages", pageRef = "/packages", weight = 40, params = { icon = "list" } },
       ]
 
   [languages.ru]
@@ -56,11 +61,38 @@ disableKinds = ["taxonomy"]
 
     [languages.ru.menus]
       header = [
-        { identifier = "docs", name = "Документация", pageRef = "/docs", weight = 10, params = { icon = "file" } },
-        { identifier = "packages", name = "Пакеты", pageRef = "/packages", weight = 20, params = { icon = "list" } },
-        { identifier = "blog", name = "Блог", pageRef = "/blog", weight = 30, params = { icon = "file" } },
-        { identifier = "about", name = "О проекте", pageRef = "/about", weight = 40, params = { icon = "user" } },
+        { identifier = "about", name = "О проекте", pageRef = "/about", weight = 10, params = { icon = "user" } },
+        { identifier = "blog", name = "Блог", pageRef = "/blog", weight = 20, params = { icon = "file" } },
+        { identifier = "docs", name = "Документация", pageRef = "/docs", weight = 30, params = { icon = "file" } },
+        { identifier = "packages", name = "Пакеты", pageRef = "/packages", weight = 40, params = { icon = "list" } },
       ]
+
+# Mount static/ into assets as well so demo images under static/images get
+# responsive WebP srcset processing (theme image-tag.html), while still being
+# published at their original URLs. Define all project mounts explicitly
+# because declaring mounts replaces Hugo's defaults.
+[module]
+  [[module.mounts]]
+    source = "archetypes"
+    target = "archetypes"
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "data"
+    target = "data"
+  [[module.mounts]]
+    source = "i18n"
+    target = "i18n"
+  [[module.mounts]]
+    source = "layouts"
+    target = "layouts"
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "static"
+    target = "assets"
 
 [params]
   themeMode = "landing"
@@ -69,18 +101,32 @@ disableKinds = ["taxonomy"]
   author = "Kestrel Maintainers"
   avatarEmoji = "🪶"
   keywords = ["kestrel", "package manager", "cli", "reproducible builds", "toolchain"]
-  defaultImage = "/images/og-default.svg"
+  defaultImage = "/images/og-default.jpg"
   showAbout = true
   showThemeCredit = false
   searchPlaceholder = "Search docs and packages..."
   tocMaxLevel = 4
   blogPageSize = 14
   blogSections = ["blog"]
-  rssSections = ["blog", "docs"]
+  # Optional explicit order/subset of root documentation sections. When omitted,
+  # every top-level section with `themeMode: "docs"` is discovered by weight.
+  docsSections = ["docs", "guides"]
+
+  rssSections = ["blog", "docs", "guides"]
   rssFullContent = true
+  # Multiple docs roots share the primary root's feed (/docs/index.xml) by
+  # default. Set false to list /docs/ and /guides/ as separate feeds.
+  rssCombineDocs = true
+  # List nested blog sections and article series as individual feeds.
+  rssShowBlogSections = true
   enableLlmsTxt = true
   donateButtonText = "Support Kestrel"
   socialOrder = ["github", "packages", "telegram", "email", "donate"]
+
+  # Blog sidebar sections: show at most N recent sections before linking to
+  # the full /blog/sections/ catalog (0 = show every section).
+  [params.blog]
+    sidebarCategoriesLimit = 4
 
   [params.social]
     github = "https://github.com/kestrel-pm"

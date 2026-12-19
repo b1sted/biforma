@@ -8,7 +8,7 @@ weight: 10
 group: "getting-started"
 group_title: "Начало работы"
 sectionNav: true
-difficulty: "Легко"
+difficulty: "Базовый"
 translationKey: "docs-install"
 ---
 

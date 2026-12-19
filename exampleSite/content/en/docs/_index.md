@@ -18,8 +18,10 @@ CI job.
 The pages below are grouped into two tracks:
 
 - **Getting started** covers installation and the first pinned environment.
-- **Architecture** explains the resolver, lockfile format, binary layout,
-  publishing, and the Markdown/`llms.txt` outputs generated for every page.
+- **Architecture** explains the resolver, lockfile format, and binary layout.
+
+Publishing, search, and AI outputs live in the separate [Guides](/guides/)
+documentation root.
 
 > [!TIP]
 > Every page in this documentation section is also available as a plain

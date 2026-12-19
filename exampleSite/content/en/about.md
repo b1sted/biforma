@@ -45,6 +45,14 @@ bio:
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
 projects:
   title: "Related subprojects"
+  filter:
+    field: "research"
+    badge: "Research"
+    icon: "search"
+    show: "Show research"
+    hide: "Hide research"
+    showTitle: "Show research projects"
+    hideTitle: "Hide research projects"
   items:
     - name: "kestrel-resolver"
       icon: "🧭"
@@ -52,7 +60,6 @@ projects:
         The PubGrub-based version solver and lockfile v3 writer, published as a
         standalone crate for tools that need the same conflict explanations.
       tech: "Rust • Cargo"
-      academic: false
       links:
         - text: "GitHub"
           icon: "github"
@@ -66,7 +73,6 @@ projects:
         Offline verifier for release archives and embedded binary attestations.
         No resolver, no registry client, no plugin loader.
       tech: "Rust • ELF / Mach-O / PE"
-      academic: false
       links:
         - text: "GitHub"
           icon: "github"
@@ -80,7 +86,7 @@ projects:
         Formalized invariants and property-test benchmarks for version-set
         intersection and backjumping in the Kestrel resolver.
       tech: "Rust • Property testing"
-      academic: true
+      research: true
       links:
         - text: "Read the summary"
           icon: "external"

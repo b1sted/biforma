@@ -5,10 +5,9 @@ date: 2026-12-10
 lastmod: 2026-12-10
 weight: 10
 tags: ["release", "performance"]
-categories: ["Releases"]
-image: "/images/cover-release.svg"
+image: "/images/cover-release.webp"
 featured: true
-difficulty: "Easy"
+difficulty: "Beginner"
 translationKey: "blog-release"
 ---
 
@@ -17,7 +16,7 @@ change is not a new command: it is that the resolver now records *why* it made
 each choice, so conflict messages read like a short explanation instead of a
 stack of version ranges.
 
-{{< img src="/images/cover-release.svg" alt="Kestrel 2.4 release banner with the resolver tagline" caption="Kestrel 2.4: lockfile v3 and a resolver that explains its decisions." loading="eager" fetchpriority="high" />}}
+{{< img src="/images/cover-release.webp" alt="Kestrel 2.4 release banner with the resolver tagline" caption="Kestrel 2.4: lockfile v3 and a resolver that explains its decisions." loading="eager" fetchpriority="high" />}}
 
 ## What changed
 

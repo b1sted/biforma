@@ -75,7 +75,7 @@ showcase:
         dependencies and content hashes, so a rebuild never depends on the
         network's mood.
       screenshot:
-        src: "/images/packages-preview.svg"
+        src: "/images/packages-preview.webp"
         alt: "Kestrel package catalog with release artifacts and checksums"
         caption: "The package index lists releases, platforms, sizes, and hashes."
       chips: ["PubGrub", "Lockfile v3", "Pinned snapshots"]
@@ -105,7 +105,7 @@ showcase:
         - label: "Browse release artifacts"
           url: "/packages/"
         - label: "Publishing and AI-ready docs"
-          url: "/docs/guides/publishing-and-ai/"
+          url: "/guides/publishing-and-ai/"
     - id: "supply-chain"
       name: "Signed releases"
       version: "verify"
@@ -116,7 +116,7 @@ showcase:
         a note in the binary. kestrel-verify checks the chain locally before the
         installer moves a file into the store.
       screenshot:
-        src: "/images/kestrel-verify.svg"
+        src: "/images/kestrel-verify.webp"
         alt: "Terminal output from kestrel-verify confirming artifact signatures"
         caption: "Offline verification with kestrel-verify."
       chips: ["Ed25519", "Attestations", "Reproducible builds"]
@@ -166,14 +166,25 @@ channels:
     environment. The same lockfile works in local shells and CI runners.
   endpoints:
     - path: "/docs/"
+      url: "/docs/"
       title: "Documentation"
       meta: "installation, resolver, binary inspection"
+    - path: "/guides/"
+      url: "/guides/"
+      title: "Guides"
+      meta: "publishing, search, and AI outputs"
     - path: "/packages/"
+      url: "/packages/"
       title: "Packages"
       meta: "release artifacts and plugins"
     - path: "/blog/"
+      url: "/blog/"
       title: "Blog"
       meta: "release notes and migration guides"
+    - path: "/rss/"
+      url: "/rss/"
+      title: "RSS"
+      meta: "feeds for blog, docs, and series"
   endpoints_note: >-
     Every page also publishes a plain Markdown mirror and appears in the
     language-specific `/llms.txt` index.

@@ -4,11 +4,14 @@
  * CSS cannot open a closed <details> element, so temporarily expand every
  * collapsed disclosure inside the main content before the print dialog and
  * restore the exact previous state afterwards. Lazy-loaded images are only
- * made eager for the duration of printing, then restored to their pre-print
- * attributes; normal page loads keep native lazy loading untouched.
+ * made eager for the duration of printing (and still-pending same-origin
+ * images are inlined synchronously because print snapshots do not wait for
+ * asynchronous requests), then restored to their pre-print attributes so
+ * normal page loads keep native lazy loading untouched. Modal glossary
+ * definitions are materialized as print-only asides for the same duration.
  */
 export function initPrintLayout() {
-    if (!document.querySelector('.main-content details, .main-content img[loading="lazy"], .main-content [data-src], .main-content [data-lazy]')) return;
+    if (!document.querySelector('.main-content details, .main-content img[loading="lazy"], .main-content [data-src], .main-content [data-lazy], .main-content .define-mode-modal')) return;
     let expandedForPrint = [];
     let lazyTargetsForPrint = [];
     let printing = false;
@@ -37,11 +40,64 @@ export function initPrintLayout() {
                 loading: readAttribute(element, 'loading'),
                 src: readAttribute(element, 'src'),
                 srcset: readAttribute(element, 'srcset'),
+                sizes: readAttribute(element, 'sizes'),
                 'data-src': readAttribute(element, 'data-src'),
                 'data-srcset': readAttribute(element, 'data-srcset'),
                 'data-lazy': readAttribute(element, 'data-lazy'),
             },
         });
+    };
+
+    // `beforeprint` listeners are synchronous and the browser snapshots the
+    // page as soon as they return, so simply switching lazy images to eager
+    // can still print empty boxes while the network request is in flight.
+    // Fetch same-origin images synchronously and inline them during printing;
+    // every changed attribute is restored by restoreLazyImages().
+    const fetchImageDataUrl = (url) => {
+        if (!url || /^(?:data|blob):/i.test(url)) return null;
+        try {
+            const request = new XMLHttpRequest();
+            request.open('GET', url, false);
+            request.overrideMimeType('text/plain; charset=x-user-defined');
+            request.send(null);
+            if (request.status !== 200 && request.status !== 304) return null;
+
+            const mime = (request.getResponseHeader('content-type') || 'image/png').split(';')[0].trim() || 'image/png';
+            const text = request.responseText;
+            // Encode in chunks whose byte length is a multiple of 3 so the
+            // concatenated base64 output stays valid.
+            const chunkSize = 3 * 0x8000;
+            let encoded = '';
+            for (let offset = 0; offset < text.length; offset += chunkSize) {
+                const slice = text.slice(offset, offset + chunkSize);
+                let binary = '';
+                for (let i = 0; i < slice.length; i += 1) {
+                    binary += String.fromCharCode(slice.charCodeAt(i) & 0xff);
+                }
+                encoded += btoa(binary);
+            }
+            return `data:${mime};base64,${encoded}`;
+        } catch (error) {
+            return null;
+        }
+    };
+
+    const inlineImageForPrint = (img) => {
+        if (!img || img.tagName !== 'IMG') return;
+        if (img.complete && img.naturalWidth > 0) return;
+
+        let url = img.currentSrc || img.getAttribute('src') || '';
+        if (!url && img.hasAttribute('srcset')) {
+            url = (img.getAttribute('srcset') || '').split(',')[0].trim().split(/\s+/)[0] || '';
+        }
+
+        // A srcset would override a data-URL src; rememberLazyTarget already
+        // saved the original values so the attributes are put back after print.
+        if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+        if (img.hasAttribute('sizes')) img.removeAttribute('sizes');
+
+        const dataUrl = fetchImageDataUrl(url);
+        if (dataUrl) img.src = dataUrl;
     };
 
     const prepareLazyImages = () => {
@@ -77,6 +133,8 @@ export function initPrintLayout() {
                 target.removeAttribute('data-lazy');
             }
         });
+
+        lazyTargetsForPrint.forEach(({ element }) => inlineImageForPrint(element));
     };
 
     const restoreLazyImages = () => {
@@ -89,10 +147,64 @@ export function initPrintLayout() {
         lazyTargetsForPrint = [];
     };
 
+    const decodeBase64Utf8 = (value) => {
+        try {
+            const binary = atob(value);
+            const bytes = Uint8Array.from(binary, (char) => char.codePointAt(0));
+            return new TextDecoder().decode(bytes);
+        } catch (error) {
+            return '';
+        }
+    };
+
+    // Modal glossary terms keep their definition in a <template> until opened.
+    // Materialize it as a print-only aside next to the containing block while
+    // printing so the paper copy does not lose the explanation.
+    const insertPrintDefinition = (trigger, html, title) => {
+        if (!html || !html.trim()) return;
+        const block = trigger.closest('p, li, dt, dd, td, th, blockquote') || trigger.parentElement;
+        if (!block || !block.parentNode) return;
+
+        const aside = document.createElement('div');
+        aside.className = 'define-print-content';
+
+        const term = document.createElement('div');
+        term.className = 'define-print-term';
+        term.textContent = (title || trigger.textContent || '').trim();
+
+        const text = document.createElement('div');
+        text.className = 'define-text';
+        text.innerHTML = html;
+
+        aside.append(term, text);
+        let reference = block;
+        while (reference.nextElementSibling && reference.nextElementSibling.classList.contains('define-print-content')) {
+            reference = reference.nextElementSibling;
+        }
+        reference.after(aside);
+    };
+
+    const preparePrintDefines = () => {
+        const scope = getScope();
+        scope.querySelectorAll('.define-wrapper.define-mode-modal').forEach((wrapper) => {
+            const trigger = wrapper.querySelector('.define-trigger');
+            const template = wrapper.querySelector('template.define-modal-template');
+            if (!trigger || !template) return;
+            const encoded = template.getAttribute('data-content');
+            const html = encoded ? decodeBase64Utf8(encoded) : template.innerHTML;
+            insertPrintDefinition(trigger, html, template.getAttribute('data-title'));
+        });
+    };
+
+    const removePrintDefines = () => {
+        getScope().querySelectorAll('.define-print-content').forEach((node) => node.remove());
+    };
+
     const expand = () => {
         if (printing) return;
         printing = true;
         prepareLazyImages();
+        preparePrintDefines();
         expandedForPrint = Array.from(getScope().querySelectorAll('details:not([open])'));
         expandedForPrint.forEach((details) => {
             details.open = true;
@@ -103,6 +215,7 @@ export function initPrintLayout() {
         if (!printing) return;
         printing = false;
         restoreLazyImages();
+        removePrintDefines();
         expandedForPrint.forEach((details) => {
             if (details.isConnected) details.open = false;
         });

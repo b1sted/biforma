@@ -1,0 +1,19 @@
+{{- /* RelPermalink of the primary blog root section: the canonical `blog`
+       section when present, otherwise the first root section running in blog
+       mode. Additional blogSections are treated as thematic sections. */ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $rootURL := "" -}}
+{{- $blogRoots := slice -}}
+{{- $sections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+{{- range $sections -}}
+    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink $lang)).mode "blog" -}}
+        {{- $blogRoots = $blogRoots | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $canonical := where $blogRoots "Section" "eq" "blog" -}}
+{{- if $canonical -}}
+    {{- $rootURL = (index $canonical 0).RelPermalink -}}
+{{- else if $blogRoots -}}
+    {{- $rootURL = (index $blogRoots 0).RelPermalink -}}
+{{- end -}}
+{{- return $rootURL -}}

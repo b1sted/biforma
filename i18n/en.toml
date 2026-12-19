@@ -57,6 +57,9 @@ other = "CATEGORIES"
 [blog_featured]
 other = "FEATURED"
 
+[blog_all_sections]
+other = "All sections (%d) →"
+
 [blog_hero_badge]
 other = "Latest publication"
 
@@ -253,9 +256,13 @@ other = "min read"
 one = "%d note"
 other = "%d notes"
 
+[articles_count]
+one = "%d article"
+other = "%d articles"
+
 [tag_notes_count]
-one = "%d note with this tag"
-other = "%d notes with this tag"
+one = "%d article with this tag"
+other = "%d articles with this tag"
 
 [tag_articles_title]
 other = "Articles with this tag"

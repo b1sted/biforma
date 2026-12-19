@@ -17,13 +17,15 @@ difficulty: "Easy"    # Difficulty level badge shown on article cards.
                       # "Easy"/"Medium"/"Hard" (or "Легко"/"Средне"/"Сложно") get a colored badge;
                       # any other value is shown with a neutral badge.
 tags: ["hugo", "css"] # Shown as chips on cards and at the bottom of the article
-categories: ["Engineering"] # Used by the blog card category and sidebar taxonomy
+# Blog categories are real content sections, not Hugo taxonomy terms.
 featured: true        # Pins the article into the "Featured" block of the blog sidebar
                       # (up to 3 posts; if none are marked, the 3 most recent are shown instead)
-rank: 10              # Optional manual position in the blog feed, taxonomy lists
-                      # and "Featured" block. Lower values come first. Ranked
-                      # entries appear before unranked ones, which stay in
-                      # reverse-chronological order.
+rank: 10              # Optional manual position inside a blog category
+                      # section listing. Lower values come first; ranked entries
+                      # appear before unranked ones, which stay in reverse-
+                      # chronological order. The main blog feed and its latest
+                      # post hero always follow publication date, and taxonomy
+                      # lists stay reverse-chronological.
                       # Sections with `Params.series` are ranked by `rank` on their
                       # `_index.md`; the latest article date is still shown on the card.
 series: true          # On a section `_index.md`: render the section as one blog series card
@@ -48,7 +50,7 @@ layout: "landing"     # Built-in standalone layouts: "landing" or "listing".
 sidebar: false        # false removes the sidebar and menu toggle on this page;
                       # true forces the full sidebar. `sidebarDrawerOnly: true`
                       # keeps it as a mobile drawer only.
-sectionNav: true      # Show the opt-in section navigation box below an article
+sectionNav: true      # Show the opt-in section navigation box after prev/next navigation
 sources:              # Citations for the `cite` shortcode and automatic Sources block
   - id: pubgrub
     author: "Natalie Weizenbaum et al."

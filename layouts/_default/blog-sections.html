@@ -1,0 +1,54 @@
+{{ define "breadcrumbs" }}
+    {{ partial "breadcrumbs.html" . }}
+{{ end }}
+
+{{ define "main" }}
+<header class="page-header">
+    <h1 class="page-title">
+        {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "folder") }}</span> {{- end -}}
+        {{- .Title -}}
+    </h1>
+    {{ with .Description }}
+        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
+    {{ end }}
+    {{ partial "page-meta-row.html" (dict "page" .) }}
+</header>
+
+<article class="article">
+    {{ partial "render-content.html" . }}
+
+    {{- $sections := partialCached "blog-sections.html" . site.Language.Lang -}}
+    {{- if $sections }}
+    <div class="blog-sections-grid" data-count="{{ len $sections }}">
+        {{- range $sections }}
+            {{- $section := .section -}}
+            {{- $description := $section.Description -}}
+            <a href="{{ $section.RelPermalink }}" class="section-card blog-section-card">
+                {{- with $section.Params.icon }}
+                <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "folder") }}</span>
+                {{- end }}
+                <div class="section-info">
+                    <div class="blog-section-card-heading">
+                        <h3>{{ $section.Title }}</h3>
+                        {{- if .series }}
+                        <span class="blog-section-series-badge">{{ i18n "blog_series_badge" | default "Article series" }}</span>
+                        {{- end }}
+                    </div>
+                    {{- with $description }}
+                        {{- $desc := . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+                        <p class="blog-section-card-desc">{{ $desc | safeHTML }}</p>
+                    {{- end }}
+                    <p class="blog-section-card-meta">
+                        <span class="blog-section-card-count">{{ printf (i18n "blog_series_articles" .count) .count }}</span>
+                        {{- if not .latest.IsZero }}
+                            <span class="blog-section-card-sep" aria-hidden="true">•</span>
+                            <span class="blog-section-card-updated">{{ i18n "last_updated" }}: <time datetime="{{ .latest.Format "2006-01-02" }}">{{ .latest | time.Format (i18n "date_format") }}</time></span>
+                        {{- end }}
+                    </p>
+                </div>
+            </a>
+        {{- end }}
+    </div>
+    {{- end }}
+</article>
+{{ end }}

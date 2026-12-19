@@ -1,0 +1,64 @@
+{{- /*
+    Returns the real blog sections (root sections from params.blogSections or
+    child sections inside a single blog root) with their visible article count,
+    latest update date and series flag.
+
+    Blog "categories" are never Hugo taxonomy terms: every section/series is a
+    real content section with a normal URL and breadcrumbs.
+*/ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $rootSections := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+{{- $blogRoots := slice -}}
+{{- range $rootSections -}}
+    {{- if (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink $lang)).isBlog -}}
+        {{- $blogRoots = $blogRoots | append . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $candidates := slice -}}
+{{- if eq (len $blogRoots) 1 -}}
+    {{- $root := index $blogRoots 0 -}}
+    {{- if $root.Sections -}}
+        {{- range $root.Sections.ByWeight -}}
+            {{- $candidates = $candidates | append . -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $candidates = $blogRoots -}}
+    {{- end -}}
+{{- else if gt (len $blogRoots) 1 -}}
+    {{- range $blogRoots -}}
+        {{- $candidates = $candidates | append . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- range $index, $section := $candidates -}}
+    {{- $isCatalog := or (eq $section.Layout "blog-sections") (eq $section.Params.layout "blog-sections") -}}
+    {{- if not $isCatalog -}}
+        {{- $pages := where $section.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+        {{- $pages = where $pages "Type" "ne" "about" -}}
+        {{- if gt (len $pages) 0 -}}
+            {{- $latest := $section.Lastmod -}}
+            {{- if $latest.IsZero -}}{{- $latest = $section.Date -}}{{- end -}}
+            {{- range $pages -}}
+                {{- $candidateDate := .Lastmod -}}
+                {{- if $candidateDate.IsZero -}}{{- $candidateDate = .Date -}}{{- end -}}
+                {{- if $candidateDate.After $latest -}}{{- $latest = $candidateDate -}}{{- end -}}
+            {{- end -}}
+            {{- $weight := 999999 -}}
+            {{- if isset $section.Params "weight" -}}{{- $weight = int $section.Weight -}}{{- end -}}
+            {{- $rank := 999999 -}}
+            {{- if isset $section.Params "rank" -}}{{- $rank = int $section.Params.rank -}}{{- end -}}
+            {{- $sortKey := printf "%010d-%010d-%06d" (add 1000000 $weight) (add 1000000 $rank) $index -}}
+            {{- $items = $items | append (dict
+                "sortKey" $sortKey
+                "section" $section
+                "count" (len $pages)
+                "latest" $latest
+                "series" (eq $section.Params.series true)
+            ) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $items = sort $items "sortKey" "asc" -}}
+{{- return $items -}}

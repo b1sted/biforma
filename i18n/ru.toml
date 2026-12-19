@@ -57,6 +57,9 @@ other = "КАТЕГОРИИ"
 [blog_featured]
 other = "ИЗБРАННОЕ"
 
+[blog_all_sections]
+other = "Все разделы (%d) →"
+
 [blog_hero_badge]
 other = "Свежая публикация"
 
@@ -257,11 +260,17 @@ few = "%d заметки"
 many = "%d заметок"
 other = "%d заметок"
 
+[articles_count]
+one = "%d статья"
+few = "%d статьи"
+many = "%d статей"
+other = "%d статей"
+
 [tag_notes_count]
-one = "%d заметка с этим тегом"
-few = "%d заметки с этим тегом"
-many = "%d заметок с этим тегом"
-other = "%d заметок с этим тегом"
+one = "%d статья с этим тегом"
+few = "%d статьи с этим тегом"
+many = "%d статей с этим тегом"
+other = "%d статей с этим тегом"
 
 [tag_articles_title]
 other = "Статьи с этим тегом"

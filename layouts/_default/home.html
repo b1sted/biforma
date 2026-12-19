@@ -17,7 +17,7 @@
 
     <div class="blog-home-wrapper">
         <h1 class="visually-hidden">{{ site.Title }}</h1>
-        {{ partial "blog-bento.html" (dict "pages" $paginator.Pages) }}
+        {{ partial "blog-bento.html" (dict "pages" $paginator.Pages "context" .) }}
 
         {{ if gt $paginator.TotalPages 1 }}
             <nav class="blog-pagination" aria-label="{{ i18n "aria_pagination" | default "Pagination" }}">

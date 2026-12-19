@@ -17,40 +17,22 @@
 {{- $feedItems := slice -}}
 {{- range $blogPages -}}
     {{- if not .CurrentSection.Params.series -}}
-        {{- $item := dict "Page" . "Date" .Date "HasRank" (isset .Params "rank") -}}
-        {{- if isset .Params "rank" -}}{{- $item = merge $item (dict "Rank" (int .Params.rank)) -}}{{- end -}}
-        {{- $feedItems = $feedItems | append $item -}}
+        {{- $feedItems = $feedItems | append (dict "Page" . "Date" .Date) -}}
     {{- end -}}
 {{- end -}}
 {{- range $seriesSections -}}
     {{- $seriesPages := where .RegularPages "Params.searchHidden" "!=" true -}}
     {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
     {{- $latest := index ($seriesPages.ByDate.Reverse) 0 -}}
-    {{- $item := dict "Page" . "Date" $latest.Date "HasRank" (isset .Params "rank") -}}
-    {{- if isset .Params "rank" -}}{{- $item = merge $item (dict "Rank" (int .Params.rank)) -}}{{- end -}}
-    {{- $feedItems = $feedItems | append $item -}}
+    {{- $feedItems = $feedItems | append (dict "Page" . "Date" $latest.Date) -}}
 {{- end -}}
 
-{{- /* Ranked entries come first, ordered by `rank`; the rest stay newest-first. */ -}}
+{{- /* The main feed is always newest-first. `rank` only orders listings
+       inside category sections. */ -}}
 {{- $feedItems = sort $feedItems "Date" "desc" -}}
-{{- $rankedItems := slice -}}
-{{- $unrankedItems := slice -}}
-{{- range $index, $item := $feedItems -}}
-    {{- if $item.HasRank -}}
-        {{- $sortKey := printf "%010d-%06d" (add 1000000 $item.Rank) $index -}}
-        {{- $rankedItems = $rankedItems | append (merge $item (dict "sortKey" $sortKey)) -}}
-    {{- else -}}
-        {{- $unrankedItems = $unrankedItems | append $item -}}
-    {{- end -}}
-{{- end -}}
-{{- $rankedItems = sort $rankedItems "sortKey" "asc" -}}
-{{- $orderedItems := $rankedItems -}}
-{{- range $unrankedItems -}}
-    {{- $orderedItems = $orderedItems | append . -}}
-{{- end -}}
 
 {{- $feedPages := slice -}}
-{{- range $orderedItems -}}
+{{- range $feedItems -}}
     {{- $feedPages = $feedPages | append .Page -}}
 {{- end -}}
 

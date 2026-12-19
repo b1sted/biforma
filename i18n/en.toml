@@ -304,6 +304,9 @@ other = "Open RSS feed: %s"
 [rss_all_articles]
 other = "All site articles"
 
+[rss_subfeeds]
+other = "Sections & series"
+
 # Footer
 
 [footer_code_license]

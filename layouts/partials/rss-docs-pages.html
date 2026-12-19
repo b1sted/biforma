@@ -1,0 +1,8 @@
+{{- /* All visible pages across the resolved documentation roots, in docs
+       order, for the combined documentation RSS feed and its card count. */ -}}
+{{- $roots := partialCached "docs-sections.html" . site.Language.Lang -}}
+{{- $pages := slice -}}
+{{- range $roots -}}
+    {{- $pages = $pages | append (partial "rss-page-filter.html" .RegularPagesRecursive) -}}
+{{- end -}}
+{{- return $pages -}}

@@ -312,6 +312,9 @@ other = "Открыть RSS-ленту: %s"
 [rss_all_articles]
 other = "Все статьи сайта"
 
+[rss_subfeeds]
+other = "Разделы и серии"
+
 # Footer
 
 [footer_code_license]

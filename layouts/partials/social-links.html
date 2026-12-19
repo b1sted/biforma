@@ -6,48 +6,66 @@
       order   - fallback order used when params.socialOrder is not set
 
     params.socialOrder can reorder the links, e.g. ["packages", "github"].
-    Only keys supported by the caller are used; the rest keep their default
-    relative order.
+    Only keys with a configured URL are used; unlisted keys keep their default
+    relative order. Arbitrary params.social keys are appended alphabetically.
+
+    Each entry maps to the icons.svg id `icon-<key>` and to the i18n key
+    `aria_<key>`, falling back to `icon-link` and a humanized key when absent.
 */ -}}
 {{- $ctx := .context | default . -}}
 {{- $defaultOrder := .order | default (slice "github" "telegram" "email" "donate" "packages" "obtainium") -}}
+{{- $links := partialCached "contact-links.html" $ctx site.Language.Lang -}}
 {{- $keys := slice -}}
 {{- with site.Params.socialOrder -}}
     {{- range . -}}
-        {{- if and (in $defaultOrder .) (not (in $keys .)) -}}{{- $keys = $keys | append . -}}{{- end -}}
+        {{- $key := lower (printf "%v" .) -}}
+        {{- if and (not (in $keys $key)) (index $links $key) -}}
+            {{- $keys = $keys | append $key -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 {{- range $defaultOrder -}}
-    {{- if not (in $keys .) -}}{{- $keys = $keys | append . -}}{{- end -}}
+    {{- if and (not (in $keys .)) (index $links .) -}}
+        {{- $keys = $keys | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $extras := slice -}}
+{{- range $key, $url := $links -}}
+    {{- if and $url (not (in $keys $key)) (not (in $defaultOrder $key)) -}}
+        {{- $extras = $extras | append $key -}}
+    {{- end -}}
+{{- end -}}
+{{- range sort $extras -}}
+    {{- if and (not (in $keys .)) (index $links .) -}}
+        {{- $keys = $keys | append . -}}
+    {{- end -}}
 {{- end -}}
 
-{{- $links := partialCached "contact-links.html" $ctx site.Language.Lang -}}
+{{- $i18nKeys := slice "github" "telegram" "email" "packages" "obtainium" "gitlab" "codeberg" "mastodon" "x" "youtube" "bluesky" "linkedin" "discord" "matrix" -}}
 {{- $entries := slice -}}
 {{- range $keys -}}
     {{- $key := . -}}
     {{- $url := index $links $key | default "" -}}
     {{- if $url -}}
         {{- $icon := $key -}}
-        {{- $label := $key -}}
+        {{- $label := humanize $key -}}
         {{- $isEmail := eq $key "email" -}}
         {{- $dataEmail := "" -}}
         {{- if $isEmail -}}
             {{- $icon = "mail" -}}
-            {{- $label = i18n "aria_email" | default "Email" -}}
-            {{- $dataEmail = $url | base64Encode -}}
+            {{- $dataEmail = printf "%v" $url | base64Encode -}}
         {{- else if eq $key "donate" -}}
             {{- $icon = "heart" -}}
             {{- $label = i18n "nav_donate" | default "Donate" -}}
-        {{- else if eq $key "github" -}}
-            {{- $label = i18n "aria_github" | default "GitHub" -}}
-        {{- else if eq $key "telegram" -}}
-            {{- $label = i18n "aria_telegram" | default "Telegram" -}}
-        {{- else if eq $key "packages" -}}
-            {{- $icon = "packages" -}}
-            {{- $label = i18n "aria_packages" | default "Packages" -}}
-        {{- else if eq $key "obtainium" -}}
-            {{- $icon = "obtainium" -}}
-            {{- $label = i18n "aria_obtainium" | default "Obtainium" -}}
+        {{- else if in $i18nKeys $key -}}
+            {{- $label = i18n (printf "aria_%s" $key) | default $label -}}
+        {{- end -}}
+        {{- if not (partialCached "icon-exists.html" $icon $icon) -}}
+            {{- $icon = "link" -}}
+        {{- end -}}
+        {{- $rel := "me noopener noreferrer" -}}
+        {{- if or $isEmail (in (slice "donate" "packages" "obtainium") $key) -}}
+            {{- $rel = "noopener noreferrer" -}}
         {{- end -}}
         {{- $entries = $entries | append (dict
             "key" $key
@@ -57,6 +75,7 @@
             "email" $isEmail
             "dataEmail" $dataEmail
             "external" (not $isEmail)
+            "rel" $rel
         ) -}}
     {{- end -}}
 {{- end -}}

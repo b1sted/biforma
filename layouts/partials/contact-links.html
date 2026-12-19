@@ -14,4 +14,14 @@
     "packages" (site.Params.packages | default $social.packages | default $external.packagesUrl)
     "obtainium" (site.Params.obtainium | default $social.obtainium | default $external.obtainiumUrl)
 -}}
+{{- /* Any additional params.social key becomes a contact link. Its icon id is
+       the key itself (for example mastodon -> icon-mastodon). */ -}}
+{{- if reflect.IsMap $social -}}
+    {{- range $k, $v := $social -}}
+        {{- $key := lower (printf "%v" $k) -}}
+        {{- if and $v (not (isset $links $key)) -}}
+            {{- $links = merge $links (dict $key (printf "%v" $v)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- return $links -}}

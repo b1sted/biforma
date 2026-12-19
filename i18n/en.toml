@@ -531,6 +531,33 @@ other = "Packages"
 [aria_obtainium]
 other = "Obtainium"
 
+[aria_gitlab]
+other = "GitLab"
+
+[aria_codeberg]
+other = "Codeberg"
+
+[aria_mastodon]
+other = "Mastodon"
+
+[aria_x]
+other = "X"
+
+[aria_youtube]
+other = "YouTube"
+
+[aria_bluesky]
+other = "Bluesky"
+
+[aria_linkedin]
+other = "LinkedIn"
+
+[aria_discord]
+other = "Discord"
+
+[aria_matrix]
+other = "Matrix"
+
 [aria_tabs]
 other = "Tabs"
 

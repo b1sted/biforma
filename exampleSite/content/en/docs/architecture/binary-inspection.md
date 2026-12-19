@@ -8,7 +8,7 @@ weight: 30
 group: "architecture"
 group_title: "Architecture"
 sectionNav: true
-difficulty: "Hard"
+difficulty: "Advanced"
 translationKey: "docs-binary"
 ---
 

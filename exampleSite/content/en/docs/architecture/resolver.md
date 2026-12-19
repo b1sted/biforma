@@ -10,7 +10,7 @@ group_title: "Architecture"
 sectionNav: true
 math: true
 mermaid: true
-difficulty: "Medium"
+difficulty: "Intermediate"
 sources:
   - id: pubgrub
     author: "Natalie Weizenbaum et al."
@@ -37,7 +37,7 @@ Kestrel resolves package version constraints with a
 {{< define term="PubGrub" >}}an incremental version-solving algorithm that learns conflict clauses and produces human-readable explanations{{< /define >}}-style
 solver{{< cite "pubgrub" >}}. The resolver reads `kestrel.toml`, queries a pinned
 index snapshot, and writes a complete plan to `kestrel.lock`. Nothing in the
-plan depends on installed packages or the machine's clock.
+plan depends on installed packages or the machine's clock.[^1]
 
 ## The resolution pipeline
 
@@ -65,7 +65,7 @@ dependents:
 C(v) = \bigcap_{(d, r) \in D(v)} \left\{ u \in V_{\text{index}} : u \models r \right\}
 {{< /equation >}}
 
-{{< where label="Where" >}}
+{{< where >}}
 $v$ :: candidate version under consideration
 $D(v)$ :: direct dependencies declared by $v$
 $r$ :: version requirement from a dependent
@@ -78,7 +78,7 @@ to the most recent decision responsible for the conflict and records a learned
 clause. Equation {{< eqref "version-set" >}} is the basic compatibility test;
 the practical work is tracking which decision introduced each term.
 
-A {{< define term="content-addressed store" mode="modal" >}}
+A {{< define term="content-addressed store" title="Content-addressed store" mode="modal" >}}
 A **content-addressed store** stores each artifact under a digest of its
 contents rather than under its package name.
 
@@ -149,3 +149,5 @@ The migration is automatic: `kestrel install` detects a v2 lockfile, resolves
 against the pinned snapshot, and rewrites it as v3. Because every artifact is
 verified on download, the upgrade also produces an attestation log that can be
 checked with standard supply-chain tooling{{< cite "slsa" >}}.
+
+[^1]: Index snapshots are content-addressed archives; the [publishing guide](/guides/publishing-and-ai/) describes how they are signed and mirrored.

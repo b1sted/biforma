@@ -6,10 +6,9 @@ lastmod: 2026-12-08
 weight: 10
 rank: 1
 tags: ["security", "release"]
-categories: ["Engineering"]
-image: "/images/kestrel-verify.svg"
+image: "/images/kestrel-verify.webp"
 featured: true
-difficulty: "Hard"
+difficulty: "Advanced"
 translationKey: "blog-security"
 ---
 
@@ -57,7 +56,7 @@ format with the CLI but has no resolver, registry client, or plugin loader.
 
 {{< project-infobox
     title="kestrel-verify"
-    image="/images/kestrel-verify.svg"
+    image="/images/kestrel-verify.webp"
     type="CLI verifier"
     status="Stable"
     year="2026"

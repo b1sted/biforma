@@ -6,10 +6,9 @@ lastmod: 2026-12-08
 weight: 10
 rank: 1
 tags: ["security", "release"]
-categories: ["Engineering"]
-image: "/images/kestrel-verify.svg"
+image: "/images/kestrel-verify.webp"
 featured: true
-difficulty: "Сложно"
+difficulty: "Продвинутый"
 translationKey: "blog-security"
 ---
 
@@ -58,7 +57,7 @@ kestrel-verify artifact kestrel-v2.4.1-linux-x86_64.tar.gz
 
 {{< project-infobox
     title="kestrel-verify"
-    image="/images/kestrel-verify.svg"
+    image="/images/kestrel-verify.webp"
     type="CLI-верификатор"
     status="Стабильный"
     year="2026"

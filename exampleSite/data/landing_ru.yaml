@@ -74,7 +74,7 @@ showcase:
         Lockfile фиксирует полный план, включая транзитивные зависимости и
         хеши содержимого, поэтому пересборка не зависит от состояния сети.
       screenshot:
-        src: "/images/packages-preview.svg"
+        src: "/images/packages-preview.webp"
         alt: "Каталог пакетов Kestrel с релизными артефактами и контрольными суммами"
         caption: "В каталоге указаны релизы, платформы, размеры и хеши."
       chips: ["PubGrub", "Lockfile v3", "Снимки индекса"]
@@ -104,7 +104,7 @@ showcase:
         - label: "Релизные артефакты"
           url: "/packages/"
         - label: "Публикация и AI-документация"
-          url: "/docs/guides/publishing-and-ai/"
+          url: "/guides/publishing-and-ai/"
     - id: "supply-chain"
       name: "Подписанные релизы"
       version: "verify"
@@ -115,7 +115,7 @@ showcase:
         встраивает заметку в бинарник. kestrel-verify проверяет цепочку локально
         до того, как установщик перенесёт файл в хранилище.
       screenshot:
-        src: "/images/kestrel-verify.svg"
+        src: "/images/kestrel-verify.webp"
         alt: "Вывод терминала kestrel-verify с подтверждением подписей артефакта"
         caption: "Офлайн-проверка через kestrel-verify."
       chips: ["Ed25519", "Аттестации", "Воспроизводимые сборки"]
@@ -165,14 +165,25 @@ channels:
     Тот же lockfile работает в локальной оболочке и в CI.
   endpoints:
     - path: "/docs/"
+      url: "/docs/"
       title: "Документация"
       meta: "установка, резолвер, разбор бинарников"
+    - path: "/guides/"
+      url: "/guides/"
+      title: "Руководства"
+      meta: "публикация, поиск и AI-выводы"
     - path: "/packages/"
+      url: "/packages/"
       title: "Пакеты"
       meta: "релизные артефакты и плагины"
     - path: "/blog/"
+      url: "/blog/"
       title: "Блог"
       meta: "release notes и гайды по миграции"
+    - path: "/ru/rss/"
+      url: "/ru/rss/"
+      title: "RSS"
+      meta: "ленты блога, документации и серий статей"
   endpoints_note: >-
     У каждой страницы есть Markdown-зеркало, а общий индекс на языке доступен
     по пути `/llms.txt`.

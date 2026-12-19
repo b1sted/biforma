@@ -5,8 +5,7 @@ date: 2026-11-05
 lastmod: 2026-11-06
 weight: 20
 tags: ["performance", "release"]
-categories: ["Engineering"]
-difficulty: "Medium"
+difficulty: "Intermediate"
 translationKey: "blog-series-02"
 ---
 

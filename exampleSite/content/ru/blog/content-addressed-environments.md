@@ -5,8 +5,7 @@ date: 2026-11-20
 lastmod: 2026-11-24
 weight: 10
 tags: ["performance", "architecture"]
-categories: ["Engineering"]
-difficulty: "Средне"
+difficulty: "Средний"
 translationKey: "blog-environments"
 ---
 

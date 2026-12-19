@@ -5,8 +5,7 @@ date: 2026-11-03
 lastmod: 2026-11-03
 weight: 10
 tags: ["architecture", "performance"]
-categories: ["Engineering"]
-difficulty: "Medium"
+difficulty: "Intermediate"
 translationKey: "blog-series-01"
 ---
 

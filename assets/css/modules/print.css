@@ -74,6 +74,7 @@
     .toc-nav,
     .toc-sidebar,
     .toc-mobile,
+    .toc-mobile-nav,
     .overlay,
     .scroll-top,
     .scroll-top-btn,
@@ -88,8 +89,12 @@
     .donation-modal,
     .donation-block,
     .lightbox,
+    .define-modal-backdrop,
     [role="dialog"],
     .breadcrumbs,
+    .blog-pagination,
+    .academic-toggle,
+    .project-shot-hint,
     .copy-code-button,
     .tab-copy-btn,
     .article-actions,
@@ -149,6 +154,28 @@
         padding: 0 !important;
     }
 
+    /* Cards use generous screen padding; tighten it on paper so listing
+       feeds and grids do not strand a single card on an otherwise empty
+       trailing page. */
+    .article-card,
+    .section-card,
+    .blog-bento-card,
+    .blog-bento-wide,
+    .blog-bento-hero,
+    .blog-series-card,
+    .project-card,
+    .install-card,
+    .rss-feed-card,
+    .project-showcase-card,
+    .about-profile-card {
+        padding: 14px !important;
+    }
+
+    .section-articles,
+    .blog-bento-feed {
+        gap: 10px !important;
+    }
+
     .article,
     .article table,
     table {
@@ -186,6 +213,11 @@
     .code-tabs,
     .content-tabs,
     .tabs-content,
+    .code-compare,
+    .code-compare-left,
+    .code-compare-right,
+    .code-compare-content,
+    .listing-table-wrap,
     .katex-display,
     .mermaid {
         overflow: visible !important;
@@ -238,9 +270,9 @@
         --chroma-number: #005cc5;
         --chroma-op: #b31d28;
         --chroma-comment: #57606a;
-        --chroma-da-addr: #6e7781;
+        --chroma-da-addr: #57606a;
         --chroma-da-qual: #6f42c1;
-        --chroma-da-muted: #6e7781;
+        --chroma-da-muted: #57606a;
         color: #24292e !important;
         background-color: transparent !important;
     }
@@ -279,9 +311,22 @@
 
     /* Client-rendered diagrams from the dark theme are inverted to a light,
        high-contrast palette; SSR light copies are not direct children and are
-       left untouched. */
+       left untouched. Labels that theme CSS normally paints with the dark
+       palette must stay light before the filter inversion, otherwise they
+       become pale on white paper. */
     [data-theme="dark"] .mermaid > .mermaid-diagram-svg {
         filter: invert(1) hue-rotate(180deg);
+    }
+
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .edgeLabel,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .labelBkg,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .edgeLabel p,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .edgeLabel span,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .edgeLabel div,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .stateLabel div,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .messageText,
+    [data-theme="dark"] .mermaid > .mermaid-diagram-svg .noteText {
+        color: #e0e0e0 !important;
     }
 
     .mermaid[data-rendered="true"] + .mermaid-print-source {
@@ -316,6 +361,59 @@
         color: #555;
     }
 
+    /* Glossary terms: keep the dotted marker, show inline definitions and
+       print modal definitions as compact asides materialized by print.js. */
+    .define-trigger {
+        border-bottom: 1px dotted #777 !important;
+        cursor: default !important;
+    }
+
+    .define-inline-content {
+        display: inline !important;
+        color: #333 !important;
+        font-weight: 400 !important;
+    }
+
+    .define-inline-content .define-glue,
+    .define-inline-content .define-text,
+    .define-inline-content .define-text *:not(a),
+    .define-print-content .define-text,
+    .define-print-content .define-text *:not(a) {
+        color: #333 !important;
+        font-weight: 400 !important;
+        text-decoration: none !important;
+    }
+
+    .define-print-content {
+        margin: 8px 0 12px;
+        padding: 6px 10px;
+        border-left: 2px solid #bdbdbd;
+        background: #fafafa;
+        color: #333;
+        font-size: 10pt;
+        line-height: 1.45;
+        break-inside: avoid;
+    }
+
+    .define-print-content .define-print-term {
+        margin-bottom: 3px;
+        color: #111;
+        font-size: 10pt;
+        font-weight: 600;
+    }
+
+    .define-print-content .define-text > :first-child {
+        margin-top: 0;
+    }
+
+    .define-print-content .define-text > :last-child {
+        margin-bottom: 0;
+    }
+
+    .define-print-content .define-text p {
+        margin: 0 0 6px;
+    }
+
     /* Reveal every tab and collapsed section group. Named tab panels keep a
        printable label; unnamed panels get a fallback label from tabs.html. */
     .tabs-header {
@@ -328,6 +426,15 @@
         height: auto !important;
         max-height: none !important;
         overflow: visible !important;
+    }
+
+    /* Expanded section groups carry padding plus equal negative margins to
+       leave room for card hover shadows on screen. Drop both on paper so the
+       cards stay inside the page content box. */
+    .section-group-content,
+    .section-group-items {
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     .tab-panel + .tab-panel {
@@ -412,17 +519,45 @@
         break-inside: avoid;
     }
 
-    /* Adaptive figures ship light/dark copies; print always keeps the light one. */
-    :root[data-theme] .article-figure-adaptive .img-dark-only {
+    /* Adaptive figures and theme-scoped Markdown images ship light/dark
+       copies; print always keeps the light one. The extra :root/.main-content
+       specificity outranks the dark-theme rules in typography.css. */
+    :root .main-content .img-dark-only,
+    :root[data-theme] .main-content .img-dark-only {
         display: none !important;
     }
 
-    :root[data-theme] .article-figure-adaptive .img-light-only {
+    :root .main-content .img-light-only,
+    :root[data-theme] .main-content .img-light-only {
         display: block !important;
     }
 
-    /* Landing page: terminal and cards must print on white paper without
-       clipped containers or the dark terminal surface. */
+    /* Landing page: terminal, buttons and cards must print on white paper
+       without clipped containers, dark fills or unreadable text. The global
+       link colour rule above has !important, so button-like anchors need an
+       equally strong foreground colour to stay readable. */
+    .landing-btn,
+    .landing-btn.primary,
+    .landing-btn.secondary,
+    .landing-btn.link {
+        padding: 6px 10px !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        border: 1px solid #cfcfcf !important;
+        color: #0645ad !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    .landing-btn-arrow {
+        color: inherit !important;
+    }
+
+    .landing-final {
+        background: transparent !important;
+        border-color: #bdbdbd !important;
+    }
+
     .landing-terminal,
     .landing-hero-image-wrap,
     .project-card,
@@ -487,6 +622,23 @@
         overflow-wrap: anywhere;
     }
 
+    /* 404 page: the "Go Back" button depends on browsing history and is
+       meaningless on paper; render the primary link as readable link text. */
+    .error-actions button {
+        display: none !important;
+    }
+
+    .error-btn,
+    .error-btn.btn-primary {
+        padding: 6px 12px !important;
+        min-height: 0 !important;
+        background: transparent !important;
+        border: 1px solid #cfcfcf !important;
+        color: #0645ad !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
     h1,
     h2,
     h3,
@@ -539,6 +691,8 @@
     *,
     *::before,
     *::after {
+        animation: none !important;
+        transition: none !important;
         box-shadow: none !important;
         text-shadow: none !important;
     }

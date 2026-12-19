@@ -7,7 +7,7 @@
 | Value | Result |
 |:------|:-------|
 | `"docs"` (default) | Tree sidebar, docs home with section cards and recent updates, grouped article lists. |
-| `"blog"` | Bento post feed on the home page and a profile/category sidebar. |
+| `"blog"` | Bento post feed on the home page and a profile/sections sidebar. |
 | `"landing"` | The home page renders the configurable landing layout from `landing-main.html`. |
 
 Values are lowercased before comparison. For pages and sections the resolved
@@ -41,16 +41,17 @@ the site mode unless their own section or front matter says otherwise.
 Taxonomy and term pages resolve their context from the pages they group instead
 of blindly falling back to the docs mode:
 
-- a term whose pages are all blog posts uses the blog shell (profile/category
-  sidebar and blog stream list);
+- a term whose pages are all blog posts uses the blog shell (profile/sections
+  sidebar and blog feed);
 - a term whose pages are all docs uses the docs shell;
 - mixed terms and empty taxonomies get no forced sidebar, and
   `params.taxonomySidebar = false` opts every taxonomy page out of sidebars.
 
-A standalone root-level About page defaults to `sidebar: false` so it stays a
-clean, centered layout even when reached from `/blog/` on a hybrid site. Put it
-inside a section or set `sidebar: true` in its front matter to keep the section
-sidebar.
+A standalone root-level About page keeps a clean, centered layout without a
+desktop sidebar, but keeps a drawer-only mobile navigation so the header menu
+remains reachable at ≤1024px. Put it inside a section or set `sidebar: true` in
+its front matter to keep the section sidebar; an explicit `sidebar: false`
+removes both the sidebar and the mobile drawer toggle.
 
 ## A mixed site in one content tree
 
@@ -83,6 +84,61 @@ values). Because the docs home filters sections through `page-context.html`,
 `/blog/` and `/packages/` are not listed as documentation section cards, but
 they remain reachable from the header menu (`Docs`, `Packages`, `Blog`,
 `About`; localized in Russian) and the drawer.
+
+
+## Multiple documentation root sections
+
+Documentation can span several top-level sections, for example `/docs/` and
+`/guides/`. Give each root its own `_index.md` with `themeMode: "docs"`:
+
+```yaml
+# content/en/guides/_index.md
+---
+title: "Guides"
+description: "Publishing and operations guides."
+icon: "🛠️"
+weight: 20
+themeMode: "docs"
+---
+```
+
+`layouts/partials/docs-sections.html` resolves these roots for the current
+language. By default it auto-discovers every top-level section whose resolved
+mode is `docs`, sorted by `weight`. Set `params.docsSections` to select a subset
+and/or fix their order:
+
+```toml
+[params]
+  docsSections = ["docs", "guides"]
+```
+
+What changes when there are two or more docs roots:
+
+- **Sidebar**: each root renders as a flat, clickable heading linking to its
+  index page (`/docs/`, `/guides/`), followed by its pages and nested groups in
+  the same compact tree used by the single-root docs sidebar. Roots are
+  separated by vertical spacing only, with no card frames or divider rules.
+- **Docs home**: section cards follow the resolved roots (configured order or
+  `weight`), and recent updates only include pages from those roots.
+- **Article navigation**: `page-nav` walks pages inside the current docs root
+  (including nested subsections) without crossing into another root.
+  `section-navbox` uses the same docs root when a page opts in with
+  `sectionNav: true`.
+- **Links and breadcrumbs**: every root has normal section URLs, translations
+  by `translationKey`, and appears in menus/breadcrumbs like any other section.
+- **Header navigation**: a header menu entry that points at one documentation
+  root is active on pages of the other documentation roots too, so a single
+  "Docs" link covers `/docs/` and `/guides/`. A root with its own dedicated
+  header menu entry stays scoped to that entry instead.
+- **RSS**: by default all roots share the primary root's feed (the first root
+  from `docsSections` or weight order, for example `/docs/index.xml`), and the
+  `/rss/` directory shows one card for the whole documentation set. Each root's
+  own `<root>/index.xml` is still generated and remains available for readers
+  that want only that root. Set `params.rssCombineDocs = false` to list each
+  root's feed separately in the RSS directory.
+
+The bilingual example site uses `/docs/` and `/guides/` with matching EN/RU
+`translationKey` values and `docsSections = ["docs", "guides"]`.
 
 ## Header menu and mobile drawer
 

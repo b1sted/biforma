@@ -74,7 +74,17 @@ params:
 
 A page-level `sectionNav: false` overrides a global `true`. The navbox still
 requires the section to contain more than one regular page; otherwise there is
-nothing to navigate to.
+nothing to navigate to. The current page is listed in its group as plain text
+(marked with `aria-current="page"`) rather than a link. On a site with multiple documentation root sections,
+the navbox covers the current root (see
+[Multiple documentation root sections](theme-modes.md#multiple-documentation-root-sections)).
+
+Article pages keep one closing order: article content and sources, the
+donation block (when enabled), previous/next navigation, article tags (when
+present), and finally the opt-in section navbox. Keeping the donation
+directly after the article makes the prompt visible without scrolling past
+navigation; tags close the article itself, and the last closing block drops
+its bottom margin so it does not add extra space before the footer.
 
 ---
 
@@ -99,7 +109,8 @@ The blog home then renders one card for the whole section. The card uses the
 section title, description and optional icon, shows the number of articles and
 links to the section page. Articles remain available on the section page and in
 search. The card is placed in the feed according to the newest article in the
-series.
+series. `page-nav` inside the series walks only its own articles, and series
+parts are excluded from article navigation on the surrounding blog section.
 
 ---
 
@@ -136,6 +147,15 @@ bio:
 tech_stack: ["Hugo", "Go", "JavaScript"]
 projects:
   title: "Projects"
+  filter:                    # Optional project filter toggle
+    enabled: true            # Set false to hide the toggle
+    field: "academic"        # Item flag to filter (default: academic)
+    icon: "book"             # Icon id from icons.svg, or false to omit it
+    badge: "Academic"        # Badge text on matching cards, or false to omit it
+    show: "Show academic"    # Toggle text while matching projects are hidden
+    hide: "Hide academic"    # Toggle text while matching projects are shown
+    showTitle: "Show academic projects"
+    hideTitle: "Hide academic projects"
   items:
     - name: "Project"
       icon: "🚀"
@@ -154,9 +174,11 @@ Regular Markdown body content is rendered here.
 
 Notes:
 
-- `social[].icon` must match an id from `static/icons.svg`; unknown icons render
-  empty. The theme ships `packages` (package repositories) and `obtainium`
-  (gem) icons alongside `github`, `telegram`, `mail`, `link` and others.
+- `social[].icon` must match an id from `static/icons.svg`; unknown icons fall
+  back to `link`. The theme ships `github`, `gitlab`, `codeberg`, `telegram`,
+  `mastodon`, `x`, `youtube`, `bluesky`, `linkedin`, `discord`, `matrix`,
+  `mail`, `packages`, `obtainium`, `heart`, `link`, and other ids; see
+  [Icons and social links](icons-and-social.md).
 - `projects.items[].links[].icon` optionally selects an icon from the same
   sprite. Without it, the theme falls back to `github` for "GitHub" links and
   `external` for everything else.
@@ -168,8 +190,27 @@ Notes:
 - `projects.items[].description` is rendered as Markdown, so emphasis, inline
   code, links and lists work there. The generated HTML is plain crawlable text
   for search engines.
-- Academic projects are visible without JavaScript. The toggle hides them on
-  initialization when it is unchecked.
+- The `projects.filter` block controls the filter toggle and the badge on
+  filtered cards. All keys are optional. By default it filters items with
+  `academic: true` and uses the localized "Academic" labels; if no item matches,
+  the toggle is not rendered. Set `filter: false` (or `filter.enabled: false`)
+  to hide the toggle while keeping all projects visible.
+- To filter another group, pick any custom boolean item flag and point
+  `filter.field` at it. For example:
+  ```yaml
+  projects:
+    filter:
+      field: "featured"
+      badge: "Featured"
+      icon: "tag"
+      show: "Show featured"
+      hide: "Hide featured"
+    items:
+      - name: "Project"
+        featured: true
+  ```
+- Matching projects are hidden until the toggle is checked; the toggle text
+  switches between the configured `show` and `hide` labels.
 - Page `icon` front matter is used in sidebar/cards where applicable; the blog
   bento cards do not render per-card icons.
 
@@ -245,7 +286,28 @@ full with two halves between; with five the first is full and the rest are
 halves; six or more cycle through full / half / half with orphan-aware final
 rows, including pagination pages. Series sections (`series: true`) occupy one
 card in the feed, ordered by their newest article date, while their parts stay
-on the series page and in search. Tags and categories in cards, term pages,
-and article footers link to their taxonomy pages. The blog sidebar lists the
-site's `categories` taxonomy terms used by blog pages, falling back to
-section-based categories only when no blog post sets `categories`.
+on the series page and in search. Regular sections (`series: false` or omitted)
+expand their articles into the feed as individual cards. Tags link to their
+taxonomy pages; blog categories/sections are always real content sections with
+normal URLs and breadcrumbs, never Hugo `categories` taxonomy terms. The blog
+sidebar lists real blog sections/series (root sections from `params.blogSections`
+or child sections of a single blog root) after `All posts`.
+
+### Sidebar limit and section catalog
+
+`params.blog.sidebarCategoriesLimit` caps how many sections appear in the blog
+sidebar (default `4`; `0` shows all). When more sections exist, the sidebar
+shows the first `N` by `weight`/`rank` (keeping the active section visible) and
+adds a localized link to the full catalog page. Add a section page using the
+`blog-sections` layout, for example `/blog/sections/_index.md`:
+
+```yaml
+---
+title: "All sections"
+layout: "blog-sections"
+---
+```
+
+The catalog renders inside the blog shell and shows a card for every section
+and series with its icon, title, description, article count, series marker and
+latest update date.

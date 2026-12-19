@@ -110,6 +110,9 @@ other = "Разделы страницы"
 [about_tab_default]
 other = "Вкладка %d"
 
+[about_reason_label]
+other = "Причина"
+
 # Code Blocks & Copy Buttons
 
 [copy_code]

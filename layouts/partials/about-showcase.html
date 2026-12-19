@@ -27,7 +27,7 @@
     {{- with .tab_description }}{{ $projectsTabDescription = printf "%v" . }}{{ end -}}
     {{- $itemsRaw := .items | default slice -}}
     {{- if not (reflect.IsSlice $itemsRaw) -}}{{- $itemsRaw = slice -}}{{- end -}}
-    {{- $projectItems = partial "sort-items-by-weight.html" $itemsRaw -}}
+    {{- $projectItems = partial "sort-about-items.html" (dict "items" $itemsRaw "sort" (.sort | default "")) -}}
     {{- $projectFilter = partial "about-filter-config.html" (dict "items" $projectItems "filter" .filter) -}}
 {{- end -}}
 
@@ -86,7 +86,7 @@
         {{- $usedIds = merge $usedIds (dict $uniqueSlug true) -}}
         {{- $tabItemsRaw := $tab.items | default slice -}}
         {{- if not (reflect.IsSlice $tabItemsRaw) -}}{{- $tabItemsRaw = slice -}}{{- end -}}
-        {{- $tabItems := partial "sort-items-by-weight.html" $tabItemsRaw -}}
+        {{- $tabItems := partial "sort-about-items.html" (dict "items" $tabItemsRaw "sort" ($tab.sort | default "")) -}}
         {{- $tabFilter := partial "about-filter-config.html" (dict "items" $tabItems "filter" $tab.filter) -}}
         {{- $prepared = $prepared | append (dict
             "index" $tabIndex
@@ -162,12 +162,17 @@
                         {{- $itemBadgeIcon = $tab.filter.icon -}}
                         {{- $showBadge = true -}}
                     {{- end -}}
+                    {{- $itemReason := "" -}}
+                    {{- if and (eq (lower (printf "%v" (.state | default ""))) "closed") .reason -}}
+                        {{- $itemReason = printf "%v" .reason -}}
+                    {{- end -}}
                     {{ partial "about-card.html" (dict
                         "item" .
                         "academic" $isFiltered
                         "badge" $itemBadge
                         "badgeIcon" $itemBadgeIcon
                         "showBadge" $showBadge
+                        "reason" $itemReason
                     ) }}
                     {{ end }}
                 </div>
@@ -208,12 +213,17 @@
             {{- $itemBadgeIcon = $projectFilter.icon -}}
             {{- $showBadge = true -}}
         {{- end -}}
+        {{- $itemReason := "" -}}
+        {{- if and (eq (lower (printf "%v" (.state | default ""))) "closed") .reason -}}
+            {{- $itemReason = printf "%v" .reason -}}
+        {{- end -}}
         {{ partial "about-card.html" (dict
             "item" .
             "academic" $isFiltered
             "badge" $itemBadge
             "badgeIcon" $itemBadgeIcon
             "showBadge" $showBadge
+            "reason" $itemReason
         ) }}
         {{ end }}
     </div>

@@ -33,13 +33,15 @@
                     {{ $socialItems := partial "sort-items-by-weight.html" . }}
                     <div class="about-profile-links">
                         {{ range $socialItems }}
-                            {{- $iconName := .icon | default "link" -}}
+                            {{- $iconName := lower (printf "%v" (.icon | default "link")) -}}
+                            {{- $iconName = strings.TrimPrefix "icon-" $iconName -}}
                             {{- if eq $iconName "email" }}{{ $iconName = "mail" }}{{ end -}}
+                            {{- if not (partialCached "icon-exists.html" $iconName $iconName) }}{{ $iconName = "link" }}{{ end -}}
                             {{- $hasEmail := .data_email -}}
                             <a href="{{ if $hasEmail }}#{{ else }}{{ .url | default "#" }}{{ end }}"
                                class="about-profile-link"
                                {{ with $hasEmail }}data-email="{{ . }}"{{ end }}
-                               {{ if and (not $hasEmail) (ne (.url | default "#") "#") }}target="_blank" rel="noopener noreferrer"{{ end }}>
+                               {{ if and (not $hasEmail) (ne (.url | default "#") "#") }}target="_blank" rel="me noopener noreferrer"{{ end }}>
                                 <span class="about-profile-link-icon" aria-hidden="true">
                                     <svg width="18" height="18" fill="currentColor"><use href="{{ "icons.svg#icon-" | relURL }}{{ $iconName }}"></use></svg>
                                 </span>
@@ -56,7 +58,7 @@
 
         <div class="about-main">
             {{ with .Content }}
-            <section class="about-content">
+            <section class="about-content article">
                 {{ partial "render-content.html" $ }}
             </section>
             {{ end }}
@@ -77,20 +79,53 @@
             </section>
 
             {{ with .Params.projects }}
+            {{ $filterCfg := dict }}
+            {{ $filterEnabled := true }}
+            {{ if reflect.IsMap .filter }}
+                {{ $filterCfg = .filter }}
+                {{ if isset .filter "enabled" }}{{ $filterEnabled = .filter.enabled }}{{ end }}
+            {{ else if eq .filter false }}
+                {{ $filterEnabled = false }}
+            {{ end }}
+            {{ $filterField := $filterCfg.field | default "academic" }}
+            {{ $filterIcon := "book" }}
+            {{ if isset $filterCfg "icon" }}{{ $filterIcon = $filterCfg.icon }}{{ end }}
+            {{ $filterBadge := i18n "academic_badge" | default "Academic" }}
+            {{ $showFilterBadge := true }}
+            {{ if isset $filterCfg "badge" }}
+                {{ if $filterCfg.badge }}{{ $filterBadge = $filterCfg.badge }}{{ else }}{{ $showFilterBadge = false }}{{ end }}
+            {{ end }}
+            {{ $filterShow := $filterCfg.show | default (i18n "academic_toggle_show" | default "Show academic") }}
+            {{ $filterHide := $filterCfg.hide | default (i18n "academic_toggle_hide" | default "Hide academic") }}
+            {{ $filterShowTitle := $filterCfg.showTitle | default (i18n "academic_toggle_title_show" | default "Show academic projects") }}
+            {{ $filterHideTitle := $filterCfg.hideTitle | default (i18n "academic_toggle_title_hide" | default "Hide academic projects") }}
+            {{ $projectItems := partial "sort-items-by-weight.html" .items }}
+            {{ $filteredCount := 0 }}
+            {{ range $projectItems }}
+                {{ if index . $filterField }}{{ $filteredCount = add $filteredCount 1 }}{{ end }}
+            {{ end }}
+            {{ $showFilter := and $filterEnabled (gt $filteredCount 0) }}
             <section class="about-projects">
                 <div class="about-projects-header">
                     <h2 class="about-projects-title">{{ .title | default (i18n "about_projects_title" | default "Projects") }}</h2>
-                    <label class="academic-toggle" id="academic-toggle-label" title="{{ i18n "academic_toggle_title_show" | default "Show academic projects" }}">
+                    {{ if $showFilter }}
+                    <label class="academic-toggle" id="academic-toggle-label"
+                           title="{{ $filterShowTitle }}"
+                           data-show-label="{{ $filterShow }}"
+                           data-hide-label="{{ $filterHide }}"
+                           data-show-title="{{ $filterShowTitle }}"
+                           data-hide-title="{{ $filterHideTitle }}">
                         <input type="checkbox" id="academic-toggle" autocomplete="off">
-                        <span class="academic-toggle-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "book" "size" 14) }}</span>
-                        <span class="academic-toggle-text" id="academic-toggle-text">{{ i18n "academic_toggle_show" | default "Show academic" }}</span>
+                        {{ with $filterIcon }}<span class="academic-toggle-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}</span>{{ end }}
+                        <span class="academic-toggle-text" id="academic-toggle-text">{{ $filterShow }}</span>
                     </label>
+                    {{ end }}
                 </div>
 
                 <div class="projects-showcase" id="projects-showcase">
-                    {{ $projectItems := partial "sort-items-by-weight.html" .items }}
                     {{ range $projectItems }}
-                    <div class="project-showcase-card{{ if .academic }} project-academic{{ end }}"{{ if .academic }} data-academic="true"{{ end }}>
+                    {{ $isFiltered := index . $filterField }}
+                    <div class="project-showcase-card{{ if $isFiltered }} project-academic{{ end }}"{{ if $isFiltered }} data-academic="true"{{ end }}>
                         <div class="project-showcase-header">
                             <div class="project-showcase-header-left">
                                 <div class="project-showcase-icon-box">
@@ -99,8 +134,8 @@
                                 <h3 class="project-showcase-title">{{ .name }}</h3>
                             </div>
 
-                            {{ if .academic }}
-                                <span class="academic-badge">{{ partial "ui-icon.html" (dict "icon" "book" "size" 14) }} {{ i18n "academic_badge" | default "Academic" }}</span>
+                            {{ if and $isFiltered $showFilterBadge }}
+                                <span class="academic-badge">{{ with $filterIcon }}{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}{{ end }}{{ with $filterBadge }}{{ if $filterIcon }} {{ end }}{{ . }}{{ end }}</span>
                             {{ end }}
                         </div>
 

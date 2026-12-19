@@ -143,6 +143,18 @@
     max-width: 100%;
 }
 
+.about-content {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.about-content > :first-child {
+    margin-top: 0 !important;
+}
+
+.about-content > :last-child {
+    margin-bottom: 0 !important;
+}
+
 .about-bio-title {
     font-size: var(--font-size-2xl);
     font-weight: 600;

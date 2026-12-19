@@ -6,10 +6,10 @@ export function initAboutFilter() {
 
     if (!toggle || !showcase) return;
 
-    const txtShow = window.i18n?.academicToggleShow || 'Show academic';
-    const txtHide = window.i18n?.academicToggleHide || 'Hide academic';
-    const titleShow = window.i18n?.academicToggleTitleShow || 'Show academic projects';
-    const titleHide = window.i18n?.academicToggleTitleHide || 'Hide academic projects';
+    const txtShow = label?.dataset.showLabel || window.i18n?.academicToggleShow || 'Show academic';
+    const txtHide = label?.dataset.hideLabel || window.i18n?.academicToggleHide || 'Hide academic';
+    const titleShow = label?.dataset.showTitle || window.i18n?.academicToggleTitleShow || 'Show academic projects';
+    const titleHide = label?.dataset.hideTitle || window.i18n?.academicToggleTitleHide || 'Hide academic projects';
 
     function applyFilter() {
         const showAcademic = Boolean(toggle.checked);

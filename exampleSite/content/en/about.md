@@ -43,54 +43,124 @@ bio:
     release is built reproducibly from a tagged commit. We favor readable
     lockfiles, explicit verification, and features that work without a daemon.
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
-projects:
-  title: "Related subprojects"
-  filter:
-    field: "research"
-    badge: "Research"
-    icon: "search"
-    show: "Show research"
-    hide: "Hide research"
-    showTitle: "Show research projects"
-    hideTitle: "Hide research projects"
+tabs:
+  title: "Kestrel on GitHub"
+  description: "Repositories maintained by the team, along with notable issues and pull requests from recent releases."
   items:
-    - name: "kestrel-resolver"
-      icon: "🧭"
-      description: >-
-        The PubGrub-based version solver and lockfile v3 writer, published as a
-        standalone crate for tools that need the same conflict explanations.
-      tech: "Rust • Cargo"
-      links:
-        - text: "GitHub"
-          icon: "github"
-          url: "https://github.com/kestrel-pm/kestrel-resolver"
-        - text: "Architecture notes"
+    - id: "repositories"
+      title: "Repositories"
+      icon: "github"
+      filter:
+        field: "research"
+        badge: "Research"
+        icon: "search"
+        show: "Show research"
+        hide: "Hide research"
+        showTitle: "Show research repositories"
+        hideTitle: "Hide research repositories"
+      items:
+        - name: "kestrel"
+          icon: "📦"
+          description: "Core CLI, manifest and lockfile format, and content-addressed store."
+          meta: "Rust • CLI"
+          badge: "Core"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel"
+            - text: "Packages"
+              icon: "packages"
+              url: "https://github.com/kestrel-pm/kestrel/packages"
+        - name: "kestrel-resolver"
+          icon: "🧭"
+          description: >-
+            The PubGrub-based version solver and lockfile v3 writer, published as a
+            standalone crate for tools that need the same conflict explanations.
+          meta: "Rust • Cargo"
+          badge: "Subproject"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-resolver"
+            - text: "Architecture notes"
+              icon: "file"
+              url: "/docs/architecture/resolver/"
+        - name: "kestrel-verify"
+          icon: "🔐"
+          description: >-
+            Offline verifier for release archives and embedded binary attestations.
+            No resolver, no registry client, no plugin loader.
+          meta: "Rust • ELF / Mach-O / PE"
+          badge: "Subproject"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-verify"
+            - text: "Inspection guide"
+              icon: "file"
+              url: "/docs/architecture/binary-inspection/"
+        - name: "resolver-notes"
+          icon: "📐"
+          description: >-
+            Formalized invariants and property-test benchmarks for version-set
+            intersection and backjumping in the Kestrel resolver.
+          meta: "Rust • Property testing"
+          research: true
+          links:
+            - text: "Read the summary"
+              icon: "external"
+              url: "https://github.com/kestrel-pm/resolver-notes"
+    - id: "issues"
+      title: "Issues"
+      icon: "tag"
+      items:
+        - name: "Explain conflicting version constraints"
+          icon: "search"
+          description: "Triaged a resolver conflict report, wrote property tests for the backjumping path, and documented the resulting error format in the lockfile guide."
+          meta: "kestrel #412 • 2026"
+          badge: "Resolved"
+          badge_icon: "check"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/412"
+        - name: "Reduce CI cache restore time"
+          icon: "clock"
+          description: "Investigated slow store exports, proposed incremental exports, and coordinated the fix with the release automation maintainers."
+          meta: "kestrel #398 • 2026"
+          badge: "Completed"
+          badge_icon: "check"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/398"
+    - id: "pull-requests"
+      title: "Pull requests"
+      icon: "list"
+      items:
+        - name: "Add lockfile v3 schema validation"
           icon: "file"
-          url: "/docs/architecture/resolver/"
-    - name: "kestrel-verify"
-      icon: "🔐"
-      description: >-
-        Offline verifier for release archives and embedded binary attestations.
-        No resolver, no registry client, no plugin loader.
-      tech: "Rust • ELF / Mach-O / PE"
-      links:
-        - text: "GitHub"
-          icon: "github"
-          url: "https://github.com/kestrel-pm/kestrel-verify"
-        - text: "Inspection guide"
+          description: "Added a strict schema check before store materialization, including fixtures for duplicate keys and missing digests."
+          meta: "kestrel #421 • +312 −48"
+          badge: "Merged"
+          badge_icon: "check"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/pull/421"
+        - name: "Verify embedded release attestations"
           icon: "file"
-          url: "/docs/architecture/binary-inspection/"
-    - name: "Resolver verification notes"
-      icon: "📐"
-      description: >-
-        Formalized invariants and property-test benchmarks for version-set
-        intersection and backjumping in the Kestrel resolver.
-      tech: "Rust • Property testing"
-      research: true
-      links:
-        - text: "Read the summary"
-          icon: "external"
-          url: "https://github.com/kestrel-pm/resolver-notes"
+          description: "Extended kestrel-verify to check ELF, Mach-O, and PE binaries and added reproducible-build smoke tests to CI."
+          meta: "kestrel-verify #57 • +186 −22"
+          badge: "Merged"
+          badge_icon: "check"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-verify/pull/57"
 ---
 
 Kestrel started as an internal tool for pinning Python and Node toolchains in

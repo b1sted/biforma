@@ -1,0 +1,31 @@
+{{- /*
+ * Report which content shell modes the current language actually uses.
+ *
+ * A "multimodal" site resolves at least one page to the docs shell and at
+ * least one page to the blog shell (mixed content trees, section/page
+ * `themeMode` overrides, legacy blogSections/docsSections). Single-mode sites
+ * keep the original desktop header with configurable actions instead of the
+ * top-bar navigation menu.
+ *
+ * Call through partialCached with the language as the cache key.
+ */ -}}
+{{- $hasDocs := false -}}
+{{- $hasBlog := false -}}
+{{- range site.Pages -}}
+    {{- /* Standalone layouts (landing, listing, about, 404) do not decide the
+           site's content mode; only docs/blog shells do. */ -}}
+    {{- if or .IsPage .IsSection .IsHome -}}
+        {{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
+        {{- $ctx := partialCached "page-context.html" . $key -}}
+        {{- if eq $ctx.mode "blog" -}}
+            {{- $hasBlog = true -}}
+        {{- else if eq $ctx.mode "docs" -}}
+            {{- $hasDocs = true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict
+    "hasDocs" $hasDocs
+    "hasBlog" $hasBlog
+    "isMultimodal" (and $hasDocs $hasBlog)
+) -}}

@@ -207,6 +207,60 @@ jobs:
             --panicOnWarning --gc --minify
           test -f "$site/public/index.html"
           grep -q 'icon-file' "$site/public/index.html"
+          grep -q 'sidebar-drawer-link' "$site/public/index.html"
+          if grep -Eq '<nav[^>]*class="?header-menu' "$site/public/index.html"; then
+            echo "single-themeMode site should keep the menu out of the desktop header" >&2
+            exit 1
+          fi
+
+          # c2) Mixed docs + blog content keeps the top-bar header menu.
+          site="$root/mixed-header"
+          make_site "$site"
+          mkdir -p "$site/content/docs" "$site/content/blog"
+          cat > "$site/content/_index.md" <<'EOF'
+          ---
+          title: "Mixed home"
+          ---
+
+          Minimal mixed-mode home.
+          EOF
+          cat > "$site/content/docs/_index.md" <<'EOF'
+          ---
+          title: "Docs"
+          themeMode: "docs"
+          ---
+          EOF
+          cat > "$site/content/docs/page.md" <<'EOF'
+          ---
+          title: "Docs page"
+          ---
+          EOF
+          cat > "$site/content/blog/_index.md" <<'EOF'
+          ---
+          title: "Blog"
+          themeMode: "blog"
+          ---
+          EOF
+          cat > "$site/content/blog/post.md" <<'EOF'
+          ---
+          title: "Blog post"
+          date: 2026-01-01
+          ---
+          EOF
+          cat >> "$site/hugo.toml" <<'EOF'
+
+          [[menus.header]]
+            name = "Docs"
+            pageRef = "/docs"
+            weight = 10
+          [[menus.header]]
+            name = "Blog"
+            pageRef = "/blog"
+            weight = 20
+          EOF
+          hugo --source "$site" --themesDir "$THEMES_DIR" --theme biforma \
+            --panicOnWarning --gc --minify
+          grep -Eq '<nav[^>]*class="?header-menu' "$site/public/index.html"
 
           # d) License modal: Markdown bodies plus opt-in raw HTML bodies.
           site="$root/licenses"

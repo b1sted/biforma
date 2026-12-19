@@ -142,9 +142,24 @@ The bilingual example site uses `/docs/` and `/guides/` with matching EN/RU
 
 ## Header menu and mobile drawer
 
-The theme renders `site.Menus.header` in the top bar on desktop. At
-`max-width: 1024px` header links are hidden and the same entries are rendered in
-the mobile drawer, so no separate mobile menu is required.
+Where navigation lives in the top bar depends on whether the site mixes content
+modes (`layouts/partials/site-modes.html` resolves every page through
+`page-context.html`):
+
+- **Mixed docs + blog sites** (section/page `themeMode` overrides, mixed
+  content trees, or legacy `blogSections`/`docsSections`) render
+  `site.Menus.header` in the desktop top bar.
+- **Single-`themeMode` sites** (docs only or blog only; `landing` and `listing`
+  pages alone do not make a site mixed) keep the original theme header without
+  top-bar navigation. Navigation stays in the sidebar and mobile drawer, while
+  the top bar renders only the configurable actions: `params.mainSite` outside
+  blog mode, the About link (`params.showAbout`, `params.showHeaderAbout`), the
+  donate button (donations data or legacy `params.donate`), search, the
+  language switcher, and the theme toggle.
+
+At `max-width: 1024px` header menu links are hidden and the same
+`site.Menus.header` entries are rendered in the mobile drawer on every site, so
+no separate mobile menu is required.
 
 ```toml
 [menus]
@@ -183,12 +198,16 @@ the mobile drawer, so no separate mobile menu is required.
 - The active section gets an accent highlight and `aria-current="page"` on
   desktop and in the drawer.
 - `pageRef`, `url`, and Hugo's regular menu fields are supported.
-- Duplicate URLs are skipped: the legacy `params.mainSite`, About link
-  (`params.showAbout`, `params.showHeaderAbout`), and donate link are not added
-  when the header menu already points at the same destination.
+- On mixed sites, duplicate URLs are skipped: the legacy `params.mainSite`,
+  About link (`params.showAbout`, `params.showHeaderAbout`), and donate link are
+  not added to the top bar when the desktop header menu already points at the
+  same destination. On single-mode sites the header menu is not rendered in the
+  top bar, so those configurable actions stay independent of `menus.header`.
 
-`params.mainSite`, `params.showAbout`, and `params.donate` still work for sites
-that do not define `menus.header`.
+`params.mainSite`, `params.showAbout`, `params.showHeaderAbout`, and donations
+(`data/donations.yaml` or legacy `params.donate`) configure the desktop header
+actions on single-mode sites and still work on mixed sites that do not define
+`menus.header`.
 
 `layouts/partials/has-mobile-drawer.html` decides whether there is drawer
 content at all. It returns true when `menus.header` is non-empty or a legacy link

@@ -61,7 +61,7 @@ defaultContentLanguage = "ru"
   csp = "default-src 'self'; ..."
 
   # Navigation & Links
-  # Legacy optional link; prefer [[menus.header]] for top navigation.
+  # Optional header action; on mixed docs+blog sites prefer [[menus.header]].
   # mainSite = "https://example.com"
   github = "https://github.com/b1sted"
   donate = "https://provider.example/pay"  # Legacy single-link fallback; see data/donations.yaml
@@ -69,6 +69,9 @@ defaultContentLanguage = "ru"
 
   # About link in the header/sidebar (default: true)
   showAbout = true
+  # Show About as a top-bar action on docs/single-mode sites
+  # (default: true in docs mode, false in blog mode)
+  # showHeaderAbout = true
 
   # Taxonomies / terms: when true (default), a term page inherits a blog or
   # docs shell from its pages. Mixed taxonomies and standalone root-level About
@@ -202,7 +205,9 @@ defaultContentLanguage = "ru"
     # drawerOnly = true
 
 # Optional header navigation. Entries are sorted by weight and shown in the
-# top bar on desktop (text links) and in the mobile drawer at <= 1024px.
+# top bar on desktop on mixed docs+blog sites (text links), and in the mobile
+# drawer at <= 1024px on every site. Single-themeMode sites keep the original
+# top bar with configurable actions (about/donate/mainSite) and no top-bar menu.
 # `icon` is a monochrome sprite id from icons.svg ("file", "user", "icon-list")
 # used in the drawer; `iconName` is an alias for sites that keep the sprite id
 # separately. Unknown/emoji values are ignored rather than rendered in colour.
@@ -221,8 +226,9 @@ defaultContentLanguage = "ru"
     icon = "📝"
 
 # The legacy params.mainSite, params.showAbout (with showHeaderAbout) and
-# params.donate links keep working; entries that duplicate a menu URL are
-# skipped so the header and drawer stay free of repeated links.
+# donations/params.donate links keep working. On mixed sites, entries that
+# duplicate a top-bar menu URL are skipped; on single-mode sites they configure
+# the header actions independently of menus.header.
 
 # Bilingual sites: Hugo strips the language contentDir from .File.Path, so
 # tell editPage which directory prefix to prepend per language.

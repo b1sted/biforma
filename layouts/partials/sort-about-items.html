@@ -2,8 +2,10 @@
  * Sort About showcase items.
 
  * Context: dict with `items` and optional `sort`. `sort: "status"` orders
- * cards as merged, open, closed, then alphabetically by name/title. Any other
- * value keeps the default manual `weight` ordering.
+ * cards as completed (merged, or closed without a reason), then open, then
+ * closed with a reason (not planned/duplicated), then unknown states. Items
+ * are alphabetical by name/title inside each group. Any other value keeps the
+ * default manual `weight` ordering.
  */ -}}
 {{- $items := .items | default slice -}}
 {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
@@ -12,13 +14,15 @@
     {{- $decorated := slice -}}
     {{- range $index, $item := $items -}}
         {{- $state := "" -}}
+        {{- $reason := "" -}}
         {{- $name := "" -}}
         {{- if reflect.IsMap $item -}}
             {{- $state = lower (printf "%v" ($item.state | default "")) -}}
+            {{- $reason = strings.TrimSpace (printf "%v" ($item.reason | default "")) -}}
             {{- $name = lower (printf "%v" ($item.name | default $item.title | default "")) -}}
         {{- end -}}
         {{- $priority := 3 -}}
-        {{- if eq $state "merged" -}}
+        {{- if or (eq $state "merged") (and (eq $state "closed") (not $reason)) -}}
             {{- $priority = 0 -}}
         {{- else if eq $state "open" -}}
             {{- $priority = 1 -}}

@@ -127,6 +127,32 @@
     flex-shrink: 0;
 }
 
+/*
+ * Single-themeMode sites keep the original header: logo and search on the
+ * left, configurable actions on the right, navigation in the sidebar/drawer.
+ */
+.header--single-mode .header-container {
+    display: flex;
+    align-items: center;
+    column-gap: 20px;
+}
+
+.header--single-mode .header-left {
+    flex: 0 0 auto;
+    gap: 20px;
+}
+
+.header--single-mode .header-search {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 400px;
+    min-width: 0;
+}
+
+.header--single-mode .header-actions {
+    margin-left: auto;
+}
+
 .header-link {
     display: flex;
     align-items: center;

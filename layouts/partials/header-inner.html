@@ -2,7 +2,12 @@
 {{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $isBlog := $features.isBlog -}}
 {{- $headerMenu := site.Menus.header -}}
-<header class="header">
+{{- $siteModes := partialCached "site-modes.html" . site.Language.Lang -}}
+{{- /* Show top-bar navigation only on sites that mix docs and blog shells.
+       Single-themeMode sites keep the configurable .header-actions and expose
+       menu entries in the sidebar/drawer as before. */ -}}
+{{- $showHeaderMenu := $siteModes.isMultimodal -}}
+<header class="header{{ if not $showHeaderMenu }} header--single-mode{{ end }}">
     <div class="header-container">
         <div class="header-left">
         {{- if $features.showSidebar }}
@@ -65,12 +70,14 @@
             {{- end -}}
         </a>
 
+        {{- if $showHeaderMenu }}
         {{- with $headerMenu }}
         <nav class="header-menu" aria-label="{{ i18n "aria_header_nav" | default "Main navigation" }}">
             {{- range . }}
                 {{- partial "menu-link.html" (dict "page" $currentPage "item" . "class" "header-link" "icons" false) }}
             {{- end }}
         </nav>
+        {{- end }}
         {{- end }}
         </div>
 
@@ -87,7 +94,9 @@
         {{- end }}
 
         {{- $menuURLs := slice -}}
-        {{- range $headerMenu }}{{ $menuURLs = $menuURLs | append (partial "menu-href.html" .) }}{{ end -}}
+        {{- if $showHeaderMenu -}}
+            {{- range $headerMenu }}{{ $menuURLs = $menuURLs | append (partial "menu-href.html" .) }}{{ end -}}
+        {{- end -}}
 
         <div class="header-actions">
             {{- if and (not $isBlog) site.Params.mainSite (not (in $menuURLs site.Params.mainSite)) -}}

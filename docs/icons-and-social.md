@@ -46,7 +46,8 @@ Other built-in ids cover navigation and content UI (`menu`, `search`, `home`,
 `user`, `sun`, `moon`, `file`, `folder`, `tag`, `clock`, `book`, `list`,
 `arrow-up`, `arrow-left`, `copy`, `check`, `note`, `tip`, `important`,
 `warning`, `caution`, `wallet`, `credit-card`, `markdown`, `edit`, `llms`,
-`rocket`, `layers`).
+`rocket`, `layers`, `code`, `terminal`, `cpu`, `network`, `keyboard`,
+`database`, `test`, `api`, `workflow`, `gamepad`, `activity`).
 
 ### Using icons in menus and content
 

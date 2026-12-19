@@ -35,7 +35,13 @@
             {{- range findRESubmatch `\$([^$\n]+)\$` $raw -}}
                 {{- $inner := index . 1 -}}
                 {{- $trimmed := strings.TrimSpace $inner -}}
-                {{- if and $trimmed (eq $inner $trimmed) (not (findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $trimmed)) -}}{{- $hasMath = true -}}{{- end -}}
+                {{- $candidate := true -}}
+                {{- if or (not $trimmed) (ne $inner $trimmed) -}}{{- $candidate = false -}}{{- end -}}
+                {{- /* A dangling separator such as "$5-$" is a currency range
+                       delimiter, not a complete inline formula. */ -}}
+                {{- if findRE `[-–—+/=,;:]$` $trimmed -}}{{- $candidate = false -}}{{- end -}}
+                {{- if findRE `^[A-Z_][A-Z0-9_]*(\s|$)` $trimmed -}}{{- $candidate = false -}}{{- end -}}
+                {{- if $candidate -}}{{- $hasMath = true -}}{{- end -}}
             {{- end -}}
         {{- end -}}
     {{- end -}}

@@ -7,7 +7,7 @@
 </p>
 <p align="center">
     <a href="https://gohugo.io">
-        <img src="https://img.shields.io/badge/Hugo-v0.156.0%2B-blue?style=flat-square&logo=hugo" alt="Hugo Version">
+        <img src="https://img.shields.io/badge/Hugo-v0.158.0%2B-blue?style=flat-square&logo=hugo" alt="Hugo Version">
     </a>
     <a href="#license">
         <img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" />
@@ -39,9 +39,11 @@ pipeline, and a comprehensive set of technical-writing components.
   front matter) and a responsive `listing` directory layout
   (`data/listings*.json` or front matter) with optional metadata fields for
   catalogs and release artifacts.
-- **Blog and series**: adaptive bento grid for any post count, pinned/featured
-  posts via `rank` and `featured`, cover images, clickable tags/categories,
-  and multi-part series sections (`series: true`).
+- **Blog and series**: adaptive bento grid for any post count, chronological
+  feed with the newest post as the hero, `featured` posts in the sidebar,
+  category ordering via `rank`, cover images, clickable tags, real blog
+  sections with a sidebar limit and all-sections catalog, and multi-part series
+  sections (`series: true`).
 - **Documentation components**: grouped sections with filters and expand/collapse,
   table of contents, heading anchors, breadcrumbs, page navigation, opt-in
   section navbox, citations with `sources`, `define` inline/modal terms, tabs,
@@ -115,6 +117,11 @@ npx pagefind --site exampleSite/public
 Pagefind writes the search index after Hugo finishes. Without the index, the
 search modal shows a short build instruction instead of results.
 
+CI runs the optional KaTeX and Mermaid pre-render scripts on the production
+build before Pagefind, the UI audit, and Lighthouse. Pre-rendering Mermaid
+keeps the multi-megabyte client runtime off documentation pages, which contain
+near-above-the-fold diagrams.
+
 ### Optional build-time rendering
 
 The client-side KaTeX and Mermaid modules work without any Node step. To
@@ -150,8 +157,10 @@ theme mode and component in realistic content:
   artifacts, versions, platforms, sizes, and SHA-256 digests;
 - `/docs/` — grouped documentation with tabs, KaTeX, Mermaid, `define`,
   `compare`, `cite`/`sources`, `disasm`, `<details>`, print, and lightbox;
-- `/blog/` — bento feed with pinned/featured posts, a two-part series, and
-  project infobox;
+- `/guides/` — second `themeMode: "docs"` root demonstrating collapsible
+  multi-root documentation navigation and publishing guides;
+- `/blog/` — bento feed with the newest post as the hero, featured sidebar
+  entries, a two-part series, and project infobox;
 - `/about/` — profile, related subprojects, donation dialog, and license modal.
 
 Run it locally with:
@@ -175,11 +184,12 @@ Detailed references live in [`docs/`](docs/README.md):
   licensing, donations, PWA assets, and known limitations;
 - [Front matter](docs/front-matter.md) and [Shortcodes](docs/shortcodes.md);
 - [Page components](docs/components.md) — sections, series, About and project pages;
+- [Icons and social links](docs/icons-and-social.md) — sprite icons, `params.social`, custom networks;
 - [Assets, analytics, sitemap](docs/assets-analytics-sitemap.md);
 - [AI-ready outputs](docs/llms-and-markdown.md) and
   [Print and PDF](docs/print-and-pdf.md).
 
-The theme minimum is Hugo **0.156.0+**. Use `starter/` for a clean starting
+The theme minimum is Hugo **0.158.0+**. Use `starter/` for a clean starting
 point, `exampleSite/` as a realistic bilingual reference, and `docs/` as the
 single source of truth for configuration details.
 
@@ -190,4 +200,5 @@ the theme's source code, templates, and styling; site content created with
 Biforma remains the property of its respective author under their chosen
 license.
 
-Full text: [LICENSE](./LICENSE).
+Full text: [LICENSE](./LICENSE). Third-party components and their licenses are
+listed in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).

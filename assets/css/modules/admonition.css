@@ -37,8 +37,12 @@
     margin-bottom: 8px;
 }
 
-.admonition-content p:last-child {
-    margin-bottom: 0;
+.admonition-content > :first-child {
+    margin-top: 0 !important;
+}
+
+.admonition-content > :last-child {
+    margin-bottom: 0 !important;
 }
 
 .admonition.note {

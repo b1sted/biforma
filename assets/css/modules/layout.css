@@ -33,8 +33,12 @@
     width: var(--sidebar-width);
     flex-shrink: 0;
     overflow-y: auto;
-    scrollbar-gutter: stable;
     overflow-x: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.25) transparent;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: var(--spacing-xl) 0;
     height: 100%;
 }
@@ -80,10 +84,9 @@
 }
 
 /*
- * Root sections are the stacked siblings of the docs nav: the root notes
- * group plus every top-level docs section. A divider and extra breathing room
- * keep them reading as peers (START HERE, GUIDES, ...) instead of one long
- * flat list.
+ * Root sections are plain stacked siblings of the docs nav: the root notes
+ * group plus every top-level docs section. They are separated by vertical
+ * whitespace only, with no card frames or horizontal rules.
  */
 .sidebar[data-theme-mode="docs"] > .sidebar-nav > .nav-section {
     margin-bottom: 0;
@@ -91,19 +94,15 @@
 
 .sidebar[data-theme-mode="docs"] > .sidebar-nav > .nav-section + .nav-section {
     margin-top: var(--spacing-lg);
-    padding-top: var(--spacing-lg);
-    border-top: 1px solid var(--border-primary);
 }
 
 /*
- * Nested subsections (Guides -> Getting Started / Advanced) are a level below
- * their parent section. An indented tree guide plus a lighter, sentence-case
- * heading makes that relationship explicit.
+ * Nested subsections (Guides -> Getting Started / Advanced) are indented one
+ * level below their parent section without drawing extra boxes or rules.
  */
 .sidebar[data-theme-mode="docs"] .nav-section .nav-section {
     margin: 6px 0 6px 10px;
     padding-left: 10px;
-    border-left: 1px solid var(--border-primary);
 }
 
 .sidebar[data-theme-mode="docs"] .nav-section .nav-section > .nav-section-title {
@@ -136,6 +135,7 @@
     gap: 6px;
     min-width: 0;
     min-height: 28px;
+    border-radius: var(--radius-sm);
     color: inherit;
     font: inherit;
     letter-spacing: inherit;
@@ -148,7 +148,7 @@
 }
 
 .sidebar[data-theme-mode="docs"] .nav-section-link.active {
-    color: var(--text-secondary);
+    color: var(--accent-primary);
 }
 
 .sidebar[data-theme-mode="docs"] .nav-section-root > .nav-list,
@@ -172,9 +172,8 @@
     align-items: center;
     gap: 6px;
     min-width: 0;
-    padding: 7px 10px 7px 8px;
+    padding: 7px 10px;
     border: 0;
-    border-left: 2px solid transparent;
     border-radius: var(--radius-sm);
     background: transparent;
     color: var(--text-secondary);
@@ -182,7 +181,7 @@
     font-weight: 500;
     line-height: 1.35;
     text-decoration: none;
-    transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+    transition: background-color var(--transition), color var(--transition);
     cursor: pointer;
 }
 
@@ -192,9 +191,7 @@
 }
 
 .sidebar[data-theme-mode="docs"] .nav-link.active {
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
-    border-left-color: var(--accent-primary);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--bg-tertiary);
     color: var(--accent-primary);
     font-weight: 600;
 }
@@ -253,9 +250,9 @@
  * Mouse interaction never draws a ring. Hover only changes the background,
  * and pointer focus is explicitly cleared below.
  */
-.sidebar[data-theme-mode="docs"] a:focus:not(:focus-visible),
-.sidebar[data-theme-mode="docs"] button:focus:not(:focus-visible),
-.sidebar[data-theme-mode="docs"] summary:focus:not(:focus-visible) {
+.sidebar a:focus:not(:focus-visible),
+.sidebar button:focus:not(:focus-visible),
+.sidebar summary:focus:not(:focus-visible) {
     outline: none;
     box-shadow: none;
 }
@@ -272,9 +269,9 @@
  * color change. Keyboard focus (when the same row is also hovered) keeps the
  * inset ring through the :focus-visible rule above.
  */
-.sidebar[data-theme-mode="docs"] a:hover:not(:focus-visible),
-.sidebar[data-theme-mode="docs"] button:hover:not(:focus-visible),
-.sidebar[data-theme-mode="docs"] summary:hover:not(:focus-visible) {
+.sidebar a:hover:not(:focus-visible),
+.sidebar button:hover:not(:focus-visible),
+.sidebar summary:hover:not(:focus-visible) {
     outline: none;
     box-shadow: none;
 }
@@ -324,6 +321,8 @@
 }
 
 .sidebar[data-theme-mode="docs"] .nav-group-details[open] > .nav-group-summary {
+    margin: 0;
+    border: 0;
     background: transparent;
     color: var(--text-primary);
 }
@@ -359,7 +358,7 @@
 .sidebar[data-theme-mode="docs"] .nav-list-nested {
     margin: 2px 0 6px 14px;
     padding-left: 10px;
-    border-left: 1px solid var(--border-primary);
+    border-left: 0;
     overflow: hidden;
 }
 
@@ -389,7 +388,14 @@
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
-    padding: clamp(24px, 5vw, 36px) clamp(20px, 5vw, 40px);
+    padding: clamp(24px, 5vw, 36px) clamp(20px, 5vw, 40px) var(--spacing-xl);
+}
+
+/* Closing blocks sit directly above the footer; the body padding supplies the
+   final gap instead of stacking their own bottom margin on top of it. */
+.main-content-body > .section-navbox:last-child,
+.main-content-body > .donation-block:last-child {
+    margin-bottom: 0;
 }
 
 .scroll-top-btn {

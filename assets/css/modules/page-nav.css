@@ -1,7 +1,9 @@
 .page-nav {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-lg);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: var(--spacing-md);
     margin-top: var(--spacing-xl);
     padding-top: var(--spacing-xl);
     border-top: 1px solid var(--border-primary);
@@ -9,78 +11,63 @@
 
 .page-nav.nav-next-only,
 .page-nav.nav-prev-only {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.page-nav.nav-next-only .page-nav-card,
+.page-nav.nav-prev-only .page-nav-card {
+    width: 100%;
 }
 
 .page-nav-card {
     position: relative;
-    padding: var(--spacing-lg) var(--spacing-xl);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    min-height: 84px;
+    box-sizing: border-box;
+    padding: var(--spacing-lg);
     background: var(--bg-tertiary);
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-md);
     text-decoration: none;
     color: inherit;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-xs);
-    min-height: 80px;
-    justify-content: center;
-    overflow: hidden;
-    box-sizing: border-box;
-}
-
-.page-nav-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: var(--accent-primary);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.page-nav-card.prev::before {
-    left: 0;
-}
-
-.page-nav-card.next::before {
-    right: 0;
+    transition: background-color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .page-nav-card:hover {
     background: var(--bg-hover);
     border-color: var(--accent-primary);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
 }
 
-.page-nav-card:hover::before {
-    opacity: 1;
+.page-nav-card:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
 }
 
 .page-nav-label {
-    font-size: 11px;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    font-weight: 700;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--spacing-xs);
-    margin-bottom: 2px;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
 .page-nav-title {
+    color: var(--text-primary);
     font-size: var(--font-size-base);
     font-weight: 600;
-    color: var(--text-primary);
     line-height: 1.4;
-    transition: color 0.2s ease;
     word-break: break-word;
     overflow-wrap: anywhere;
+    transition: color var(--transition);
 }
 
 .page-nav-card:hover .page-nav-title {
@@ -88,6 +75,7 @@
 }
 
 .page-nav-card.prev {
+    align-items: flex-start;
     text-align: left;
 }
 
@@ -102,6 +90,7 @@
 }
 
 .page-nav-card.next {
+    align-items: flex-end;
     text-align: right;
 }
 
@@ -116,43 +105,33 @@
 }
 
 [data-theme="light"] .page-nav-card:hover {
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 @media (max-width: 768px) {
     .page-nav {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
         margin-top: var(--spacing-lg);
         padding-top: var(--spacing-lg);
     }
 
     .page-nav-card {
+        min-height: 72px;
         padding: 14px 16px;
-        min-height: 68px;
-    }
-
-    /* Stacked cards on mobile all align accent bar to the left */
-    .page-nav-card.next::before {
-        left: 0;
-        right: auto;
-    }
-
-    .page-nav-card.next {
-        text-align: left;
-    }
-
-    .page-nav-card.next .page-nav-label {
-        justify-content: space-between;
-    }
-
-    .page-nav-card.next .page-nav-label::after {
-        content: '→';
-        font-size: 14px;
-        color: var(--accent-primary);
     }
 
     .page-nav-title {
         font-size: 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-nav-card {
+        transition: none;
+    }
+
+    .page-nav-card:hover {
+        transform: none;
     }
 }

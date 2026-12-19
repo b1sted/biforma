@@ -1,6 +1,11 @@
-{{ $count := len .Pages }}
-{{- $pageCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
-{{ $isBlog := $pageCtx.isBlog }}
+{{- $filtered := slice -}}
+{{- range .Pages -}}
+    {{- if and (eq .Kind "page") (ne .Type "about") (ne .Params.searchHidden true) -}}
+        {{- $filtered = $filtered | append . -}}
+    {{- end -}}
+{{- end -}}
+{{- $termPages := sort $filtered "Date" "desc" -}}
+{{- $count := len $termPages -}}
 {{- $singular := lower (printf "%v" (.Data.Singular | default "")) -}}
 {{- $plural := lower (printf "%v" (.Data.Plural | default "")) -}}
 {{- $type := lower (printf "%v" (.Type | default "")) -}}
@@ -24,65 +29,12 @@
 <article class="article">
     {{ partial "render-content.html" . }}
 
-    {{ if .Pages }}
+    {{ if $termPages }}
         <h2 class="visually-hidden">{{ i18n $titleKey }}</h2>
-        {{ $termPages := partial "sort-pages-by-rank.html" .Pages.ByDate.Reverse }}
-        {{ if $isBlog }}
-            <div class="blog-stream-list">
-                {{ range $termPages }}
-                    {{ $page := . }}
-                    <article class="blog-stream-item">
-                        <div class="blog-stream-body">
-                            <div class="blog-item-meta-top">
-                                {{ if not .Date.IsZero }}
-                                    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format (i18n "date_format") }}</time>
-                                    <span class="meta-sep">•</span>
-                                {{ end }}
-                                <span class="reading-time"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
-                                {{ with (partial "card-category.html" .) }}
-                                    <span class="meta-sep">•</span>
-                                    {{ . | safeHTML }}
-                                {{ end }}
-                                {{ if .Params.series }}
-                                    <span class="meta-sep">•</span>
-                                    <span class="blog-series-badge">{{ i18n "blog_series_badge" | default "Article series" }}</span>
-                                {{ end }}
-                            </div>
-
-                            <h3 class="blog-item-title">
-                                <a href="{{ .RelPermalink }}">{{ .Title }}</a>
-                            </h3>
-
-                            {{- $desc := .Description | default (.Summary | plainify | truncate 160) -}}
-                            {{- $descHTML := false -}}
-                            {{- with .Description -}}
-                                {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-                                {{- $descHTML = true -}}
-                            {{- end -}}
-                            {{ with $desc }}
-                                <p class="blog-item-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
-                            {{ end }}
-
-                            {{ if or .Params.tags .Params.difficulty }}
-                                <div class="card-footer">
-                                    {{ with .Params.tags }}
-                                        <div class="blog-tag-list">
-                                            {{ partial "card-tags.html" (dict "page" $page) }}
-                                        </div>
-                                    {{ end }}
-                                    {{ partial "difficulty-badge.html" . }}
-                                </div>
-                            {{ end }}
-                        </div>
-                    </article>
-                {{ end }}
-            </div>
-        {{ else }}
-            <div class="section-articles" data-count="{{ $count }}">
-                {{ range $termPages }}
-                    {{ partial "article-card.html" . }}
-                {{ end }}
-            </div>
-        {{ end }}
+        <div class="section-articles" data-count="{{ $count }}">
+            {{ range $termPages }}
+                {{ partial "article-card.html" . }}
+            {{ end }}
+        </div>
     {{ end }}
 </article>

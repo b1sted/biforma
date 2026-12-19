@@ -4,6 +4,11 @@
  * show (for example on a minimal site without output formats/editPage config).
  */ -}}
 {{- $page := . -}}
+{{- $showUpdatedOption := true -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page -}}
+    {{- if isset . "showUpdated" -}}{{- $showUpdatedOption = .showUpdated -}}{{- end -}}
+{{- end -}}
 {{- $editURL := partial "edit-url.html" $page -}}
 
 {{- $md := $page.OutputFormats.Get "Markdown" -}}
@@ -24,11 +29,13 @@
 {{- end -}}
 
 {{- $showUpdated := false -}}
-{{- if not $page.Lastmod.IsZero -}}
-    {{- if $page.Date.IsZero -}}
-        {{- $showUpdated = true -}}
-    {{- else if ne ($page.Lastmod.Format "2006-01-02") ($page.Date.Format "2006-01-02") -}}
-        {{- $showUpdated = true -}}
+{{- if $showUpdatedOption -}}
+    {{- if not $page.Lastmod.IsZero -}}
+        {{- if $page.Date.IsZero -}}
+            {{- $showUpdated = true -}}
+        {{- else if ne ($page.Lastmod.Format "2006-01-02") ($page.Date.Format "2006-01-02") -}}
+            {{- $showUpdated = true -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 
@@ -39,15 +46,14 @@
         <svg class="meta-icon" width="14" height="14" aria-hidden="true">
             <use href="{{ "icons.svg#icon-clock" | relURL }}"></use>
         </svg>
-        <span>{{ i18n "last_updated" | default "Last updated" }}
+        <span>{{ i18n "last_updated" | default "Last updated" }}:
             <time datetime="{{ $page.Lastmod.Format "2006-01-02" }}">{{ $page.Lastmod | time.Format (i18n "date_format") }}</time>
         </span>
     </span>
     {{- end -}}
     {{- if $editURL -}}
     <a href="{{ $editURL }}" class="article-action article-action-edit" target="_blank" rel="noopener noreferrer"
-       title="{{ i18n "edit_github" | default "Edit on GitHub" }}"
-       aria-label="{{ i18n "aria_edit_github" | default "Edit this page on GitHub" }}">
+       title="{{ i18n "aria_edit_github" | default "Edit this page on GitHub" }}">
         <svg width="14" height="14" aria-hidden="true">
             <use href="{{ "icons.svg#icon-edit" | relURL }}"></use>
         </svg>
@@ -56,8 +62,7 @@
     {{- end -}}
     {{- if $showMarkdown -}}
     <a href="{{ $md.Permalink }}" class="article-action article-action-markdown" rel="alternate" type="{{ $md.MediaType.Type }}"
-       title="{{ i18n "aria_view_markdown" | default "View this page as Markdown" }}"
-       aria-label="{{ i18n "aria_view_markdown" | default "View this page as Markdown" }}">
+       title="{{ i18n "aria_view_markdown" | default "View this page as Markdown" }}">
         <svg width="14" height="14" aria-hidden="true">
             <use href="{{ "icons.svg#icon-markdown" | relURL }}"></use>
         </svg>

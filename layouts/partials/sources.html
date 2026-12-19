@@ -1,5 +1,6 @@
+{{- $page := . -}}
 {{- with .Params.sources -}}
-<section class="article-sources">
+<section class="article-sources" aria-labelledby="sources">
     <h2 class="sources-title" id="sources">{{ i18n "sources_title" }}</h2>
     <ol class="sources-list">
         {{- range $i, $source := . -}}
@@ -7,7 +8,7 @@
         {{- $id := $source.id | default (printf "source-%d" $number) -}}
         {{- $anchor := $id | anchorize -}}
         <li class="source-item" id="source-{{ $anchor }}">
-            <span class="source-number">[{{ $number }}]</span>
+            <span class="source-number">{{ $number }}</span>
             <div class="source-content">
                 {{- if $source.text -}}
                     {{ $source.text | markdownify }}
@@ -27,6 +28,14 @@
                         <a class="source-url" href="{{ $source.url }}" target="_blank" rel="noopener noreferrer">{{ $source.url }}</a>
                     {{- end -}}
                     {{- with $source.note }}<span class="source-note">{{ . }}</span>{{ end -}}
+                {{- end -}}
+                {{- $count := $page.Scratch.Get (printf "cite-%s" $id) | default 0 -}}
+                {{- if gt $count 0 -}}
+                <span class="source-backlinks">
+                    {{- range seq $count -}}
+                    <a class="source-backlink" href="#cite-{{ $anchor }}-{{ . }}" aria-label="{{ i18n "source_backlink" | default "Back to reference" }}">↩︎</a>
+                    {{- end -}}
+                </span>
                 {{- end -}}
             </div>
         </li>

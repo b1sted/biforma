@@ -15,10 +15,10 @@
         {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "book") }}</span> {{- end -}}
         {{- .Title -}}
     </h1>
-    {{ with .Description | default .Params.description }}
+    {{ with .Description }}
         <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
-    {{ partial "article-actions.html" . }}
+    {{ partial "page-meta-row.html" (dict "page" .) }}
 </header>
 
 <article class="article">
@@ -33,7 +33,7 @@
                 <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "file") }}</span>
                 <div class="section-info">
                     <h3>{{ .Title }}</h3>
-                    <p>{{ printf (i18n "notes_count" $count) $count }}</p>
+                    <p>{{ printf (i18n "articles_count" $count) $count }}</p>
                 </div>
             </a>
         {{ end }}

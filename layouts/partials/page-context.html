@@ -178,15 +178,18 @@
     {{- end -}}
 {{- end -}}
 
-{{- /* A standalone root-level About page keeps a clean, centered layout.
-       Nesting About inside a regular section or setting `sidebar: true` in
-       front matter restores the section sidebar. */ -}}
+{{- /* A standalone root-level About page keeps a clean, centered layout without
+       a desktop sidebar, but still requests a drawer so the header navigation
+       remains reachable on tablet and mobile. Nesting About inside a regular
+       section or setting `sidebar: true` in front matter restores the section
+       sidebar. */ -}}
+{{- $isStandaloneAbout := false -}}
 {{- if $isAboutPage -}}
     {{- $aboutNested := false -}}
     {{- with .CurrentSection -}}
         {{- if and (not .IsHome) (ne .RelPermalink $page.RelPermalink) -}}{{- $aboutNested = true -}}{{- end -}}
     {{- end -}}
-    {{- if not $aboutNested -}}{{- $showSidebar = false -}}{{- end -}}
+    {{- if not $aboutNested -}}{{- $isStandaloneAbout = true -}}{{- end -}}
 {{- end -}}
 {{- $drawerOnlyRequested := false -}}
 {{- $drawerOnlyCfg := false -}}
@@ -219,6 +222,8 @@
     {{- site.Store.Set "sidebarLegacyWarned" true -}}
 {{- end -}}
 {{- if and (in (slice "landing" "listing") $mode) (not $pageHasSidebar) -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if $isStandaloneAbout -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
+{{- if eq $kind "feeds" -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
 {{- if or $drawerOnlyCfg (and .IsHome $hideOnHome) (eq $mode "404") -}}{{- $drawerOnlyRequested = true -}}{{- end -}}
 {{- if $pageHasSidebar -}}
     {{- if eq $pageSidebar false -}}

@@ -227,6 +227,10 @@
             </div>
 
         {{ else }}
+            {{- /* Feeds overview pages are site utilities, not documentation:
+                   keep the mobile drawer for site navigation but omit the docs
+                   section tree from it. */ -}}
+            {{- if ne $pageCtx.kind "feeds" -}}
             {{ $rootPages := where (where $context.Site.RegularPages "Section" "").ByWeight "Params.searchHidden" "!=" true }}
             {{ $rootPages = where $rootPages "Type" "ne" "about" }}
             {{ $rootPages = where $rootPages "Layout" "not in" (slice "listing" "landing") }}

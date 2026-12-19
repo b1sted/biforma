@@ -168,6 +168,55 @@ projects:
         - text: "Packages"
           icon: "packages"     # Any id from icons.svg: github, mail, packages, obtainium, external
           url: "https://packages.example.org"
+tabs:
+  title: "Open source contributions"
+  description: "Repositories, issues, and pull requests."
+  id: "contributions"        # Optional anchor for the whole tab section
+  items:
+    - id: "repositories"     # Optional deep-link id (#about-tab-repositories)
+      title: "Repositories"
+      icon: "github"
+      description: "Repositories I maintain or contribute to."
+      filter:                # Optional per-tab filter, same keys as projects.filter
+        field: "research"
+        badge: "Research"
+        icon: "search"
+        show: "Show research"
+        hide: "Hide research"
+      items:
+        - name: "owner/repo"
+          icon: "github"
+          description: "What I built or maintain."
+          meta: "TypeScript • 120 commits"
+          badge: "Maintainer"
+          badge_icon: "check"
+          links:
+            - text: "Repository"
+              icon: "github"
+              url: "https://github.com/owner/repo"
+        - name: "owner/research-notes"
+          icon: "file"
+          description: "Benchmarks and design notes."
+          meta: "Rust • Property testing"
+          research: true
+          links:
+            - text: "Repository"
+              icon: "github"
+              url: "https://github.com/owner/research-notes"
+    - id: "pull-requests"
+      title: "Pull requests"
+      icon: "list"
+      items:
+        - name: "Add schema validation"
+          icon: "file"
+          description: "Strict validation before writes, with fixtures."
+          meta: "owner/repo #421 • +312 −48"
+          badge: "Merged"
+          badge_icon: "check"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/owner/repo/pull/421"
 ---
 Regular Markdown body content is rendered here.
 ```
@@ -211,6 +260,27 @@ Notes:
   ```
 - Matching projects are hidden until the toggle is checked; the toggle text
   switches between the configured `show` and `hide` labels.
+- `tabs` adds a configurable tabbed showcase to the About page, for example
+  Repositories, Issues, and Pull requests. The section accepts optional
+  `title`, `description`, `id`, and an `items` list of tabs (or a bare list of
+  tab maps). When `projects` is also defined, it becomes the first tab of the
+  same showcase (its `title` is the tab label; optional `projects.tab_title`
+  overrides it) instead of rendering a second stacked section. Without `tabs`,
+  the projects section keeps its original header and layout unchanged. Tabs
+  and their cards support `weight` ordering and reuse the project card fields:
+  `name` (or `title`), `icon`, Markdown `description`, `tech` (or generic
+  `meta`), and `links`. Each tab can also define an `id`, `title`, `icon`,
+  `description`, and `items`; each card can add `badge` (or `status`) and
+  `badge_icon` (or `badgeIcon`). On an organization or project About page use
+  bare repository names (`kestrel`); reserve `owner/repo` for third-party
+  contributions. Any tab may define its own `filter` block with the same keys
+  as `projects.filter`; matching items start hidden behind the tab's toggle
+  and show the configured badge. Tab panels keep accessible
+  `role="tab"`/`role="tabpanel"` markup, keyboard navigation, deep links such
+  as `#about-tab-repositories` (projects default to `#about-tab-projects`),
+  and print as labeled sections. Tab icons and card icons use the same sprite
+  ids as `social[].icon`; unknown ids fall back to `file` for tabs and
+  `package` for cards.
 - Page `icon` front matter is used in sidebar/cards where applicable; the blog
   bento cards do not render per-card icons.
 

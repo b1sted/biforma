@@ -161,7 +161,7 @@ theme mode and component in realistic content:
   multi-root documentation navigation and publishing guides;
 - `/blog/` — bento feed with the newest post as the hero, featured sidebar
   entries, a two-part series, and project infobox;
-- `/about/` — profile, related subprojects, donation dialog, and license modal.
+- `/about/` — profile, related subprojects, configurable contribution tabs, donation dialog, and license modal.
 
 Run it locally with:
 

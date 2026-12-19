@@ -206,7 +206,7 @@ tabs:
     - id: "pull-requests"
       title: "Pull requests"
       icon: "list"
-      sort: "status"        # merged -> open -> closed, then alphabetically by name
+      sort: "status"        # completed -> open -> closed with reason, then alphabetically by name
       items:
         - name: "Add schema validation"
           icon: "file"
@@ -291,9 +291,10 @@ Notes:
   as `projects.filter`; matching items start hidden behind the tab's toggle
   and show the configured badge. Set `sort: "status"` on a tab (typically
   Issues or Pull requests) with item `state: merged|open|closed` to group
-  merged first, then open, then closed, alphabetically by `name`/`title`
-  inside each group. A `reason` on a closed item is rendered as its own note
-  under the description. Tab panels keep accessible
+  completed items first (merged, or closed without a reason), then open, then
+  closed with a reason (not planned/duplicated), and finally unknown states,
+  alphabetically by `name`/`title` inside each group. A `reason` on a closed
+  item is rendered as its own note under the description. Tab panels keep accessible
   `role="tab"`/`role="tabpanel"` markup, keyboard navigation, deep links such
   as `#about-tab-repositories` (projects default to `#about-tab-projects`),
   and print as labeled sections. Tab icons and card icons use the same sprite

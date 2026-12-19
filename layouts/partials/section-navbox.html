@@ -55,13 +55,7 @@
     {{- end -}}
     {{- $groups = sort $groups "Weight" "asc" -}}
 
-    {{- $hasLinks := false -}}
-    {{- range $groups -}}
-        {{- $links := where .Pages "Permalink" "ne" $currentPage.Permalink -}}
-        {{- if gt (len $links) 0 }}{{ $hasLinks = true }}{{ end -}}
-    {{- end -}}
-
-    {{- if $hasLinks -}}
+    {{- if gt (len $groups) 0 -}}
     <aside class="section-navbox" id="section-navbox" aria-labelledby="section-navbox-title">
         <div class="section-navbox-header">
             <h2 class="section-navbox-title" id="section-navbox-title">
@@ -76,20 +70,21 @@
         </div>
         <div class="section-navbox-content" id="section-navbox-content">
             {{ range $groups }}
-                {{- $links := where .Pages "Permalink" "ne" $currentPage.Permalink -}}
-                {{- if gt (len $links) 0 }}
                 <div class="section-navbox-row">
                     <div class="section-navbox-group">
                         <span class="section-navbox-group-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" .Icon "size" 15 "fallback" "folder") }}</span>
                         <span>{{ .Title }}</span>
                     </div>
                     <div class="section-navbox-links">
-                        {{ range $links }}
+                        {{ range .Pages }}
+                            {{- if eq .Permalink $currentPage.Permalink }}
+                            <span class="section-navbox-current" aria-current="page">{{ .Title }}</span>
+                            {{- else }}
                             <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                            {{- end }}
                         {{ end }}
                     </div>
                 </div>
-                {{- end }}
             {{ end }}
         </div>
     </aside>

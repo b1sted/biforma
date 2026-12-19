@@ -145,10 +145,16 @@ other = "Mermaid diagram source"
 # Sources & Citations
 
 [sources_title]
-other = "Sources"
+other = "References"
+
+[footnotes_title]
+other = "Notes"
 
 [source_missing]
 other = "Source not found"
+
+[source_backlink]
+other = "Back to citation"
 
 # Equations & Notation
 

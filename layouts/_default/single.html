@@ -11,20 +11,7 @@
         <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
     {{ end }}
 
-    <div class="single-meta-info">
-        {{ if not .Date.IsZero }}
-            <time datetime="{{ .Date.Format "2006-01-02" }}" class="single-meta-item">
-                {{ .Date | time.Format (i18n "date_format") }}
-            </time>
-            <span class="single-meta-sep">•</span>
-        {{ end }}
-
-        {{ with .ReadingTime }}
-            <span class="single-meta-item"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ . }} {{ i18n "reading_time_min" }}</span>
-        {{ end }}
-    </div>
-
-    {{ partial "article-actions.html" . }}
+    {{ partial "page-meta-row.html" (dict "page" . "showDate" true "showReading" true) }}
 </header>
 
 {{- if partial "toc-enabled.html" . -}}
@@ -49,13 +36,28 @@
 {{ end }}
 
 <article class="article" data-pagefind-body>
-    {{ partial "render-content.html" . }}
+    {{- $content := partial "render-content.html" . -}}
+    {{- if and .Params.sources (strings.Contains $content `<div class="footnotes"`) -}}
+        {{- $title := i18n "footnotes_title" | default "Notes" -}}
+        {{- $heading := printf `<h2 class="sources-title footnotes-title">%s</h2>` ($title | htmlEscape) -}}
+        {{- $content = replaceRE `(?s)(<div class="footnotes"[^>]*>\s*<hr>)` (printf "${1}\n%s" $heading) $content -}}
+    {{- end -}}
+    {{ $content | safeHTML }}
     {{ partial "sources.html" . }}
 </article>
+
+{{- /*
+    Donation stays directly after the article: readers rarely scroll past the
+    navigation blocks, so the support prompt must remain visible at article
+    end. Previous/next navigation follows, then tags close the article, with
+    the opt-in section navbox last.
+*/ -}}
 
 {{ if (partialCached "donation-data.html" . site.Language.Lang).enabled }}
     {{ partial "donation-block.html" . }}
 {{ end }}
+
+{{ partial "page-nav.html" . }}
 
 {{ with .Params.tags }}
     <div class="article-footer-tags">
@@ -65,8 +67,6 @@
         </div>
     </div>
 {{ end }}
-
-{{ partial "page-nav.html" . }}
 
 {{- /*
     Section navigation is strictly opt-in. It stays disabled unless the page

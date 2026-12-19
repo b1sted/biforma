@@ -149,8 +149,14 @@ other = "Исходник диаграммы Mermaid"
 [sources_title]
 other = "Источники"
 
+[footnotes_title]
+other = "Примечания"
+
 [source_missing]
 other = "Источник не найден"
+
+[source_backlink]
+other = "Вернуться к цитате"
 
 # Equations & Notation
 

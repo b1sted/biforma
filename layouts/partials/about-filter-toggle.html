@@ -1,0 +1,21 @@
+{{- /*
+ * Render an academic/custom item filter toggle on the About page.
+
+ * Context: dict with `show`, `hide`, `showTitle`, `hideTitle`, optional `icon`,
+ * `id` (default `academic-toggle`) and `target` (showcase element id, default
+ * `projects-showcase`).
+ */ -}}
+{{- $id := .id | default "academic-toggle" -}}
+{{- $target := .target | default "projects-showcase" -}}
+{{- $icon := .icon -}}
+<label class="academic-toggle" id="{{ $id }}-label"
+       title="{{ .showTitle }}"
+       data-filter-target="{{ $target }}"
+       data-show-label="{{ .show }}"
+       data-hide-label="{{ .hide }}"
+       data-show-title="{{ .showTitle }}"
+       data-hide-title="{{ .hideTitle }}">
+    <input type="checkbox" id="{{ $id }}" autocomplete="off">
+    {{ with $icon }}<span class="academic-toggle-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}</span>{{ end }}
+    <span class="academic-toggle-text" id="{{ $id }}-text">{{ .show }}</span>
+</label>

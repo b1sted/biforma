@@ -1,0 +1,55 @@
+{{- /*
+ * Resolve a project or tab filter configuration.
+
+ * Context: dict with `items` and raw `filter` front matter (map, false, or
+ * omitted). Returns a dict with normalized labels, badge/icon settings and
+ * whether the toggle should be shown.
+ */ -}}
+{{- $items := .items | default slice -}}
+{{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
+{{- $raw := .filter -}}
+{{- $enabled := true -}}
+{{- $field := "academic" -}}
+{{- $icon := "book" -}}
+{{- $badge := i18n "academic_badge" | default "Academic" -}}
+{{- $showBadge := true -}}
+{{- $show := i18n "academic_toggle_show" | default "Show academic" -}}
+{{- $hide := i18n "academic_toggle_hide" | default "Hide academic" -}}
+{{- $showTitle := i18n "academic_toggle_title_show" | default "Show academic projects" -}}
+{{- $hideTitle := i18n "academic_toggle_title_hide" | default "Hide academic projects" -}}
+
+{{- if reflect.IsMap $raw -}}
+    {{- if isset $raw "enabled" }}{{ $enabled = $raw.enabled }}{{ end -}}
+    {{- $field = $raw.field | default $field -}}
+    {{- if isset $raw "icon" }}{{ $icon = $raw.icon }}{{ end -}}
+    {{- if isset $raw "badge" -}}
+        {{- if $raw.badge }}{{ $badge = $raw.badge }}{{ else }}{{ $showBadge = false }}{{ end -}}
+    {{- end -}}
+    {{- $show = $raw.show | default $show -}}
+    {{- $hide = $raw.hide | default $hide -}}
+    {{- $showTitle = $raw.showTitle | default $showTitle -}}
+    {{- $hideTitle = $raw.hideTitle | default $hideTitle -}}
+{{- else if eq $raw false -}}
+    {{- $enabled = false -}}
+{{- end -}}
+
+{{- $filteredCount := 0 -}}
+{{- range $items -}}
+    {{- if reflect.IsMap . -}}
+        {{- if index . $field }}{{ $filteredCount = add $filteredCount 1 }}{{ end -}}
+    {{- end -}}
+{{- end -}}
+{{- $active := and $enabled (gt $filteredCount 0) -}}
+{{- return (dict
+    "enabled" $enabled
+    "active" $active
+    "field" $field
+    "icon" $icon
+    "badge" $badge
+    "showBadge" $showBadge
+    "show" $show
+    "hide" $hide
+    "showTitle" $showTitle
+    "hideTitle" $hideTitle
+    "count" $filteredCount
+) -}}

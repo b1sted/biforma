@@ -102,6 +102,12 @@ other = "Hide academic projects"
 [academic_badge]
 other = "Academic"
 
+[about_tabs_label]
+other = "About sections"
+
+[about_tab_default]
+other = "Tab %d"
+
 # Code Blocks & Copy Buttons
 
 [copy_code]

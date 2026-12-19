@@ -104,6 +104,12 @@ other = "Скрыть учебные проекты"
 [academic_badge]
 other = "Учебный"
 
+[about_tabs_label]
+other = "Разделы страницы"
+
+[about_tab_default]
+other = "Вкладка %d"
+
 # Code Blocks & Copy Buttons
 
 [copy_code]

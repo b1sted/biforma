@@ -1,12 +1,37 @@
 {{- $title := .Get "title" | default .Page.Title -}}
-{{- $image := .Get "image" -}}
-{{- if $image -}}{{- $_ := .Page.Store.Set "hasLightbox" true -}}{{- end -}}
+{{- $image := .Get "image" | default (.Get "screenshot") -}}
 {{- $imageURL := "" -}}
 {{- $dims := dict "width" 0 "height" 0 -}}
+{{- $hasImage := false -}}
 {{- if $image -}}
-    {{- $dims = partial "image-dimensions.html" (dict "src" $image "page" $.Page) -}}
-    {{- $imageURL = partial "image-url.html" (dict "src" $image "page" $.Page) -}}
+    {{- $u := urls.Parse $image -}}
+    {{- $isRemote := or $u.IsAbs $u.Host -}}
+    {{- $isData := hasPrefix $image "data:" -}}
+    {{- $exists := or $isRemote $isData -}}
+    {{- $clean := strings.TrimPrefix "/" $u.Path -}}
+    {{- if and (not $exists) $clean -}}
+        {{- with .Page.Resources.GetMatch $clean -}}{{- $exists = true -}}{{- end -}}
+        {{- if not $exists -}}
+            {{- with .Page.Resources.GetMatch (path.Base $clean) -}}{{- $exists = true -}}{{- end -}}
+        {{- end -}}
+        {{- if not $exists -}}
+            {{- if partialCached "theme-asset-exists.html" $clean $clean -}}{{- $exists = true -}}{{- end -}}
+        {{- end -}}
+        {{- if not $exists -}}
+            {{- with .Page.File -}}
+                {{- if fileExists (path.Join "content" .Dir $clean) -}}{{- $exists = true -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $exists -}}
+        {{- $imageURL = partial "image-url.html" (dict "src" $image "page" $.Page) -}}
+        {{- if $imageURL -}}
+            {{- $hasImage = true -}}
+            {{- $dims = partial "image-dimensions.html" (dict "src" $image "page" $.Page) -}}
+        {{- end -}}
+    {{- end -}}
 {{- end -}}
+{{- if $hasImage -}}{{- $_ := .Page.Store.Set "hasLightbox" true -}}{{- end -}}
 {{- $dimAttr := "" -}}
 {{- if and $dims.width $dims.height -}}{{- $dimAttr = printf ` width="%v" height="%v"` $dims.width $dims.height -}}{{- end -}}
 <aside class="project-infobox">
@@ -14,8 +39,8 @@
         <h2 class="project-infobox-title">{{ $title }}</h2>
     </div>
 
-    <div class="project-infobox-body{{ if not $image }} project-infobox-body--no-image{{ end }}">
-        {{- with $image }}
+    <div class="project-infobox-body{{ if not $hasImage }} project-infobox-body--no-image{{ end }}">
+        {{- if $hasImage }}
         <div class="project-infobox-media">
             <div class="project-infobox-image-wrapper js-lightbox-trigger"
                  role="button"
@@ -25,7 +50,7 @@
                  data-caption="{{ $title }}">
                 <img src="{{ $imageURL }}" alt="{{ $title }}" class="project-infobox-image" loading="lazy" decoding="async"{{ $dimAttr | safeHTMLAttr }}>
                 <div class="project-infobox-image-overlay">
-                    <span class="project-infobox-image-hint">{{ partial "ui-icon.html" (dict "icon" "search" "size" 14) }} {{ i18n "project_screenshot_hint" }}</span>
+                    <span class="project-infobox-image-hint project-infobox-zoom-hint">{{ partial "ui-icon.html" (dict "icon" "search" "size" 14) }} {{ i18n "project_screenshot_hint" }}</span>
                 </div>
             </div>
         </div>

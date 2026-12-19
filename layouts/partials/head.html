@@ -199,7 +199,8 @@
 <script defer src="{{ $cssLoader.RelPermalink }}" integrity="{{ $cssLoader.Data.Integrity }}"></script>
 
 {{- if $features.hasMath -}}
-<link rel="stylesheet" href="{{ "css/katex.min.css" | relURL }}">
+<link rel="preload" href="{{ "css/katex.min.css" | relURL }}" as="style" data-deferred-style>
+<noscript><link rel="stylesheet" href="{{ "css/katex.min.css" | relURL }}"></noscript>
 <script defer src="{{ "js/katex.min.js" | relURL }}"></script>
 <script defer src="{{ "js/auto-render.min.js" | relURL }}"></script>
 {{- $mathFallback := resources.Get "js/math-fallback.js" | minify | fingerprint -}}

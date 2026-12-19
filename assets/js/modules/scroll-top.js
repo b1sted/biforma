@@ -33,5 +33,15 @@ export function initScrollTop() {
     if (scrollContainer) {
         scrollContainer.addEventListener('scroll', toggleBtn, { passive: true });
     }
-    toggleBtn();
+
+    /*
+     * Do not read scroll offsets synchronously while the deferred bundle runs:
+     * on a long article that forces a full layout before the first paint.
+     * Two frames guarantee the initial layout/paint has happened already.
+     */
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => requestAnimationFrame(toggleBtn));
+    } else {
+        setTimeout(toggleBtn, 0);
+    }
 }

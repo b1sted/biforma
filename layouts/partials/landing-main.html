@@ -306,18 +306,17 @@
                 <header class="project-header">
                     <div class="project-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 22 "fallback" "package") }}</div>
                     <div class="project-title-group">
-                        <h3 class="project-name">
-                            {{- $name }}{{ with $version }} <span class="project-version">{{ . }}</span>{{ end -}}
-                        </h3>
+                        <h3 class="project-name">{{ $name }}</h3>
                         {{- with $tagline }}<p class="project-tagline">{{ $taglineHTML | safeHTML }}</p>{{ end }}
                     </div>
+                    {{- with $version }}<span class="project-version">{{ . }}</span>{{ end }}
                 </header>
 
                 {{- with $descriptionText }}<p class="project-desc">{{ $descriptionHTML | safeHTML }}</p>{{ end }}
 
                 {{- with $shotURL }}
                 <div class="project-shot{{ if $shotLightbox }} js-lightbox-trigger{{ end }}"
-                    {{- if $shotLightbox }} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ printf (i18n "landing_screenshot_open") $name }}" data-image="{{ . }}" data-caption="{{ $shotCaption }}"{{ end }}>
+                    {{- if $shotLightbox }} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ printf (i18n "landing_screenshot_open") $name }} — {{ i18n "project_screenshot_hint" }}" data-image="{{ . }}" data-caption="{{ $shotCaption }}"{{ end }}>
                     <img src="{{ . }}" alt="{{ $shotAlt }}" loading="lazy" decoding="async"
                         {{- if and $shotDims.width $shotDims.height }} width="{{ $shotDims.width }}" height="{{ $shotDims.height }}"{{ end }}>
                     {{- if $shotLightbox }}<span class="project-shot-hint" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "search" "size" 14) }} {{ i18n "project_screenshot_hint" }}</span>{{ end }}

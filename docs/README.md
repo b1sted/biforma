@@ -57,7 +57,7 @@ matching `translationKey` values in `content/en/` and `content/ru/`:
   `data/listings_en.json` / `data/listings_ru.json`;
 - `/docs/` and `/guides/` — two `themeMode: "docs"` roots with grouped documentation pages;
 - `/blog/` — `themeMode: "blog"` with a bento feed and a `series: true` section;
-- `/about/` — `type: "about"` with donations and license modal data.
+- `/about/` — `type: "about"` with project/showcase tabs, donations and license modal data.
 
 The landing renderer is not tied to the home page: any regular page can use
 `layout: "landing"` (see [Landing layout](landing-layout.md)).

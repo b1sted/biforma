@@ -1,0 +1,221 @@
+{{- /*
+ * Render the About page showcase: related projects and optional tabs.
+
+ * When `tabs` is configured, projects and tabs share one tabbed section so the
+ * same cards are never rendered as two separate stacked blocks. Without
+ * `tabs`, the existing projects section (with its optional filter and header)
+ * is rendered unchanged. Both projects and individual tabs may define a
+ * `filter` block.
+ */ -}}
+{{- $page := . -}}
+
+{{- $hasProjects := false -}}
+{{- $projectsTitle := "" -}}
+{{- $projectsTabTitle := "" -}}
+{{- $projectsTabDescription := "" -}}
+{{- $projectsId := "projects" -}}
+{{- $projectsIcon := "" -}}
+{{- $projectItems := slice -}}
+{{- $projectFilter := dict "active" false -}}
+
+{{- with $page.Params.projects -}}
+    {{- $hasProjects = true -}}
+    {{- $projectsTitle = .title | default (i18n "about_projects_title" | default "Projects") -}}
+    {{- $projectsTabTitle = .tab_title | default $projectsTitle -}}
+    {{- with .id }}{{ $projectsId = printf "%v" . }}{{ end -}}
+    {{- with .icon }}{{ $projectsIcon = printf "%v" . }}{{ end -}}
+    {{- with .tab_description }}{{ $projectsTabDescription = printf "%v" . }}{{ end -}}
+    {{- $itemsRaw := .items | default slice -}}
+    {{- if not (reflect.IsSlice $itemsRaw) -}}{{- $itemsRaw = slice -}}{{- end -}}
+    {{- $projectItems = partial "sort-items-by-weight.html" $itemsRaw -}}
+    {{- $projectFilter = partial "about-filter-config.html" (dict "items" $projectItems "filter" .filter) -}}
+{{- end -}}
+
+{{- $tabsConfig := $page.Params.tabs -}}
+{{- $tabsTitle := "" -}}
+{{- $tabsDescription := "" -}}
+{{- $tabsId := "" -}}
+{{- $rawTabs := $tabsConfig -}}
+{{- if reflect.IsMap $tabsConfig -}}
+    {{- with $tabsConfig.title }}{{ $tabsTitle = printf "%v" . }}{{ end -}}
+    {{- with $tabsConfig.description }}{{ $tabsDescription = printf "%v" . }}{{ end -}}
+    {{- with $tabsConfig.id }}{{ $tabsId = printf "%v" . }}{{ end -}}
+    {{- $rawTabs = $tabsConfig.items | default slice -}}
+{{- end -}}
+{{- if not (reflect.IsSlice $rawTabs) -}}{{- $rawTabs = slice -}}{{- end -}}
+{{- $configuredTabs := partial "sort-items-by-weight.html" $rawTabs -}}
+{{- $hasTabs := gt (len $configuredTabs) 0 -}}
+
+{{- if $hasTabs -}}
+    {{- $prepared := slice -}}
+    {{- $usedIds := dict -}}
+    {{- if $hasProjects -}}
+        {{- $slug := urlize (printf "%v" $projectsId) -}}
+        {{- if not $slug }}{{ $slug = "projects" }}{{ end -}}
+        {{- $uniqueSlug := $slug -}}
+        {{- if isset $usedIds $uniqueSlug -}}
+            {{- $uniqueSlug = printf "%s-%d" $slug 2 -}}
+        {{- end -}}
+        {{- $usedIds = merge $usedIds (dict $uniqueSlug true) -}}
+        {{- $prepared = $prepared | append (dict
+            "index" 0
+            "title" $projectsTabTitle
+            "icon" $projectsIcon
+            "description" $projectsTabDescription
+            "items" $projectItems
+            "isProjects" true
+            "filter" $projectFilter
+            "filterId" "academic-toggle"
+            "itemsId" "projects-showcase"
+            "panelId" (printf "about-tab-%s" $uniqueSlug)
+            "buttonId" (printf "about-tab-btn-%s" $uniqueSlug)
+        ) -}}
+    {{- end -}}
+    {{- range $index, $tab := $configuredTabs -}}
+        {{- $tabIndex := len $prepared -}}
+        {{- $tabTitle := "" -}}
+        {{- with $tab.title }}{{ $tabTitle = printf "%v" . }}{{ else }}{{ with $tab.name }}{{ $tabTitle = printf "%v" . }}{{ end }}{{ end -}}
+        {{- if not $tabTitle }}{{ $tabTitle = printf (i18n "about_tab_default" (add $index 1)) (add $index 1) }}{{ end -}}
+        {{- $idSource := $tab.id | default $tabTitle -}}
+        {{- $slug := urlize (printf "%v" $idSource) -}}
+        {{- if not $slug }}{{ $slug = printf "tab-%d" (add $index 1) }}{{ end -}}
+        {{- $uniqueSlug := $slug -}}
+        {{- if isset $usedIds $uniqueSlug -}}
+            {{- $uniqueSlug = printf "%s-%d" $slug (add $index 2) -}}
+        {{- end -}}
+        {{- $usedIds = merge $usedIds (dict $uniqueSlug true) -}}
+        {{- $tabItemsRaw := $tab.items | default slice -}}
+        {{- if not (reflect.IsSlice $tabItemsRaw) -}}{{- $tabItemsRaw = slice -}}{{- end -}}
+        {{- $tabItems := partial "sort-items-by-weight.html" $tabItemsRaw -}}
+        {{- $tabFilter := partial "about-filter-config.html" (dict "items" $tabItems "filter" $tab.filter) -}}
+        {{- $prepared = $prepared | append (dict
+            "index" $tabIndex
+            "title" $tabTitle
+            "icon" ($tab.icon | default "")
+            "description" ($tab.description | default "")
+            "items" $tabItems
+            "isProjects" false
+            "filter" $tabFilter
+            "filterId" (printf "about-filter-%s" $uniqueSlug)
+            "itemsId" (printf "about-tab-items-%s" $uniqueSlug)
+            "panelId" (printf "about-tab-%s" $uniqueSlug)
+            "buttonId" (printf "about-tab-btn-%s" $uniqueSlug)
+        ) -}}
+    {{- end -}}
+<section class="about-tabs-section"{{ with $tabsId }} id="{{ . }}"{{ end }}>
+    {{ if or $tabsTitle $tabsDescription }}
+    <div class="about-tabs-heading">
+        {{ with $tabsTitle }}<h2 class="about-tabs-title">{{ . }}</h2>{{ end }}
+        {{ with $tabsDescription }}<div class="about-tabs-description">{{ . | markdownify }}</div>{{ end }}
+    </div>
+    {{ end }}
+
+    <div class="about-tabs">
+        <div class="tabs-header">
+            <nav class="tabs-nav" role="tablist" aria-label="{{ $tabsTitle | default (i18n "about_tabs_label" | default "About sections") }}">
+                {{ range $prepared }}
+                <button class="tab-btn about-tab-btn{{ if .isProjects }} about-tab-project-btn{{ end }}{{ if eq .index 0 }} active{{ end }}" type="button" role="tab"
+                        id="{{ .buttonId }}" aria-controls="{{ .panelId }}"
+                        aria-selected="{{ if eq .index 0 }}true{{ else }}false{{ end }}"
+                        tabindex="{{ if eq .index 0 }}0{{ else }}-1{{ end }}">
+                    {{ with .icon }}<span class="about-tab-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 15 "fallback" "file") }}</span>{{ end }}
+                    <span class="about-tab-label">{{ .title }}</span>
+                </button>
+                {{ end }}
+            </nav>
+            {{ range $prepared }}
+            {{ if .filter.active }}
+            <div class="about-tab-controls" data-filter-for="{{ .panelId }}"{{ if ne .index 0 }} hidden{{ end }}>
+                {{ partial "about-filter-toggle.html" (dict
+                    "id" .filterId
+                    "target" .itemsId
+                    "show" .filter.show
+                    "hide" .filter.hide
+                    "showTitle" .filter.showTitle
+                    "hideTitle" .filter.hideTitle
+                    "icon" .filter.icon
+                ) }}
+            </div>
+            {{ end }}
+            {{ end }}
+        </div>
+
+        <div class="tabs-content">
+            {{ range $prepared }}
+            {{ $tab := . }}
+            <div class="tab-panel{{ if eq .index 0 }} active{{ end }}" role="tabpanel"
+                 id="{{ .panelId }}" aria-labelledby="{{ .buttonId }}"
+                 data-tab-label="{{ .title }}" tabindex="0">
+                {{ with .description }}<div class="about-tab-description">{{ . | markdownify }}</div>{{ end }}
+                {{ if .items }}
+                <div class="projects-showcase about-tab-items" id="{{ .itemsId }}">
+                    {{ range .items }}
+                    {{- $isFiltered := false -}}
+                    {{- if $tab.filter.active -}}
+                        {{- if index . $tab.filter.field }}{{ $isFiltered = true }}{{ end -}}
+                    {{- end -}}
+                    {{- $itemBadge := .badge | default .status | default "" -}}
+                    {{- $itemBadgeIcon := .badge_icon | default .badgeIcon | default "" -}}
+                    {{- $showBadge := ne $itemBadge "" -}}
+                    {{- if and $isFiltered $tab.filter.showBadge -}}
+                        {{- $itemBadge = $tab.filter.badge -}}
+                        {{- $itemBadgeIcon = $tab.filter.icon -}}
+                        {{- $showBadge = true -}}
+                    {{- end -}}
+                    {{ partial "about-card.html" (dict
+                        "item" .
+                        "academic" $isFiltered
+                        "badge" $itemBadge
+                        "badgeIcon" $itemBadgeIcon
+                        "showBadge" $showBadge
+                    ) }}
+                    {{ end }}
+                </div>
+                {{ end }}
+            </div>
+            {{ end }}
+        </div>
+    </div>
+</section>
+{{- else if $hasProjects -}}
+<section class="about-projects">
+    <div class="about-projects-header">
+        <h2 class="about-projects-title">{{ $projectsTitle }}</h2>
+        {{ if $projectFilter.active }}
+        {{ partial "about-filter-toggle.html" (dict
+            "id" "academic-toggle"
+            "target" "projects-showcase"
+            "show" $projectFilter.show
+            "hide" $projectFilter.hide
+            "showTitle" $projectFilter.showTitle
+            "hideTitle" $projectFilter.hideTitle
+            "icon" $projectFilter.icon
+        ) }}
+        {{ end }}
+    </div>
+
+    <div class="projects-showcase" id="projects-showcase">
+        {{ range $projectItems }}
+        {{- $isFiltered := false -}}
+        {{- if $projectFilter.active -}}
+            {{- if index . $projectFilter.field }}{{ $isFiltered = true }}{{ end -}}
+        {{- end -}}
+        {{- $itemBadge := .badge | default .status | default "" -}}
+        {{- $itemBadgeIcon := .badge_icon | default .badgeIcon | default "" -}}
+        {{- $showBadge := ne $itemBadge "" -}}
+        {{- if and $isFiltered $projectFilter.showBadge -}}
+            {{- $itemBadge = $projectFilter.badge -}}
+            {{- $itemBadgeIcon = $projectFilter.icon -}}
+            {{- $showBadge = true -}}
+        {{- end -}}
+        {{ partial "about-card.html" (dict
+            "item" .
+            "academic" $isFiltered
+            "badge" $itemBadge
+            "badgeIcon" $itemBadgeIcon
+            "showBadge" $showBadge
+        ) }}
+        {{ end }}
+    </div>
+</section>
+{{- end -}}

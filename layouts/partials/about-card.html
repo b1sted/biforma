@@ -1,0 +1,73 @@
+{{- /*
+ * Render one showcase card on the About page.
+ *
+ * Context: dict with `item`, optional `badge`, `badgeIcon`, `showBadge`,
+ * `academic`. The same markup is shared by project cards and configurable
+ * About tabs so links, Markdown descriptions and weights behave identically.
+ */ -}}
+{{- $item := .item -}}
+{{- $name := $item.name | default $item.title -}}
+{{- $icon := $item.icon | default "package" -}}
+{{- $meta := $item.meta | default $item.tech -}}
+{{- $showBadge := .showBadge | default false -}}
+{{- $badge := .badge | default "" -}}
+{{- $badgeIcon := .badgeIcon | default "" -}}
+{{- $academic := .academic | default false -}}
+<div class="project-showcase-card{{ if $academic }} project-academic{{ end }}"{{ if $academic }} data-academic="true"{{ end }}>
+    <div class="project-showcase-header">
+        <div class="project-showcase-header-left">
+            <div class="project-showcase-icon-box">
+                <span>{{ partial "ui-icon.html" (dict "icon" $icon "size" 22 "fallback" "package") }}</span>
+            </div>
+            <h3 class="project-showcase-title">{{ $name }}</h3>
+        </div>
+
+        {{ if $showBadge }}
+            <span class="academic-badge project-showcase-badge">{{ with $badgeIcon }}{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}{{ end }}{{ with $badge }}{{ if $badgeIcon }} {{ end }}{{ . }}{{ end }}</span>
+        {{ end }}
+    </div>
+
+    {{ with $item.description }}
+    <div class="project-showcase-desc">{{ . | markdownify }}</div>
+    {{ end }}
+
+    <div class="project-showcase-footer">
+        <div class="project-showcase-tech">{{ $meta }}</div>
+
+        <div class="project-showcase-links">
+            {{ $projectLinks := partial "sort-items-by-weight.html" ($item.links | default slice) }}
+            {{ range $projectLinks }}
+            {{ $linkUrl := .url }}
+            {{ $emailData := .data_email }}
+            {{ if and (not $emailData) (eq .icon "mail") }}
+                {{ with (.label | default .text) }}
+                    {{ $emailData = . | base64Encode }}
+                {{ end }}
+            {{ end }}
+
+            {{- /* Explicit `icon` wins. Without one, keep the original
+                   text-based fallbacks so existing front matter is
+                   unchanged. */ -}}
+            {{- $linkIcon := .icon | default "" -}}
+            {{- if not $linkIcon -}}
+                {{- if eq .text "GitHub" -}}
+                    {{- $linkIcon = "github" -}}
+                {{- else -}}
+                    {{- $linkIcon = "external" -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if and $linkIcon (not (partialCached "icon-exists.html" $linkIcon $linkIcon)) -}}
+                {{- $linkIcon = "external" -}}
+            {{- end -}}
+
+            <a href="{{ if $emailData }}#{{ else }}{{ $linkUrl | default "#" }}{{ end }}"
+               class="project-action-link"
+               {{ with $emailData }}data-email="{{ . }}"{{ end }}
+               {{ if and (ne ($linkUrl | default "#") "#") (not $emailData) }}target="_blank" rel="noopener noreferrer"{{ end }}>
+                <svg width="14" height="14" aria-hidden="true"><use href="{{ printf "icons.svg#icon-%s" $linkIcon | relURL }}"></use></svg>
+                <span>{{ .text }}</span>
+            </a>
+            {{ end }}
+        </div>
+    </div>
+</div>

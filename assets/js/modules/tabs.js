@@ -1,6 +1,7 @@
 export function initTabs() {
-    if (!document.querySelector('.code-tabs, .content-tabs')) return;
-    document.querySelectorAll('.code-tabs, .content-tabs').forEach((container) => {
+    const selector = '.code-tabs, .content-tabs, .about-tabs';
+    if (!document.querySelector(selector)) return;
+    document.querySelectorAll(selector).forEach((container) => {
         const content = container.querySelector(':scope > .tabs-content');
         const nav = container.querySelector(':scope > .tabs-header > .tabs-nav');
         if (!content || !nav) return;
@@ -18,6 +19,10 @@ export function initTabs() {
             });
             panels.forEach((panel, i) => {
                 panel.classList.toggle('active', i === idx);
+            });
+            const activePanelId = btns[idx]?.getAttribute('aria-controls') || '';
+            container.querySelectorAll(':scope > .tabs-header > .about-tab-controls').forEach((controls) => {
+                controls.hidden = controls.dataset.filterFor !== activePanelId;
             });
         };
 

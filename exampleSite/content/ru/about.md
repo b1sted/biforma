@@ -44,55 +44,125 @@ bio:
     тегом коммита. Мы выбираем читаемые lockfile, явную проверку и возможности,
     работающие без демона.
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
-projects:
-  title: "Связанные подпроекты"
-  filter:
-    field: "research"
-    badge: "Исследование"
-    icon: "search"
-    show: "Показать исследования"
-    hide: "Скрыть исследования"
-    showTitle: "Показать исследовательские проекты"
-    hideTitle: "Скрыть исследовательские проекты"
+tabs:
+  title: "Kestrel на GitHub"
+  description: "Репозитории команды, а также заметные issues и pull requests из последних релизов."
   items:
-    - name: "kestrel-resolver"
-      icon: "🧭"
-      description: >-
-        Солвер версий на основе PubGrub и писатель lockfile v3, опубликованный
-        как отдельный crate для инструментов, которым нужны те же объяснения
-        конфликтов.
-      tech: "Rust • Cargo"
-      links:
-        - text: "GitHub"
-          icon: "github"
-          url: "https://github.com/kestrel-pm/kestrel-resolver"
-        - text: "Заметки об архитектуре"
+    - id: "repositories"
+      title: "Репозитории"
+      icon: "github"
+      filter:
+        field: "research"
+        badge: "Исследование"
+        icon: "search"
+        show: "Показать исследования"
+        hide: "Скрыть исследования"
+        showTitle: "Показать исследовательские репозитории"
+        hideTitle: "Скрыть исследовательские репозитории"
+      items:
+        - name: "kestrel"
+          icon: "📦"
+          description: "Ядро CLI, формат манифеста и lockfile, а также content-addressed хранилище."
+          meta: "Rust • CLI"
+          badge: "Ядро"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel"
+            - text: "Пакеты"
+              icon: "packages"
+              url: "https://github.com/kestrel-pm/kestrel/packages"
+        - name: "kestrel-resolver"
+          icon: "🧭"
+          description: >-
+            Солвер версий на основе PubGrub и писатель lockfile v3, опубликованный
+            как отдельный crate для инструментов, которым нужны те же объяснения
+            конфликтов.
+          meta: "Rust • Cargo"
+          badge: "Подпроект"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-resolver"
+            - text: "Заметки об архитектуре"
+              icon: "file"
+              url: "/ru/docs/architecture/resolver/"
+        - name: "kestrel-verify"
+          icon: "🔐"
+          description: >-
+            Офлайн-верификатор релизных архивов и встроенных аттестаций бинарников.
+            Без резолвера, клиента реестра и загрузчика плагинов.
+          meta: "Rust • ELF / Mach-O / PE"
+          badge: "Подпроект"
+          badge_icon: "check"
+          links:
+            - text: "GitHub"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-verify"
+            - text: "Гайд по инспекции"
+              icon: "file"
+              url: "/ru/docs/architecture/binary-inspection/"
+        - name: "resolver-notes"
+          icon: "📐"
+          description: >-
+            Формализованные инварианты и бенчмарки property-тестов для пересечения
+            множеств версий и возвратов в резолвере Kestrel.
+          meta: "Rust • Property testing"
+          research: true
+          links:
+            - text: "Читать конспект"
+              icon: "external"
+              url: "https://github.com/kestrel-pm/resolver-notes"
+    - id: "issues"
+      title: "Issues"
+      icon: "tag"
+      items:
+        - name: "Объяснение конфликтов версий"
+          icon: "search"
+          description: "Разобрал отчёт о конфликте резолвера, написал property-тесты для возврата и описал итоговый формат ошибки в руководстве по lockfile."
+          meta: "kestrel #412 • 2026"
+          badge: "Решено"
+          badge_icon: "check"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/412"
+        - name: "Ускорить восстановление кеша в CI"
+          icon: "clock"
+          description: "Исследовал медленный экспорт хранилища, предложил инкрементальный экспорт и согласовал исправление с мейнтейнерами релизной автоматизации."
+          meta: "kestrel #398 • 2026"
+          badge: "Выполнено"
+          badge_icon: "check"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/398"
+    - id: "pull-requests"
+      title: "Pull requests"
+      icon: "list"
+      items:
+        - name: "Строгая проверка схемы lockfile v3"
           icon: "file"
-          url: "/ru/docs/architecture/resolver/"
-    - name: "kestrel-verify"
-      icon: "🔐"
-      description: >-
-        Офлайн-верификатор релизных архивов и встроенных аттестаций бинарников.
-        Без резолвера, клиента реестра и загрузчика плагинов.
-      tech: "Rust • ELF / Mach-O / PE"
-      links:
-        - text: "GitHub"
-          icon: "github"
-          url: "https://github.com/kestrel-pm/kestrel-verify"
-        - text: "Гайд по инспекции"
+          description: "Добавил строгую проверку схемы перед материализацией хранилища, включая фикстуры с дублирующимися ключами и отсутствующими хешами."
+          meta: "kestrel #421 • +312 −48"
+          badge: "Принято"
+          badge_icon: "check"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/pull/421"
+        - name: "Проверка встроенных аттестаций релиза"
           icon: "file"
-          url: "/ru/docs/architecture/binary-inspection/"
-    - name: "Заметки о верификации резолвера"
-      icon: "📐"
-      description: >-
-        Формализованные инварианты и бенчмарки property-тестов для пересечения
-        множеств версий и возвратов в резолвере Kestrel.
-      tech: "Rust • Property testing"
-      research: true
-      links:
-        - text: "Читать конспект"
-          icon: "external"
-          url: "https://github.com/kestrel-pm/resolver-notes"
+          description: "Расширил kestrel-verify проверкой ELF-, Mach-O- и PE-бинарников и добавил в CI smoke-тесты воспроизводимой сборки."
+          meta: "kestrel-verify #57 • +186 −22"
+          badge: "Принято"
+          badge_icon: "check"
+          links:
+            - text: "Pull request"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel-verify/pull/57"
 ---
 
 Kestrel начинался как внутренний инструмент для закрепления Python- и

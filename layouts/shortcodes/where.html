@@ -1,4 +1,3 @@
-{{- $_ := .Page.Store.Set "hasWhere" true -}}
 {{- $mathRE := `(?:^|[^\\])\$|\\\(|\\\[` -}}
 {{- if gt (len (findRE $mathRE .Inner)) 0 -}}
     {{- $_ := .Page.Store.Set "hasMath" true -}}
@@ -32,8 +31,8 @@
             {{- $term = index (index . 0) 1 -}}
             {{- $desc = index (index . 0) 2 -}}
         {{- end -}}
-        {{- $term = $term | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-        {{- $desc = $desc | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $term = partial "inline-markdown.html" (dict "page" $.Page "content" $term) -}}
+        {{- $desc = partial "inline-markdown.html" (dict "page" $.Page "content" $desc) -}}
         {{- $items = $items | append (dict "term" $term "desc" $desc) -}}
     {{- end -}}
 {{- end -}}

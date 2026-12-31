@@ -83,7 +83,9 @@
 {{- $donationData := partialCached "donation-data.html" . site.Language.Lang -}}
 {{- $hasDonation := $donationData.enabled -}}
 {{- $hasDonationModal := $donationData.modal -}}
-{{- $hasMonoFont := or (.Store.Get "hasCode") (.HasShortcode "code") (eq $ctx.kind "listing") -}}
+{{- $hasTabs := and $rendersContent (or (.Store.Get "hasTabs") (.HasShortcode "tabs")) -}}
+{{- $hasCode := and $rendersContent (or (.Store.Get "hasCode") (.HasShortcode "code")) -}}
+{{- $hasMonoFont := or $hasCode (eq $ctx.kind "listing") (eq $ctx.mode "listing") -}}
 {{- if eq $ctx.kind "landing" -}}
     {{- with $landingData.hero.terminal -}}{{- $hasMonoFont = true -}}{{- end -}}
 {{- end -}}
@@ -93,6 +95,8 @@
     "hasMermaid" (not (not $hasMermaid))
     "hasDefine" (not (not $hasDefine))
     "hasLightbox" (not (not $hasLightbox))
+    "hasTabs" (not (not $hasTabs))
+    "hasCode" (not (not $hasCode))
     "hasDonation" (not (not $hasDonation))
     "enableDonation" (not (not $hasDonation))
     "enableDonationModal" (not (not $hasDonationModal))

@@ -38,20 +38,4 @@
     "class" $themeClass
 ) -}}
 
-{{- $captionHTML := "" -}}
-{{- with $caption -}}
-    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-{{- end -}}
-
-{{- if $caption -}}
-<figure class="article-figure{{ if $align }} align-{{ $align }}{{ end }}">
-    {{ $img }}
-    <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
-</figure>
-{{- else if $align -}}
-<div class="article-image article-image-{{ $align }}">
-    {{ $img }}
-</div>
-{{- else -}}
-{{ $img }}
-{{- end -}}
+{{ partial "image-figure.html" (dict "image" $img "caption" $caption "page" .Page "align" $align) }}

@@ -1,0 +1,18 @@
+{{- /* Align a Markdown fragment: left | center | right | justify.
+       Accepts a positional or named `align` argument; `full` and `justified`
+       are aliases for `justify`. The body is rendered through the shared
+       fragment pipeline so links, math, citations and footnotes work. */ -}}
+{{- $raw := .Get "align" -}}
+{{- if not $raw -}}{{- $raw = .Get 0 -}}{{- end -}}
+{{- $value := lower (strings.TrimSpace (printf "%v" ($raw | default "left"))) -}}
+{{- if in (slice "full" "justified") $value -}}{{- $value = "justify" -}}{{- end -}}
+{{- $valid := slice "left" "center" "right" "justify" -}}
+{{- if not (in $valid $value) -}}
+    {{- warnf "align: invalid alignment %q on %s; expected left, center, right or justify. Falling back to left." $raw .Page.RelPermalink -}}
+    {{- $value = "left" -}}
+{{- end -}}
+{{- if strings.TrimSpace .Inner -}}
+<div class="text-{{ $value }}">
+    {{- partial "render-fragment.html" (dict "page" .Page "content" .Inner) | safeHTML -}}
+</div>
+{{- end -}}

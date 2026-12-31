@@ -3,13 +3,23 @@
 {{- $current := .Page.Scratch.Get "equation-counter" | default 0 -}}
 {{- $number := add $current 1 -}}
 {{- .Page.Scratch.Set "equation-counter" $number -}}
-{{- $anchor := printf "equation-%d" $number -}}
+{{- $baseAnchor := printf "equation-%d" $number -}}
+{{- $labelKey := "" -}}
 {{- with $label -}}
-    {{- $anchor = . | anchorize | printf "eq-%s" -}}
-    {{- $.Page.Scratch.Set (printf "equation-label-%s" .) $number -}}
-    {{- $labels := $.Page.Scratch.Get "equation-labels" | default dict -}}
-    {{- $labels = merge $labels (dict . $number) -}}
-    {{- $.Page.Scratch.Set "equation-labels" $labels -}}
+    {{- $labelKey = printf "%v" . -}}
+    {{- $baseAnchor = . | anchorize | printf "eq-%s" -}}
+{{- end -}}
+{{- $anchor := partial "unique-id.html" (dict "page" .Page "id" $baseAnchor) -}}
+{{- with $label -}}
+    {{- $labelAnchors := $.Page.Scratch.Get "equation-label-anchors" | default dict -}}
+    {{- if not (isset $labelAnchors $labelKey) -}}
+        {{- $.Page.Scratch.Set (printf "equation-label-%s" .) $number -}}
+        {{- $labels := $.Page.Scratch.Get "equation-labels" | default dict -}}
+        {{- $labels = merge $labels (dict . $number) -}}
+        {{- $.Page.Scratch.Set "equation-labels" $labels -}}
+        {{- $labelAnchors = merge $labelAnchors (dict $labelKey $anchor) -}}
+        {{- $.Page.Scratch.Set "equation-label-anchors" $labelAnchors -}}
+    {{- end -}}
 {{- end -}}
 {{- $body := trim .Inner " \n\r\t" -}}
 

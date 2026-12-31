@@ -1,5 +1,6 @@
 {{- $content := .Content -}}
 {{- $labels := .Scratch.Get "equation-labels" | default dict -}}
+{{- $anchors := .Scratch.Get "equation-label-anchors" | default dict -}}
 {{- $pendingPattern := `<a class="equation-ref" href="#eq-[^"]*" data-eqref-pending="[^"]*">\([^<]*\)</a>` -}}
 {{- $pending := uniq (findRE $pendingPattern $content) -}}
 {{- range $pending -}}
@@ -7,7 +8,8 @@
     {{- $label := replaceRE `(?s)^.*data-eqref-pending="([^"]*)".*$` "$1" $match | htmlUnescape -}}
     {{- $number := index $labels $label -}}
     {{- if $number -}}
-        {{- $replacement := printf `<a class="equation-ref" href="#eq-%s">(%d)</a>` (anchorize $label) $number -}}
+        {{- $anchor := index $anchors $label | default (printf "eq-%s" ($label | anchorize)) -}}
+        {{- $replacement := printf `<a class="equation-ref" href="#%s">(%d)</a>` $anchor $number -}}
         {{- $content = replace $content $match $replacement -}}
     {{- else -}}
         {{- warnf "eqref: equation with label %q not found in %s" $label $.RelPermalink -}}
@@ -15,4 +17,5 @@
         {{- $content = replace $content $match $replacement -}}
     {{- end -}}
 {{- end -}}
+{{- $content = partial "finalize-footnotes.html" (dict "page" . "content" $content) -}}
 {{- $content | safeHTML -}}

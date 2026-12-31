@@ -1,0 +1,185 @@
+{{- /*
+ * Render Markdown inside a shortcode fragment (or a Markdown parameter) with
+ * full page support for footnotes.
+ *
+ * Goldmark resolves footnotes per rendered document. Shortcode `.Inner` is
+ * parsed on its own, so a reference like `[^note]` cannot see the definition
+ * at the bottom of the page. This partial injects only the definitions the
+ * fragment references, namespaces the fragment's footnote ids by label, and
+ * moves its definitions into the page's shared footnote store.
+ * `finalize-footnotes.html` merges and renumbers everything in document order.
+ *
+ * Params:
+ *   page    — page context
+ *   content — raw Markdown fragment
+ *   scope   — "page" (default) or "modal" (isolated define modal references)
+ */ -}}
+{{- $page := .page -}}
+{{- $raw := printf "%v" (.content | default "") -}}
+{{- $scope := .scope | default "" -}}
+{{- if not $scope -}}
+    {{- $inherited := $page.Scratch.Get "biforma-render-scope" | default "" -}}
+    {{- if $inherited -}}{{- $scope = "modal" -}}{{- else -}}{{- $scope = "page" -}}{{- end -}}
+{{- end -}}
+{{- $html := "" -}}
+
+{{- if eq $scope "modal" -}}
+    {{- /* Self-contained modal scope: definitions, backlinks and cited
+           sources stay inside the modal body instead of polluting the page. */ -}}
+    {{- $fragNum := add ($page.Scratch.Get "biforma-modal-fragment-count" | default 0) 1 -}}
+    {{- $page.Scratch.Set "biforma-modal-fragment-count" $fragNum -}}
+    {{- $prefix := printf "bifm-%d-" $fragNum -}}
+    {{- $modalKey := printf "bifm-%d" $fragNum -}}
+
+    {{- $local := partial "footnote-scan.html" (dict "content" $raw "stripShortcodes" false) -}}
+    {{- $localDefs := $local.defs -}}
+    {{- $fragLabels := $local.labels -}}
+    {{- $pageDefs := (partial "page-footnotes.html" $page).defs -}}
+    {{- $needed := dict -}}
+    {{- range $label := $fragLabels -}}
+        {{- if and (not (isset $localDefs $label)) (isset $pageDefs $label) -}}
+            {{- $needed = merge $needed (dict $label (index $pageDefs $label)) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $input := $raw -}}
+    {{- if gt (len $needed) 0 -}}
+        {{- $blocks := slice -}}
+        {{- range $label, $block := $needed -}}
+            {{- $blocks = $blocks | append $block -}}
+        {{- end -}}
+        {{- $input = printf "%s\n\n%s" $raw (delimit $blocks "\n\n") -}}
+    {{- end -}}
+
+    {{- $prevScope := $page.Scratch.Get "biforma-render-scope" | default "" -}}
+    {{- $page.Scratch.Set "biforma-render-scope" $modalKey -}}
+    {{- $html = printf "%v" ($input | $page.RenderString) -}}
+    {{- $page.Scratch.Set "biforma-render-scope" $prevScope -}}
+
+    {{- /* Namespace footnote ids and backlinks to this modal instance. */ -}}
+    {{- $html = replaceRE `(\b(?:id|href)="#?)(fnref[0-9]*:)([0-9]+)"` (printf `${1}%s${2}${3}"` $prefix) $html -}}
+    {{- $html = replaceRE `(\b(?:id|href)="#?)(fn:)([0-9]+)"` (printf `${1}%s${2}${3}"` $prefix) $html -}}
+
+    {{- /* Namespace citation links and collect their targets for the local
+           References block. */ -}}
+    {{- $html = replaceRE `(<a class="citation-ref"[^>]*\bhref="#)source-` (printf `${1}%ssource-` $prefix) $html -}}
+    {{- $html = replaceRE `(<a class="citation-ref"[^>]*\bid=")cite-` (printf `${1}%scite-` $prefix) $html -}}
+
+    {{- $citedOrder := slice -}}
+    {{- $citedMap := dict -}}
+    {{- $citePattern := printf `<a class="citation-ref"[^>]*href="#%ssource-([^"]+)"[^>]*id="(%scite-[^"]+)"` $prefix $prefix -}}
+    {{- range findRESubmatch $citePattern $html -}}
+        {{- $anchor := index . 1 -}}
+        {{- $citeId := index . 2 -}}
+        {{- if not (isset $citedMap $anchor) -}}
+            {{- $citedOrder = $citedOrder | append $anchor -}}
+            {{- $citedMap = merge $citedMap (dict $anchor (slice)) -}}
+        {{- end -}}
+        {{- $ids := index $citedMap $anchor -}}
+        {{- $ids = $ids | append $citeId -}}
+        {{- $citedMap = merge $citedMap (dict $anchor $ids) -}}
+    {{- end -}}
+
+    {{- /* Extract Goldmark's local footnote list and keep it at the bottom of
+           the modal body, together with its local references. */ -}}
+    {{- $notesBlock := "" -}}
+    {{- $marker := `<div class="footnotes"` -}}
+    {{- if strings.Contains $html $marker -}}
+        {{- $parts := split $html $marker -}}
+        {{- $html = index $parts 0 -}}
+        {{- $rest := index $parts 1 -}}
+        {{- $items := replaceRE `(?s)^.*?<ol>\s*` "" $rest -}}
+        {{- $items = replaceRE `(?s)\s*</ol>\s*</div>\s*$` "" $items -}}
+        {{- $backrefSvg := partial "backlink-icon.html" (dict "size" 14) -}}
+        {{- $backrefLabel := i18n "footnote_backlink" | default "Back to reference" -}}
+        {{- $items = replaceRE `(?s)(<a\b[^>]*class="footnote-backref"[^>]*)(>)` (printf `${1} aria-label="%s"${2}` (htmlEscape $backrefLabel)) $items -}}
+        {{- $items = replaceRE `(?s)(<a\b[^>]*class="footnote-backref"[^>]*>).*?(</a>)` (printf `${1}%s${2}` $backrefSvg) $items -}}
+        {{- $notesHeading := i18n "footnotes_title" | default "Notes" -}}
+        {{- $notesBlock = printf `<section class="define-modal-notes footnotes" role="doc-endnotes">%s<ol>%s</ol></section>` (printf `<h2 class="sources-title footnotes-title">%s</h2>` (htmlEscape $notesHeading)) $items -}}
+    {{- end -}}
+
+    {{- $sourcesBlock := "" -}}
+    {{- if gt (len $citedOrder) 0 -}}
+        {{- $sourceItems := slice -}}
+        {{- $sourceBacklinks := dict -}}
+        {{- $allSources := $page.Params.sources | default (slice) -}}
+        {{- range $anchor := $citedOrder -}}
+            {{- range $idx, $source := $allSources -}}
+                {{- $sourceId := $source.id | default (printf "source-%d" (add $idx 1)) -}}
+                {{- if eq ($sourceId | anchorize) $anchor -}}
+                    {{- $sourceItems = $sourceItems | append (dict "source" $source "number" (add $idx 1)) -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $sourceBacklinks = merge $sourceBacklinks (dict $anchor (index $citedMap $anchor)) -}}
+        {{- end -}}
+        {{- if gt (len $sourceItems) 0 -}}
+            {{- $sourcesBlock = partial "sources.html" (dict
+                "page" $page
+                "items" $sourceItems
+                "backlinks" $sourceBacklinks
+                "prefix" $prefix
+                "headingId" (printf "%ssources" $prefix)
+                "class" "article-sources define-modal-sources"
+            ) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if or $notesBlock $sourcesBlock -}}
+        {{- $localRefs := printf `<section class="define-modal-references reference-zone">%s%s</section>` $notesBlock $sourcesBlock -}}
+        {{- $html = printf "%s\n%s" (strings.TrimRight "\n" $html) $localRefs -}}
+    {{- end -}}
+{{- else -}}
+    {{- if not (strings.Contains $raw "[^") -}}
+        {{- $html = printf "%v" ($raw | $page.RenderString) -}}
+    {{- else -}}
+        {{- $pageDefs := (partial "page-footnotes.html" $page).defs -}}
+        {{- $local := partial "footnote-scan.html" (dict "content" $raw "stripShortcodes" false) -}}
+        {{- $localDefs := $local.defs -}}
+        {{- $fragLabels := $local.labels -}}
+        {{- $needed := dict -}}
+        {{- range $label := $fragLabels -}}
+            {{- if and (isset $pageDefs $label) (not (isset $localDefs $label)) -}}
+                {{- $needed = merge $needed (dict $label (index $pageDefs $label)) -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- $input := $raw -}}
+        {{- if gt (len $needed) 0 -}}
+            {{- $blocks := slice -}}
+            {{- range $label, $block := $needed -}}
+                {{- $blocks = $blocks | append $block -}}
+            {{- end -}}
+            {{- $input = printf "%s\n\n%s" $raw (delimit $blocks "\n\n") -}}
+        {{- end -}}
+
+        {{- $html = printf "%v" ($input | $page.RenderString) -}}
+        {{- $frag := add ($page.Scratch.Get "biforma-footnote-fragment-count" | default 0) 1 -}}
+        {{- $page.Scratch.Set "biforma-footnote-fragment-count" $frag -}}
+
+        {{- range $idx, $label := $fragLabels -}}
+            {{- $num := add $idx 1 -}}
+            {{- $hash := md5 $label -}}
+            {{- $canonical := printf "bif-%s-fn" $hash -}}
+            {{- $refPrefix := printf "bif-%s-f%d-" $hash $frag -}}
+            {{- $defPattern := printf `(\b(?:id|href)="#?)(fn:%d)"` $num -}}
+            {{- $defReplacement := printf `${1}%s"` $canonical -}}
+            {{- $html = replaceRE $defPattern $defReplacement $html -}}
+            {{- $refPattern := printf `(\b(?:id|href)="#?)(fnref[0-9]*:%d)"` $num -}}
+            {{- $refReplacement := printf `${1}%s${2}"` $refPrefix -}}
+            {{- $html = replaceRE $refPattern $refReplacement $html -}}
+        {{- end -}}
+
+        {{- $marker := `<div class="footnotes"` -}}
+        {{- if strings.Contains $html $marker -}}
+            {{- $parts := split $html $marker -}}
+            {{- $html = index $parts 0 -}}
+            {{- $rest := index $parts 1 -}}
+            {{- $items := replaceRE `(?s)^.*?<ol>\s*` "" $rest -}}
+            {{- $items = replaceRE `(?s)\s*</ol>\s*</div>\s*$` "" $items -}}
+            {{- $existing := $page.Scratch.Get "biforma-footnote-items" | default "" -}}
+            {{- $page.Scratch.Set "biforma-footnote-items" (printf "%s%s\n" $existing $items) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $html -}}

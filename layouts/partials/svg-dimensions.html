@@ -1,0 +1,35 @@
+{{- /*
+ * Parse intrinsic width/height from the opening <svg> tag of an SVG document.
+ * Accepts either the SVG markup string or a dict with `svg`.
+ * Returns (dict "width" <int> "height" <int>).
+ */ -}}
+{{- $svg := . -}}
+{{- if reflect.IsMap . -}}{{- $svg = .svg | default "" -}}{{- end -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
+{{- with $svg -}}
+    {{- with findRE `(?s)<svg[^>]*>` . 1 -}}
+        {{- $tag := index . 0 -}}
+        {{- with findRESubmatch `\swidth\s*=\s*(?:"([0-9.]+)(pt|px)?"|'([0-9.]+)(pt|px)?')` $tag 1 -}}
+            {{- $m := index . 0 -}}
+            {{- $w := float (or (index $m 1) (index $m 3)) -}}
+            {{- $unit := or (index $m 2) (index $m 4) -}}
+            {{- if eq $unit "pt" -}}{{- $w = div (mul $w 4.0) 3.0 -}}{{- end -}}
+            {{- $width = int (math.Round $w) -}}
+        {{- end -}}
+        {{- with findRESubmatch `\sheight\s*=\s*(?:"([0-9.]+)(pt|px)?"|'([0-9.]+)(pt|px)?')` $tag 1 -}}
+            {{- $m := index . 0 -}}
+            {{- $h := float (or (index $m 1) (index $m 3)) -}}
+            {{- $unit := or (index $m 2) (index $m 4) -}}
+            {{- if eq $unit "pt" -}}{{- $h = div (mul $h 4.0) 3.0 -}}{{- end -}}
+            {{- $height = int (math.Round $h) -}}
+        {{- end -}}
+        {{- if or (eq $width 0) (eq $height 0) -}}
+            {{- with findRESubmatch `\bviewBox\s*=\s*["']\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s*["']` $tag 1 -}}
+                {{- $width = int (math.Round (float (index (index . 0) 3))) -}}
+                {{- $height = int (math.Round (float (index (index . 0) 4))) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict "width" $width "height" $height) -}}

@@ -10,10 +10,24 @@
 
 {{- if $number -}}
     {{- $anchor := $id | anchorize -}}
+    {{- $isModal := false -}}
+    {{- $parent := .Parent -}}
+    {{- range $depth := seq 1 8 -}}
+        {{- if $parent -}}
+            {{- if eq $parent.Name "define" -}}
+                {{- $mode := printf "%v" ($parent.Get "mode") -}}
+                {{- if eq $mode "modal" -}}{{- $isModal = true -}}{{- end -}}
+            {{- end -}}
+            {{- $parent = $parent.Parent -}}
+        {{- end -}}
+    {{- end -}}
     {{- $countKey := printf "cite-%s" $id -}}
+    {{- if $isModal -}}
+        {{- $countKey = printf "biforma-modal-cite-%s" $id -}}
+    {{- end -}}
     {{- $count := add (.Page.Scratch.Get $countKey | default 0) 1 -}}
     {{- .Page.Scratch.Set $countKey $count -}}
-<a class="citation-ref" href="#source-{{ $anchor }}" id="cite-{{ $anchor }}-{{ $count }}" role="doc-noteref">{{ $number }}</a>
+<a class="citation-ref" href="#source-{{ $anchor }}" id="cite-{{ $anchor }}-{{ $count }}" role="doc-noteref">[{{ $number }}]</a>
 {{- else -}}
     {{- warnf "cite: source with id %q not found in %s" $id .Page.RelPermalink -}}
 <span class="citation-ref citation-ref--missing" title="{{ i18n "source_missing" }}">?</span>

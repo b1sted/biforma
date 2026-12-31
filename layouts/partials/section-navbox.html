@@ -65,7 +65,7 @@
             <button class="section-navbox-toggle" id="section-navbox-toggle" type="button"
                     aria-label="{{ i18n "section_navbox_toggle" }}" aria-expanded="true"
                     aria-controls="section-navbox-content">
-                <span class="section-navbox-toggle-icon" aria-hidden="true">−</span>
+                <span class="section-navbox-toggle-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "minus" "size" 16) }}</span>
             </button>
         </div>
         <div class="section-navbox-content" id="section-navbox-content">
@@ -76,11 +76,12 @@
                         <span>{{ .Title }}</span>
                     </div>
                     <div class="section-navbox-links">
-                        {{ range .Pages }}
-                            {{- if eq .Permalink $currentPage.Permalink }}
-                            <span class="section-navbox-current" aria-current="page">{{ .Title }}</span>
+                        {{ range $index, $page := .Pages }}
+                            {{- if $index }}<span class="section-navbox-sep" aria-hidden="true">·</span>{{ end -}}
+                            {{- if eq $page.Permalink $currentPage.Permalink }}
+                            <span class="section-navbox-current" aria-current="page">{{ $page.Title }}</span>
                             {{- else }}
-                            <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+                            <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
                             {{- end }}
                         {{ end }}
                     </div>

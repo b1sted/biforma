@@ -130,6 +130,12 @@ jobs:
           if [ "${{ matrix.hugo }}" = "0.170.1" ]; then
             test -f exampleSite/public/pagefind/pagefind.js
           fi
+          grep -q 'docs-root-link' exampleSite/public/docs/index.html
+          grep -q 'sidebar-toggle' exampleSite/public/docs/index.html
+          if grep -q 'nav-group-details' exampleSite/public/docs/index.html; then
+            echo "docs sidebar should use the tree toggle markup, not details groups" >&2
+            exit 1
+          fi
           echo "Build output OK"
 
       - name: Smoke test minimal sites
@@ -200,6 +206,24 @@ jobs:
 
           Page with a sprite icon in the header menu.
           EOF
+          mkdir -p "$site/content/guides/nested"
+          cat > "$site/content/guides/nested/_index.md" <<'EOF'
+          ---
+          title: "Nested"
+          ---
+          EOF
+          cat > "$site/content/guides/nested/child.md" <<'EOF'
+          ---
+          title: "Nested page"
+          ---
+          EOF
+          cat > "$site/content/guides/grouped.md" <<'EOF'
+          ---
+          title: "Grouped page"
+          group: "notes"
+          group_title: "Notes"
+          ---
+          EOF
           cat > "$site/content/rss/_index.md" <<'EOF'
           ---
           title: "RSS"
@@ -237,6 +261,13 @@ jobs:
           for route in rss about; do
             grep -q 'id=sidebar' "$site/public/$route/index.html"
             grep -q 'data-docs-root=guides' "$site/public/$route/index.html"
+            grep -q 'docs-root-link' "$site/public/$route/index.html"
+            grep -q 'sidebar-toggle' "$site/public/$route/index.html"
+            grep -q 'sidebar-group-toggle' "$site/public/$route/index.html"
+            if grep -q 'nav-group-details' "$site/public/$route/index.html"; then
+              echo "legacy details group markup leaked into /$route/" >&2
+              exit 1
+            fi
             if grep -q 'sidebar-drawer-only' "$site/public/$route/index.html"; then
               echo "single-themeMode site should keep the desktop sidebar on /$route/" >&2
               exit 1

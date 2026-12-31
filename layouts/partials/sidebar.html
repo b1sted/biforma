@@ -29,7 +29,7 @@
         {{ if $isBlog }}
             <div class="blog-sidebar-wrapper">
 
-                {{ $aboutPage := site.GetPage "about" }}
+                {{ $aboutPage := partialCached "about-page.html" . site.Language.Lang }}
                 {{- $showAbout := true -}}
                 {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
                 {{ $hasAbout := and $showAbout $aboutPage }}
@@ -242,30 +242,39 @@
             {{ $rootPages = where $rootPages "Type" "ne" "about" }}
             {{ $rootPages = where $rootPages "Layout" "not in" (slice "listing" "landing") }}
             {{ if $rootPages }}
-                <section class="nav-section nav-section-root">
-                    {{ $hideTitle := false }}
-                    {{ with $context.Site.Params.sidebar }}{{ $hideTitle = .hideGeneralTitle }}{{ end }}
-
+                {{ $hideTitle := false }}
+                {{ with $context.Site.Params.sidebar }}{{ $hideTitle = .hideGeneralTitle }}{{ end }}
+                {{ $generalTitle := i18n "sidebar_general" }}
+                {{ with $context.Site.Params.sidebar.generalTitle }}{{ $generalTitle = . }}{{ end }}
+                {{ $generalTree := partial "docs-nav-tree.html" (dict
+                    "key" "general"
+                    "title" $generalTitle
+                    "href" $context.Site.Home.RelPermalink
+                    "pages" $rootPages
+                    "currentPage" $currentPage
+                ) }}
+                <section class="sidebar-block docs-nav-root" data-docs-root="general">
                     {{ if not $hideTitle }}
-                    <div class="nav-section-title">
-                        {{ with $context.Site.Params.sidebar.generalTitle }}{{ . }}{{ else }}{{ i18n "sidebar_general" }}{{ end }}
-                    </div>
+                    <a class="sidebar-block-title docs-root-title docs-root-link{{ if $generalTree.active }} active{{ end }}" href="{{ $generalTree.href }}"{{ if $generalTree.active }} aria-current="page"{{ end }}>{{ $generalTree.title }}</a>
                     {{ end }}
-
-                    {{ partial "nav-items.html" (dict "pages" $rootPages "currentPage" $currentPage "site" $context.Site) }}
+                    {{ partial "docs-nav-list.html" (dict "nodes" $generalTree.children "level" 1) }}
                 </section>
             {{ end }}
 
             {{ $docsSections := partialCached "docs-sections.html" $context site.Language.Lang }}
             {{ range $docsSections }}
-                {{ partial "nav-section.html" (dict "section" . "currentPage" $currentPage "root" true) }}
+                {{ $rootTree := partial "docs-nav-tree.html" (dict "root" . "currentPage" $currentPage) }}
+                <section class="sidebar-block docs-nav-root" data-docs-root="{{ .Section }}">
+                    <a class="sidebar-block-title docs-root-title docs-root-link{{ if $rootTree.active }} active{{ end }}" href="{{ $rootTree.href }}" title="{{ $rootTree.title }}"{{ if $rootTree.active }} aria-current="page"{{ end }}>{{ $rootTree.title }}</a>
+                    {{ partial "docs-nav-list.html" (dict "nodes" $rootTree.children "level" 1) }}
+                </section>
             {{ end }}
             {{- end -}}
         {{ end }}
 
         {{- $headerMenu := site.Menus.header -}}
         {{- $contactLinks := partialCached "contact-links.html" $context site.Language.Lang -}}
-        {{- $aboutPage := site.GetPage "about" -}}
+        {{- $aboutPage := partialCached "about-page.html" . site.Language.Lang -}}
         {{- $showAbout := true -}}
         {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
 

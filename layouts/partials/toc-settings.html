@@ -1,0 +1,72 @@
+{{- /*
+ * Resolve table-of-contents mode for a page.
+ * Returns (dict "enabled" <bool> "position" "auto"|"inline"|"sidebar"|"off").
+ *
+ * Priority: front matter tocPosition/toc -> params.toc.position -> "auto".
+ * Legacy tocDisable/hideToc and `toc: false` keep disabling the TOC.
+ */ -}}
+{{- $position := "auto" -}}
+
+{{- /* Site configuration: params.toc.position (and optional tocPosition alias). */ -}}
+{{- $configToc := site.Params.toc -}}
+{{- if reflect.IsMap $configToc -}}
+    {{- range $key, $value := $configToc -}}
+        {{- if eq (lower (printf "%v" $key)) "position" -}}
+            {{- $position = lower (printf "%v" $value) -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if eq $configToc false -}}
+    {{- $position = "off" -}}
+{{- end -}}
+{{- range $key, $value := site.Params -}}
+    {{- if eq (lower (printf "%v" $key)) "tocposition" -}}
+        {{- $position = lower (printf "%v" $value) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Page front matter: `toc` can be a bool or a mode string. */ -}}
+{{- range $key, $value := .Params -}}
+    {{- if eq (lower (printf "%v" $key)) "toc" -}}
+        {{- if eq $value false -}}
+            {{- $position = "off" -}}
+        {{- else if eq $value true -}}
+            {{- if eq $position "off" -}}{{- $position = "auto" -}}{{- end -}}
+        {{- else -}}
+            {{- $position = lower (printf "%v" $value) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- range $key, $value := .Params -}}
+    {{- if eq (lower (printf "%v" $key)) "tocposition" -}}
+        {{- $position = lower (printf "%v" $value) -}}
+    {{- end -}}
+{{- end -}}
+{{- if or .Params.tocDisable .Params.hideToc -}}
+    {{- $position = "off" -}}
+{{- end -}}
+
+{{- if eq $position "false" -}}{{- $position = "off" -}}{{- end -}}
+{{- if in (slice "none" "disabled" "disable") $position -}}{{- $position = "off" -}}{{- end -}}
+{{- if not (in (slice "auto" "inline" "sidebar" "off") $position) -}}
+    {{- if not (site.Store.Get "tocPositionWarned") -}}
+        {{- warnf "toc: invalid toc position %q on %s; expected auto, inline, sidebar or off. Falling back to auto." $position .RelPermalink -}}
+        {{- site.Store.Set "tocPositionWarned" true -}}
+    {{- end -}}
+    {{- $position = "auto" -}}
+{{- end -}}
+
+{{- $enabled := ne $position "off" -}}
+{{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- if $enabled -}}
+    {{- if or (in (slice "section" "taxonomy" "term" "home") .Kind) (in (slice "about" "listing" "landing" "404") $ctx.mode) -}}
+        {{- $enabled = false -}}
+    {{- end -}}
+{{- end -}}
+{{- if $enabled -}}
+    {{- $toc := .TableOfContents -}}
+    {{- if or (not $toc) (lt (strings.Count "<li>" $toc) 2) -}}
+        {{- $enabled = false -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $enabled -}}{{- $position = "off" -}}{{- end -}}
+{{- return (dict "enabled" $enabled "position" $position) -}}

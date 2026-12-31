@@ -1,0 +1,3 @@
+{{- $page := .page -}}
+{{- $class := .class | default "card-reading-time" -}}
+<span class="{{ $class }}"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ $page.ReadingTime }} {{ i18n "reading_time_min" }}</span>

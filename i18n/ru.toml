@@ -268,6 +268,9 @@ other = "Свернуть все"
 [section_navbox_toggle]
 other = "Развернуть или свернуть навигацию по разделу"
 
+[section_group_toggle]
+other = "Развернуть или свернуть группу"
+
 [filter_all]
 other = "Все"
 
@@ -475,6 +478,9 @@ other = "открывается в новой вкладке"
 
 [aria_pagination]
 other = "Пагинация"
+
+[aria_sidebar_toggle]
+other = "Переключить навигацию по разделу"
 
 [heading_anchor_link]
 other = "Перейти к разделу"

@@ -1,6 +1,9 @@
-<aside class="toc-sidebar" aria-label="{{ i18n "toc_title" }}">
+{{- $toc := partial "toc-settings.html" . -}}
+{{- if and $toc.enabled (in (slice "auto" "sidebar") $toc.position) -}}
+<aside class="toc-sidebar" aria-label="{{ i18n "toc_title" }}" data-toc-position="{{ $toc.position }}">
     <h3 class="toc-title" id="toc-title">{{ i18n "toc_title" }}</h3>
     <nav class="toc-nav" aria-labelledby="toc-title">
         {{- partial "toc-html.html" (dict "toc" .TableOfContents "id" "TableOfContents") -}}
     </nav>
 </aside>
+{{- end -}}

@@ -4,12 +4,13 @@
 {{- if not $donation.crypto.enabled -}}
     {{- $cardLabel = site.Params.donateButtonText | default $cardLabel -}}
 {{- end -}}
+{{- $fallbackURL := $donation.card.url | default "#donate" -}}
 <div class="donation-actions">
     {{- if $donation.card.multiple }}
-    <button type="button" class="donation-button donation-button-card" data-donation-open="card" aria-haspopup="dialog" aria-label="{{ $cardLabel }}">
+    <a href="{{ $donation.card.url }}" class="donation-button donation-button-card" target="_blank" rel="noopener noreferrer" data-donation-open="card" aria-haspopup="dialog" aria-label="{{ $cardLabel }}">
         <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-credit-card" | relURL }}"></use></svg>
         <span>{{ $cardLabel }}</span>
-    </button>
+    </a>
     {{- else if $donation.card.url }}
     <a href="{{ $donation.card.url }}" class="donation-button donation-button-card" target="_blank" rel="noopener noreferrer" data-donation-method="card" aria-label="{{ $cardLabel }} ({{ i18n "aria_opens_new_tab" }})">
         <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-credit-card" | relURL }}"></use></svg>
@@ -17,10 +18,10 @@
     </a>
     {{- end }}
     {{- if $donation.crypto.enabled }}
-    <button type="button" class="donation-button donation-button-crypto" data-donation-open="crypto" aria-haspopup="dialog">
+    <a href="{{ $fallbackURL }}" class="donation-button donation-button-crypto" data-donation-open="crypto" aria-haspopup="dialog">
         <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-wallet" | relURL }}"></use></svg>
         <span>{{ i18n "donate_crypto" }}</span>
-    </button>
+    </a>
     {{- end }}
 </div>
 {{- end -}}

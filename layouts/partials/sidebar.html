@@ -110,12 +110,13 @@
                         <div class="profile-socials">
                             {{ range . }}
                                 {{- if and (eq .key "donate") $donationModal }}
-                                <button type="button"
-                                        class="profile-social-link profile-social-donate"
-                                        data-donation-open="all" aria-haspopup="dialog"
-                                        aria-label="{{ .label }}">
+                                <a href="{{ .url }}"
+                                   class="profile-social-link profile-social-donate"
+                                   data-donation-open="all" aria-haspopup="dialog"
+                                   {{ if .external }}target="_blank" rel="{{ .rel }}"{{ end }}
+                                   aria-label="{{ .label }}">
                                     <svg width="18" height="18" aria-hidden="true"><use href="{{ printf "icons.svg#icon-%s" .icon | relURL }}"></use></svg>
-                                </button>
+                                </a>
                                 {{- else }}
                                 <a href="{{ if .email }}#{{ else }}{{ .url }}{{ end }}"
                                    {{ if .email }}data-email="{{ .dataEmail }}"{{ else }}target="_blank" rel="{{ .rel }}"{{ end }}
@@ -312,12 +313,12 @@
                     {{- with $contactLinks.donate }}
                         {{- if not (in $menuURLs .) }}
                             {{- if $donationModal }}
-                            <button type="button" class="sidebar-drawer-link" data-donation-open="all" aria-haspopup="dialog">
+                            <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer" data-donation-open="all" aria-haspopup="dialog">
                                 <svg width="18" height="18" aria-hidden="true">
                                     <use href="{{ "icons.svg#icon-heart" | relURL }}"></use>
                                 </svg>
                                 <span>{{ i18n "nav_donate" | default "Donate" }}</span>
-                            </button>
+                            </a>
                             {{- else }}
                             <a href="{{ . }}" class="sidebar-drawer-link" target="_blank" rel="noopener noreferrer">
                                 <svg width="18" height="18" aria-hidden="true">

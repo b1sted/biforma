@@ -151,7 +151,14 @@
 {{- if isset $modalRaw "eyebrow" -}}{{- $modalEyebrow = $modalRaw.eyebrow -}}{{- end -}}
 
 {{- $qrRaw := $raw.qr | default dict -}}
-{{- $qrLevel := $qrRaw.level | default "medium" -}}
+{{- $qrLevel := lower (printf "%v" ($qrRaw.level | default "medium")) -}}
+{{- if not (in (slice "low" "medium" "quartile" "high") $qrLevel) -}}
+    {{- if not (site.Store.Get "donationQrLevelWarned") -}}
+        {{- warnf "donations: invalid qr.level %q in data/donations.yaml; expected low, medium, quartile or high. Falling back to medium." $qrLevel -}}
+        {{- site.Store.Set "donationQrLevelWarned" true -}}
+    {{- end -}}
+    {{- $qrLevel = "medium" -}}
+{{- end -}}
 {{- $qrScale := int ($qrRaw.scale | default 16) -}}
 
 {{- $wallets := slice -}}
@@ -161,7 +168,7 @@
     {{- if not $address -}}
         {{- warnf "donation wallet %q has no address; skipped" ($walletRaw.id | default (printf "#%d" (add $index 1))) -}}
     {{- else -}}
-        {{- $label := $walletRaw.label | default $walletRaw.title | default $walletRaw.coin | default (printf "Wallet %d" (add $index 1)) -}}
+        {{- $label := $walletRaw.label | default $walletRaw.title | default $walletRaw.coin | default (printf (i18n "donate_wallet_default" | default "Wallet %d") (add $index 1)) -}}
         {{- $id := $walletRaw.id | default (anchorize $label) -}}
         {{- if in $walletIDs $id -}}
             {{- errorf "donation wallet id %q is duplicated; give every wallet a unique id" $id -}}

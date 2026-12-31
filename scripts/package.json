@@ -1,16 +1,26 @@
 {
   "name": "biforma-ssr-scripts",
   "private": true,
+  "type": "module",
   "description": "Optional build-time KaTeX and Mermaid rendering scripts for the Biforma Hugo theme.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
-    "render:math": "node render-math.js",
-    "render:mermaid": "node render-mermaid.js",
-    "audit:ui": "node ui-audit.mjs",
-    "test": "node --test test/*.test.mjs",
-    "validate:build": "node validate-build.mjs"
+    "render:math": "node render-math.ts",
+    "render:mermaid": "node render-mermaid.ts",
+    "audit:ui": "node ui-audit.ts",
+    "typecheck": "tsc --noEmit -p ../tsconfig.json && tsc --noEmit -p ../tsconfig.scripts.json",
+    "test": "node --test test/*.test.ts",
+    "validate:build": "node validate-build.ts"
   },
   "dependencies": {
     "jsdom": "^27.0.0",
     "puppeteer-core": "^24.0.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^27.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
   }
 }

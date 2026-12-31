@@ -53,8 +53,8 @@ pipeline, and a comprehensive set of technical-writing components.
   plus a dedicated disassembly renderer (`x86asm`, `armasm`, `aarch64`, `disasm`,
   `objdump`) that colors addresses, bytes, opcodes, registers, and symbols.
 - **Math and diagrams**: KaTeX formulas and Mermaid diagrams load on demand;
-  optional build-time SSR is available through `scripts/render-math.js` and
-  `scripts/render-mermaid.js` (`scripts/package.json` declares `jsdom` and
+  optional build-time SSR is available through `scripts/render-math.ts` and
+  `scripts/render-mermaid.ts` (`scripts/package.json` declares `jsdom` and
   `puppeteer-core`).
 - **Search**: Pagefind is built after Hugo with `npx pagefind --site public`;
   the search modal lazy-loads the index and filters by language.
@@ -130,8 +130,9 @@ and run them after Hugo:
 
 ```bash
 npm --prefix scripts install
-node scripts/render-math.js exampleSite/public
-node scripts/render-mermaid.js exampleSite/public
+npm --prefix scripts run typecheck
+node scripts/render-math.ts exampleSite/public
+node scripts/render-mermaid.ts exampleSite/public
 ```
 
 The same commands are available as npm scripts:
@@ -142,9 +143,12 @@ npm run render:math -- ../exampleSite/public
 npm run render:mermaid -- ../exampleSite/public
 ```
 
-Both scripts are optional; `render-math.js` requires `jsdom` and
-`render-mermaid.js` requires `jsdom` plus `puppeteer-core` and a local
-Chromium/Chrome binary.
+Both scripts are optional; `render-math.ts` requires `jsdom` and
+`render-mermaid.ts` requires `jsdom` plus `puppeteer-core` and a local
+Chromium/Chrome binary. Client modules in `assets/js/**/*.ts` and scripts in
+`scripts/*.ts` are checked by strict TypeScript configs (`tsconfig.json` and
+`tsconfig.scripts.json`) via `npm --prefix scripts run typecheck`; scripts use
+native Node ESM TypeScript on Node >= 22.18.
 
 ## Example Site
 

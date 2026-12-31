@@ -7,8 +7,9 @@
 {{- $themeInitContent := "" -}}
 {{- $themeInitHash := "" -}}
 {{- $themeInitAsset := "" -}}
-{{- with resources.Get "js/theme-init.js" -}}
-    {{- $minified := . | minify -}}
+{{- with resources.Get "js/theme-init.ts" -}}
+    {{- $built := . | js.Build (dict "target" "es2020" "format" "iife" "minify" false "targetPath" "js/theme-init.js") -}}
+    {{- $minified := $built | minify -}}
     {{- $themeInitContent = $minified.Content -}}
     {{- $themeInitAsset = $minified | fingerprint "sha256" -}}
     {{- $themeInitHash = printf "'%s'" $themeInitAsset.Data.Integrity -}}
@@ -195,7 +196,7 @@
 {{- end }}
 <link rel="preload" href="{{ $mainBundle.RelPermalink }}" as="style" data-deferred-style>
 <noscript><link rel="stylesheet" href="{{ $mainBundle.RelPermalink }}"></noscript>
-{{- $cssLoader := resources.Get "js/css-async.js" | minify | fingerprint -}}
+{{- $cssLoader := resources.Get "js/css-async.ts" | js.Build (dict "target" "es2020" "format" "iife" "minify" (not hugo.IsServer) "targetPath" "js/css-async.js") | fingerprint -}}
 <script defer src="{{ $cssLoader.RelPermalink }}" integrity="{{ $cssLoader.Data.Integrity }}"></script>
 
 {{- if $features.hasMath -}}
@@ -203,8 +204,11 @@
 <noscript><link rel="stylesheet" href="{{ "css/katex.min.css" | relURL }}"></noscript>
 <script defer src="{{ "js/katex.min.js" | relURL }}"></script>
 <script defer src="{{ "js/auto-render.min.js" | relURL }}"></script>
-{{- $mathFallback := resources.Get "js/math-fallback.js" | minify | fingerprint -}}
-<script defer src="{{ $mathFallback.RelPermalink }}" integrity="{{ $mathFallback.Data.Integrity }}"></script>
+{{- with resources.Get "js/math-fallback.ts" -}}
+    {{- $fallbackOpts := dict "target" "es2020" "format" "iife" "minify" (not hugo.IsServer) "targetPath" "js/math-fallback.bundle.js" -}}
+    {{- $mathFallback := . | js.Build $fallbackOpts | fingerprint -}}
+    <script defer src="{{ $mathFallback.RelPermalink }}" integrity="{{ $mathFallback.Data.Integrity }}"></script>
+{{- end -}}
 {{- end -}}
 
 {{- $isBlogFeedSection := and (not .IsHome) (eq .Kind "section") $isBlog (eq .RelPermalink (partialCached "blog-root-url.html" . site.Language.Lang)) -}}

@@ -54,8 +54,20 @@ jobs:
         with:
           node-version: 24
 
+      - name: Install script dependencies
+        run: |
+          set -euo pipefail
+          npm --prefix scripts install --no-package-lock --no-audit --no-fund
+
+      - name: Run typecheck
+        run: |
+          set -euo pipefail
+          npm --prefix scripts run typecheck
+
       - name: Run JavaScript unit tests
-        run: node --test scripts/test/*.test.mjs
+        run: |
+          set -euo pipefail
+          npm --prefix scripts test
 
       - name: Build site
         env:
@@ -64,18 +76,12 @@ jobs:
           set -euo pipefail
           hugo --source exampleSite --gc --minify --panicOnWarning --printPathWarnings
 
-      - name: Install script dependencies
-        if: matrix.hugo == '0.170.1'
-        run: |
-          set -euo pipefail
-          npm --prefix scripts install --no-package-lock --no-audit --no-fund
-
       - name: Pre-render math and Mermaid
         if: matrix.hugo == '0.170.1'
         run: |
           set -euo pipefail
-          node scripts/render-math.js exampleSite/public
-          node scripts/render-mermaid.js exampleSite/public
+          node scripts/render-math.ts exampleSite/public
+          node scripts/render-mermaid.ts exampleSite/public
 
       - name: Build starter site
         env:
@@ -95,8 +101,8 @@ jobs:
       - name: Validate built output
         run: |
           set -euo pipefail
-          node scripts/validate-build.mjs exampleSite/public
-          node scripts/validate-build.mjs starter/public
+          node scripts/validate-build.ts exampleSite/public
+          node scripts/validate-build.ts starter/public
 
       - name: Build search index
         if: matrix.hugo == '0.170.1'
@@ -108,7 +114,7 @@ jobs:
         if: matrix.hugo == '0.170.1'
         run: |
           set -euo pipefail
-          node scripts/ui-audit.mjs
+          node scripts/ui-audit.ts
 
       - name: Run Lighthouse CI
         if: matrix.hugo == '0.170.1'
@@ -385,19 +391,19 @@ jobs:
           }
 
           make_csp_site ga '  googleAnalytics = "G-TEST123"'
-          node scripts/validate-build.mjs "$root/ga/public" --analytics=ga
+          node scripts/validate-build.ts "$root/ga/public" --analytics=ga
 
           make_csp_site gtm '  googleTagManager = "GTM-TEST123"'
-          node scripts/validate-build.mjs "$root/gtm/public" --analytics=gtm
+          node scripts/validate-build.ts "$root/gtm/public" --analytics=gtm
 
           make_csp_site ym '  yandexMetrika = 12345678'
-          node scripts/validate-build.mjs "$root/ym/public" --analytics=ym
+          node scripts/validate-build.ts "$root/ym/public" --analytics=ym
 
           make_csp_site custom-script-src "  csp = \"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:\""
-          node scripts/validate-build.mjs "$root/custom-script-src/public"
+          node scripts/validate-build.ts "$root/custom-script-src/public"
 
           make_csp_site custom-default-src "  csp = \"default-src 'self'; style-src 'self' 'unsafe-inline'\""
-          node scripts/validate-build.mjs "$root/custom-default-src/public" --allow-external-theme-init
+          node scripts/validate-build.ts "$root/custom-default-src/public" --allow-external-theme-init
 
           make_csp_site csp-off "  csp = false"
           if grep -q 'Content-Security-Policy' "$root/csp-off/public/index.html"; then

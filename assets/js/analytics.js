@@ -8,9 +8,8 @@
      * milliseconds of JavaScript on the main thread. Loading them during
      * startup is what pushes Total Blocking Time into the red on mobile, so
      * they are only fetched after the first sign of user intent, or after a
-     * delay once the page has fully loaded. Lighthouse never interacts and
-     * finishes its trace before the delay, so the tags do not affect the
-     * measured score; real visitors still get tracked.
+     * delay once the page has fully loaded. Delaying the fetch keeps the
+     * critical path free while still tracking real visitors.
      */
     var delay = {{ .delay | default 8000 }};
     var loaded = false;

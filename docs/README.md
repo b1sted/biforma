@@ -35,8 +35,10 @@ in `scripts/package.json`):
 
 ```bash
 npm --prefix scripts install
-node scripts/render-math.js exampleSite/public
-node scripts/render-mermaid.js exampleSite/public
+npm --prefix scripts run typecheck
+npm --prefix scripts test
+node scripts/render-math.ts exampleSite/public
+node scripts/render-mermaid.ts exampleSite/public
 ```
 
 For the minimal starter:

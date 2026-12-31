@@ -1,0 +1,33 @@
+{{- /*
+ * Render a short Markdown fragment as inline HTML (without the wrapping <p>).
+ *
+ * Accepts either a plain string or a dict:
+ *   content   - Markdown source
+ *   page      - optional page context for shortcode/footnote-aware rendering
+ *   stripLinks - optional: drop anchor tags from the result
+ *
+ * Callers that need the returned string inside HTML must mark it safeHTML.
+ */ -}}
+{{- $raw := "" -}}
+{{- $page := false -}}
+{{- $stripLinks := false -}}
+{{- if reflect.IsMap . -}}
+    {{- $raw = .content | default .text | default .value | default "" -}}
+    {{- with .page -}}{{- $page = . -}}{{- end -}}
+    {{- if .stripLinks -}}{{- $stripLinks = true -}}{{- end -}}
+{{- else if . -}}
+    {{- $raw = printf "%v" . -}}
+{{- end -}}
+{{- $html := "" -}}
+{{- if $page -}}
+    {{- $html = partial "render-fragment.html" (dict "page" $page "content" $raw) -}}
+{{- else -}}
+    {{- $html = printf "%v" ($raw | markdownify) -}}
+{{- end -}}
+{{- $html = $html | strings.TrimSpace -}}
+{{- $html = replaceRE `</p>\s*<p(?:\s[^>]*)?>` " " $html -}}
+{{- $html = replaceRE `^<p(?:\s[^>]*)?>|</p>$` "" $html -}}
+{{- if $stripLinks -}}
+    {{- $html = replaceRE "</?a[^>]*>" "" $html -}}
+{{- end -}}
+{{- return $html -}}

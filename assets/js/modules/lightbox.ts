@@ -1,4 +1,4 @@
-import { decodeDiagram, renderMermaidToSvgString } from './mermaid.ts';
+import { decodeDiagram, renderMermaidToSvgString, syncMermaidTriggerLabel } from './mermaid.ts';
 import { registerModal, unregisterModal } from './modal-manager.ts';
 import { renderMathIn } from './katex-config.ts';
 
@@ -60,9 +60,10 @@ function enhanceMermaidTrigger(el: HTMLElement): void {
     if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
     if (!el.hasAttribute('aria-haspopup')) el.setAttribute('aria-haspopup', 'dialog');
-    if (!el.hasAttribute('aria-label')) {
+    if (!el.hasAttribute('aria-label') && !el.dataset.openLabel) {
         el.setAttribute('aria-label', window.i18n?.lightboxOpenDiagram || 'Open diagram in viewer');
     }
+    syncMermaidTriggerLabel(el);
 }
 
 function enhanceImageTrigger(img: HTMLImageElement): void {

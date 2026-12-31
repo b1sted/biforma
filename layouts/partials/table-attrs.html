@@ -1,0 +1,21 @@
+{{- /*
+ * Render a strict allowlisted set of HTML attributes for Markdown tables.
+ * Event handlers (on*), inline styles, URLs and any unknown attributes are
+ * dropped even when Goldmark exposes them through `.Attributes`.
+ *
+ * Params:
+ *   attrs   - attribute map from the render hook
+ *   allowed - optional slice of extra attribute names for the element
+ */ -}}
+{{- $attrs := .attrs -}}
+{{- $allowed := .allowed | default (slice) -}}
+{{- $parts := slice -}}
+{{- range $key, $value := $attrs -}}
+    {{- $name := lower (printf "%v" $key) -}}
+    {{- $isAllowed := in $allowed $name -}}
+    {{- $isSafeData := and (hasPrefix $name "data-") (findRE `^data-[a-z0-9][a-z0-9-]*$` $name 1) -}}
+    {{- if and $value (or $isAllowed $isSafeData) -}}
+        {{- $parts = $parts | append (printf `%s="%s"` $name (htmlEscape (printf "%v" $value))) -}}
+    {{- end -}}
+{{- end -}}
+{{- return (delimit $parts " ") -}}

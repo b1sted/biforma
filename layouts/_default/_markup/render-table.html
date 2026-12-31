@@ -1,21 +1,17 @@
-{{- /* Wrap every Markdown table in a responsive scroll container while keeping
-       GFM column alignment as inline styles on the cells. */ -}}
+{{- /* Wrap every Markdown table in a responsive scroll container. GFM column
+       alignment is emitted as inline styles on body cells only; header cells
+       are always centered by the stylesheet. Table attributes pass through a
+       strict allowlist before safeHTMLAttr so untrusted Markdown cannot inject
+       event handlers or inline styles. */ -}}
+{{- $allowedTableAttrs := slice "align" "class" "id" "colspan" "rowspan" "scope" -}}
+{{- $tableAttrs := partial "table-attrs.html" (dict "attrs" .Attributes "allowed" $allowedTableAttrs) -}}
 <div class="table-scroll-wrapper">
-<table
-  {{- range $k, $v := .Attributes }}
-    {{- if $v }}
-      {{- printf " %s=%q" $k $v | safeHTMLAttr }}
-    {{- end }}
-  {{- end }}>
+<table{{ with $tableAttrs }} {{ . | safeHTMLAttr }}{{ end }}>
   <thead>
     {{- range .THead }}
       <tr>
         {{- range . }}
-          <th
-            {{- with .Alignment }}
-              {{- printf " style=%q" (printf "text-align: %s" .) | safeHTMLAttr }}
-            {{- end -}}
-          >
+          <th>
             {{- .Text -}}
           </th>
         {{- end }}
@@ -26,11 +22,12 @@
     {{- range .TBody }}
       <tr>
         {{- range . }}
-          <td
-            {{- with .Alignment }}
-              {{- printf " style=%q" (printf "text-align: %s" .) | safeHTMLAttr }}
-            {{- end -}}
-          >
+          {{- $alignment := lower (printf "%v" .Alignment) -}}
+          {{- $alignAttr := "" -}}
+          {{- if in (slice "left" "center" "right") $alignment -}}
+            {{- $alignAttr = printf `style="text-align: %s"` $alignment -}}
+          {{- end }}
+          <td{{ with $alignAttr }} {{ . | safeHTMLAttr }}{{ end }}>
             {{- .Text -}}
           </td>
         {{- end }}

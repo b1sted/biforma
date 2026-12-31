@@ -5,7 +5,7 @@
 {{- $availableLangs := slice -}}
 {{- range $key, $entry := hugo.Data.licenses -}}
     {{- range $field, $value := $entry -}}
-        {{- with findRESubmatch `^(?:text|html|title)_([a-z]{2}(?:-[a-z]{2})?)$` $field -}}
+        {{- with findRESubmatch `^(?:text|html|title)_([a-z]{2}(?:-[a-z0-9]+)*)$` $field -}}
             {{- $availableLangs = $availableLangs | append (index (index . 0) 1) -}}
         {{- end -}}
     {{- end -}}
@@ -36,7 +36,7 @@
         </div>
 
         <div class="modal-tabs-container">
-            <div class="modal-tabs">
+            <div class="modal-tabs tab-strip">
                 {{- range $languageOrder }}
                 <button type="button" class="modal-tab{{ if eq . $activeLang }} active{{ end }}" data-lang="{{ . }}">{{ . | upper }}</button>
                 {{- end }}

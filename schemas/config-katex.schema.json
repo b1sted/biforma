@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/config-katex.schema.json",
+  "title": "Biforma shared KaTeX config",
+  "description": "Contract for assets/js/config/katex.json shared by the browser module and SSR script.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["output", "delimiters", "throwOnError", "trustCommands", "strictIgnore", "strictDefault"],
+  "properties": {
+    "output": { "enum": ["htmlAndMathml", "html", "mathml"] },
+    "delimiters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["left", "right", "display"],
+        "properties": {
+          "left": { "type": "string", "minLength": 1 },
+          "right": { "type": "string", "minLength": 1 },
+          "display": { "type": "boolean" }
+        }
+      }
+    },
+    "throwOnError": { "type": "boolean" },
+    "trustCommands": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "strictIgnore": { "type": "string", "minLength": 1 },
+    "strictDefault": { "enum": ["ignore", "warn", "error"] }
+  }
+}

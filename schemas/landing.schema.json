@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/landing.schema.json",
+  "title": "Biforma landing data",
+  "description": "Contract for data/landing*.yaml consumed by layouts/partials/landing-data.html and landing-main.html.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "hero": { "$ref": "#/$defs/hero" },
+    "stats": { "$ref": "#/$defs/stats" },
+    "showcase": { "$ref": "#/$defs/showcase" },
+    "highlights": { "$ref": "#/$defs/highlights" },
+    "channels": { "$ref": "#/$defs/channels" },
+    "split": { "$ref": "#/$defs/split" },
+    "faq": { "$ref": "#/$defs/faq" },
+    "cta": { "$ref": "#/$defs/cta" }
+  },
+  "$defs": {
+    "localizedText": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string" }
+        }
+      ]
+    },
+    "titleObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lead": { "$ref": "#/$defs/localizedText" },
+        "accent": { "$ref": "#/$defs/localizedText" }
+      },
+      "anyOf": [
+        { "required": ["lead"] },
+        { "required": ["accent"] }
+      ]
+    },
+    "titleValue": {
+      "anyOf": [
+        { "$ref": "#/$defs/localizedText" },
+        { "$ref": "#/$defs/titleObject" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "oneOf": [
+              { "$ref": "#/$defs/localizedText" },
+              { "$ref": "#/$defs/titleObject" }
+            ]
+          }
+        }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "label": { "$ref": "#/$defs/localizedText" },
+        "text": { "$ref": "#/$defs/localizedText" },
+        "url": { "type": "string" },
+        "style": { "enum": ["primary", "secondary", "link"] },
+        "arrow": { "type": "boolean" },
+        "external": { "type": "boolean" }
+      },
+      "anyOf": [
+        { "required": ["label"] },
+        { "required": ["text"] }
+      ]
+    },
+    "actions": {
+      "oneOf": [
+        { "$ref": "#/$defs/action" },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "primary": { "$ref": "#/$defs/action" },
+            "secondary": { "$ref": "#/$defs/action" },
+            "link": { "$ref": "#/$defs/action" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/action" }
+        },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" } }
+      ]
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url"],
+      "properties": {
+        "label": { "$ref": "#/$defs/localizedText" },
+        "url": { "type": "string" }
+      }
+    },
+    "terminalSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": {
+        "command": { "$ref": "#/$defs/localizedText" },
+        "output": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/localizedText" }
+        }
+      }
+    },
+    "hero": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": "string" },
+        "eyebrow": { "$ref": "#/$defs/localizedText" },
+        "eyebrow_dot": { "type": "boolean" },
+        "dot": { "type": "boolean" },
+        "title": { "$ref": "#/$defs/titleValue" },
+        "tagline": { "$ref": "#/$defs/localizedText" },
+        "note": { "$ref": "#/$defs/localizedText" },
+        "badges": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/localizedText" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["text"],
+                "properties": {
+                  "text": { "$ref": "#/$defs/localizedText" },
+                  "dot": { "type": "boolean" }
+                }
+              }
+            ]
+          }
+        },
+        "actions": { "$ref": "#/$defs/actions" },
+        "cta": { "$ref": "#/$defs/actions" },
+        "image": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["src"],
+              "properties": {
+                "src": { "type": "string" },
+                "alt": { "$ref": "#/$defs/localizedText" },
+                "caption": { "$ref": "#/$defs/localizedText" },
+                "lightbox": { "type": "boolean" }
+              }
+            }
+          ]
+        },
+        "terminal": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "title": { "$ref": "#/$defs/localizedText" },
+            "host": { "$ref": "#/$defs/localizedText" },
+            "directory": { "$ref": "#/$defs/localizedText" },
+            "caption": { "$ref": "#/$defs/localizedText" },
+            "aria_label": { "$ref": "#/$defs/localizedText" },
+            "sessions": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/terminalSession" }
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "label": { "$ref": "#/$defs/localizedText" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["value", "label"],
+            "properties": {
+              "value": { "$ref": "#/$defs/localizedText" },
+              "label": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        }
+      }
+    },
+    "showcase": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/localizedText" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["name"],
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "$ref": "#/$defs/localizedText" },
+              "version": { "$ref": "#/$defs/localizedText" },
+              "icon": { "$ref": "#/$defs/localizedText" },
+              "tagline": { "$ref": "#/$defs/localizedText" },
+              "description": { "$ref": "#/$defs/localizedText" },
+              "screenshot": {
+                "oneOf": [
+                  { "type": "string" },
+                  {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "required": ["src"],
+                    "properties": {
+                      "src": { "type": "string" },
+                      "alt": { "$ref": "#/$defs/localizedText" },
+                      "caption": { "$ref": "#/$defs/localizedText" }
+                    }
+                  }
+                ]
+              },
+              "chips": { "type": "array", "items": { "$ref": "#/$defs/localizedText" } },
+              "features": { "type": "array", "items": { "$ref": "#/$defs/localizedText" } },
+              "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+            }
+          }
+        }
+      }
+    },
+    "highlights": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/localizedText" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["title", "text"],
+            "properties": {
+              "icon": { "$ref": "#/$defs/localizedText" },
+              "title": { "$ref": "#/$defs/localizedText" },
+              "text": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        }
+      }
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/localizedText" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "endpoints_note": { "$ref": "#/$defs/localizedText" },
+        "endpoints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["path", "url", "title"],
+            "properties": {
+              "path": { "type": "string" },
+              "url": { "type": "string" },
+              "title": { "$ref": "#/$defs/localizedText" },
+              "meta": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["title"],
+            "properties": {
+              "tag": { "$ref": "#/$defs/localizedText" },
+              "title": { "$ref": "#/$defs/localizedText" },
+              "code": { "$ref": "#/$defs/localizedText" },
+              "lang": { "type": "string" },
+              "code_title": { "$ref": "#/$defs/localizedText" },
+              "note": { "$ref": "#/$defs/localizedText" },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "required": ["label", "code"],
+                  "properties": {
+                    "label": { "$ref": "#/$defs/localizedText" },
+                    "code": { "$ref": "#/$defs/localizedText" },
+                    "lang": { "type": "string" },
+                    "title": { "$ref": "#/$defs/localizedText" },
+                    "highlight": { "type": "boolean" }
+                  }
+                }
+              },
+              "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+            }
+          }
+        }
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/localizedText" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "note": { "$ref": "#/$defs/localizedText" },
+        "link": { "$ref": "#/$defs/link" },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["title", "code"],
+            "properties": {
+              "title": { "$ref": "#/$defs/localizedText" },
+              "lang": { "type": "string" },
+              "code": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        }
+      }
+    },
+    "faq": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "kicker": { "$ref": "#/$defs/localizedText" },
+        "title": { "$ref": "#/$defs/localizedText" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["q", "a"],
+            "properties": {
+              "q": { "$ref": "#/$defs/localizedText" },
+              "a": { "$ref": "#/$defs/localizedText" }
+            }
+          }
+        }
+      }
+    },
+    "cta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "title": { "$ref": "#/$defs/localizedText" },
+        "text": { "$ref": "#/$defs/localizedText" },
+        "actions": { "$ref": "#/$defs/actions" }
+      }
+    }
+  }
+}

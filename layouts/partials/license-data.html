@@ -31,7 +31,7 @@
         {{- $item := $val -}}
         {{- $langs := slice -}}
         {{- range $field, $_ := $val -}}
-            {{- with findRESubmatch `^(?:text|html|title)_([a-z]{2}(?:-[a-z]{2})?)$` $field -}}
+            {{- with findRESubmatch `^(?:text|html|title)_([a-z]{2}(?:-[a-z0-9]+)*)$` $field -}}
                 {{- $langs = $langs | append (index (index . 0) 1) -}}
             {{- end -}}
         {{- end -}}

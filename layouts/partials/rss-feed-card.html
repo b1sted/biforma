@@ -1,12 +1,10 @@
 {{- $openLabel := printf (i18n "rss_open_feed_named" | default "Open RSS feed: %s") .title -}}
+{{- $fallbackIcon := strings.TrimPrefix "icon-" (lower (printf "%v" (.iconID | default "icon-rss"))) -}}
+{{- $icon := .icon | default $fallbackIcon -}}
 <div class="rss-feed-card" data-rss-url="{{ .url }}">
     <div class="rss-card-header">
         <div class="rss-card-icon-box" aria-hidden="true">
-            {{- if .icon -}}
-                <span class="rss-card-icon-emoji">{{ .icon }}</span>
-            {{- else -}}
-                <svg class="rss-card-icon-svg" width="20" height="20" aria-hidden="true"><use href="{{ printf "icons.svg#%s" (.iconID | default "icon-rss") | relURL }}"></use></svg>
-            {{- end -}}
+            {{ partial "ui-icon.html" (dict "icon" $icon "size" 20 "fallback" $fallbackIcon) }}
         </div>
         <div class="rss-card-info">
             <h3 class="rss-card-title">{{ .title }}</h3>

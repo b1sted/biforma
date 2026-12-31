@@ -35,7 +35,10 @@
         {{- if eq .RelPermalink $section.RelPermalink -}}{{- $isDocsRoot = true -}}{{- end -}}
     {{- end -}}
     {{- $skipDocsRoot := and $combinedDocs $isDocsRoot (ne $section.RelPermalink $primaryDocsURL) -}}
-    {{- if not $skipDocsRoot -}}
+    {{- $sectionCtx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink site.Language.Lang) -}}
+    {{- $serviceLayouts := slice "blog-catalog" "blog-categories" "blog-sections" "listing" "landing" -}}
+    {{- $isService := or (in $serviceLayouts $section.Layout) (in (slice "about" "feeds" "404" "listing" "landing") $sectionCtx.kind) (eq $section.Params.searchHidden true) -}}
+    {{- if and (not $skipDocsRoot) (not $isService) -}}
         {{- $sectionPages := partial "rss-page-filter.html" $section.RegularPagesRecursive -}}
         {{- if and $combinedDocs $isDocsRoot -}}
             {{- $sectionPages = partial "rss-docs-pages.html" $section -}}
@@ -44,14 +47,14 @@
                subscriptions (for example /blog/assembler/index.xml) inside
                their parent card. The all-sections catalog page is a listing,
                not a feed. */ -}}
-        {{- $sectionCtx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink site.Language.Lang) -}}
         {{- $children := slice -}}
         {{- if and $showBlogSections $section.Sections -}}
             {{- if $sectionCtx.isBlog -}}
                 {{- range $section.Sections.ByWeight -}}
                     {{- $child := . -}}
-                    {{- $isCatalog := or (eq $child.Layout "blog-sections") (eq $child.Params.layout "blog-sections") -}}
-                    {{- if not $isCatalog -}}
+                    {{- $isCatalog := in (slice "blog-sections" "blog-categories" "blog-catalog") $child.Layout -}}
+                    {{- $childCtx := partialCached "page-context.html" $child (printf "%s|%s" $child.RelPermalink site.Language.Lang) -}}
+                    {{- if and (not $isCatalog) (eq $childCtx.kind "list") (eq $childCtx.mode "blog") -}}
                         {{- $childPages := partial "rss-page-filter.html" $child.RegularPagesRecursive -}}
                         {{- if $childPages -}}
                             {{- $childRss := "" -}}
@@ -73,7 +76,7 @@
                 {{- end -}}
             {{- end -}}
         {{- end -}}
-        {{- if and (ne $section.Section "rss") $sectionPages -}}
+        {{- if $sectionPages -}}
             {{- $sectionRss := "" -}}
             {{- with $section.OutputFormats.Get "RSS" -}}
                 {{- $sectionRss = .Permalink -}}

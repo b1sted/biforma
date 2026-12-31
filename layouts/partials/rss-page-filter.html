@@ -1,9 +1,27 @@
-{{- /* Unified feed filter: apply the same visibility rules to home, section
-       and UI feed counts. */ -}}
+{{- /* Unified feed filter: apply the same visibility and service-page rules to
+       home, section and UI feed counts. Service pages are recognised by their
+       resolved kind/layout rather than by hardcoded `/rss/` or `/about/`
+       section names. */ -}}
 {{- $pages := . -}}
 {{- if not (reflect.IsSlice $pages) -}}{{- $pages = slice -}}{{- end -}}
-{{- $pages = where $pages "Params.searchHidden" "!=" true -}}
-{{- $pages = where $pages "Params.noindex" "!=" true -}}
-{{- $pages = where $pages "Type" "ne" "about" -}}
-{{- $pages = where $pages "Section" "ne" "rss" -}}
-{{- return $pages -}}
+{{- $within := $pages -}}
+{{- $out := slice -}}
+{{- $serviceKinds := slice "about" "feeds" "404" "listing" "landing" -}}
+{{- $serviceLayouts := slice "listing" "landing" "blog-catalog" "blog-categories" "blog-sections" -}}
+{{- range $within -}}
+    {{- $page := . -}}
+    {{- $skip := false -}}
+    {{- if or (eq $page.Params.searchHidden true) (eq $page.Params.noindex true) (eq $page.Type "about") -}}
+        {{- $skip = true -}}
+    {{- end -}}
+    {{- if not $skip -}}
+        {{- if or (in $serviceLayouts $page.Layout) -}}
+            {{- $skip = true -}}
+        {{- else -}}
+            {{- $ctx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
+            {{- if in $serviceKinds $ctx.kind -}}{{- $skip = true -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not $skip -}}{{- $out = $out | append $page -}}{{- end -}}
+{{- end -}}
+{{- return $out -}}

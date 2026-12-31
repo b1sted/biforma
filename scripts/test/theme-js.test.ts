@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { formatSearchExcerpt } from '../../assets/js/modules/search.js';
+import { formatSearchExcerpt } from '../../assets/js/modules/search.ts';
 import {
     decodeURIComponentSafe,
     findActiveHeadingIndex,
     slugify,
-} from '../../assets/js/modules/toc.js';
-import { escapeHTML } from '../../assets/js/modules/license.js';
+} from '../../assets/js/modules/toc.ts';
+import { escapeHTML } from '../../assets/js/modules/license.ts';
 
 test('formatSearchExcerpt handles empty input', () => {
     assert.equal(formatSearchExcerpt(''), '');

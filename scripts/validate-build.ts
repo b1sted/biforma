@@ -7,13 +7,18 @@
  * - local script/link/image/use references resolve to files in the build.
  *
  * Usage:
- *   node scripts/validate-build.mjs <public-dir> [--analytics=ga,gtm,ym]
- *                                    [--allow-external-theme-init]
+ *   node scripts/validate-build.ts <public-dir> [--analytics=ga,gtm,ym]
+ *                                  [--allow-external-theme-init]
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+
+interface ScriptTag {
+    attrs: string;
+    body: string;
+}
 
 let root = '';
 let analyticsArg = '';
@@ -26,7 +31,7 @@ for (const arg of process.argv.slice(2)) {
 }
 
 if (!root) {
-    console.error('Usage: node scripts/validate-build.mjs <public-dir> [--analytics=ga,gtm,ym] [--allow-external-theme-init]');
+    console.error('Usage: node scripts/validate-build.ts <public-dir> [--analytics=ga,gtm,ym] [--allow-external-theme-init]');
     process.exit(2);
 }
 
@@ -48,12 +53,12 @@ const wantsGtm = providers.has('gtm');
 const wantsYm = providers.has('ym');
 
 const SKIP_HTML = new Set(['offline.html']);
-const failures = [];
+const failures: string[] = [];
 let pagesChecked = 0;
 let inlineHashesChecked = 0;
 let assetRefsChecked = 0;
 
-function walk(dir, out = []) {
+function walk(dir: string, out: string[] = []): string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full, out);
@@ -62,14 +67,14 @@ function walk(dir, out = []) {
     return out;
 }
 
-function fail(rel, message) {
+function fail(rel: string, message: string): void {
     failures.push(`${rel}: ${message}`);
 }
 
-function decodeEntities(value) {
+function decodeEntities(value: string): string {
     return value
-        .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-        .replace(/&#([0-9]+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+        .replace(/&#x([0-9a-f]+);/gi, (_match: string, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&#([0-9]+);/g, (_match: string, dec: string) => String.fromCodePoint(Number(dec)))
         .replace(/&quot;/g, '"')
         .replace(/&apos;/g, "'")
         .replace(/&lt;/g, '<')
@@ -77,9 +82,9 @@ function decodeEntities(value) {
         .replace(/&amp;/g, '&');
 }
 
-function extractCSP(html) {
+function extractCSP(html: string): string[] {
     const tags = html.match(/<meta\b[^>]*>/gi) || [];
-    const matches = [];
+    const matches: string[] = [];
     for (const tag of tags) {
         if (!/\bhttp-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy'|Content-Security-Policy)/i.test(tag)) continue;
         const content = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
@@ -88,22 +93,27 @@ function extractCSP(html) {
     return matches;
 }
 
-function parseCSP(value) {
-    const directives = new Map();
+function parseCSP(value: string): Map<string, string[]> {
+    const directives = new Map<string, string[]>();
     for (const part of value.split(';')) {
         const trimmed = part.trim();
         if (!trimmed) continue;
         const tokens = trimmed.split(/\s+/);
-        directives.set(tokens[0].toLowerCase(), tokens.slice(1));
+        const name = tokens[0];
+        if (!name) continue;
+        directives.set(name.toLowerCase(), tokens.slice(1));
     }
     return directives;
 }
 
-function hasDirectiveToken(directives, directive, exact) {
+function hasDirectiveToken(directives: Map<string, string[]>, directive: string, exact: string): boolean {
     return (directives.get(directive) || []).includes(exact);
 }
 
-function anyTokenMatching(directives, predicate) {
+function anyTokenMatching(
+    directives: Map<string, string[]>,
+    predicate: (token: string, name: string) => boolean,
+): boolean {
     for (const [name, tokens] of directives) {
         for (const token of tokens) {
             if (predicate(token, name)) return true;
@@ -112,22 +122,22 @@ function anyTokenMatching(directives, predicate) {
     return false;
 }
 
-function extractScripts(html) {
+function extractScripts(html: string): ScriptTag[] {
     const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-    const scripts = [];
-    let match;
+    const scripts: ScriptTag[] = [];
+    let match: RegExpExecArray | null;
     while ((match = scriptRe.exec(html))) {
-        scripts.push({ attrs: match[1], body: match[2] });
+        scripts.push({ attrs: match[1] ?? '', body: match[2] ?? '' });
     }
     return scripts;
 }
 
-function isInlineThemeInit(body) {
+function isInlineThemeInit(body: string): boolean {
     return /localStorage\.getItem\(\s*["']theme["']\s*\)/.test(body) &&
         /setAttribute\(\s*["']data-theme["']/.test(body);
 }
 
-function validateCSP(rel, cspValue) {
+function validateCSP(rel: string, cspValue: string): Map<string, string[]> {
     const directives = parseCSP(cspValue);
     const scriptSrc = directives.get('script-src');
     if (!scriptSrc || !scriptSrc.length) {
@@ -195,22 +205,22 @@ function validateCSP(rel, cspValue) {
     return directives;
 }
 
-function checkLocalAssetRefs(rel, html) {
+function checkLocalAssetRefs(rel: string, html: string): void {
     const tagRe = /<(script|link|img|source|use)\b([^>]*)>/gi;
-    let match;
+    let match: RegExpExecArray | null;
     while ((match = tagRe.exec(html))) {
-        const attrs = match[2];
+        const attrs = match[2] ?? '';
         const attrRe = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-        let attr;
+        let attr: RegExpExecArray | null;
         while ((attr = attrRe.exec(attrs))) {
             const raw = attr[1] ?? attr[2] ?? attr[3] ?? '';
             if (!raw || raw.startsWith('#') || raw.startsWith('data:')) continue;
             const ref = decodeEntities(raw);
             if (/^(?:https?:)?\/\//i.test(ref) || /^(?:mailto:|tel:|javascript:)/i.test(ref)) continue;
             if (ref.startsWith('{{')) continue;
-            const clean = ref.split(/[?#]/)[0];
+            const clean = ref.split(/[?#]/)[0] ?? '';
             if (!clean) continue;
-            let target;
+            let target: string;
             try {
                 target = clean.startsWith('/')
                     ? path.join(root, decodeURIComponent(clean))
@@ -241,18 +251,21 @@ for (const file of htmlFiles) {
     pagesChecked += 1;
 
     const cspValues = extractCSP(html);
-    if (cspValues.length !== 1) {
+    const cspValue = cspValues[0];
+    if (cspValues.length !== 1 || !cspValue) {
         fail(rel, `expected 1 CSP meta tag, found ${cspValues.length}`);
         continue;
     }
-    const directives = validateCSP(rel, cspValues[0]);
+    const directives = validateCSP(rel, cspValue);
 
     const scripts = extractScripts(html);
     const inlineBootstrap = scripts.filter((s) => !/\bsrc\s*=/i.test(s.attrs) && isInlineThemeInit(s.body));
     const externalBootstrap = scripts.filter((s) => /\bsrc\s*=\s*["']?[^"'\s>]*theme-init/i.test(s.attrs));
+    const inline = inlineBootstrap[0];
+    const external = externalBootstrap[0];
 
-    if (inlineBootstrap.length === 1 && externalBootstrap.length === 0) {
-        const body = inlineBootstrap[0].body;
+    if (inline && inlineBootstrap.length === 1 && externalBootstrap.length === 0) {
+        const body = inline.body;
         const digest = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
         const expected = `'sha256-${digest}'`;
         if (!hasDirectiveToken(directives, 'script-src', expected)) {
@@ -260,11 +273,11 @@ for (const file of htmlFiles) {
         } else {
             inlineHashesChecked += 1;
         }
-    } else if (inlineBootstrap.length === 0 && externalBootstrap.length === 1) {
+    } else if (inlineBootstrap.length === 0 && external && externalBootstrap.length === 1) {
         if (!allowExternalThemeInit) {
             fail(rel, 'theme-init is external; expected the inline CSP-hashed bootstrap');
         }
-        if (!/\bintegrity\s*=/.test(externalBootstrap[0].attrs)) {
+        if (!/\bintegrity\s*=/.test(external.attrs)) {
             fail(rel, 'external theme-init script is missing its integrity attribute');
         }
     } else {

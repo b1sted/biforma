@@ -1,0 +1,60 @@
+{{- /*
+ * Shared sort/id metadata for docs-nav-tree nodes.
+
+ * Params:
+ *   base          level2Base prefix for generated ids
+ *   kind          "page" | "section" | "group"
+ *   slugSource    path (or group key) used for the slug/id
+ *   title         node title used in the sort key
+ *   path          RelPermalink used in the sort key (empty for virtual groups)
+ *   page          optional page with an explicit weight
+ *   pages         optional pages whose smallest weight acts as fallback
+ *   sections      optional sections whose smallest weight acts as fallback
+ *   fallbackOrder default weight when nothing explicit exists
+ *
+ * Returns dict: order, pathSafe, id, sortKey.
+ */ -}}
+{{- $fallbackOrder := .fallbackOrder | default 999999 -}}
+{{- $order := $fallbackOrder -}}
+{{- $hasExplicit := false -}}
+{{- with .page -}}
+    {{- if isset .Params "weight" -}}
+        {{- $order = int .Weight -}}
+        {{- $hasExplicit = true -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $hasExplicit -}}
+    {{- with .pages -}}
+        {{- range . -}}
+            {{- if isset .Params "weight" -}}
+                {{- $weight := int .Weight -}}
+                {{- if or (not $hasExplicit) (lt $weight $order) -}}
+                    {{- $order = $weight -}}
+                {{- end -}}
+                {{- $hasExplicit = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $hasExplicit -}}
+    {{- with .sections -}}
+        {{- range . -}}
+            {{- if isset .Params "weight" -}}
+                {{- $weight := int .Weight -}}
+                {{- if or (not $hasExplicit) (lt $weight $order) -}}
+                    {{- $order = $weight -}}
+                {{- end -}}
+                {{- $hasExplicit = true -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $slugSource := .slugSource | default .path | default "" -}}
+{{- $pathSafe := replaceRE "^-+|-+$" "" (replaceRE "[^A-Za-z0-9]+" "-" (lower (printf "%v" $slugSource))) -}}
+{{- if not $pathSafe -}}{{- $pathSafe = substr (md5 (printf "%v" $slugSource)) 0 8 -}}{{- end -}}
+{{- $id := printf "%s-%s-%s" .base .kind $pathSafe -}}
+{{- $title := .title | default "" -}}
+{{- $path := .path | default "" -}}
+{{- $sortKey := printf "%012d|%s|%s|%s" (add 1000000000 $order) (lower $title) (lower $path) (lower $id) -}}
+{{- return (dict "order" $order "pathSafe" $pathSafe "id" $id "sortKey" $sortKey) -}}

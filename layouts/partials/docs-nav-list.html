@@ -1,0 +1,48 @@
+{{- /*
+    Render a normalized docs navigation list from docs-nav-tree.html output.
+    No grouping or ordering logic lives here: every node arrives ready with
+    kind, title, href, children, id, expanded and active.
+
+    Context (dict):
+      nodes     slice of normalized nodes
+      level     1 for the root list, 2 for nested lists (default 1)
+      id        list id for nested lists (used by aria-controls)
+      expanded  whether a nested list is expanded (server-rendered)
+*/ -}}
+{{- $nodes := .nodes | default (slice) -}}
+{{- $level := .level | default 1 -}}
+{{- $listId := .id | default "" -}}
+{{- $expanded := .expanded | default false -}}
+{{- $isNested := gt $level 1 -}}
+<ul class="sidebar-list{{ if $isNested }} sidebar-list--nested{{ end }}"{{ with $listId }} id="{{ . }}"{{ end }}{{ if and $isNested (not $expanded) }} data-collapsed="true"{{ end }}>
+{{- range $nodes }}
+    {{- $node := . -}}
+    {{- if and (eq $level 1) (eq $node.kind "group") -}}
+    <li class="sidebar-node sidebar-node--group">
+        <button class="sidebar-row sidebar-group-toggle" type="button" aria-expanded="{{ $node.expanded }}" aria-controls="{{ $node.id }}">
+            <span class="sidebar-link-label">{{ $node.title }}</span>
+            <span class="sidebar-chevron" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 16) }}</span>
+        </button>
+        {{ partial "docs-nav-list.html" (dict "nodes" $node.children "level" (add $level 1) "id" $node.id "expanded" $node.expanded) }}
+    </li>
+    {{- else if and (eq $level 1) (eq $node.kind "section") $node.children -}}
+    <li class="sidebar-node sidebar-node--section">
+        <div class="sidebar-row sidebar-row--split">
+            <a class="sidebar-link{{ if $node.active }} active{{ end }}" href="{{ $node.href }}"{{ if $node.active }} aria-current="page"{{ end }}>
+                <span class="sidebar-link-label">{{ $node.title }}</span>
+            </a>
+            <button class="sidebar-toggle" type="button" aria-expanded="{{ $node.expanded }}" aria-controls="{{ $node.id }}" aria-label="{{ printf "%s: %s" (i18n "aria_sidebar_toggle") $node.title }}">
+                <span class="sidebar-chevron" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 16) }}</span>
+            </button>
+        </div>
+        {{ partial "docs-nav-list.html" (dict "nodes" $node.children "level" (add $level 1) "id" $node.id "expanded" $node.expanded) }}
+    </li>
+    {{- else -}}
+    <li class="sidebar-node sidebar-node--{{ if eq $node.kind "section" }}section{{ else if eq $node.kind "group" }}group{{ else }}page{{ end }}">
+        <a class="sidebar-link{{ if $isNested }} sidebar-link--nested{{ end }}{{ if $node.active }} active{{ end }}" href="{{ $node.href }}"{{ if $node.active }} aria-current="page"{{ end }}>
+            <span class="sidebar-link-label">{{ $node.title }}</span>
+        </a>
+    </li>
+    {{- end }}
+{{- end }}
+</ul>

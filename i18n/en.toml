@@ -266,6 +266,9 @@ other = "Collapse all"
 [section_navbox_toggle]
 other = "Expand or collapse section navigation"
 
+[section_group_toggle]
+other = "Expand or collapse group"
+
 [filter_all]
 other = "All"
 
@@ -465,6 +468,9 @@ other = "opens in a new tab"
 
 [aria_pagination]
 other = "Pagination"
+
+[aria_sidebar_toggle]
+other = "Toggle section navigation"
 
 [heading_anchor_link]
 other = "Jump to section"

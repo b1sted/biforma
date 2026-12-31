@@ -1,0 +1,296 @@
+{{- /*
+    Normalize one documentation root into a sidebar tree.
+
+    Context (dict):
+      root        optional section Page for a real docs root
+      pages       optional page slice for the synthetic "general" root
+      key         optional stable root key (defaults to root.Section)
+      title/href  optional overrides for the root heading
+      currentPage page being rendered
+
+    Returns a root node:
+      kind ("section" | "group" | "page"), title, href, page, children, order,
+      id, expanded, active, sortKey
+
+    Depth is deliberately capped at two levels below the root. The level-1
+    nodes are direct grouped/ungrouped pages and real child sections. A real
+    child section's children are its direct pages (group front matter is
+    ignored there) and its child sections as plain level-2 links. A level-2
+    section never expands further; it stays active for descendants so pages
+    deeper than level 2 still highlight their parent link.
+*/ -}}
+
+{{- $currentPage := .currentPage -}}
+{{- $root := .root | default false -}}
+{{- $inputPages := .pages | default false -}}
+{{- $fallbackOrder := 999999 -}}
+
+{{- $key := .key | default "" -}}
+{{- if and (not $key) $root -}}
+    {{- $key = $root.Section | default "general" -}}
+{{- end -}}
+{{- if not $key -}}{{- $key = "general" -}}{{- end -}}
+
+{{- $keySafe := replaceRE "^-+|-+$" "" (replaceRE "[^A-Za-z0-9]+" "-" (lower $key)) -}}
+{{- if not $keySafe -}}{{- $keySafe = substr (md5 $key) 0 8 -}}{{- end -}}
+
+{{- $rootTitle := .title | default "" -}}
+{{- $rootHref := .href | default "" -}}
+{{- $rootPage := false -}}
+{{- $rootActive := false -}}
+{{- $rootExpanded := false -}}
+{{- $rootOrder := 0 -}}
+{{- if $root -}}
+    {{- $rootPage = $root -}}
+    {{- if not $rootTitle -}}{{- $rootTitle = $root.Title | default (i18n "sidebar_section") -}}{{- end -}}
+    {{- if not $rootHref -}}{{- $rootHref = $root.RelPermalink -}}{{- end -}}
+    {{- if and $currentPage ($currentPage.Eq $root) -}}{{- $rootActive = true -}}{{- end -}}
+    {{- if and $currentPage ($currentPage.IsDescendant $root) -}}{{- $rootExpanded = true -}}{{- end -}}
+    {{- if isset $root.Params "weight" -}}{{- $rootOrder = int $root.Weight -}}{{- end -}}
+{{- else -}}
+    {{- if not $rootTitle -}}{{- $rootTitle = i18n "sidebar_general" -}}{{- end -}}
+{{- end -}}
+
+{{- $rootVisiblePages := false -}}
+{{- if $root -}}
+    {{- $rootVisiblePages = where $root.RegularPages "Params.searchHidden" "!=" true -}}
+{{- else if $inputPages -}}
+    {{- $rootVisiblePages = $inputPages -}}
+{{- end -}}
+
+{{- $level1 := slice -}}
+{{- $level2Base := printf "docs-nav-%s" $keySafe -}}
+
+{{- /* Virtual groups from direct root pages with a non-empty `group`. */ -}}
+{{- if $rootVisiblePages -}}
+    {{- range $group := $rootVisiblePages.GroupByParam "group" -}}
+        {{- if ne $group.Key "" -}}
+            {{- $groupKey := $group.Key -}}
+            {{- $groupChildren := slice -}}
+            {{- range $group.Pages -}}
+                {{- $page := . -}}
+                {{- $title := $page.Title | default (i18n "page_default_title") -}}
+                {{- $path := $page.RelPermalink -}}
+                {{- $meta := partial "docs-nav-node-meta.html" (dict
+                    "base" $level2Base
+                    "kind" "page"
+                    "slugSource" $path
+                    "title" $title
+                    "path" $path
+                    "page" $page
+                    "fallbackOrder" $fallbackOrder
+                ) -}}
+                {{- $active := $currentPage.Eq $page -}}
+                {{- $groupChildren = $groupChildren | append (dict
+                    "kind" "page"
+                    "title" $title
+                    "href" $path
+                    "page" $page
+                    "children" (slice)
+                    "order" $meta.order
+                    "id" $meta.id
+                    "expanded" false
+                    "active" $active
+                    "sortKey" $meta.sortKey
+                ) -}}
+            {{- end -}}
+            {{- $groupChildren = sort $groupChildren "sortKey" "asc" -}}
+
+            {{- $groupTitle := replaceRE "^[0-9]+[.\\s—-]+" "" $groupKey -}}
+            {{- if gt (len $groupChildren) 0 -}}
+                {{- $firstPage := (index $groupChildren 0).page -}}
+                {{- with $firstPage.Params.group_title -}}
+                    {{- $groupTitle = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- $groupExpanded := false -}}
+            {{- range $groupChildren -}}
+                {{- if .active -}}{{- $groupExpanded = true -}}{{- end -}}
+            {{- end -}}
+
+            {{- $groupHref := "" -}}
+            {{- $groupMeta := partial "docs-nav-node-meta.html" (dict
+                "base" $level2Base
+                "kind" "group"
+                "slugSource" $groupKey
+                "title" $groupTitle
+                "path" $groupHref
+                "pages" $group.Pages
+                "fallbackOrder" $fallbackOrder
+            ) -}}
+            {{- $level1 = $level1 | append (dict
+                "kind" "group"
+                "title" $groupTitle
+                "href" $groupHref
+                "page" false
+                "children" $groupChildren
+                "order" $groupMeta.order
+                "id" $groupMeta.id
+                "expanded" $groupExpanded
+                "active" false
+                "sortKey" $groupMeta.sortKey
+            ) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Direct root pages without a group: level-1 plain page nodes. */ -}}
+{{- if $rootVisiblePages -}}
+    {{- range $rootVisiblePages -}}
+        {{- if or (not .Params.group) (eq .Params.group "") -}}
+            {{- $page := . -}}
+            {{- $title := $page.Title | default (i18n "page_default_title") -}}
+            {{- $path := $page.RelPermalink -}}
+            {{- $meta := partial "docs-nav-node-meta.html" (dict
+                "base" $level2Base
+                "kind" "page"
+                "slugSource" $path
+                "title" $title
+                "path" $path
+                "page" $page
+                "fallbackOrder" $fallbackOrder
+            ) -}}
+            {{- $active := $currentPage.Eq $page -}}
+            {{- $level1 = $level1 | append (dict
+                "kind" "page"
+                "title" $title
+                "href" $path
+                "page" $page
+                "children" (slice)
+                "order" $meta.order
+                "id" $meta.id
+                "expanded" false
+                "active" $active
+                "sortKey" $meta.sortKey
+            ) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* Real child sections of the root: level-1 split-trigger sections. */ -}}
+{{- if $root -}}
+    {{- range $root.Sections -}}
+        {{- $section := . -}}
+        {{- $visibleChildren := where $section.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+        {{- if and (ne $section.Params.searchHidden true) $visibleChildren -}}
+            {{- $children := slice -}}
+
+            {{- /* Direct section pages are level-2 links; group is ignored here. */ -}}
+            {{- range where $section.RegularPages "Params.searchHidden" "!=" true -}}
+                {{- $page := . -}}
+                {{- $title := $page.Title | default (i18n "page_default_title") -}}
+                {{- $path := $page.RelPermalink -}}
+                {{- $meta := partial "docs-nav-node-meta.html" (dict
+                    "base" $level2Base
+                    "kind" "page"
+                    "slugSource" $path
+                    "title" $title
+                    "path" $path
+                    "page" $page
+                    "fallbackOrder" $fallbackOrder
+                ) -}}
+                {{- $active := $currentPage.Eq $page -}}
+                {{- $children = $children | append (dict
+                    "kind" "page"
+                    "title" $title
+                    "href" $path
+                    "page" $page
+                    "children" (slice)
+                    "order" $meta.order
+                    "id" $meta.id
+                    "expanded" false
+                    "active" $active
+                    "sortKey" $meta.sortKey
+                ) -}}
+            {{- end -}}
+
+            {{- /* Nested real sections are level-2 leaf links (no deeper ul). */ -}}
+            {{- range $section.Sections -}}
+                {{- $sub := . -}}
+                {{- $subVisible := where $sub.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+                {{- if and (ne $sub.Params.searchHidden true) $subVisible -}}
+                    {{- $title := $sub.Title | default (i18n "sidebar_section") -}}
+                    {{- $path := $sub.RelPermalink -}}
+                    {{- $meta := partial "docs-nav-node-meta.html" (dict
+                        "base" $level2Base
+                        "kind" "section"
+                        "slugSource" $path
+                        "title" $title
+                        "path" $path
+                        "page" $sub
+                        "pages" $subVisible
+                        "fallbackOrder" $fallbackOrder
+                    ) -}}
+                    {{- $active := or ($currentPage.Eq $sub) ($currentPage.IsDescendant $sub) -}}
+                    {{- $children = $children | append (dict
+                        "kind" "section"
+                        "title" $title
+                        "href" $path
+                        "page" $sub
+                        "children" (slice)
+                        "order" $meta.order
+                        "id" $meta.id
+                        "expanded" false
+                        "active" $active
+                        "sortKey" $meta.sortKey
+                    ) -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- $children = sort $children "sortKey" "asc" -}}
+
+            {{- $title := $section.Title | default (i18n "sidebar_section") -}}
+            {{- $path := $section.RelPermalink -}}
+            {{- $meta := partial "docs-nav-node-meta.html" (dict
+                "base" $level2Base
+                "kind" "section"
+                "slugSource" $path
+                "title" $title
+                "path" $path
+                "page" $section
+                "pages" $visibleChildren
+                "sections" $section.Sections
+                "fallbackOrder" $fallbackOrder
+            ) -}}
+
+            {{- $expanded := false -}}
+            {{- if $currentPage.IsDescendant $section -}}{{- $expanded = true -}}{{- end -}}
+            {{- if not $expanded -}}
+                {{- range $children -}}
+                    {{- if .active -}}{{- $expanded = true -}}{{- end -}}
+                {{- end -}}
+            {{- end -}}
+
+            {{- $active := $currentPage.Eq $section -}}
+            {{- $level1 = $level1 | append (dict
+                "kind" "section"
+                "title" $title
+                "href" $path
+                "page" $section
+                "children" $children
+                "order" $meta.order
+                "id" $meta.id
+                "expanded" $expanded
+                "active" $active
+                "sortKey" $meta.sortKey
+            ) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $level1 = sort $level1 "sortKey" "asc" -}}
+{{- $rootId := printf "docs-nav-%s-root" $keySafe -}}
+{{- $rootSortKey := printf "%012d|%s|%s|%s" (add 1000000000 $rootOrder) (lower $rootTitle) (lower $rootHref) $rootId -}}
+{{- return (dict
+    "kind" "section"
+    "title" $rootTitle
+    "href" $rootHref
+    "page" $rootPage
+    "children" $level1
+    "order" $rootOrder
+    "id" $rootId
+    "expanded" $rootExpanded
+    "active" $rootActive
+    "sortKey" $rootSortKey
+) -}}

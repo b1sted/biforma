@@ -4,7 +4,7 @@
        early when its selectors are absent, so the file is identical on every
        page and cached once across the whole site. */ -}}
 {{- $appOpts := dict "target" "es2020" "format" "iife" "minify" (not hugo.IsServer) "targetPath" "js/app.bundle.js" -}}
-{{- with resources.Get "js/main.js" -}}
+{{- with resources.Get "js/main.ts" -}}
     {{- $app := . | js.Build $appOpts | fingerprint -}}
     <script defer src="{{ $app.RelPermalink }}" integrity="{{ $app.Data.Integrity }}"></script>
 {{- end -}}
@@ -13,16 +13,16 @@
        per-page feature-hash combinations). */ -}}
 {{- $featureBundles := slice -}}
 {{- if $features.hasDefine -}}
-    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/define.js" "target" "js/define.bundle.js") -}}
+    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/define.ts" "target" "js/define.bundle.js") -}}
 {{- end -}}
 {{- if or $features.hasLightbox $features.hasMermaid -}}
-    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/lightbox.js" "target" "js/lightbox.bundle.js") -}}
+    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/lightbox.ts" "target" "js/lightbox.bundle.js") -}}
 {{- end -}}
 {{- if $features.hasLicense -}}
-    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/license.js" "target" "js/license.bundle.js") -}}
+    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/license.ts" "target" "js/license.bundle.js") -}}
 {{- end -}}
 {{- if or $features.hasDonation $features.enableDonationModal -}}
-    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/donation.js" "target" "js/donation.bundle.js") -}}
+    {{- $featureBundles = $featureBundles | append (dict "asset" "js/features/donation.ts" "target" "js/donation.bundle.js") -}}
 {{- end -}}
 {{- range $featureBundles -}}
     {{- $cfg := . -}}

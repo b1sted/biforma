@@ -1,7 +1,7 @@
 # Print and PDF
 
 Biforma ships a print stylesheet in `assets/css/modules/print.css` and a small,
-CSP-safe JavaScript module (`assets/js/modules/print.js`). Pressing `Ctrl+P`
+CSP-safe JavaScript module (`assets/js/modules/print.ts`). Pressing `Ctrl+P`
 (or using “Save as PDF” in the browser) turns an article into a clean document
 without changing the screen layout.
 

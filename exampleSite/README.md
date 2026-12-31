@@ -33,8 +33,8 @@ From the repository root:
 ```bash
 HUGO_ENV=production hugo --source exampleSite --gc --minify --panicOnWarning
 npm --prefix scripts install
-node scripts/render-math.js exampleSite/public
-node scripts/render-mermaid.js exampleSite/public
+node scripts/render-math.ts exampleSite/public
+node scripts/render-mermaid.ts exampleSite/public
 npx pagefind --site exampleSite/public
 ```
 

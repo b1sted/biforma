@@ -350,11 +350,16 @@ async function renderElementList(
 
       const lightSvg = postProcessSvg(lightRaw, scaleAttr, captionId, diagramLabel);
       const darkSvg = postProcessSvg(darkRaw, scaleAttr, captionId, diagramLabel);
+      const openLabel = el.getAttribute("data-open-label") || el.getAttribute("aria-label") || diagramLabel;
 
       el.innerHTML =
         `<div class="mermaid-svg-light">${lightSvg}</div>` +
         `<div class="mermaid-svg-dark">${darkSvg}</div>`;
       el.setAttribute("data-rendered", "true");
+      if (openLabel) {
+        el.setAttribute("aria-description", openLabel);
+      }
+      el.removeAttribute("aria-label");
       rendered++;
     } catch (err: unknown) {
       failed++;

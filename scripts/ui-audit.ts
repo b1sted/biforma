@@ -6398,7 +6398,7 @@ async function auditProgressiveEnhancement(browser: Browser, baseURL: string) {
         role: el.getAttribute('role'),
         tabindex: el.getAttribute('tabindex'),
         popup: el.getAttribute('aria-haspopup'),
-        label: el.getAttribute('aria-label') || '',
+        label: el.getAttribute('aria-label') || el.getAttribute('aria-description') || '',
         focused: document.activeElement === el,
       };
     });

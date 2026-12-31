@@ -123,6 +123,19 @@ export function sanitizeEdgeDasharray(svgEl: Element): void {
     });
 }
 
+// Once the diagram has visible labels, its accessible name comes from that
+// content. Drop the static aria-label override (which would trigger
+// label-content-name-mismatch) and keep the action hint as a description.
+export function syncMermaidTriggerLabel(el: HTMLElement): void {
+    const base = el.dataset.openLabel || window.i18n?.lightboxOpenDiagram || el.getAttribute('aria-label') || '';
+    if (base && !el.hasAttribute('aria-description')) {
+        el.setAttribute('aria-description', base);
+    }
+    if (el.querySelector('svg')) {
+        el.removeAttribute('aria-label');
+    }
+}
+
 function configureMermaid(mermaid: BiformaMermaidApi, force = false): void {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const variant = isLight ? 'light' : 'dark';
@@ -158,6 +171,7 @@ async function renderMermaidElement(el: HTMLElement, index = 0): Promise<void> {
         const { svg } = await mermaid.render(renderId, rawCode);
         el.innerHTML = svg;
         el.dataset.rendered = 'true';
+        syncMermaidTriggerLabel(el);
 
         const svgEl = el.querySelector<SVGSVGElement>('svg');
         if (svgEl) {

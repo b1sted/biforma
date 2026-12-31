@@ -41,8 +41,11 @@ defaultContentLanguage = "ru"
     weight = 2
 
 [params]
-  # Select the default theme mode: "docs", "blog", or "landing" (home page).
+  # Select the default theme mode: "docs", "blog", "landing" or "listing".
   # Sections and pages may override it with `themeMode` in front matter.
+  # Any value is a first-class site-wide mode, including listing (directory
+  # indexes on the home page and nested sections) and blog (bento feed on the
+  # home page, no /blog/ prefix required).
   themeMode = "docs"
 
   logo = "📝"          # Emoji or a path/URL to an SVG/PNG image
@@ -111,8 +114,22 @@ defaultContentLanguage = "ru"
   # default relative order; keys not supported by a given area are ignored.
   # socialOrder = ["packages", "obtainium", "github", "telegram", "email", "donate"]
 
-  # Default Open Graph image (used when a page has no `image` param)
+  # Open Graph / Twitter images. `defaultImage` is the fallback when a page
+  # has no generated card and no `image`/`ogImage` front matter.
   defaultImage = "/images/og-default.png"
+
+  # Optional generated social cards (1200x630 PNG). Enable the home output
+  # format below, then run `node scripts/render-og.ts public`. Generated cards
+  # are only used for regular pages in `ogSections` unless a page sets
+  # `ogGenerate: false`, `searchHidden: true`, or a custom `ogImage`.
+  ogSections = ["blog", "assembly"]
+  [params.ogDefault]
+    eyebrow = "Notes & engineering"
+    section = "Blog"
+    tags = ["hugo", "notes"]
+
+  # Optional: override the site-level default card path/author/description
+  # through `params.author`, `params.description` and `<home>.og-manifest.json`.
 
   # Analytics (only rendered by production builds with real IDs)
   googleAnalytics = "G-XXXXXXXXXX"
@@ -127,6 +144,7 @@ defaultContentLanguage = "ru"
   # Table of Contents
   tocMaxLevel = 3   # Deepest heading level (h2=2 ... h6=6) that gets a hover anchor link;
                     # should match markup.tableOfContents.endLevel
+  breadcrumbs = true  # Global breadcrumbs default (about pages default to false)
 
   # Blog pagination (only used when themeMode = "blog")
   blogPageSize = 14  # Posts per page on the blog home (default: 14). The bento grid
@@ -139,11 +157,29 @@ defaultContentLanguage = "ru"
                                     # sections. When omitted, every top-level section
                                     # resolved to docs mode is auto-discovered by weight.
 
-  # Blog sidebar section list. Sets the maximum number of sections/series shown
-  # before the "All sections (N) →" link to the blog-sections catalog page.
-  # Use 0 to show every section. Default: 4.
-  [params.blog]
-    sidebarCategoriesLimit = 4
+  # Blog sidebar navigation.
+  # Category order: "hybrid" (default: explicit order first, then alphabetical
+  # by the site language), "alphabetical", or "manual" (explicit order/weight).
+  categoriesSort = "hybrid"
+  # Sidebar category rows: strict maximum of 3 categories (the block always
+  # stays within 5 rows: All posts + up to 3 categories + All categories).
+  sidebarCategoriesLimit = 3
+  # Courses / article series (`series: true`) render in a separate compact
+  # block. 0 shows every series; a positive number caps the block and adds an
+  # "All courses →" link to the courses/sections catalog when it exists.
+  # Default: 3.
+  sidebarSeriesLimit = 3
+  # Optional custom title for the courses/series block ("Courses"/"Курсы" by default).
+  # seriesTitle = "Courses"
+  # Optional explicit order for categories. Keys may be section slugs, paths,
+  # or titles; values are integers (lower comes first). Front matter `order`
+  # on a category `_index.md` is supported too and takes precedence.
+  # categoriesOrder = { guides = 1, notes = 2 }
+  # Render non-root blog category sections as bento streams instead of the
+  # generic section layout. Can also be set per section with
+  # `sectionStyle: "bento"` or `layout: "blog-section"` in front matter.
+  # `series: true` courses always keep section.html.
+  # categoryLayout = "bento"
 
   # Footer Theme Credit
   showThemeCredit = true                            # Set false to hide the "Theme: Biforma" footer line
@@ -190,8 +226,9 @@ defaultContentLanguage = "ru"
                                       # in `/rss/` (for example
                                       # /blog/migrating-a-monorepo/index.xml). Set false to
                                       # show only top-level section cards.
-  # The footer RSS icon links to the `/rss/` overview page when it exists and
-  # falls back to the current language's home feed XML otherwise.
+  # The footer RSS icon links to the feeds overview page (located by the
+  # `feeds` kind / `rss-feeds` shortcode, usually `/rss/`, but any path works)
+  # and falls back to the current language's home feed XML otherwise.
 
   # Sidebar customization. `hideOnHome` hides the desktop column on the home
   # page only; `drawerOnly` keeps a mobile drawer everywhere. The top-level
@@ -205,6 +242,34 @@ defaultContentLanguage = "ru"
     hideGeneralTitle = false           # Set true to hide root section title
     # hideOnHome = true
     # drawerOnly = true
+
+  # Table of Contents placement.
+  # "auto" (default): sidebar column >=1320px, collapsible inline block below.
+  # "inline": collapsible block inside main content on every screen.
+  # "sidebar": third desktop column only.
+  # "off" (or false): disable the TOC.
+  [params.toc]
+    position = "auto"
+
+  # Docs section presentation.
+  # "grid" (default): even two-column docs card grid (one column <768px).
+  # "list": compact row-by-row chapter list.
+  [params.docs]
+    sectionLayout = "grid"
+
+# Cross-domain language pair for single-language builds (not hugo.IsMultilingual).
+# See docs/i18n.md for the full contract, hreflang/x-default output, and
+# per-page noTranslation / alternatePath / alternateURL overrides.
+# [params.alternateLanguage]
+#   lang = "ru"
+#   locale = "ru-RU"
+#   label = "Русский"
+#   baseURL = "https://example.ru/"
+# [params.defaultLanguage]
+#   lang = "en"
+#   locale = "en-US"
+#   label = "English"
+#   baseURL = "https://example.com/"
 
 # Optional header navigation. Entries are sorted by weight and shown in the
 # top bar on desktop on mixed docs+blog sites (text links), and in the mobile
@@ -247,6 +312,25 @@ defaultContentLanguage = "ru"
   startLevel = 2
   endLevel = 3
 ```
+
+Optional Open Graph cards use the theme's `OGManifest` home output format
+(defined in the theme's `hugo.toml` under `outputFormats.OGManifest`). Enable it
+only on sites that run the card renderer; leaving it out keeps the standard
+`defaultImage` / page `image` behavior:
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "LLMS", "OGManifest"]
+```
+
+`layouts/index.ogmanifest.json` writes `<public>/og-manifest.json` with
+`site`, `default` card data and article cards (including `difficulty`,
+`date`, `readingTime`, `eyebrow` and first tags). `scripts/render-og.ts` reads
+that file and writes 1200x630 PNGs under `og/<page-path>.png`, caching results
+in `.cache/og`. `head.html` appends `?v=<md5-8>` to generated card URLs so
+cache-busting matches title/description/lastmod changes. The manifest itself is
+not an alternate output link, never appears in `sitemap.xml` or `llms.txt`, and
+is never indexed by Pagefind.
 
 The theme ships a fallback `static/robots.txt`. For an absolute sitemap URL,
 enable Hugo's robots template so the theme's `layouts/robots.txt` is used:
@@ -456,10 +540,21 @@ warning.
 
 Assets are bundled automatically without per-page data files:
 
-- `main.css` is built once from the theme token/base/layout/component modules
-  (with `print.css` last); `landing.css` and `listing.css` are linked only on
-  those layouts; `katex.min.css` only on math pages. That is four CSS files in
-  total: `main.css`, `landing.css`, `listing.css`, and `katex.min.css`.
+- `main.css` is built once from the theme modules grouped into cascade layers
+  (`tokens`, `base`, `prose`, `components`, `rhythm`, `utilities`) with
+  `print.css` unlayered last; `rhythm` sits above `components` so component
+  `margin: 0` resets never cancel page-level vertical spacing. `landing.css`
+  and `listing.css` are linked only on those layouts; `katex.min.css` only on
+  math pages. That is four CSS files in total: `main.css`, `landing.css`,
+  `listing.css`, and `katex.min.css`.
+- If the site provides `assets/css/custom.css`, the theme appends it to
+  `main.css` after the theme layers and `print.css`, so brand colors, logo
+  effects and other site-specific rules apply without overriding `head.html`
+  or `header.html`.
+- Header logo sizing is controlled by CSS tokens in `variables.css`:
+  `--header-logo-height` (36px), `--header-logo-height-mobile` (30px) and
+  `--header-logo-max-width` (`min(220px, 100%)`). Override them in
+  `assets/css/custom.css`.
 - `app.bundle.js` contains all light UI modules with early returns when their
   selectors are absent. Lazy feature bundles for define, lightbox/Mermaid,
   license, and donation modal are linked conditionally using flags in
@@ -486,12 +581,17 @@ Assets are bundled automatically without per-page data files:
   `exampleSite/hugo.toml`); the source file is still published at its original
   URL, while `data-full` keeps the full-size image for the lightbox. AVIF
   output is not generated.
-- **Mermaid SSR** is performed by `scripts/render-mermaid.js`, not by Hugo.
+- **Mermaid SSR** is performed by `scripts/render-mermaid.ts`, not by Hugo.
   Production builds should run it (CI does): without it, diagrams near the
   viewport make the client fallback load the multi-megabyte Mermaid runtime on
   demand via `IntersectionObserver`.
-- **KaTeX SSR** is performed by `scripts/render-math.js`. Without it, math pages
+- **KaTeX SSR** is performed by `scripts/render-math.ts`. Without it, math pages
   load `katex.min.js` and `auto-render.min.js` and render on the client.
+- **Open Graph cards** are rendered by `scripts/render-og.ts` from an optional
+  `og-manifest.json` generated by the `OGManifest` home output format. The
+  script requires `puppeteer-core` and a local Chromium/Chrome (it shares the
+  lookup in `scripts/lib/asset-locator.ts` with Mermaid SSR). Missing manifest
+  files are skipped unless `--strict` is passed.
 - **TOC depth**: Hugo does not expose `markup.tableOfContents.endLevel` to
   templates. Keep `params.tocMaxLevel` in sync manually.
 - **Offline page** is a static file. It localizes its text from the URL prefix

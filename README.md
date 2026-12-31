@@ -41,9 +41,11 @@ pipeline, and a comprehensive set of technical-writing components.
   catalogs and release artifacts.
 - **Blog and series**: adaptive bento grid for any post count, chronological
   feed with the newest post as the hero, `featured` posts in the sidebar,
-  category ordering via `rank`, cover images, clickable tags, real blog
-  sections with a sidebar limit and all-sections catalog, and multi-part series
-  sections (`series: true`).
+  configurable category sorting (alphabetical, manual, or hybrid order),
+  a capped 5-row categories block, a dedicated `/categories/` catalog, a
+  separate compact courses/series block, cover images, clickable tags, real
+  blog sections with an all-sections catalog, and multi-part series sections
+  (`series: true`).
 - **Documentation components**: grouped sections with filters and expand/collapse,
   table of contents, heading anchors, breadcrumbs, page navigation, opt-in
   section navbox, citations with `sources`, `define` inline/modal terms, tabs,
@@ -169,7 +171,9 @@ theme mode and component in realistic content:
   multi-root documentation navigation and publishing guides;
 - `/blog/` — bento feed with the newest post as the hero, featured sidebar
   entries, a two-part series, and project infobox;
-- `/about/` — profile, related subprojects, configurable contribution tabs, donation dialog, and license modal.
+- `/categories/` — localized all-categories catalog (empty-state friendly on
+  the demo site, which only uses one series section);
+- `/about/` — profile, related subprojects, configurable contribution and vulnerability tabs, donation dialog, and license modal.
 
 Run it locally with:
 

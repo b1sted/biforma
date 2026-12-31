@@ -109,14 +109,15 @@
 
             {{- range $socialLinks }}
             {{- if and (eq .key "donate") $donationModal }}
-            <button type="button"
-                    class="footer-link footer-link-heart"
-                    data-donation-open="all" aria-haspopup="dialog"
-                    aria-label="{{ .label }}">
+            <a href="{{ .url }}"
+               class="footer-link footer-link-heart"
+               data-donation-open="all" aria-haspopup="dialog"
+               {{ if .external }}target="_blank" rel="{{ .rel }}"{{ end }}
+               aria-label="{{ .label }}">
                 <svg width="20" height="20" aria-hidden="true">
                     <use href="{{ printf "icons.svg#icon-%s" .icon | relURL }}"></use>
                 </svg>
-            </button>
+            </a>
             {{- else }}
             <a href="{{ if .email }}#{{ else }}{{ .url }}{{ end }}"
                class="footer-link{{ if eq .key "donate" }} footer-link-heart{{ end }}"

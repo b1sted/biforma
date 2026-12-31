@@ -231,7 +231,7 @@ other = "Копировать адрес"
 other = "Копировать"
 
 [donate_memo]
-other = "Memo / Tag"
+other = "Memo / тег"
 
 [donate_copy_memo]
 other = "Копировать memo"
@@ -637,4 +637,7 @@ other = "Родительская директория"
 other = "Эта директория пуста."
 
 # Taxonomy labels
+
+[donate_wallet_default]
+other = "Кошелёк %d"
 

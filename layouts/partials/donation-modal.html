@@ -25,7 +25,7 @@
         </header>
 
         {{- if $hasBoth }}
-        <div class="donation-tabs" role="tablist" aria-label="{{ $donation.modalContent.title }}" data-donation-tabs>
+        <div class="donation-tabs tab-strip" role="tablist" aria-label="{{ $donation.modalContent.title }}" data-donation-tabs>
             <button type="button" id="donation-tab-card" role="tab" aria-selected="{{ if eq $defaultTab "card" }}true{{ else }}false{{ end }}" aria-controls="donation-panel-card" data-donation-tab="card"{{ if ne $defaultTab "card" }} tabindex="-1"{{ end }}>
                 <svg width="16" height="16" aria-hidden="true"><use href="{{ "icons.svg#icon-credit-card" | relURL }}"></use></svg>
                 <span>{{ i18n "donate_card" }}</span>

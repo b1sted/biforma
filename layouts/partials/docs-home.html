@@ -24,12 +24,11 @@
     {{- $recent = first (site.Params.docsRecentLimit | default 6) .ByLastmod.Reverse -}}
 {{- end -}}
 
-<header class="page-header">
-    <h1 class="page-title">{{ site.Title }}</h1>
-    {{ with .Description | default site.Params.description }}
-        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
-    {{ end }}
-</header>
+{{ partial "page-header.html" (dict
+    "page" .
+    "title" site.Title
+    "description" (.Description | default site.Params.description)
+) }}
 
 <article class="article">
     {{ partial "render-content.html" . }}
@@ -43,6 +42,7 @@
                     <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "book") }}</span>
                     <div class="section-info">
                         <h3>{{ .Title }}</h3>
+                        {{ with .Description }}<p class="section-card-desc">{{ partial "inline-markdown.html" (dict "content" . "stripLinks" true) | safeHTML }}</p>{{ end }}
                         <p>{{ printf (i18n "articles_count" $count) $count }}</p>
                     </div>
                 </a>

@@ -1,0 +1,30 @@
+{{- /*
+ * Resolve the docs section layout: params.docs.sectionLayout overridden by
+ * page front matter `sectionLayout` ("grid" default | "list").
+ */ -}}
+{{- $page := . -}}
+{{- if reflect.IsMap . -}}{{- $page = .page | default . -}}{{- end -}}
+{{- $ctx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
+{{- $isDocs := eq $ctx.mode "docs" -}}
+{{- $layout := "grid" -}}
+{{- if $isDocs -}}
+    {{- $docs := site.Params.docs -}}
+    {{- if reflect.IsMap $docs -}}
+        {{- range $key, $value := $docs -}}
+            {{- if eq (lower (printf "%v" $key)) "sectionlayout" -}}
+                {{- $layout = lower (printf "%v" $value) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if isset $page.Params "sectionlayout" -}}
+        {{- $layout = lower (printf "%v" (index $page.Params "sectionlayout")) -}}
+    {{- end -}}
+    {{- if not (in (slice "grid" "list") $layout) -}}
+        {{- if not (site.Store.Get "sectionLayoutWarned") -}}
+            {{- warnf "section-layout: invalid sectionLayout %q on %s; expected grid or list. Falling back to grid." $layout $page.RelPermalink -}}
+            {{- site.Store.Set "sectionLayoutWarned" true -}}
+        {{- end -}}
+        {{- $layout = "grid" -}}
+    {{- end -}}
+{{- end -}}
+{{- return (dict "isDocs" $isDocs "layout" $layout) -}}

@@ -1,28 +1,28 @@
 {{ define "main" }}
 
-<header class="page-header single-header">
-    <h1 class="page-title">{{ .Title }}</h1>
+{{ partial "page-header.html" (dict
+    "page" .
+    "class" "single-header"
+    "description" (.Params.subtitle | default .Description)
+    "showMeta" true
+    "showDate" true
+    "showReading" true
+) }}
 
-    {{ with .Params.subtitle | default .Description }}
-        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
-    {{ end }}
-
-    {{ partial "page-meta-row.html" (dict "page" . "showDate" true "showReading" true) }}
-</header>
-
-{{- if partial "toc-enabled.html" . -}}
-<details class="toc-mobile">
-    <summary class="toc-mobile-toggle">
-        <svg width="18" height="18" class="toc-mobile-icon" aria-hidden="true">
+{{- $toc := partial "toc-settings.html" . -}}
+{{- if and $toc.enabled (in (slice "auto" "inline") $toc.position) -}}
+<details class="toc-inline{{ if eq $toc.position "inline" }} toc-inline--always{{ end }}" data-toc-position="{{ $toc.position }}">
+    <summary class="toc-inline-toggle">
+        <svg width="18" height="18" class="toc-inline-icon" aria-hidden="true">
             <use href="{{ "icons.svg#icon-list" | relURL }}"></use>
         </svg>
-        <span class="toc-mobile-title">{{ i18n "toc_title" }}</span>
-        <svg class="toc-mobile-chevron" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <span class="toc-inline-title">{{ i18n "toc_title" }}</span>
+        <svg class="toc-inline-chevron" width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="18 9 12 15 6 9"></polyline>
         </svg>
     </summary>
-    <nav class="toc-mobile-nav">
-        {{- partial "toc-html.html" (dict "toc" .TableOfContents "id" "TableOfContentsMobile") -}}
+    <nav class="toc-inline-nav">
+        {{- partial "toc-html.html" (dict "toc" .TableOfContents "id" "TableOfContentsInline") -}}
     </nav>
 </details>
 {{- end -}}
@@ -33,11 +33,6 @@
 
 <article class="article" data-pagefind-body>
     {{- $content := partial "render-content.html" . -}}
-    {{- if and .Params.sources (strings.Contains $content `<div class="footnotes"`) -}}
-        {{- $title := i18n "footnotes_title" | default "Notes" -}}
-        {{- $heading := printf `<h2 class="sources-title footnotes-title">%s</h2>` ($title | htmlEscape) -}}
-        {{- $content = replaceRE `(?s)(<div class="footnotes"[^>]*>\s*<hr>)` (printf "${1}\n%s" $heading) $content -}}
-    {{- end -}}
     {{ $content | safeHTML }}
     {{ partial "sources.html" . }}
 </article>

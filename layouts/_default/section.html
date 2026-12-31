@@ -6,29 +6,189 @@
 {{ if $isBlogFeed }}
     {{ partial "blog-section.html" . }}
 {{ else }}
-<header class="page-header">
-    <h1 class="page-title">
-        {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "book") }}</span> {{- end -}}
-        {{- .Title -}}
-    </h1>
-    {{ with .Description }}
-        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
-    {{ end }}
-    {{ partial "page-meta-row.html" (dict "page" .) }}
-</header>
+{{- $layoutInfo := partial "section-layout.html" . -}}
+{{- $isDocs := $layoutInfo.isDocs -}}
+{{- $sectionLayout := $layoutInfo.layout -}}
+{{ partial "page-header.html" (dict "page" . "showMeta" true) }}
 
-<article class="article">
+<article class="article{{ if and $isDocs (eq $sectionLayout "list") }} docs-section-layout-list{{ end }}" data-section-layout="{{ if $isDocs }}{{ $sectionLayout }}{{ else }}grid{{ end }}">
     {{ partial "render-content.html" . }}
 
-    {{ with .Sections }}
+    {{- $visiblePages := where .RegularPages "Params.searchHidden" "!=" true -}}
+    {{- $weighted := ne $pageMode "blog" -}}
+    {{- range $visiblePages -}}
+        {{- if isset .Params "weight" }}{{ $weighted = true }}{{ end -}}
+    {{- end -}}
+    {{- $basePages := $visiblePages -}}
+    {{- if $visiblePages -}}
+        {{- $basePages = $visiblePages.ByWeight -}}
+        {{- if and (eq $pageMode "blog") (not $weighted) -}}
+            {{- $basePages = $visiblePages.ByDate.Reverse -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $pages := $basePages -}}
+    {{- if and $basePages (eq $pageMode "blog") (not $weighted) -}}
+        {{- $pages = partial "sort-pages-by-rank.html" $pages -}}
+    {{- end -}}
+    {{- $categories := hugo.Data.section_categories -}}
+    {{- $namedGroups := slice -}}
+    {{- $ungroupedPages := slice -}}
+    {{- $groups := slice -}}
+    {{- $fallbackSections := slice -}}
+    {{- $totalCount := len $basePages -}}
+
+    {{- /* In docs mode real child sections and virtual groups are one level of
+         tracks. A child section with visible pages becomes a group; a section
+         with no visible pages still gets a compact fallback card so it is not
+         silently dropped from navigation. */ -}}
+    {{- if and $isDocs .Sections -}}
+        {{- range $sectionIndex, $child := .Sections.ByWeight -}}
+            {{- if ne $child.Params.searchHidden true -}}
+                {{- $childPages := where $child.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+                {{- if gt (len $childPages) 0 -}}
+                    {{- $childPages = $childPages.ByWeight -}}
+                    {{- $order := 999999 -}}
+                    {{- if isset $child.Params "weight" -}}
+                        {{- $order = int $child.Weight -}}
+                    {{- else -}}
+                        {{- range $childPages -}}
+                            {{- if isset .Params "weight" -}}
+                                {{- $weight := int .Weight -}}
+                                {{- if lt $weight $order -}}{{- $order = $weight -}}{{- end -}}
+                            {{- end -}}
+                        {{- end -}}
+                    {{- end -}}
+                    {{- $childKey := replaceRE "^/+|/+$" "" (strings.TrimPrefix $.RelPermalink $child.RelPermalink) -}}
+                    {{- $childKey = replace $childKey "/" "-" -}}
+                    {{- if not $childKey -}}{{- $childKey = printf "section-%d" $sectionIndex -}}{{- end -}}
+                    {{- $title := $child.Title | default (i18n "sidebar_section") -}}
+                    {{- $icon := "folder" -}}
+                    {{- with $child.Params.icon }}{{ $icon = . }}{{ end -}}
+                    {{- $description := "" -}}
+                    {{- with $child.Description }}{{ $description = printf "%v" . }}{{ end -}}
+                    {{- $sortKey := printf "%012d|%s|%s" (add 1000000000 $order) (lower $title) (lower $childKey) -}}
+                    {{- $namedGroups = $namedGroups | append (dict
+                        "Key" $childKey
+                        "Title" $title
+                        "Pages" $childPages
+                        "Weight" $order
+                        "Icon" $icon
+                        "Description" $description
+                        "Href" $child.RelPermalink
+                        "IsSection" true
+                        "SortKey" $sortKey
+                    ) -}}
+                {{- else -}}
+                    {{- $fallbackSections = $fallbackSections | append $child -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- /* Virtual groups from direct visible pages. GroupByParam requires the
+         native page.Pages slice, so group before applying blog rank ordering. */ -}}
+    {{- if $basePages -}}
+        {{- range $rawGrouped := $basePages.GroupByParam "group" -}}
+            {{- if ne .Key "" -}}
+                {{- $groupKey := .Key -}}
+                {{- $groupPages := .Pages -}}
+                {{- if and (eq $pageMode "blog") (not $weighted) -}}
+                    {{- $groupPages = partial "sort-pages-by-rank.html" $groupPages -}}
+                {{- end -}}
+                {{- $firstPage := index $groupPages 0 -}}
+                {{- $minWeight := 999999 -}}
+                {{- range $groupPages -}}
+                    {{- if isset .Params "weight" -}}
+                        {{- $weight := int .Weight -}}
+                        {{- if lt $weight $minWeight -}}{{- $minWeight = $weight -}}{{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $displayTitle := replaceRE "^[0-9]+[.\\s—-]+" "" $groupKey -}}
+                {{- with $firstPage.Params.group_title -}}
+                    {{- $displayTitle = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
+                {{- end -}}
+
+                {{- $icon := "folder" -}}
+                {{- $description := "" -}}
+                {{- with $firstPage.Params.group_icon }}{{ $icon = . }}{{ end -}}
+                {{- with $firstPage.Params.group_description -}}
+                    {{- $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
+                {{- end -}}
+                {{- range $categories -}}
+                    {{- if eq .key $groupKey -}}
+                        {{- with .icon }}{{ $icon = . }}{{ end -}}
+                        {{- with .description -}}
+                            {{- $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- $sortKey := printf "%012d|%s|%s" (add 1000000000 $minWeight) (lower $displayTitle) (lower $groupKey) -}}
+                {{- $namedGroups = $namedGroups | append (dict
+                    "Key" $groupKey
+                    "Title" $displayTitle
+                    "Pages" $groupPages
+                    "Weight" $minWeight
+                    "Icon" $icon
+                    "Description" $description
+                    "Href" ""
+                    "IsSection" false
+                    "SortKey" $sortKey
+                ) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $namedGroups = sort $namedGroups "SortKey" "asc" }}
+
+    {{- $ungroupedPages := slice -}}
+    {{- range $basePages -}}
+        {{- if or (not .Params.group) (eq .Params.group "") -}}
+            {{- $ungroupedPages = $ungroupedPages | append . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if and $ungroupedPages (eq $pageMode "blog") (not $weighted) -}}
+        {{- $ungroupedPages = partial "sort-pages-by-rank.html" $ungroupedPages -}}
+    {{- end -}}
+
+    {{- $groups = $namedGroups -}}
+    {{- if gt (len $ungroupedPages) 0 -}}
+        {{- $groups = $groups | append (dict
+            "Key" "ungrouped"
+            "Title" (i18n "section_ungrouped")
+            "Pages" $ungroupedPages
+            "Weight" 999999
+            "Icon" "file"
+            "Description" ""
+            "Href" ""
+            "IsSection" false
+            "SortKey" ""
+        ) -}}
+    {{- end -}}
+    {{- if and $isDocs (gt (len $groups) 0) -}}
+        {{- $totalCount = 0 -}}
+        {{- range $groups -}}
+            {{- $totalCount = add $totalCount (len .Pages) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- /* A docs child section is only listed as a card when it has no visible
+         articles to show in a group; otherwise the unified group list below
+         owns every real and virtual track. */ -}}
+    {{- $gridSections := slice -}}
+    {{- if $isDocs -}}
+        {{- $gridSections = $fallbackSections -}}
+    {{- else -}}
+        {{- with .Sections -}}{{- $gridSections = .ByWeight -}}{{- end -}}
+    {{- end -}}
+    {{- with $gridSections }}
     <h2 class="visually-hidden">{{ i18n "home_sections_title" }}</h2>
     <div class="sections-grid">
-        {{ range .ByWeight }}
+        {{ range . }}
             {{ $count := len (where .RegularPagesRecursive "Params.searchHidden" "!=" true) }}
             <a href="{{ .RelPermalink }}" class="section-card">
                 <span class="section-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (.Params.icon | default "file") "size" 24 "fallback" "file") }}</span>
                 <div class="section-info">
                     <h3>{{ .Title }}</h3>
+                    {{ with .Description }}<p class="section-card-desc">{{ partial "inline-markdown.html" (dict "content" . "stripLinks" true) | safeHTML }}</p>{{ end }}
                     <p>{{ printf (i18n "articles_count" $count) $count }}</p>
                 </div>
             </a>
@@ -36,166 +196,95 @@
     </div>
     {{ end }}
 
-    {{ $visiblePages := where .RegularPages "Params.searchHidden" "!=" true }}
-    {{ if $visiblePages }}
-        {{ $weighted := ne $pageMode "blog" }}
-        {{ range $visiblePages }}
-            {{ if isset .Params "weight" }}{{ $weighted = true }}{{ end }}
-        {{ end }}
-        {{/* GroupByParam requires the native page.Pages slice, so group before
-             applying the custom rank ordering. */}}
-        {{ $basePages := $visiblePages.ByWeight }}
-        {{ if and (eq $pageMode "blog") (not $weighted) }}
-            {{ $basePages = $visiblePages.ByDate.Reverse }}
-        {{ end }}
-        {{ $totalCount := len $basePages }}
-        {{ $rawGrouped := $basePages.GroupByParam "group" }}
-        {{ $pages := $basePages }}
-        {{ if and (eq $pageMode "blog") (not $weighted) }}
-            {{ $pages = partial "sort-pages-by-rank.html" $pages }}
-        {{ end }}
-        {{ $categories := hugo.Data.section_categories }}
-
-        {{ $namedGroups := slice }}
-        {{ range $rawGrouped }}
-            {{ if ne .Key "" }}
-                {{ $groupKey := .Key }}
-                {{ $groupPages := .Pages }}
-                {{ if and (eq $pageMode "blog") (not $weighted) }}
-                    {{ $groupPages = partial "sort-pages-by-rank.html" $groupPages }}
-                {{ end }}
-                {{ $firstPage := index $groupPages 0 }}
-                {{- $minWeight := 999999 -}}
-                {{- if isset $firstPage.Params "weight" -}}{{- $minWeight = $firstPage.Weight -}}{{- end -}}
-                {{ $displayTitle := replaceRE "^[0-9]+[.\\s—-]+" "" $groupKey }}
-                {{- with $firstPage.Params.group_title -}}
-                    {{- $displayTitle = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) -}}
-                {{- end -}}
-
-                {{ $icon := "folder" }}
-                {{ $description := "" }}
-                {{ with $firstPage.Params.group_icon }}{{ $icon = . }}{{ end }}
-                {{ with $firstPage.Params.group_description }}
-                    {{ $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) }}
-                {{ end }}
-                {{ range $categories }}
-                    {{ if eq .key $groupKey }}
-                        {{ with .icon }}{{ $icon = . }}{{ end }}
-                        {{ with .description }}
-                            {{ $description = printf "%v" (partial "landing-text.html" (dict "value" . "lang" site.Language.Lang)) }}
-                        {{ end }}
-                    {{ end }}
-                {{ end }}
-
-                {{ $namedGroups = $namedGroups | append (dict
-                    "Key" $groupKey
-                    "Title" $displayTitle
-                    "Pages" $groupPages
-                    "Weight" $minWeight
-                    "Icon" $icon
-                    "Description" $description
-                    "Ungrouped" false
-                ) }}
-            {{ end }}
-        {{ end }}
-        {{ $namedGroups = sort $namedGroups "Weight" "asc" }}
-
-        {{ $ungroupedPages := slice }}
-        {{ range $basePages }}
-            {{ if or (not .Params.group) (eq .Params.group "") }}
-                {{ $ungroupedPages = $ungroupedPages | append . }}
-            {{ end }}
-        {{ end }}
-        {{ if and (eq $pageMode "blog") (not $weighted) }}
-            {{ $ungroupedPages = partial "sort-pages-by-rank.html" $ungroupedPages }}
-        {{ end }}
-
-        {{ $groups := $namedGroups }}
-        {{ if gt (len $ungroupedPages) 0 }}
-            {{ $groups = $groups | append (dict
-                "Key" "ungrouped"
-                "Title" (i18n "section_ungrouped")
-                "Pages" $ungroupedPages
-                "Weight" 999999
-                "Icon" "file"
-                "Description" ""
-                "Ungrouped" true
-            ) }}
-        {{ end }}
-
-        {{ if gt (len $groups) 0 }}
-            <div class="section-toolbar">
-                {{ if gt (len $namedGroups) 0 }}
-                <nav class="section-filter-bar" aria-label="{{ i18n "aria_filter_categories" }}">
-                    <button class="section-filter-btn active" data-group="all" type="button" aria-pressed="true">
-                        <span>{{ i18n "filter_all" }}</span>
-                        <span class="section-filter-count">{{ $totalCount }}</span>
-                    </button>
-                    {{ range $namedGroups }}
-                        <button class="section-filter-btn" data-group="{{ .Key }}" type="button" aria-pressed="false">
-                            <span>{{ .Title }}</span>
-                            <span class="section-filter-count">{{ len .Pages }}</span>
-                        </button>
-                    {{ end }}
-                    {{ if gt (len $ungroupedPages) 0 }}
-                        <button class="section-filter-btn" data-group="ungrouped" type="button" aria-pressed="false">
-                            <span>{{ i18n "section_ungrouped" }}</span>
-                            <span class="section-filter-count">{{ len $ungroupedPages }}</span>
-                        </button>
-                    {{ end }}
-                </nav>
-                {{ end }}
-
-                <button class="section-expand-all" id="section-toggle-all" type="button"
-                        aria-expanded="true" aria-controls="section-groups">
-                    <span class="section-expand-all-icon" id="section-toggle-all-icon" aria-hidden="true">▲</span>
-                    <span id="section-toggle-all-text">{{ i18n "section_collapse_all" }}</span>
+    {{- if gt (len $groups) 0 }}
+        <div class="section-toolbar">
+            {{ if gt (len $namedGroups) 0 }}
+            <nav class="section-filter-bar" aria-label="{{ i18n "aria_filter_categories" }}">
+                <button class="section-filter-btn active" data-group="all" type="button" aria-pressed="true">
+                    <span>{{ i18n "filter_all" }}</span>
+                    <span class="section-filter-count">{{ $totalCount }}</span>
                 </button>
-            </div>
+                {{ range $namedGroups }}
+                    <button class="section-filter-btn" data-group="{{ .Key }}" type="button" aria-pressed="false">
+                        <span>{{ .Title }}</span>
+                        <span class="section-filter-count">{{ len .Pages }}</span>
+                    </button>
+                {{ end }}
+                {{ if gt (len $ungroupedPages) 0 }}
+                    <button class="section-filter-btn" data-group="ungrouped" type="button" aria-pressed="false">
+                        <span>{{ i18n "section_ungrouped" }}</span>
+                        <span class="section-filter-count">{{ len $ungroupedPages }}</span>
+                    </button>
+                {{ end }}
+            </nav>
+            {{ end }}
 
-            <div class="section-groups" id="section-groups">
-                {{ range $index, $group := $groups }}
-                <section class="section-group-block expanded" data-group="{{ $group.Key }}" data-group-index="{{ $index }}">
-                    <div class="section-group-header"
-                         role="button"
-                         tabindex="0"
-                         aria-expanded="true"
-                         aria-controls="section-group-content-{{ $index }}">
-                        <div class="section-group-title-wrapper">
-                            {{ with $group.Icon }}
-                            <span class="section-group-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 18 "fallback" "folder") }}</span>
+            <button class="section-expand-all" id="section-toggle-all" type="button"
+                    aria-expanded="true" aria-controls="section-groups">
+                <span class="section-expand-all-icon" id="section-toggle-all-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-up" "size" 14) }}</span>
+                <span id="section-toggle-all-text">{{ i18n "section_collapse_all" }}</span>
+            </button>
+        </div>
+
+        <div class="section-groups" id="section-groups">
+            {{ range $index, $group := $groups }}
+            <section class="section-group-block expanded" data-group="{{ $group.Key }}" data-group-index="{{ $index }}">
+                <div class="section-group-header">
+                    <div class="section-group-title-wrapper">
+                        {{ with $group.Icon }}
+                        <span class="section-group-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 18 "fallback" "folder") }}</span>
+                        {{ end }}
+                        <div class="section-group-title-content">
+                            <div class="section-group-title-row">
+                                <h2 class="section-group-title">{{ if $group.Href }}<a class="section-group-title-link" href="{{ $group.Href }}">{{ $group.Title }}</a>{{ else }}{{ $group.Title }}{{ end }}</h2>
+                                <span class="section-group-count">{{ len $group.Pages }}</span>
+                            </div>
+                            {{ with $group.Description }}
+                            <div class="section-group-desc">{{ partial "inline-markdown.html" . | safeHTML }}</div>
                             {{ end }}
-                            <div class="section-group-title-content">
-                                <div class="section-group-title-row">
-                                    <h2 class="section-group-title">{{ $group.Title }}</h2>
-                                    <span class="section-group-count">{{ len $group.Pages }}</span>
-                                </div>
-                                {{ with $group.Description }}
-                                <div class="section-group-desc">{{ . }}</div>
-                                {{ end }}
-                            </div>
-                        </div>
-                        <span class="section-group-indicator" aria-hidden="true">›</span>
-                    </div>
-                    <div class="section-group-content" id="section-group-content-{{ $index }}">
-                        <div class="section-group-items">
-                            <div class="section-articles" data-count="{{ len $group.Pages }}">
-                                {{ range $group.Pages }}
-                                    {{ partial "article-card.html" . }}
-                                {{ end }}
-                            </div>
                         </div>
                     </div>
-                </section>
-                {{ end }}
-            </div>
-        {{ else }}
-            <div class="section-articles" data-count="{{ $totalCount }}">
-                {{ range $pages }}
-                    {{ partial "article-card.html" . }}
-                {{ end }}
-            </div>
-        {{ end }}
+                    <button class="section-group-toggle" type="button"
+                            aria-expanded="true"
+                            aria-controls="section-group-content-{{ $index }}"
+                            aria-label="{{ printf "%s: %s" (i18n "section_group_toggle") $group.Title }}">
+                        <span class="section-group-indicator" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 18) }}</span>
+                    </button>
+                </div>
+                <div class="section-group-content" id="section-group-content-{{ $index }}">
+                    <div class="section-group-items">
+                        {{- if and $isDocs (eq $sectionLayout "list") }}
+                        <ul class="docs-list" data-count="{{ len $group.Pages }}">
+                            {{ range $group.Pages }}
+                                {{ partial "docs-list-item.html" . }}
+                            {{ end }}
+                        </ul>
+                        {{- else }}
+                        <div class="section-articles{{ if $isDocs }} section-articles--docs{{ end }}" data-count="{{ len $group.Pages }}">
+                            {{ range $group.Pages }}
+                                {{ partial "article-card.html" . }}
+                            {{ end }}
+                        </div>
+                        {{- end }}
+                    </div>
+                </div>
+            </section>
+            {{ end }}
+        </div>
+    {{- else if gt (len $pages) 0 }}
+        {{- if and $isDocs (eq $sectionLayout "list") }}
+        <ul class="docs-list" data-count="{{ $totalCount }}">
+            {{ range $pages }}
+                {{ partial "docs-list-item.html" . }}
+            {{ end }}
+        </ul>
+        {{- else }}
+        <div class="section-articles{{ if $isDocs }} section-articles--docs{{ end }}" data-count="{{ $totalCount }}">
+            {{ range $pages }}
+                {{ partial "article-card.html" . }}
+            {{ end }}
+        </div>
+        {{- end }}
     {{ end }}
 </article>
 {{ end }}

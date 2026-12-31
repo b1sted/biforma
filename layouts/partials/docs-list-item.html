@@ -1,0 +1,10 @@
+{{- $page := . -}}
+<li class="docs-list-item">
+    <a class="docs-list-link" href="{{ $page.RelPermalink }}">
+        <span class="docs-list-title">{{ $page.Title }}</span>
+        <span class="docs-list-meta">
+            {{ partial "difficulty-badge.html" $page }}
+            {{ partial "card-reading-time.html" (dict "page" $page "class" "docs-list-reading") }}
+        </span>
+    </a>
+</li>

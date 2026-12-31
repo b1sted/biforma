@@ -1,5 +1,7 @@
 {{- $features := partialCached "page-features.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $toc := partial "toc-settings.html" . -}}
+{{- $renderTocSidebar := and $toc.enabled (in (slice "auto" "sidebar") $toc.position) -}}
 {{- $printAuthor := site.Params.author | default site.Title -}}
 {{- $printFooter := printf "© %s %s — %s" (now.Format "2006") $printAuthor .Permalink -}}
 <!DOCTYPE html>
@@ -23,9 +25,8 @@
                 {{- partial "sidebar.html" (dict "page" . "drawerOnly" $ctx.drawerOnly) -}}
             {{- end -}}
 
-            {{- $tocEnabled := $features.tocEnabled -}}
-
-            <main class="main-content {{ if not $tocEnabled }}no-toc{{ end }}"
+            <main class="main-content{{ if not $toc.enabled }} no-toc{{ else if not $renderTocSidebar }} main-content--inline-toc{{ end }}"
+                data-toc-position="{{ $toc.position }}"
                 data-print-footer="{{ $printFooter }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
                 <div class="main-content-body{{ if eq $ctx.mode "404" }} main-content-body--centered{{ end }}">
@@ -42,7 +43,7 @@
                 {{- partialCached "footer.html" . (printf "%s|%s|%t|%s" site.Language.Lang $ctx.mode $features.hasLicense .RelPermalink) -}}
             </main>
 
-            {{- if $tocEnabled -}}
+            {{- if $renderTocSidebar -}}
                 {{- partial "toc.html" . -}}
             {{- end -}}
         </div>

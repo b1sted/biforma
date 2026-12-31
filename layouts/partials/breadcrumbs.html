@@ -1,17 +1,28 @@
+{{- $page := . -}}
+{{- $currentTitle := "" -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page -}}
+    {{- $currentTitle = .title | default $page.Title -}}
+{{- else -}}
+    {{- $currentTitle = $page.Title -}}
+{{- end -}}
+{{- $enabled := partial "breadcrumbs-enabled.html" $page -}}
+{{- if $enabled -}}
 <nav class="breadcrumbs" aria-label="{{ i18n "aria_breadcrumbs" }}">
     <a href="{{ site.Home.RelPermalink }}" class="breadcrumb" aria-label="{{ i18n "nav_home" }}">
         <svg width="14" height="14" aria-hidden="true">
             <use href="{{ "icons.svg#icon-home" | relURL }}"></use>
         </svg>
     </a>
-    {{ if not .IsHome }}
-        {{ range .Ancestors.Reverse }}
+    {{ if not $page.IsHome }}
+        {{ range $page.Ancestors.Reverse }}
             {{ if not .IsHome }}
-                <span class="breadcrumb-sep" aria-hidden="true">›</span>
-                <a href="{{ .RelPermalink }}" class="breadcrumb">{{ .Title }}</a>
+                <span class="breadcrumb-sep" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 12) }}</span>
+                <a href="{{ .RelPermalink }}" class="breadcrumb">{{ partial "taxonomy-label.html" . }}</a>
             {{ end }}
         {{ end }}
-        <span class="breadcrumb-sep" aria-hidden="true">›</span>
-        <span class="breadcrumb-current" aria-current="page">{{ .Title }}</span>
+        <span class="breadcrumb-sep" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 12) }}</span>
+        <span class="breadcrumb-current" aria-current="page"><span class="breadcrumb-current-text">{{ $currentTitle }}</span></span>
     {{ end }}
 </nav>
+{{- end -}}

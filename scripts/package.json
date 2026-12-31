@@ -9,6 +9,7 @@
   "scripts": {
     "render:math": "node render-math.ts",
     "render:mermaid": "node render-mermaid.ts",
+    "render:og": "node render-og.ts",
     "audit:ui": "node ui-audit.ts",
     "typecheck": "tsc --noEmit -p ../tsconfig.json && tsc --noEmit -p ../tsconfig.scripts.json",
     "test": "node --test test/*.test.ts",

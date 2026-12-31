@@ -1,0 +1,163 @@
+{{- /*
+    Unified blog collection resolver.
+
+    Resolves real blog sections/series with visible article counts, latest
+    update dates and one shared sort pipeline (hybrid / alphabetical / manual).
+
+    Context: filter string or dict with `filter`:
+      - "all" (default): every blog section, regular categories and series
+      - "categories": sections that are not marked `series: true`
+      - "courses" / "series": only sections marked `series: true`
+
+    Sort modes come from params.blog.categoriesSort (or aliases) resolved by
+    blog-config.html. Explicit order comes from section front matter `order`
+    (or aliases) and params.blog.categoriesOrder.
+*/ -}}
+{{- $filter := "all" -}}
+{{- if reflect.IsMap . -}}
+    {{- $filter = lower (printf "%v" (.filter | default .type | default "all")) -}}
+{{- else if . -}}
+    {{- $filter = lower (printf "%v" .) -}}
+{{- end -}}
+{{- if in (slice "course" "series") $filter -}}{{- $filter = "courses" -}}{{- end -}}
+
+{{- $lang := site.Language.Lang -}}
+{{- $config := partialCached "blog-config.html" site.Home $lang -}}
+{{- $sortMode := $config.categoriesSort -}}
+{{- $orderEntries := $config.categoriesOrderEntries -}}
+
+{{- $catalogLayouts := slice "blog-sections" "blog-categories" "blog-catalog" -}}
+{{- $blogRoots := slice -}}
+{{- range site.Sections.ByWeight -}}
+    {{- $section := . -}}
+    {{- if not (in $catalogLayouts $section.Layout) -}}
+        {{- $ctx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink $lang) -}}
+        {{- if and (eq $ctx.mode "blog") (eq $ctx.kind "list") -}}
+            {{- $blogRoots = $blogRoots | append $section -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $candidates := slice -}}
+{{- if eq (len $blogRoots) 1 -}}
+    {{- $root := index $blogRoots 0 -}}
+    {{- $children := slice -}}
+    {{- range $root.Sections.ByWeight -}}
+        {{- $child := . -}}
+        {{- if not (in $catalogLayouts $child.Layout) -}}
+            {{- $childCtx := partialCached "page-context.html" $child (printf "%s|%s" $child.RelPermalink $lang) -}}
+            {{- if and (eq $childCtx.mode "blog") (eq $childCtx.kind "list") -}}
+                {{- $children = $children | append $child -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if $children -}}
+        {{- $candidates = $children -}}
+    {{- else -}}
+        {{- $candidates = $blogRoots -}}
+    {{- end -}}
+{{- else if gt (len $blogRoots) 1 -}}
+    {{- range $blogRoots -}}
+        {{- $candidates = $candidates | append . -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $items := slice -}}
+{{- range $index, $section := $candidates -}}
+    {{- $isCatalog := in (slice "blog-sections" "blog-categories" "blog-catalog") $section.Layout -}}
+    {{- if not $isCatalog -}}
+        {{- $series := eq $section.Params.series true -}}
+        {{- $include := true -}}
+        {{- if and (eq $filter "categories") $series -}}{{- $include = false -}}{{- end -}}
+        {{- if and (eq $filter "courses") (not $series) -}}{{- $include = false -}}{{- end -}}
+        {{- if $include -}}
+            {{- $pages := where $section.RegularPagesRecursive "Params.searchHidden" "!=" true -}}
+            {{- $pages = where $pages "Type" "ne" "about" -}}
+            {{- if gt (len $pages) 0 -}}
+                {{- $latest := $section.Lastmod -}}
+                {{- if $latest.IsZero -}}{{- $latest = $section.Date -}}{{- end -}}
+                {{- range $pages -}}
+                    {{- $candidateDate := .Lastmod -}}
+                    {{- if $candidateDate.IsZero -}}{{- $candidateDate = .Date -}}{{- end -}}
+                    {{- if $candidateDate.After $latest -}}{{- $latest = $candidateDate -}}{{- end -}}
+                {{- end -}}
+
+                {{- $relNoLang := $section.RelPermalink -}}
+                {{- if site.LanguagePrefix -}}
+                    {{- $relNoLang = strings.TrimPrefix site.LanguagePrefix $relNoLang -}}
+                {{- end -}}
+                {{- $relClean := strings.Trim $relNoLang "/" -}}
+                {{- $slug := path.Base $relClean -}}
+                {{- $candidatesForOrder := slice
+                    (lower $relClean)
+                    (lower $slug)
+                    (lower (printf "%v" $section.Section))
+                    (lower $section.Title)
+                -}}
+
+                {{- $hasOrder := false -}}
+                {{- $explicitOrder := 0 -}}
+                {{- range $fmKey := slice "order" "categoryOrder" "categoryorder" -}}
+                    {{- $raw := index $section.Params $fmKey -}}
+                    {{- if and (not $hasOrder) (ne $raw nil) -}}
+                        {{- $rawStr := printf "%v" $raw -}}
+                        {{- if findRE `^-?[0-9]+$` $rawStr 1 -}}
+                            {{- $explicitOrder = int $rawStr -}}
+                            {{- $hasOrder = true -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+                {{- if not $hasOrder -}}
+                    {{- range $entry := $orderEntries -}}
+                        {{- if and (not $hasOrder) (in $candidatesForOrder $entry.key) -}}
+                            {{- $explicitOrder = $entry.order -}}
+                            {{- $hasOrder = true -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+
+                {{- $hasWeight := isset $section.Params "weight" -}}
+                {{- $weight := 0 -}}
+                {{- if $hasWeight -}}{{- $weight = int $section.Weight -}}{{- end -}}
+                {{- $rank := 999999 -}}
+                {{- if isset $section.Params "rank" -}}{{- $rank = int $section.Params.rank -}}{{- end -}}
+
+                {{- $titleKey := partial "blog-sort-key.html" (dict "text" $section.Title "lang" $lang) -}}
+                {{- $tieBreak := printf "%s|%s" $titleKey $section.RelPermalink -}}
+                {{- $sortKey := "" -}}
+                {{- if eq $sortMode "alphabetical" -}}
+                    {{- $sortKey = $tieBreak -}}
+                {{- else if eq $sortMode "manual" -}}
+                    {{- $manualOrder := 1000000 -}}
+                    {{- if $hasOrder -}}
+                        {{- $manualOrder = add 1000000 $explicitOrder -}}
+                    {{- else if $hasWeight -}}
+                        {{- $manualOrder = add 1000000 $weight -}}
+                    {{- end -}}
+                    {{- $sortKey = printf "%010d-%s" $manualOrder $tieBreak -}}
+                {{- else -}}
+                    {{- if $hasOrder -}}
+                        {{- $sortKey = printf "0-%010d-%s" (add 1000000 $explicitOrder) $tieBreak -}}
+                    {{- else -}}
+                        {{- $sortKey = printf "1-%s" $tieBreak -}}
+                    {{- end -}}
+                {{- end -}}
+
+                {{- $items = $items | append (dict
+                    "sortKey" $sortKey
+                    "section" $section
+                    "count" (len $pages)
+                    "latest" $latest
+                    "series" $series
+                    "hasOrder" $hasOrder
+                    "order" $explicitOrder
+                    "rank" $rank
+                    "index" $index
+                ) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $items = sort $items "sortKey" "asc" -}}
+{{- return $items -}}

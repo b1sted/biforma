@@ -123,10 +123,13 @@ disableKinds = ["taxonomy"]
   donateButtonText = "Support Kestrel"
   socialOrder = ["github", "packages", "telegram", "email", "donate"]
 
-  # Blog sidebar sections: show at most N recent sections before linking to
-  # the full /blog/sections/ catalog (0 = show every section).
+  # Blog sidebar: categories are sorted by "hybrid" (explicit order first,
+  # then alphabetical), capped at 3 rows, and courses/series get their own
+  # compact block. See docs/configuration.md for categoriesOrder/seriesTitle.
   [params.blog]
-    sidebarCategoriesLimit = 4
+    categoriesSort = "hybrid"
+    sidebarCategoriesLimit = 3
+    sidebarSeriesLimit = 3
 
   [params.social]
     github = "https://github.com/kestrel-pm"

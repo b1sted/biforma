@@ -7,6 +7,11 @@
     {{- $currentTitle = $page.Title -}}
 {{- end -}}
 {{- $enabled := partial "breadcrumbs-enabled.html" $page -}}
+{{- if and $enabled (not $currentTitle) (in (slice "blog-catalog" "blog-categories" "blog-sections") $page.Layout) -}}
+    {{- $filter := partial "blog-catalog-filter.html" $page -}}
+    {{- $meta := partial "blog-catalog-meta.html" (dict "page" $page "filter" $filter) -}}
+    {{- $currentTitle = $meta.title -}}
+{{- end -}}
 {{- if $enabled -}}
 <nav class="breadcrumbs" aria-label="{{ i18n "aria_breadcrumbs" }}">
     <a href="{{ site.Home.RelPermalink }}" class="breadcrumb" aria-label="{{ i18n "nav_home" }}">

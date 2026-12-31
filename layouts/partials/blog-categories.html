@@ -1,0 +1,2 @@
+{{- /* Regular blog categories (sections not marked `series: true`). */ -}}
+{{- return (partialCached "blog-collections.html" "categories" (printf "%s|categories" site.Language.Lang)) -}}

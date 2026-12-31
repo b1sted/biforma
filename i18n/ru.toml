@@ -60,6 +60,39 @@ other = "ИЗБРАННОЕ"
 [blog_all_sections]
 other = "Все разделы (%d) →"
 
+[blog_all_categories]
+other = "Все категории →"
+
+[blog_all_series]
+other = "Все курсы →"
+
+[blog_courses]
+other = "КУРСЫ"
+
+[blog_courses_title]
+other = "Все курсы"
+
+[blog_courses_description]
+other = "Все курсы и серии статей с количеством статей и датой последнего обновления."
+
+[blog_courses_empty]
+other = "Курсов пока нет."
+
+[blog_sections_title]
+other = "Все разделы"
+
+[blog_sections_empty]
+other = "Разделов пока нет."
+
+[blog_categories_title]
+other = "Все категории"
+
+[blog_categories_description]
+other = "Все рубрики блога с количеством статей и датой последнего обновления."
+
+[blog_categories_empty]
+other = "Категорий пока нет."
+
 [blog_hero_badge]
 other = "Свежая публикация"
 

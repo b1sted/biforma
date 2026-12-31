@@ -60,6 +60,39 @@ other = "FEATURED"
 [blog_all_sections]
 other = "All sections (%d) →"
 
+[blog_all_categories]
+other = "All categories →"
+
+[blog_all_series]
+other = "All courses →"
+
+[blog_courses]
+other = "COURSES"
+
+[blog_courses_title]
+other = "All courses"
+
+[blog_courses_description]
+other = "Every course and article series with its article count and latest update."
+
+[blog_courses_empty]
+other = "No courses yet."
+
+[blog_sections_title]
+other = "All sections"
+
+[blog_sections_empty]
+other = "No sections yet."
+
+[blog_categories_title]
+other = "All categories"
+
+[blog_categories_description]
+other = "Every blog category with its article count and latest update."
+
+[blog_categories_empty]
+other = "No categories yet."
+
 [blog_hero_badge]
 other = "Latest publication"
 

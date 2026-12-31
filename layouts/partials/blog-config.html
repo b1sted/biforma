@@ -1,0 +1,93 @@
+{{- /*
+    Resolve blog sidebar/catalog configuration from params.blog (with optional
+    top-level params aliases). Returns:
+      categoriesSort            - "hybrid" | "alphabetical" | "manual"
+      categoriesOrderEntries    - slice of dicts {key, order}
+      sidebarCategoriesLimit    - 1..3 (strict sidebar cap)
+      sidebarSeriesLimit        - 0 = all, otherwise 1..N
+      seriesTitle               - optional custom label for the courses/series block
+    Call through partialCached with the language as the cache key.
+*/ -}}
+{{- $sortMode := "hybrid" -}}
+{{- $orderRaw := false -}}
+{{- $catLimit := 3 -}}
+{{- $seriesLimit := 3 -}}
+{{- $seriesTitle := "" -}}
+
+{{- /* Top-level aliases first; params.blog overrides them below. */ -}}
+{{- range $key, $value := site.Params -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if in (slice "categoriessort" "categorysort" "categoriessorting") $k -}}
+        {{- $sortMode = lower (printf "%v" $value) -}}
+    {{- else if in (slice "categoriesorder" "categoryorder") $k -}}
+        {{- $orderRaw = $value -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $blogCfg := site.Params.blog -}}
+{{- if reflect.IsMap $blogCfg -}}
+    {{- range $key, $value := $blogCfg -}}
+        {{- $k := lower (printf "%v" $key) -}}
+        {{- if in (slice "categoriessort" "categorysort" "categoriessorting") $k -}}
+            {{- $sortMode = lower (printf "%v" $value) -}}
+        {{- else if in (slice "categoriesorder" "categoryorder") $k -}}
+            {{- $orderRaw = $value -}}
+        {{- else if eq $k "sidebarcategorieslimit" -}}
+            {{- $catLimit = int $value -}}
+        {{- else if eq $k "sidebarserieslimit" -}}
+            {{- $seriesLimit = int $value -}}
+        {{- else if in (slice "seriestitle" "coursestitle" "sidebarseriestitle" "sidebarscoursestitle") $k -}}
+            {{- $seriesTitle = printf "%v" $value -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if in (slice "alphabetical" "alpha" "alphabet" "title") $sortMode -}}
+    {{- $sortMode = "alphabetical" -}}
+{{- else if in (slice "manual" "order" "configured" "weight") $sortMode -}}
+    {{- $sortMode = "manual" -}}
+{{- else if eq $sortMode "hybrid" -}}
+    {{- $sortMode = "hybrid" -}}
+{{- else -}}
+    {{- if not (site.Store.Get "blogSortModeWarned") -}}
+        {{- warnf "blog-config: invalid categoriesSort %q; expected hybrid, alphabetical or manual. Falling back to hybrid." $sortMode -}}
+        {{- site.Store.Set "blogSortModeWarned" true -}}
+    {{- end -}}
+    {{- $sortMode = "hybrid" -}}
+{{- end -}}
+
+{{- /* Strict sidebar cap: at most three category rows so the block never
+       grows past five entries (All posts + 3 categories + All categories). */ -}}
+{{- if lt $catLimit 1 -}}{{- $catLimit = 3 -}}{{- end -}}
+{{- if gt $catLimit 3 -}}{{- $catLimit = 3 -}}{{- end -}}
+{{- if lt $seriesLimit 0 -}}{{- $seriesLimit = 0 -}}{{- end -}}
+
+{{- $orderEntries := slice -}}
+{{- if reflect.IsSlice $orderRaw -}}
+    {{- range $i, $item := $orderRaw -}}
+        {{- $key := lower (strings.Trim (strings.TrimSpace (printf "%v" $item)) "/") -}}
+        {{- if $key -}}
+            {{- $orderEntries = $orderEntries | append (dict "key" $key "order" (add $i 1)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- else if reflect.IsMap $orderRaw -}}
+    {{- range $key, $value := $orderRaw -}}
+        {{- $orderValue := $value -}}
+        {{- if reflect.IsMap $orderValue -}}
+            {{- $orderValue = index $orderValue "order" | default (index $orderValue "weight") -}}
+        {{- end -}}
+        {{- $orderStr := printf "%v" $orderValue -}}
+        {{- if findRE `^-?[0-9]+$` $orderStr 1 -}}
+            {{- $normalizedKey := lower (strings.Trim (strings.TrimSpace (printf "%v" $key)) "/") -}}
+            {{- $orderEntries = $orderEntries | append (dict "key" $normalizedKey "order" (int $orderStr)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return (dict
+    "categoriesSort" $sortMode
+    "categoriesOrderEntries" $orderEntries
+    "sidebarCategoriesLimit" $catLimit
+    "sidebarSeriesLimit" $seriesLimit
+    "seriesTitle" $seriesTitle
+) -}}

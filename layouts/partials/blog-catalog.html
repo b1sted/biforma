@@ -1,0 +1,59 @@
+{{- /*
+ * Universal blog catalog: renders categories, courses (series) or all sections
+ * from the unified blog-collections pipeline.
+ * Context: page or dict with `page` and optional `filter`.
+ */ -}}
+{{- $page := . -}}
+{{- $filter := "" -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page | default . -}}
+    {{- $filter = .filter | default "" -}}
+{{- end -}}
+{{- if not $filter -}}{{- $filter = partial "blog-catalog-filter.html" $page -}}{{- end -}}
+{{- $meta := partial "blog-catalog-meta.html" (dict "page" $page "filter" $filter) -}}
+{{- $items := partialCached "blog-collections.html" $filter (printf "%s|%s" site.Language.Lang $filter) -}}
+
+{{ partial "page-header.html" (dict
+    "page" $page
+    "title" $meta.title
+    "descriptionFallback" $meta.descriptionFallback
+    "showMeta" $meta.showMeta
+) }}
+
+{{ with $page.Content }}
+<article class="article blog-section-intro">
+    {{ partial "render-content.html" $page }}
+</article>
+{{ end }}
+
+{{ if $items }}
+    <div class="blog-sections-grid {{ $meta.gridClass }}" data-count="{{ len $items }}">
+        {{- range $items }}
+            {{- $section := .section -}}
+            {{- $desc := "" -}}
+            {{- with $section.Description -}}{{- $desc = partial "inline-markdown.html" (dict "content" . "stripLinks" true) -}}{{- end -}}
+            <a href="{{ $section.RelPermalink }}" class="section-card blog-section-card {{ $meta.cardClass }}"{{ if eq $meta.filter "categories" }} data-category="{{ $section.Section }}"{{ end }}>
+                <div class="section-info">
+                    <div class="blog-section-card-heading">
+                        <h3>{{ $section.Title }}</h3>
+                        {{- if .series }}
+                        <span class="blog-section-series-badge">{{ i18n "blog_series_badge" | default "Article series" }}</span>
+                        {{- end }}
+                    </div>
+                    {{- with $desc }}
+                        <p class="blog-section-card-desc">{{ . | safeHTML }}</p>
+                    {{- end }}
+                    <p class="blog-section-card-meta">
+                        <span class="blog-section-card-count">{{ printf (i18n "blog_series_articles" .count) .count }}</span>
+                        {{- if not .latest.IsZero }}
+                            <span class="blog-section-card-sep" aria-hidden="true">•</span>
+                            <span class="blog-section-card-updated">{{ i18n "last_updated" }}: <time datetime="{{ .latest.Format "2006-01-02" }}">{{ .latest | time.Format (i18n "date_format") }}</time></span>
+                        {{- end }}
+                    </p>
+                </div>
+            </a>
+        {{- end }}
+    </div>
+{{ else }}
+    <p class="blog-catalog-empty">{{ $meta.empty }}</p>
+{{ end }}

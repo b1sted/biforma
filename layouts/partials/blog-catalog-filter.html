@@ -1,0 +1,28 @@
+{{- /*
+ * Resolve the blog catalog filter for a page:
+ *   "categories" | "courses" | "all"
+ * Accepts `catalog`, `filter` or `catalogFilter` front matter aliases.
+ * Legacy layouts blog-categories and blog-sections stay compatible.
+ */ -}}
+{{- $page := . -}}
+{{- if reflect.IsMap . -}}{{- $page = .page | default . -}}{{- end -}}
+{{- $filter := "all" -}}
+{{- $catalog := "" -}}
+{{- range $key, $value := $page.Params -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if in (slice "catalog" "filter" "catalogfilter") $k -}}
+        {{- $v := lower (strings.TrimSpace (printf "%v" $value)) -}}
+        {{- if in (slice "categories" "courses" "course" "series" "all") $v -}}
+            {{- $catalog = $v -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if eq $page.Layout "blog-categories" -}}
+    {{- $filter = "categories" -}}
+{{- else if eq $page.Layout "blog-sections" -}}
+    {{- $filter = "all" -}}
+{{- else if $catalog -}}
+    {{- $filter = $catalog -}}
+{{- end -}}
+{{- if in (slice "course" "series") $filter -}}{{- $filter = "courses" -}}{{- end -}}
+{{- return $filter -}}

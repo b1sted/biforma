@@ -1,0 +1,143 @@
+{{- /*
+ * Locate a blog catalog page rendered by blog-catalog (or the legacy
+ * blog-categories / blog-sections layouts), without assuming a `/blog/`
+ * prefix or a specific URL slug.
+ *
+ * Context: filter string ("categories" | "courses" | "all") or dict with
+ * `filter`. Catalog pages are discovered by their layout/front matter filter
+ * and may also be pinned explicitly through params.blog (for example
+ * `categoriesPage`, `coursesPage`, `sectionsPage`) or a `params.blog.catalog`
+ * map.
+ */ -}}
+{{- $filter := "all" -}}
+{{- if reflect.IsMap . -}}
+    {{- $filter = lower (printf "%v" (.filter | default "all")) -}}
+{{- else if . -}}
+    {{- $filter = lower (printf "%v" .) -}}
+{{- end -}}
+{{- if in (slice "course" "series") $filter -}}{{- $filter = "courses" -}}{{- end -}}
+
+{{- $catalogLayouts := slice "blog-catalog" "blog-categories" "blog-sections" -}}
+{{- $configuredKeys := slice -}}
+{{- $nestedKeys := slice -}}
+{{- if eq $filter "categories" -}}
+    {{- $configuredKeys = slice "categoriespage" "categoriespath" "categoriescatalog" "categorypage" "categorypath" -}}
+    {{- $nestedKeys = slice "categories" "category" -}}
+{{- else if eq $filter "courses" -}}
+    {{- $configuredKeys = slice "coursespage" "coursespath" "coursescatalog" "seriespage" "seriespath" "seriescatalog" -}}
+    {{- $nestedKeys = slice "courses" "course" "series" -}}
+{{- else -}}
+    {{- $configuredKeys = slice "sectionspage" "sectionspath" "sectionscatalog" "allpage" "allpath" "allcatalog" "catalogpage" "catalogpath" -}}
+    {{- $nestedKeys = slice "sections" "all" "catalog" -}}
+{{- end -}}
+
+{{- $configuredPaths := slice -}}
+{{- range $key, $value := site.Params -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if in $configuredKeys $k -}}
+        {{- $configuredPaths = $configuredPaths | append $value -}}
+    {{- end -}}
+{{- end -}}
+{{- $catalogConfig := false -}}
+{{- $blogConfig := site.Params.blog -}}
+{{- if reflect.IsMap $blogConfig -}}
+    {{- range $key, $value := $blogConfig -}}
+        {{- $k := lower (printf "%v" $key) -}}
+        {{- if in $configuredKeys $k -}}
+            {{- $configuredPaths = $configuredPaths | append $value -}}
+        {{- else if eq $k "catalog" -}}
+            {{- if reflect.IsMap $value -}}{{- $catalogConfig = $value -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- if reflect.IsMap $catalogConfig -}}
+    {{- range $key, $value := $catalogConfig -}}
+        {{- $k := lower (printf "%v" $key) -}}
+        {{- if in $nestedKeys $k -}}
+            {{- $configuredPaths = $configuredPaths | append $value -}}
+        {{- else if and (eq $filter "all") (in (slice "sections" "all") $k) -}}
+            {{- $configuredPaths = $configuredPaths | append $value -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $candidates := slice -}}
+{{- range site.Pages -}}
+    {{- $candidate := . -}}
+    {{- if in $catalogLayouts $candidate.Layout -}}
+        {{- if eq (partial "blog-catalog-filter.html" $candidate) $filter -}}
+            {{- $candidates = $candidates | append $candidate -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $page := false -}}
+
+{{- /* 1. Explicit page path/URL from site config. */ -}}
+{{- range $configured := $configuredPaths -}}
+    {{- if not $page -}}
+        {{- $target := "" -}}
+        {{- if reflect.IsMap $configured -}}
+            {{- range $key, $value := $configured -}}
+                {{- $k := lower (printf "%v" $key) -}}
+                {{- if and (not $target) (in (slice "page" "path" "url" "href" "relpermalink") $k) -}}
+                    {{- $target = printf "%v" $value -}}
+                {{- end -}}
+            {{- end -}}
+        {{- else if $configured -}}
+            {{- $target = printf "%v" $configured -}}
+        {{- end -}}
+        {{- $target = strings.TrimSpace $target -}}
+        {{- if $target -}}
+            {{- $trimmed := strings.Trim $target "/" -}}
+            {{- with site.GetPage $trimmed -}}
+                {{- $resolved := . -}}
+                {{- if and (in $catalogLayouts $resolved.Layout) (eq (partial "blog-catalog-filter.html" $resolved) $filter) -}}
+                    {{- $page = $resolved -}}
+                {{- end -}}
+            {{- end -}}
+            {{- if not $page -}}
+                {{- range $candidate := $candidates -}}
+                    {{- if not $page -}}
+                        {{- $href := $candidate.RelPermalink -}}
+                        {{- $normTarget := $target -}}
+                        {{- if not (strings.HasPrefix $normTarget "/") -}}{{- $normTarget = printf "/%s" $normTarget -}}{{- end -}}
+                        {{- if not (strings.HasSuffix $normTarget "/") -}}{{- $normTarget = printf "%s/" $normTarget -}}{{- end -}}
+                        {{- if or (eq $href $target) (eq $href $normTarget) (eq $candidate.Permalink $target) -}}
+                            {{- $page = $candidate -}}
+                        {{- end -}}
+                    {{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 2. Prefer a conventional slug suffix when several catalog pages match
+       the same filter, regardless of the parent section path. */ -}}
+{{- $suffixes := slice -}}
+{{- if eq $filter "categories" -}}
+    {{- $suffixes = slice "/categories/" -}}
+{{- else if eq $filter "courses" -}}
+    {{- $suffixes = slice "/courses/" "/series/" -}}
+{{- else -}}
+    {{- $suffixes = slice "/sections/" -}}
+{{- end -}}
+{{- if not $page -}}
+    {{- range $candidate := $candidates -}}
+        {{- if not $page -}}
+            {{- range $suffix := $suffixes -}}
+                {{- if and (not $page) (strings.HasSuffix $candidate.RelPermalink $suffix) -}}
+                    {{- $page = $candidate -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 3. Last resort: first catalog page matching the requested filter. */ -}}
+{{- if not $page -}}
+    {{- with $candidates -}}{{- $page = index . 0 -}}{{- end -}}
+{{- end -}}
+
+{{- return $page -}}

@@ -3,6 +3,8 @@
 
 {{ if eq $ctx.mode "landing" }}
     {{ partial "landing-main.html" . }}
+{{ else if eq $ctx.mode "listing" }}
+    {{ partial "listing-main.html" . }}
 {{ else if eq $ctx.mode "blog" }}
     {{ $feedPages := partialCached "blog-feed-pages.html" . site.Language.Lang }}
     {{ $pageSize := site.Params.blogPageSize | default 14 }}

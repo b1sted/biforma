@@ -7,7 +7,7 @@
 </p>
 <p align="center">
     <a href="https://gohugo.io">
-        <img src="https://img.shields.io/badge/Hugo-v0.158.0%2B-blue?style=flat-square&logo=hugo" alt="Hugo Version">
+        <img src="https://img.shields.io/badge/Hugo-v0.170.1%2B-blue?style=flat-square&logo=hugo" alt="Hugo Version">
     </a>
     <a href="#license">
         <img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License" />
@@ -201,7 +201,7 @@ Detailed references live in [`docs/`](docs/README.md):
 - [AI-ready outputs](docs/llms-and-markdown.md) and
   [Print and PDF](docs/print-and-pdf.md).
 
-The theme minimum is Hugo **0.158.0+**. Use `starter/` for a clean starting
+The theme minimum is Hugo **0.170.1+**. Use `starter/` for a clean starting
 point, `exampleSite/` as a realistic bilingual reference, and `docs/` as the
 single source of truth for configuration details.
 

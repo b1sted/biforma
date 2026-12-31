@@ -33,14 +33,6 @@
     margin-bottom: 0;
 }
 
-/* Center the 404 block vertically inside .main-content-body--centered.
-   Auto block margins collapse to 0 when the content is taller than the
-   shell, so the top never scrolls out of reach (unlike justify-content). */
-.main-content-body--centered > .error-page-wrapper {
-    margin-top: auto;
-    margin-bottom: auto;
-}
-
 .article > * + *,
 .main-content-body > * + *,
 .about-page > * + *,

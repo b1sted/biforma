@@ -368,14 +368,6 @@ html:not(.js-enabled) .sidebar-list[data-collapsed="true"] {
     padding: var(--content-top-offset) var(--content-inset-x) var(--spacing-xl);
 }
 
-/* Centered single-block pages (404). The body fills the space between the
-   top content line and the footer; rhythm.css supplies the auto block margins
-   that center its child vertically without clipping tall content. */
-.main-content-body--centered {
-    display: flex;
-    flex-direction: column;
-}
-
 .scroll-top-btn {
     position: fixed;
     bottom: max(20px, env(safe-area-inset-bottom, 20px));

@@ -1,81 +1,121 @@
 {{ define "main" }}
-{{ $profile := .Params.profile }}
-{{ $hasProfile := and $profile (or $profile.name $profile.avatar $profile.role) }}
-<div class="about-page">
-    <header class="page-header">
-        <h1 class="page-title">{{ .Title }}</h1>
-    </header>
-
-    <div class="about-container{{ if not $hasProfile }} about-container-single{{ end }}">
-        {{ with $profile }}
-        {{ if $hasProfile }}
-        <aside class="about-sidebar">
-            <div class="about-profile-card">
-                {{ with .avatar }}
-                <div class="about-profile-avatar">
-                    {{- if or (strings.HasPrefix . "/") (strings.HasPrefix . "http") -}}
-                        <img src="{{ . | relURL }}" alt="{{ $profile.name | default site.Params.author }}" width="96" height="96" loading="lazy" decoding="async">
+{{- $page := . -}}
+{{- $profile := .Params.profile -}}
+{{- $hasProfile := and $profile (or $profile.name $profile.avatar $profile.role) -}}
+{{- $profileName := "" -}}
+{{- with $profile -}}
+    {{- with .name }}{{ $profileName = strings.TrimSpace (printf "%v" .) }}{{ end -}}
+{{- end -}}
+{{- $pageTitle := strings.TrimSpace (printf "%v" .Title) -}}
+{{- $pageTitleKey := lower $pageTitle -}}
+{{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+{{- $blogDesktopSidebar := and $ctx.isBlog $ctx.showSidebar (not $ctx.drawerOnly) -}}
+{{- $heroTitle := $pageTitle -}}
+{{- if and $hasProfile $profileName }}{{ $heroTitle = $profileName }}{{ end -}}
+{{- $bioTitle := "" -}}
+{{- $bioText := "" -}}
+{{- $bioLead := "" -}}
+{{- with .Params.bio -}}
+    {{- with .title }}{{ $bioTitle = strings.TrimSpace (printf "%v" .) }}{{ end -}}
+    {{- with .text }}{{ $bioText = printf "%v" . }}{{ end -}}
+    {{- with .lead }}{{ $bioLead = printf "%v" . }}{{ end -}}
+{{- end -}}
+{{- $showBioTitle := and $bioTitle (ne (lower $bioTitle) $pageTitleKey) -}}
+{{- $renderedContent := partial "render-content.html" . -}}
+{{- if $pageTitle -}}
+    {{- /* Do not repeat the page title as a second heading inside the About body. */ -}}
+    {{- $duplicateHeading := printf `(?is)<h2\b[^>]*>\s*%s(?:\s*<a\b[^>]*>.*?</a>)?\s*</h2>` (htmlEscape $pageTitle) -}}
+    {{- $renderedContent = replaceRE $duplicateHeading "" $renderedContent -}}
+{{- end -}}
+{{- $techStack := .Params.tech_stack -}}
+{{- $social := .Params.social -}}
+<div class="about-page" data-about-layout="{{ if $blogDesktopSidebar }}blog{{ else }}standard{{ end }}">
+    <header class="about-intro">
+        <div class="about-identity">
+            {{- with $profile -}}
+                {{- with .avatar }}
+                {{- $avatarImage := partial "avatar-image-url.html" . }}
+                <div class="about-avatar">
+                    {{- if $avatarImage -}}
+                        <img src="{{ $avatarImage }}" alt="{{ $profileName | default site.Params.author }}" width="64" height="64" loading="lazy" decoding="async">
                     {{- else -}}
                         <span aria-hidden="true">{{ . }}</span>
                     {{- end -}}
                 </div>
-                {{ end }}
-
-                <div class="about-profile-content">
-                    {{ with .name }}<h2 class="about-profile-name">{{ . }}</h2>{{ end }}
-                    {{ with .role }}<p class="about-profile-role">{{ . }}</p>{{ end }}
-
-                    {{ with $.Params.social }}
-                    {{ $socialItems := partial "sort-items-by-weight.html" . }}
-                    <div class="about-profile-links">
-                        {{ range $socialItems }}
-                            {{- $iconName := lower (printf "%v" (.icon | default "link")) -}}
-                            {{- $iconName = strings.TrimPrefix "icon-" $iconName -}}
-                            {{- if eq $iconName "email" }}{{ $iconName = "mail" }}{{ end -}}
-                            {{- if not (partialCached "icon-exists.html" $iconName $iconName) }}{{ $iconName = "link" }}{{ end -}}
-                            {{- $hasEmail := .data_email -}}
-                            <a href="{{ if $hasEmail }}#{{ else }}{{ .url | default "#" }}{{ end }}"
-                               class="about-profile-link"
-                               {{ with $hasEmail }}data-email="{{ . }}"{{ end }}
-                               {{ if and (not $hasEmail) (ne (.url | default "#") "#") }}target="_blank" rel="me noopener noreferrer"{{ end }}>
-                                <span class="about-profile-link-icon" aria-hidden="true">
-                                    <svg width="18" height="18" fill="currentColor"><use href="{{ "icons.svg#icon-" | relURL }}{{ $iconName }}"></use></svg>
-                                </span>
-                                <span class="about-profile-link-label">{{ .label | default .name }}</span>
-                            </a>
-                        {{ end }}
-                    </div>
-                    {{ end }}
-                </div>
+                {{- end }}
+            {{- end }}
+            <div class="about-identity-text">
+                <h1 class="about-title">
+                    {{- if and $blogDesktopSidebar $profileName -}}
+                        <span class="about-title-blog">{{ $pageTitle }}</span><span class="about-title-profile">{{ $profileName }}</span>
+                    {{- else -}}
+                        {{ $heroTitle }}
+                    {{- end -}}
+                </h1>
+                {{- with $profile -}}
+                    {{- with .role }}<p class="about-role">{{ . }}</p>{{ end -}}
+                {{- end }}
             </div>
-        </aside>
-        {{ end }}
-        {{ end }}
-
-        <div class="about-main">
-            {{ with .Content }}
-            <section class="about-content article">
-                {{ partial "render-content.html" $ }}
-            </section>
-            {{ end }}
-
-            <section class="about-bio">
-                {{ with .Params.bio.title }}
-                <h2 class="about-bio-title">{{ . }}</h2>
-                {{ end }}
-                <div class="about-bio-text">{{ .Params.bio.text | markdownify }}</div>
-
-                {{ with .Params.tech_stack }}
-                <div class="tech-stack">
-                    {{ range . }}
-                    <span class="tech-item">{{ . }}</span>
-                    {{ end }}
-                </div>
-                {{ end }}
-            </section>
-
-            {{ partial "about-showcase.html" . }}
         </div>
-    </div>
+
+        {{- if or $showBioTitle $bioLead $bioText $renderedContent }}
+        <div class="about-bio-group">
+            {{- if $showBioTitle }}
+            <h2 class="about-bio-title">{{ $bioTitle }}</h2>
+            {{- end }}
+            {{- with $bioLead }}
+            <div class="about-lead">{{ . | markdownify }}</div>
+            {{- end }}
+            {{- with $bioText }}
+            <div class="about-bio-text">{{ . | markdownify }}</div>
+            {{- end }}
+            {{- with $renderedContent }}
+            <section class="about-content article">
+                {{ . | safeHTML }}
+            </section>
+            {{- end }}
+        </div>
+        {{- end }}
+
+        {{- if or $techStack $social }}
+        <div class="about-meta-rows">
+            {{- with $techStack }}
+            <span class="about-meta-label">{{ i18n "about_stack_label" | default "Stack" }}</span>
+            <div class="about-stack">
+                {{- range . }}
+                <span class="tech-item">{{ . }}</span>
+                {{- end }}
+            </div>
+            {{- end }}
+
+            {{- with $social }}
+            {{- $socialItems := partial "sort-items-by-weight.html" . -}}
+            {{- if $socialItems }}
+            <span class="about-meta-label">{{ i18n "about_contacts_label" | default "Contacts" }}</span>
+            <div class="about-contacts">
+                {{- range $socialItems }}
+                    {{- $iconName := lower (printf "%v" (.icon | default "link")) -}}
+                    {{- $iconName = strings.TrimPrefix "icon-" $iconName -}}
+                    {{- if eq $iconName "email" }}{{ $iconName = "mail" }}{{ end -}}
+                    {{- if not (partialCached "icon-exists.html" $iconName $iconName) }}{{ $iconName = "link" }}{{ end -}}
+                    {{- $hasEmail := .data_email -}}
+                    <a href="{{ if $hasEmail }}#{{ else }}{{ .url | default "#" }}{{ end }}"
+                       class="contact-link"
+                       {{ with $hasEmail }}data-email="{{ . }}"{{ end }}
+                       {{ if and (not $hasEmail) (ne (.url | default "#") "#") }}target="_blank" rel="me noopener noreferrer"{{ end }}>
+                        <span class="contact-link-icon" aria-hidden="true">
+                            <svg width="14" height="14" fill="currentColor"><use href="{{ "icons.svg#icon-" | relURL }}{{ $iconName }}"></use></svg>
+                        </span>
+                        <span class="contact-link-label">{{ .label | default .name }}</span>
+                    </a>
+                {{- end }}
+            </div>
+            {{- end }}
+            {{- end }}
+        </div>
+        {{- end }}
+    </header>
+
+    {{ partial "about-showcase.html" . }}
 </div>
 {{ end }}

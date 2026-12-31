@@ -146,7 +146,31 @@ other = "Вкладка %d"
 [about_reason_label]
 other = "Причина"
 
+[about_stack_label]
+other = "Стек"
+
+[about_contacts_label]
+other = "Контакты"
+
 # Vulnerabilities & Advisories
+
+[vulnerability_severity_critical]
+other = "Критическая"
+
+[vulnerability_severity_high]
+other = "Высокая"
+
+[vulnerability_severity_medium]
+other = "Средняя"
+
+[vulnerability_severity_low]
+other = "Низкая"
+
+[vulnerability_affected]
+other = "Затронуто"
+
+[vulnerability_fixed]
+other = "Исправлено в"
 
 # Code Blocks & Copy Buttons
 
@@ -698,3 +722,5 @@ other = "Общее"
 [llms_general_description]
 other = "Страницы верхнего уровня"
 
+[author_default]
+other = "Автор"

@@ -45,7 +45,7 @@ bio:
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
 tabs:
   title: "Kestrel on GitHub"
-  description: "Repositories maintained by the team, along with notable issues and pull requests from recent releases."
+  description: "Repositories maintained by the team, along with notable issues, pull requests and vulnerability advisories from recent releases."
   items:
     - id: "repositories"
       title: "Repositories"
@@ -212,6 +212,58 @@ tabs:
             - text: "Pull request"
               icon: "github"
               url: "https://github.com/kestrel-pm/kestrel/pull/287"
+    - id: "vulnerabilities"
+      title: "Vulnerabilities"
+      icon: "shield"
+      sort: "severity"
+      items:
+        - name: "Cache poisoning through symlinked store entries"
+          icon: "bug"
+          severity: "critical"
+          state: "fixed"
+          affected: "kestrel < 2.4.1"
+          fixed: "2.4.1"
+          description: "A crafted lockfile could point a cache entry at an arbitrary path and let a dependency swap verified archive contents."
+          meta: "GHSA-7q2v-kestrel-cache • 2026"
+          links:
+            - text: "Advisory"
+              icon: "shield-check"
+              url: "https://github.com/kestrel-pm/kestrel/security/advisories/GHSA-7q2v"
+        - name: "Plugin ABI allows unsigned callbacks"
+          icon: "bug"
+          severity: "high"
+          state: "open"
+          affected: "kestrel-verify <= 0.9.2"
+          description: "Host callbacks exported through the plugin ABI are loaded before the signature manifest is checked."
+          meta: "GHSA-3m8x-kestrel-abi • 2026"
+          links:
+            - text: "Advisory"
+              icon: "shield-alert"
+              url: "https://github.com/kestrel-pm/kestrel-verify/security/advisories/GHSA-3m8x"
+        - name: "Manifest parser denial of service"
+          icon: "bug"
+          severity: "medium"
+          state: "fixed"
+          affected: "kestrel-manifest < 1.6.0"
+          fixed: "1.6.0"
+          description: "Deeply nested dependency tables could exhaust the parser stack while reading a manifest."
+          meta: "GHSA-9f4k-kestrel-manifest • 2026"
+          links:
+            - text: "Advisory"
+              icon: "shield-check"
+              url: "https://github.com/kestrel-pm/kestrel/security/advisories/GHSA-9f4k"
+        - name: "Predictable temporary directory names"
+          icon: "bug"
+          severity: "low"
+          state: "fixed"
+          affected: "kestrel < 2.3.0"
+          fixed: "2.3.0"
+          description: "Temporary extraction directories used a time-based suffix instead of random bytes."
+          meta: "kestrel #341 • 2026"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/341"
 ---
 
 Kestrel started as an internal tool for pinning Python and Node toolchains in

@@ -47,7 +47,11 @@ Other built-in ids cover navigation and content UI (`menu`, `search`, `home`,
 `arrow-up`, `arrow-left`, `copy`, `check`, `note`, `tip`, `important`,
 `warning`, `caution`, `wallet`, `credit-card`, `markdown`, `edit`, `llms`,
 `rocket`, `layers`, `code`, `terminal`, `cpu`, `network`, `keyboard`,
-`database`, `test`, `api`, `workflow`, `gamepad`, `activity`).
+`database`, `test`, `api`, `workflow`, `gamepad`, `activity`, `shield`,
+`shield-check`, `shield-alert`, `bug`, `chevron-right`, `chevron-left`,
+`chevron-up`, `chevron-down`, `plus`, `minus`). The shield ids and `bug` are
+intended for About vulnerability tabs and security advisories; the chevrons
+and plus/minus glyphs drive disclosures, section groups and nav toggles.
 
 ### Using icons in menus and content
 

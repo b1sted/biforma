@@ -144,7 +144,31 @@ other = "Tab %d"
 [about_reason_label]
 other = "Reason"
 
+[about_stack_label]
+other = "Stack"
+
+[about_contacts_label]
+other = "Contacts"
+
 # Vulnerabilities & Advisories
+
+[vulnerability_severity_critical]
+other = "Critical"
+
+[vulnerability_severity_high]
+other = "High"
+
+[vulnerability_severity_medium]
+other = "Medium"
+
+[vulnerability_severity_low]
+other = "Low"
+
+[vulnerability_affected]
+other = "Affected"
+
+[vulnerability_fixed]
+other = "Fixed in"
 
 # Code Blocks & Copy Buttons
 
@@ -688,3 +712,5 @@ other = "General"
 [llms_general_description]
 other = "Top-level pages"
 
+[author_default]
+other = "Author"

@@ -13,15 +13,33 @@
     {{- $out = printf "%s\n\n%s" $out . -}}
 {{- end -}}
 {{- $out = printf "%s\n\n> Site: %s\n> Markdown: every listed page also has a plain-text `.md` version at the same path with `index.md`. The `.md` files contain the original author Markdown source, including shortcodes when they are used on a page." $out site.Home.Permalink -}}
+{{- $homeCtx := partialCached "page-context.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang) -}}
+{{- $activeMode := $homeCtx.mode -}}
+{{- $catalogLayouts := slice "blog-catalog" "blog-categories" "blog-sections" -}}
+{{- $serviceKinds := slice "about" "feeds" "404" "listing" "landing" -}}
 {{- $groups := slice -}}
-{{- range site.Sections -}}
+{{- range site.Sections.ByWeight -}}
     {{- $section := . -}}
-    {{- if not (partial "is-llms-hidden.html" $section) -}}
+    {{- $sectionCtx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink site.Language.Lang) -}}
+    {{- $includeSection := and (eq $sectionCtx.kind "list") (not (in $catalogLayouts $section.Layout)) -}}
+    {{- if $includeSection -}}
+        {{- if in (slice "docs" "blog") $activeMode -}}
+            {{- $includeSection = eq $sectionCtx.mode $activeMode -}}
+        {{- else if eq $activeMode "listing" -}}
+            {{- $includeSection = in (slice "docs" "blog" "listing") $sectionCtx.mode -}}
+        {{- else -}}
+            {{- $includeSection = in (slice "docs" "blog") $sectionCtx.mode -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if and $includeSection (not (partial "is-llms-hidden.html" $section)) -}}
         {{- $items := slice -}}
         {{- range partial "llms-section-pages.html" $section -}}
             {{- $page := . -}}
+            {{- $pageCtx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
             {{- $md := $page.OutputFormats.Get "Markdown" -}}
-            {{- if and $md (not (partial "is-llms-hidden.html" $page)) -}}
+            {{- $pageOK := and (not (in $serviceKinds $pageCtx.kind)) (not (in $catalogLayouts $page.Layout)) -}}
+            {{- if and $pageOK (in (slice "docs" "blog") $activeMode) -}}{{- $pageOK = eq $pageCtx.mode $activeMode -}}{{- end -}}
+            {{- if and $md $pageOK (not (partial "is-llms-hidden.html" $page)) -}}
                 {{- $description := $page.Description -}}
                 {{- if not $description -}}
                     {{- $description = $page.Summary | plainify | truncate 180 -}}
@@ -32,8 +50,11 @@
         {{- end -}}
         {{- range $section.RegularPagesRecursive -}}
             {{- $page := . -}}
+            {{- $pageCtx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
             {{- $md := $page.OutputFormats.Get "Markdown" -}}
-            {{- if and $md (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
+            {{- $pageOK := and (not (in $serviceKinds $pageCtx.kind)) (not (in $catalogLayouts $page.Layout)) -}}
+            {{- if and $pageOK (in (slice "docs" "blog") $activeMode) -}}{{- $pageOK = eq $pageCtx.mode $activeMode -}}{{- end -}}
+            {{- if and $md $pageOK (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
                 {{- $description := $page.Description -}}
                 {{- if not $description -}}
                     {{- $description = $page.Summary | plainify | truncate 180 -}}
@@ -51,8 +72,11 @@
 {{- $rootItems := slice -}}
 {{- range site.Home.RegularPages -}}
     {{- $page := . -}}
+    {{- $pageCtx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
     {{- $md := $page.OutputFormats.Get "Markdown" -}}
-    {{- if and $md (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
+    {{- $pageOK := and (not (in $serviceKinds $pageCtx.kind)) (not (in $catalogLayouts $page.Layout)) -}}
+    {{- if and $pageOK (in (slice "docs" "blog") $activeMode) -}}{{- $pageOK = eq $pageCtx.mode $activeMode -}}{{- end -}}
+    {{- if and $md $pageOK (not (partial "is-llms-hidden.html" $page)) (ne $page.Kind "404") -}}
         {{- $description := $page.Description -}}
         {{- if not $description -}}
             {{- $description = $page.Summary | plainify | truncate 180 -}}
@@ -62,7 +86,7 @@
     {{- end -}}
 {{- end -}}
 {{- if $rootItems -}}
-    {{- $groups = $groups | append (dict "Title" "General" "Description" "Top-level pages" "Items" $rootItems) -}}
+    {{- $groups = $groups | append (dict "Title" (i18n "llms_general_title" | default "General") "Description" (i18n "llms_general_description" | default "Top-level pages") "Items" $rootItems) -}}
 {{- end -}}
 
 {{- range $groups -}}

@@ -1,0 +1,20 @@
+{{- /* Locate the human-readable RSS feeds overview page without assuming it
+       lives at /rss/. The conventional pageRef is preferred, then any page
+       resolved to the feeds kind (rss/feeds layout, /rss/ path or an
+       rss-feeds shortcode) is used. */ -}}
+{{- $page := false -}}
+{{- with site.GetPage "rss" -}}
+    {{- $candidate := . -}}
+    {{- $ctx := partialCached "page-mode.html" $candidate (printf "%s|%s" $candidate.RelPermalink site.Language.Lang) -}}
+    {{- if eq $ctx.kind "feeds" -}}{{- $page = $candidate -}}{{- end -}}
+{{- end -}}
+{{- if not $page -}}
+    {{- range where site.Pages "Kind" "in" (slice "page" "section") -}}
+        {{- if not $page -}}
+            {{- $candidate := . -}}
+            {{- $ctx := partialCached "page-mode.html" $candidate (printf "%s|%s" $candidate.RelPermalink site.Language.Lang) -}}
+            {{- if and (eq $ctx.kind "feeds") (ne $candidate.IsHome true) -}}{{- $page = $candidate -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $page -}}

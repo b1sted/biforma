@@ -1,9 +1,3 @@
-{{ define "breadcrumbs" }}
-    {{- if and (not .IsHome) (ne .Params.breadcrumbs false) -}}
-        {{ partial "breadcrumbs.html" . }}
-    {{- end -}}
-{{ end }}
-
 {{ define "main" }}
 {{- /*
     Built-in directory listing layout.

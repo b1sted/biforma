@@ -28,8 +28,8 @@
             <main class="main-content {{ if not $tocEnabled }}no-toc{{ end }}"
                 data-print-footer="{{ $printFooter }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
-                <div class="main-content-body">
-                    {{- block "breadcrumbs" . }}{{ end -}}
+                <div class="main-content-body{{ if eq $ctx.mode "404" }} main-content-body--centered{{ end }}">
+                    {{- partial "breadcrumbs.html" . -}}
                     {{- block "main" . }}{{ end -}}
                     {{- with .Scratch.Get "defineMathTemplates" -}}
                     <div class="define-math-templates" hidden aria-hidden="true">

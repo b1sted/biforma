@@ -1,12 +1,13 @@
-{{- $pages := where site.RegularPages "Section" "ne" "rss" -}}
-{{- $pages = where $pages "Params.searchHidden" "!=" true -}}
+{{- $pages := where site.RegularPages "Params.searchHidden" "!=" true -}}
 {{- $pages = where $pages "Type" "ne" "about" -}}
 
 {{- /* Start from an empty page.Pages collection so the result keeps the
        ByDate/ByWeight methods even when no page matches. */ -}}
 {{- $blogPages := where $pages "Section" "eq" "__never__" -}}
+{{- $serviceKinds := slice "about" "feeds" "listing" "landing" "404" -}}
 {{- range $pages -}}
-    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang)).mode "blog" -}}
+    {{- $ctx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
+    {{- if and (eq $ctx.mode "blog") (not (in $serviceKinds $ctx.kind)) -}}
         {{- $blogPages = $blogPages | append . -}}
     {{- end -}}
 {{- end -}}

@@ -1,0 +1,14 @@
+{{- /* Localized display label for taxonomy index pages in breadcrumbs. */ -}}
+{{- $page := . -}}
+{{- $title := $page.Title -}}
+{{- if eq $page.Kind "taxonomy" -}}
+    {{- $plural := "" -}}
+    {{- with $page.Data -}}{{- with .Plural -}}{{- $plural = lower (printf "%v" .) -}}{{- end -}}{{- end -}}
+    {{- if not $plural -}}{{- $plural = lower (printf "%v" $page.Section) -}}{{- end -}}
+    {{- if in (slice "tag" "tags") $plural -}}
+        {{- $title = i18n "taxonomy_tags" | default $title -}}
+    {{- else if in (slice "category" "categories") $plural -}}
+        {{- $title = i18n "taxonomy_categories" | default $title -}}
+    {{- end -}}
+{{- end -}}
+{{- return $title -}}

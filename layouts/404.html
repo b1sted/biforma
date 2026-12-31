@@ -1,5 +1,3 @@
-{{- define "breadcrumbs" -}}{{- end -}}
-
 {{- define "main" -}}
 <div class="error-page-wrapper">
     <div class="error-container">
@@ -31,10 +29,30 @@
             </button>
         </div>
 
-        {{- $sections := where site.Sections.ByWeight "Section" "ne" "rss" -}}
+        {{- $homeCtx := partialCached "page-context.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang) -}}
+        {{- $activeMode := $homeCtx.mode -}}
+        {{- $catalogLayouts := slice "blog-catalog" "blog-categories" "blog-sections" -}}
+        {{- $sections := slice -}}
+        {{- range site.Sections.ByWeight -}}
+            {{- $section := . -}}
+            {{- if and (not (in $catalogLayouts $section.Layout)) (ne $section.Params.searchHidden true) -}}
+                {{- $sectionCtx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink site.Language.Lang) -}}
+                {{- if eq $sectionCtx.kind "list" -}}
+                    {{- $include := false -}}
+                    {{- if in (slice "docs" "blog") $activeMode -}}
+                        {{- if eq $sectionCtx.mode $activeMode -}}{{- $include = true -}}{{- end -}}
+                    {{- else if in (slice "docs" "blog") $sectionCtx.mode -}}
+                        {{- $include = true -}}
+                    {{- else if and (eq $activeMode "listing") (eq $sectionCtx.mode "listing") -}}
+                        {{- $include = true -}}
+                    {{- end -}}
+                    {{- if $include -}}{{- $sections = $sections | append $section -}}{{- end -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
         {{- if $sections }}
         <div class="error-suggestions">
-            <p class="suggestions-label">{{ i18n "home_sections_title" }}</p>
+            <p class="suggestions-label">{{ i18n "error_sections_title" }}</p>
             <div class="suggestions-grid">
                 {{- range $sections }}
                 <a href="{{ .RelPermalink }}" class="suggestion-card">

@@ -11,16 +11,21 @@
  */ -}}
 {{- $hasDocs := false -}}
 {{- $hasBlog := false -}}
+{{- $catalogLayouts := slice "blog-categories" "blog-sections" "blog-catalog" -}}
 {{- range site.Pages -}}
-    {{- /* Standalone layouts (landing, listing, about, 404) do not decide the
-           site's content mode; only docs/blog shells do. */ -}}
-    {{- if or .IsPage .IsSection .IsHome -}}
+    {{- /* Only real content shells decide the site's content mode. Standalone
+           layouts and service pages (landing, listing, about, 404, feeds and
+           catalog indexes) must never turn a docs-only site into a mixed
+           docs+blog site, regardless of the paths they live under. */ -}}
+    {{- if and (or .IsPage .IsSection .IsHome) (not (in $catalogLayouts .Layout)) -}}
         {{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
         {{- $ctx := partialCached "page-mode.html" . $key -}}
-        {{- if eq $ctx.mode "blog" -}}
-            {{- $hasBlog = true -}}
-        {{- else if eq $ctx.mode "docs" -}}
-            {{- $hasDocs = true -}}
+        {{- if in (slice "home" "list" "single") $ctx.kind -}}
+            {{- if eq $ctx.mode "blog" -}}
+                {{- $hasBlog = true -}}
+            {{- else if eq $ctx.mode "docs" -}}
+                {{- $hasDocs = true -}}
+            {{- end -}}
         {{- end -}}
     {{- end -}}
 {{- end -}}

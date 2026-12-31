@@ -77,7 +77,7 @@
             {{- with site.Home.OutputFormats.Get "RSS" -}}{{- $rssURL = .RelPermalink -}}{{- end -}}
             {{- /* Prefer the site's RSS overview page (for example /rss/) so the
                    footer icon opens a readable directory instead of raw XML. */ -}}
-            {{- with site.GetPage "rss" -}}
+            {{- with partial "rss-overview-page.html" . -}}
                 {{- if .OutputFormats.Get "HTML" -}}{{- $rssURL = .RelPermalink -}}{{- end -}}
             {{- end -}}
             <a href="{{ $rssURL }}" class="footer-link footer-link-rss" aria-label="{{ i18n "rss_feed" }}">

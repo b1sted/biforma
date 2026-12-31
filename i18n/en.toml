@@ -111,6 +111,8 @@ other = "Tab %d"
 [about_reason_label]
 other = "Reason"
 
+# Vulnerabilities & Advisories
+
 # Code Blocks & Copy Buttons
 
 [copy_code]
@@ -150,6 +152,9 @@ other = "Error"
 
 [mermaid_print_source]
 other = "Mermaid diagram source"
+
+[mermaid_diagram_label]
+other = "Diagram"
 
 # Sources & Citations
 
@@ -366,10 +371,19 @@ other = "Failed to load license data. Please try again later."
 [license_text_unavailable]
 other = "License text is unavailable."
 
+[license_no_permissions]
+other = "No permissions data available."
+
 # Lightbox (Image Viewer)
 
 [lightbox_title]
 other = "Image Viewer"
+
+[lightbox_open_image]
+other = "Open image in viewer"
+
+[lightbox_open_diagram]
+other = "Open diagram in viewer"
 
 [lightbox_zoom_in]
 other = "Zoom in"
@@ -611,3 +625,6 @@ other = "Parent directory"
 
 [listing_empty]
 other = "This directory is empty."
+
+# Taxonomy labels
+

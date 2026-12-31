@@ -1,0 +1,149 @@
+{{- /*
+ * Cross-domain language pair metadata for single-language builds
+ * (`not hugo.IsMultilingual`).
+ *
+ * Configuration:
+ *   [params.alternateLanguage]
+ *     lang = "ru"
+ *     locale = "ru-RU"
+ *     label = "Русский"
+ *     baseURL = "https://example.ru/"
+ *   [params.defaultLanguage]          # optional x-default target
+ *     lang = "en"
+ *     locale = "en-US"
+ *     baseURL = "https://example.com/"
+ *
+ * Front matter:
+ *   noTranslation: true                 # no hreflang / sitemap alternate
+ *   alternatePath: "/other/page/"       # path differs on the other domain
+ *   alternateURL: "https://..."         # full override
+ *
+ * Returns a dictionary:
+ *   hasAlternate, current, currentLang, currentLocale,
+ *   alternate, alternateLang, alternateLocale, alternateLabel, alternateHome,
+ *   default, defaultLang, defaultLocale
+ */ -}}
+{{- $page := . -}}
+{{- $currentLang := site.Language.Lang | default "" -}}
+{{- $currentLocale := site.Language.Locale | default $currentLang -}}
+{{- $currentURL := $page.Permalink | default "" -}}
+{{- $currentBase := printf "%v" site.BaseURL -}}
+{{- $currentBaseClean := strings.TrimSuffix "/" $currentBase -}}
+
+{{- $altCfg := dict -}}
+{{- $defCfg := dict -}}
+{{- range $key, $value := site.Params -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if and (eq $k "alternatelanguage") (reflect.IsMap $value) -}}{{- $altCfg = $value -}}{{- end -}}
+    {{- if and (eq $k "defaultlanguage") (reflect.IsMap $value) -}}{{- $defCfg = $value -}}{{- end -}}
+{{- end -}}
+
+{{- $altLang := "" -}}
+{{- $altLocale := "" -}}
+{{- $altLabel := "" -}}
+{{- $altBase := "" -}}
+{{- range $key, $value := $altCfg -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if eq $k "lang" -}}{{- $altLang = printf "%v" $value -}}
+    {{- else if eq $k "locale" -}}{{- $altLocale = printf "%v" $value -}}
+    {{- else if eq $k "label" -}}{{- $altLabel = printf "%v" $value -}}
+    {{- else if eq $k "baseurl" -}}{{- $altBase = printf "%v" $value -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $altLocale -}}{{- $altLocale = $altLang -}}{{- end -}}
+{{- $altBaseClean := strings.TrimSuffix "/" $altBase -}}
+{{- $altHome := "" -}}
+{{- if $altBaseClean -}}{{- $altHome = printf "%s/" $altBaseClean -}}{{- end -}}
+
+{{- $noTranslation := false -}}
+{{- $altPath := "" -}}
+{{- $altURLParam := "" -}}
+{{- range $key, $value := $page.Params -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if eq $k "notranslation" -}}
+        {{- if or (eq $value true) (eq (printf "%v" $value) "true") -}}{{- $noTranslation = true -}}{{- end -}}
+    {{- else if eq $k "alternatepath" -}}
+        {{- $altPath = printf "%v" $value -}}
+    {{- else if eq $k "alternateurl" -}}
+        {{- $altURLParam = printf "%v" $value -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $pagePath := $page.RelPermalink | default "/" -}}
+{{- if not (strings.HasPrefix $pagePath "/") -}}{{- $pagePath = printf "/%s" $pagePath -}}{{- end -}}
+
+{{- $altTarget := "" -}}
+{{- $rawTarget := $altURLParam | default $altPath -}}
+{{- if $rawTarget -}}
+    {{- $target := strings.TrimSpace $rawTarget -}}
+    {{- if or (strings.HasPrefix $target "http://") (strings.HasPrefix $target "https://") (strings.HasPrefix $target "//") -}}
+        {{- $altTarget = $target -}}
+    {{- else -}}
+        {{- if not (strings.HasPrefix $target "/") -}}{{- $target = printf "/%s" $target -}}{{- end -}}
+        {{- $altTarget = printf "%s%s" $altBaseClean $target -}}
+    {{- end -}}
+{{- else -}}
+    {{- $altTarget = printf "%s%s" $altBaseClean $pagePath -}}
+{{- end -}}
+
+{{- $hasAlternate := false -}}
+{{- if and $altBaseClean $altLang (not $noTranslation) (ne $page.Kind "404") -}}{{- $hasAlternate = true -}}{{- end -}}
+{{- $alternateURL := cond $hasAlternate $altTarget $altHome -}}
+
+{{- /* x-default: use params.defaultLanguage when configured; otherwise the
+       alternate language is the default (fallback per contract). */ -}}
+{{- $defLang := "" -}}
+{{- $defLocale := "" -}}
+{{- $defBase := "" -}}
+{{- range $key, $value := $defCfg -}}
+    {{- $k := lower (printf "%v" $key) -}}
+    {{- if eq $k "lang" -}}{{- $defLang = printf "%v" $value -}}
+    {{- else if eq $k "locale" -}}{{- $defLocale = printf "%v" $value -}}
+    {{- else if eq $k "baseurl" -}}{{- $defBase = printf "%v" $value -}}
+    {{- end -}}
+{{- end -}}
+{{- $hasDefCfg := or $defLang $defLocale $defBase -}}
+{{- if not $hasDefCfg -}}
+    {{- $defLang = $altLang -}}
+    {{- $defLocale = $altLocale -}}
+    {{- $defBase = $altBaseClean -}}
+{{- end -}}
+{{- if not $defLocale -}}{{- $defLocale = $defLang -}}{{- end -}}
+{{- $defBaseClean := strings.TrimSuffix "/" $defBase -}}
+{{- if not $defBaseClean -}}{{- $defBaseClean = $altBaseClean -}}{{- end -}}
+{{- /* If defaultLanguage describes the current site itself, borrow its locale
+       as the current locale when the site config did not set a distinct one. */ -}}
+{{- if and $hasDefCfg $defLocale (or (and $currentBaseClean (eq $defBaseClean $currentBaseClean)) (and $defLang (eq $defLang $currentLang) (not $defBase))) -}}
+    {{- if or (not site.Language.Locale) (eq site.Language.Locale $currentLang) -}}
+        {{- $currentLocale = $defLocale -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $defaultURL := $alternateURL -}}
+{{- if $defBaseClean -}}
+    {{- if eq $defBaseClean $altBaseClean -}}
+        {{- $defaultURL = cond $hasAlternate $altTarget $altHome -}}
+    {{- else if eq $defBaseClean $currentBaseClean -}}
+        {{- $defaultURL = $currentURL -}}
+    {{- else if and $defLang (eq $defLang $currentLang) (not $defBase) -}}
+        {{- $defaultURL = $currentURL -}}
+    {{- else -}}
+        {{- $defaultURL = printf "%s%s" $defBaseClean $pagePath -}}
+    {{- end -}}
+{{- end -}}
+{{- if not $hasAlternate -}}{{- $defaultURL = $altHome -}}{{- end -}}
+
+{{- return (dict
+    "hasAlternate" $hasAlternate
+    "current" $currentURL
+    "currentLang" $currentLang
+    "currentLocale" $currentLocale
+    "alternate" $alternateURL
+    "alternateLang" $altLang
+    "alternateLocale" $altLocale
+    "alternateLabel" $altLabel
+    "alternateHome" $altHome
+    "default" $defaultURL
+    "defaultLang" $defLang
+    "defaultLocale" $defLocale
+) -}}

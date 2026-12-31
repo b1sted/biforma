@@ -33,6 +33,13 @@
         {{- end }}
         {{- if not $xDefault }}{{ $xDefault = hugo.Sites.Default.Home.Permalink }}{{ end }}
         <xhtml:link rel="alternate" hreflang="x-default" href="{{ $xDefault }}"/>
+        {{- else }}
+        {{- $alternate := partial "alternate-links.html" . }}
+        {{- if $alternate.hasAlternate }}
+        <xhtml:link rel="alternate" hreflang="{{ $alternate.currentLocale | default $alternate.currentLang }}" href="{{ $alternate.current }}"/>
+        <xhtml:link rel="alternate" hreflang="{{ $alternate.alternateLocale | default $alternate.alternateLang }}" href="{{ $alternate.alternate }}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{{ $alternate.default }}"/>
+        {{- end }}
         {{- end }}
     </url>
 {{- end }}

@@ -60,6 +60,12 @@
   isPlainText = true
   notAlternative = true
 
+[outputFormats.OGManifest]
+  mediaType = "application/json"
+  baseName = "og-manifest"
+  isPlainText = true
+  notAlternative = true
+
 [params]
   # Set to false to disable the llms.txt content. The footer link is governed
   # by params.showLlmsLink (default: true when the LLMS output exists). For a

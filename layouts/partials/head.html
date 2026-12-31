@@ -303,6 +303,7 @@
 {{- end -}}
 {{- if not $description -}}{{- $description = site.Params.description -}}{{- end -}}
 <meta name="description" content="{{ $description }}">
+{{- $ogDescription := .Params.ogDescription | default $description -}}
 
 {{- $keywords := .Keywords -}}
 {{- if not $keywords -}}{{- $keywords = .Params.tags -}}{{- end -}}
@@ -343,7 +344,7 @@
 {{- if gt $pageNumber 1 -}}{{- $pageTitle = printf "%s (%s %d)" $pageTitle (i18n "page_abbr") $pageNumber -}}{{- end -}}
 
 <meta property="og:title" content="{{ $pageTitle }}">
-<meta property="og:description" content="{{ $description }}">
+<meta property="og:description" content="{{ $ogDescription }}">
 <meta property="og:type" content="{{ if or (not .IsPage) (eq $kind "about") (eq $kind "landing") (in (slice "WebPage" "CollectionPage") $schemaType) }}website{{ else }}article{{ end }}">
 {{- if ne .Kind "404" }}
 <meta property="og:url" content="{{ $canonicalURL }}">
@@ -351,7 +352,32 @@
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="{{ i18n "og_locale" | default site.Language.Lang }}">
 
-{{- $ogImage := .Params.image | default site.Params.defaultImage | default site.Params.ogImage -}}
+{{- $ogSections := site.Params.ogSections | default (slice "blog" "assembly") -}}
+{{- $ogManifestEnabled := false -}}
+{{- with site.Home.OutputFormats.Get "OGManifest" -}}{{- $ogManifestEnabled = true -}}{{- end -}}
+{{- $ogImage := "" -}}
+{{- $isSocialCard := false -}}
+{{- $ogImageAlt := $pageTitle -}}
+{{- with .Params.ogImageAlt -}}{{- $ogImageAlt = printf "%v" . -}}{{- else -}}
+    {{- with .Params.imageAlt -}}{{- $ogImageAlt = printf "%v" . -}}{{- end -}}
+{{- end -}}
+{{- with .Params.ogImage -}}
+    {{- $ogImage = printf "%v" . -}}
+{{- else -}}
+    {{- $useGeneratedCard := and .IsPage $ogManifestEnabled (in $ogSections .Section) (ne .Params.ogGenerate false) (not .Params.searchHidden) -}}
+    {{- if $useGeneratedCard -}}
+        {{- $ogBasePath := partial "og-image-path.html" . -}}
+        {{- $ogHashInput := printf "%s|%s|%s" .Title $ogDescription (.Lastmod.Format "2006-01-02T15:04:05Z07:00") -}}
+        {{- $ogVersion := substr (md5 $ogHashInput) 0 8 -}}
+        {{- $ogImage = printf "%s?v=%s" $ogBasePath $ogVersion -}}
+        {{- $isSocialCard = true -}}
+    {{- else -}}
+        {{- $ogImage = .Params.image | default site.Params.defaultImage | default site.Params.ogImage -}}
+        {{- if and $ogImage site.Params.defaultImage (eq (printf "%v" $ogImage) (printf "%v" site.Params.defaultImage)) -}}
+            {{- $isSocialCard = true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- /* site.Params.avatar may hold an emoji used as an inline profile picture.
      It is only usable as og:image when it points at an actual image asset. */ -}}
 {{- if not $ogImage -}}
@@ -365,18 +391,25 @@
     {{- end -}}
 {{- end -}}
 {{- with $ogImage -}}
-    {{- $ogImageURL := . -}}
+    {{- $ogImageURL := printf "%v" . -}}
     {{- if not (or (hasPrefix $ogImageURL "http://") (hasPrefix $ogImageURL "https://")) -}}
         {{- $ogImageURL = partial "image-url.html" (dict "src" $ogImageURL "page" $) -}}
     {{- end -}}
     {{- $ogImageURL = $ogImageURL | absURL -}}
 <meta property="og:image" content="{{ $ogImageURL }}">
 <meta name="twitter:image" content="{{ $ogImageURL }}">
+{{- if $isSocialCard }}
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ $ogImageAlt }}">
+<meta name="twitter:image:alt" content="{{ $ogImageAlt }}">
+{{- end }}
 {{- end -}}
 
 <meta name="twitter:card" content="{{ if $ogImage }}summary_large_image{{ else }}summary{{ end }}">
 <meta name="twitter:title" content="{{ $pageTitle }}">
-<meta name="twitter:description" content="{{ $description }}">
+<meta name="twitter:description" content="{{ $ogDescription }}">
 
 {{- range .AlternativeOutputFormats -}}
 {{- if ne .MediaType.Type "text/markdown" -}}

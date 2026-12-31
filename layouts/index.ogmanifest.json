@@ -1,0 +1,125 @@
+{{- /*
+ * Optional OGManifest home output (baseName "og-manifest").
+ *
+ * Enable it explicitly via [outputs] home = ["HTML", "OGManifest"]. The JSON
+ * descriptor feeds scripts/render-og.ts; it is never an alternate HTML link
+ * and never appears in the sitemap or llms.txt index.
+ */ -}}
+{{- $sections := site.Params.ogSections | default (slice "blog" "assembly") -}}
+{{- $ogDefault := site.Params.ogDefault | default dict -}}
+{{- $defaultEyebrow := "" -}}
+{{- $defaultSection := "" -}}
+{{- $defaultTags := slice -}}
+{{- if reflect.IsMap $ogDefault -}}
+    {{- with index $ogDefault "eyebrow" -}}{{- $defaultEyebrow = printf "%v" . -}}{{- end -}}
+    {{- with index $ogDefault "section" -}}{{- $defaultSection = printf "%v" . -}}{{- end -}}
+    {{- with index $ogDefault "tags" -}}
+        {{- if reflect.IsSlice . -}}
+            {{- range first 4 . -}}
+                {{- $tag := printf "%v" . | strings.TrimSpace -}}
+                {{- if $tag -}}{{- $defaultTags = $defaultTags | append $tag -}}{{- end -}}
+            {{- end -}}
+        {{- else -}}
+            {{- $tag := printf "%v" . | strings.TrimSpace -}}
+            {{- if $tag -}}{{- $defaultTags = $defaultTags | append $tag -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $defaultAuthor := site.Params.author | default site.Title -}}
+{{- $defaultDescription := site.Params.description | default "" -}}
+{{- $default := dict
+    "kind" "default"
+    "output" "og/default.png"
+    "url" site.Home.RelPermalink
+    "title" site.Title
+    "description" (printf "%v" $defaultDescription)
+    "eyebrow" $defaultEyebrow
+    "section" $defaultSection
+    "author" $defaultAuthor
+    "tags" $defaultTags
+    "date" ""
+    "readingTime" ""
+    "difficulty" ""
+-}}
+{{- $items := slice -}}
+{{- range where site.RegularPages "Section" "in" $sections -}}
+    {{- $page := . -}}
+    {{- $skip := or $page.Params.ogImage (eq $page.Params.ogGenerate false) (eq $page.Params.searchHidden true) -}}
+    {{- if not $skip -}}
+        {{- $description := $page.Params.ogDescription | default $page.Description -}}
+        {{- if not $description -}}
+            {{- $description = $page.Summary | plainify | truncate 220 -}}
+        {{- end -}}
+        {{- $description = $description | replaceRE `\s+` " " | strings.TrimSpace -}}
+
+        {{- $eyebrow := "" -}}
+        {{- $categories := $page.Params.categories -}}
+        {{- if $categories -}}
+            {{- $categoryNames := slice -}}
+            {{- if reflect.IsSlice $categories -}}
+                {{- range first 2 $categories -}}
+                    {{- $name := printf "%v" . | strings.TrimSpace -}}
+                    {{- if $name -}}{{- $categoryNames = $categoryNames | append $name -}}{{- end -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $name := printf "%v" $categories | strings.TrimSpace -}}
+                {{- if $name -}}{{- $categoryNames = $categoryNames | append $name -}}{{- end -}}
+            {{- end -}}
+            {{- if $categoryNames -}}{{- $eyebrow = delimit $categoryNames " · " -}}{{- end -}}
+        {{- end -}}
+        {{- if not $eyebrow -}}
+            {{- with $page.CurrentSection -}}
+                {{- with .Title -}}{{- $eyebrow = printf "%v" . -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- if not $eyebrow -}}{{- $eyebrow = $page.Section -}}{{- end -}}
+
+        {{- $tags := slice -}}
+        {{- with $page.Params.tags -}}
+            {{- if reflect.IsSlice . -}}
+                {{- range first 3 . -}}
+                    {{- $tag := printf "%v" . | strings.TrimSpace -}}
+                    {{- if $tag -}}{{- $tags = $tags | append $tag -}}{{- end -}}
+                {{- end -}}
+            {{- else -}}
+                {{- $tag := printf "%v" . | strings.TrimSpace -}}
+                {{- if $tag -}}{{- $tags = $tags | append $tag -}}{{- end -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- $date := "" -}}
+        {{- if not $page.Date.IsZero -}}{{- $date = $page.Date | time.Format ":date_long" -}}{{- end -}}
+        {{- $readingTime := "" -}}
+        {{- if gt $page.ReadingTime 0 -}}
+            {{- $readingTime = printf "%d %s" $page.ReadingTime (i18n "reading_time_min") -}}
+        {{- end -}}
+        {{- $author := $page.Params.author | default site.Params.author | default site.Title -}}
+        {{- $difficulty := "" -}}
+        {{- with $page.Params.difficulty -}}{{- $difficulty = printf "%v" . -}}{{- end -}}
+
+        {{- $items = $items | append (dict
+            "kind" "article"
+            "output" (partial "og-image-path.html" $page)
+            "url" $page.RelPermalink
+            "title" $page.Title
+            "description" $description
+            "eyebrow" $eyebrow
+            "section" $page.Section
+            "author" $author
+            "tags" $tags
+            "date" $date
+            "readingTime" $readingTime
+            "difficulty" $difficulty
+        ) -}}
+    {{- end -}}
+{{- end -}}
+{{- $manifest := dict
+    "site" (dict
+        "title" site.Title
+        "baseURL" site.BaseURL
+        "lang" site.Language.Lang
+    )
+    "default" $default
+    "items" $items
+-}}
+{{- $manifest | jsonify (dict "indent" "  ") -}}

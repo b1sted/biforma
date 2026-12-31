@@ -1,0 +1,18 @@
+{{- /*
+ * Canonical output path for a generated Open Graph card.
+ *
+ * Example: /internals/git-guide/ -> og/internals/git-guide.png.
+ * Hugo includes a baseURL subdirectory in .RelPermalink, so strip it before
+ * building the public-root-relative output path. Language prefixes stay in the
+ * path, keeping multilingual cards collision-free.
+ */ -}}
+{{- $rel := strings.Trim .RelPermalink "/" -}}
+{{- $basePath := strings.Trim (urls.Parse site.BaseURL).Path "/" -}}
+{{- if and $basePath (or (eq $rel $basePath) (hasPrefix $rel (printf "%s/" $basePath))) -}}
+    {{- $rel = strings.TrimPrefix $basePath $rel -}}
+    {{- $rel = strings.Trim $rel "/" -}}
+{{- end -}}
+{{- if not $rel -}}
+    {{- $rel = "index" -}}
+{{- end -}}
+{{- return printf "og/%s.png" $rel -}}

@@ -1,27 +1,56 @@
-/* Keep the scrollbar gutter reserved so async CSS application cannot shift the
-   fixed header when the document switches to a non-scrolling shell. */
-html {
-    scrollbar-gutter: stable;
-}
-
 body {
     background: var(--bg-primary);
     color: var(--text-secondary);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     margin: 0;
     font-size: var(--font-size-base);
     line-height: 1.65;
 }
 
+/* Keep document markers and overlays out of the initial flow before the
+   deferred component styles hide or fix them. */
+.pagefind-language {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.overlay,
+.search-modal,
+.modal-backdrop,
+.define-modal-backdrop,
+.lightbox,
+.scroll-top-btn {
+    display: none;
+}
+
 .header {
     height: var(--header-height);
-    background: rgba(20, 20, 20, 0.95);
+    background: rgba(20, 20, 20, 0.97);
     border-bottom: 1px solid var(--border-primary);
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 100;
+    z-index: var(--z-header);
     display: flex;
     justify-content: center;
 }
@@ -63,26 +92,68 @@ body {
 }
 
 [data-theme="light"] .header {
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.97);
 }
 
 .docs-wrapper {
     width: 100%;
-    padding-top: calc(var(--header-height) + var(--spacing-xl));
+    padding-top: calc(var(--header-height) + var(--shell-top-offset));
     box-sizing: border-box;
 }
 
 .docs-container {
-    max-width: 1400px;
+    width: calc(100% - (var(--spacing-xl) * 2));
+    max-width: var(--container-max-width);
     margin: 0 auto;
     background: var(--bg-secondary);
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-lg);
+    box-sizing: border-box;
+}
+
+/* Mirror the desktop shell sizing from layout.css in the critical skeleton.
+   The document itself never scrolls on desktop, so reserve no root gutter
+   there; only the tablet/mobile shell scrolls the document. */
+@media (min-width: 1025px) {
+    html {
+        scrollbar-gutter: auto;
+    }
+
+    .docs-wrapper {
+        height: 100vh;
+        height: 100dvh;
+        padding-bottom: var(--spacing-xl);
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+    }
+
+    .docs-container {
+        height: 100%;
+        overflow: clip;
+        display: flex;
+        min-width: 0;
+    }
+
+    .main-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .main-content::-webkit-scrollbar {
+        display: none;
+    }
 }
 
 .page-header {
-    margin-bottom: 24px;
-    padding-bottom: 16px;
+    margin: 0;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--border-primary);
 }
 
@@ -90,8 +161,8 @@ body {
     font-size: clamp(28px, 4.5vw, var(--font-size-3xl));
     font-weight: 800;
     color: var(--text-primary);
-    line-height: 1.25;
-    margin: 0 0 8px 0;
+    line-height: 1.2;
+    margin: 0;
     letter-spacing: -0.02em;
 }
 
@@ -99,7 +170,7 @@ body {
     font-size: var(--font-size-base);
     color: var(--text-tertiary);
     line-height: 1.6;
-    margin-bottom: 20px;
+    margin: 0;
 }
 
 .article {
@@ -109,8 +180,27 @@ body {
     word-wrap: break-word;
 }
 
+/* Mirror the final prose paragraph rhythm so the async bundle cannot shift
+   paragraphs after first paint. */
+.article-action {
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
 .article p {
-    margin: 0 0 18px 0;
+    margin: 0;
+}
+
+.article > p {
+    margin-block: var(--prose-gap);
+}
+
+.article > :first-child {
+    margin-top: 0;
+}
+
+.article > :last-child {
+    margin-bottom: 0;
 }
 
 /* Keep images inside the viewport before the deferred page bundle arrives.
@@ -125,7 +215,7 @@ img {
 .project-meta-screenshot {
     width: 100%;
     max-width: min(100%, 640px);
-    margin: 0 auto var(--spacing-lg);
+    margin: 0 auto;
 }
 
 .project-meta-screenshot img {
@@ -135,25 +225,30 @@ img {
     height: auto;
     max-height: 360px;
     margin: 0 auto;
+    object-fit: contain;
+    box-sizing: border-box;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
 }
 
 @media (max-width: 1024px) {
+    html {
+        scrollbar-gutter: stable;
+    }
+
     .docs-wrapper {
-        padding: var(--spacing-lg);
-        padding-top: calc(var(--header-height) + var(--spacing-lg));
+        padding: var(--shell-inset-x);
+        padding-top: calc(var(--header-height) + var(--shell-top-offset));
+    }
+
+    .docs-container {
+        width: 100%;
     }
 }
 
 @media (max-width: 768px) {
-    .docs-wrapper {
-        padding: 14px 16px;
-        padding-top: calc(var(--header-height) + 14px);
-    }
-}
-
-@media (max-width: 400px) {
-    .docs-wrapper {
-        padding: 10px 12px;
-        padding-top: calc(var(--header-height) + 10px);
+    .page-header {
+        padding-bottom: 6px;
     }
 }

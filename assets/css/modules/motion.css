@@ -27,14 +27,13 @@
 @media (prefers-reduced-motion: no-preference) {
     .sidebar,
     .toc-sidebar,
-    .toc-mobile {
+    .toc-inline {
         animation: motion-fade-in 0.18s ease-out backwards;
     }
 
     .blog-bento-card,
     .blog-bento-wide,
     .blog-series-card:not(.blog-bento-hero),
-    .blog-stream-item,
     .article-card,
     .section-card,
     .project-showcase-card {

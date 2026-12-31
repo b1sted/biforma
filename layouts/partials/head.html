@@ -159,35 +159,62 @@
 
 {{ partial "critical.html" . }}
 
-{{- /* One cacheable main.css for every page (print rules last), plus a
-       dedicated landing/listing stylesheet only where it is needed. */ -}}
-{{- $mainModules := slice
-    "variables" "base" "motion" "layout" "typography" "anchors" "header" "footer"
-    "details" "dividers" "sidebar-overlay" "section-page" "blog" "about" "page-nav"
-    "error-page" "toc" "search-modal" "license-modal" "donation" "code" "chroma"
-    "tables" "admonition" "tabs" "compare" "define" "math" "mermaid" "lightbox"
-    "project-infobox" "project-meta" "section-navbox" "print"
+{{- /* One cacheable main.css for every page, organised in cascade layers
+       (tokens, base, prose, components, rhythm, utilities) with print.css
+       unlayered at the end so it overrides every screen layer. Rhythm sits
+       above components so outer stack margins cannot be cancelled by
+       component-level `margin: 0` resets. Landing/listing get the same layer
+       declaration in their dedicated stylesheet. */ -}}
+{{- $layerOrder := "@layer tokens, base, prose, components, rhythm, utilities;\n" -}}
+{{- $layerGroups := slice
+    (dict "name" "tokens" "modules" (slice "variables"))
+    (dict "name" "base" "modules" (slice "fonts" "base" "anchors"))
+    (dict "name" "prose" "modules" (slice "typography" "dividers" "admonition" "tables" "code" "chroma" "details" "math" "mermaid" "compare" "tabs"))
+    (dict "name" "components" "modules" (slice "layout" "header" "page-header" "footer" "sidebar-overlay" "toc" "blog" "about" "section-page" "page-nav" "error-page" "modal" "search-modal" "license-modal" "donation" "define" "references" "lightbox" "project-infobox" "project-meta" "section-navbox" "rss"))
+    (dict "name" "rhythm" "modules" (slice "rhythm"))
+    (dict "name" "utilities" "modules" (slice "motion" "text-align"))
 -}}
 {{- $mainFiles := slice -}}
-{{- with $fontsCSS -}}{{- $mainFiles = $mainFiles | append . -}}{{- end -}}
-{{- range $mainModules -}}
-    {{- with resources.Get (printf "css/modules/%s.css" .) -}}
-        {{- $mainFiles = $mainFiles | append . -}}
-    {{- else -}}
-        {{- warnf "head.html: CSS module %q is missing from assets/css/modules." . -}}
+{{- $mainFiles = $mainFiles | append (resources.FromString "css/layer-order.css" $layerOrder) -}}
+{{- range $group := $layerGroups -}}
+    {{- $layerFiles := slice -}}
+    {{- range $group.modules -}}
+        {{- $modulePath := printf "css/modules/%s.css" . -}}
+        {{- if eq . "fonts" -}}{{- $modulePath = "css/fonts.css" -}}{{- end -}}
+        {{- with resources.Get $modulePath -}}
+            {{- $layerFiles = $layerFiles | append . -}}
+        {{- else -}}
+            {{- warnf "head.html: CSS module %q is missing from assets/css/modules." . -}}
+        {{- end -}}
     {{- end -}}
+    {{- $layerCSS := $layerFiles | resources.Concat (printf "css/layer-%s.css" $group.name) -}}
+    {{- $wrapped := resources.FromString (printf "css/layer-%s.wrapped.css" $group.name) (printf "@layer %s {\n%s\n}\n" $group.name $layerCSS.Content) -}}
+    {{- $mainFiles = $mainFiles | append $wrapped -}}
+{{- end -}}
+{{- with resources.Get "css/modules/print.css" -}}
+    {{- $mainFiles = $mainFiles | append . -}}
+{{- else -}}
+    {{- warnf "head.html: CSS module %q is missing from assets/css/modules." "print" -}}
+{{- end -}}
+{{- /* Optional site extension stylesheet. Appended unlayered after the theme
+       layers (and print.css) so brand tokens/overrides win without editing the
+       theme templates. */ -}}
+{{- with resources.Get "css/custom.css" -}}
+    {{- $mainFiles = $mainFiles | append . -}}
 {{- end -}}
 {{- $mainBundle := $mainFiles | resources.Concat "css/main.css" | minify | fingerprint -}}
 
 {{- $extraBundles := slice -}}
 {{- if eq $mode "landing" -}}
     {{- with resources.Get "css/modules/landing.css" -}}
-        {{- $extraBundles = $extraBundles | append (. | minify | fingerprint) -}}
+        {{- $wrapped := resources.FromString "css/landing.layer.css" (printf "%s@layer components {\n%s\n}\n" $layerOrder .Content) -}}
+        {{- $extraBundles = $extraBundles | append ($wrapped | minify | fingerprint) -}}
     {{- end -}}
 {{- end -}}
 {{- if eq $mode "listing" -}}
     {{- with resources.Get "css/modules/listing.css" -}}
-        {{- $extraBundles = $extraBundles | append (. | minify | fingerprint) -}}
+        {{- $wrapped := resources.FromString "css/listing.layer.css" (printf "%s@layer components {\n%s\n}\n" $layerOrder .Content) -}}
+        {{- $extraBundles = $extraBundles | append ($wrapped | minify | fingerprint) -}}
     {{- end -}}
 {{- end -}}
 {{- range $extraBundles }}

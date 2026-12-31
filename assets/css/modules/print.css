@@ -12,6 +12,20 @@
     display: none;
 }
 
+/* Unlayered vendor bridge for katex.min.css (loaded after the layered bundle).
+   KaTeX sets display-math margins globally; keep formula spacing owned by the
+   shared prose tokens instead. */
+body .katex-display {
+    margin: var(--prose-math-gap) 0;
+}
+
+.equation-body .katex-display,
+.article > p > .katex-display,
+.define-modal-body > p > .katex-display,
+.modal-body > p > .katex-display {
+    margin: 0;
+}
+
 /* -------------------------------------------------------------------------
  * Print / PDF
  *
@@ -56,12 +70,12 @@
 
     html,
     body {
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow: visible !important;
-        background: #fff !important;
-        color: #111 !important;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        background: #fff;
+        color: #111;
         font-size: 11pt;
         line-height: 1.5;
     }
@@ -69,14 +83,11 @@
     /* Navigation, interactive chrome and service UI are noise on paper. */
     .header,
     .sidebar,
-    .sidebar-overlay,
-    .toc,
     .toc-nav,
     .toc-sidebar,
-    .toc-mobile,
-    .toc-mobile-nav,
+    .toc-inline,
+    .toc-inline-nav,
     .overlay,
-    .scroll-top,
     .scroll-top-btn,
     .header-actions,
     .menu-toggle,
@@ -101,6 +112,7 @@
     .heading-anchor-link,
     .page-nav,
     .section-navbox,
+    .section-group-toggle,
     .section-group-indicator,
     .section-toolbar,
     .section-filter-bar,
@@ -124,34 +136,86 @@
     .docs-wrapper,
     .docs-container,
     .main-content {
-        display: block !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow: visible !important;
-        width: auto !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        contain: none !important;
+        display: block;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        contain: none;
     }
 
     .docs-container {
-        border: 0 !important;
-        box-shadow: none !important;
+        border: 0;
+        box-shadow: none;
     }
 
     .article {
-        max-width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
+        max-width: 100%;
+        height: auto;
+        overflow: visible;
     }
 
     .main-content-body {
-        width: auto !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding: 0 !important;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .about-page {
+        width: auto;
+        max-width: none;
+        margin: 0;
+    }
+
+    .about-intro {
+        padding-bottom: 16px;
+    }
+
+    .about-bio-group,
+    .about-meta-rows,
+    .contact-link {
+        max-width: 100%;
+        overflow: visible;
+    }
+
+    .about-meta-rows {
+        grid-template-columns: 92px minmax(0, 1fr);
+        break-inside: avoid;
+    }
+
+    .about-avatar {
+        flex-basis: 48px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .contact-link {
+        min-width: 0;
+        min-height: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .projects-showcase {
+        display: block;
+        grid-template-columns: 1fr;
+        overflow: visible;
+    }
+
+    .projects-showcase .project-showcase-card,
+    .projects-showcase .project-academic {
+        display: flex;
+        max-width: 100%;
+        overflow: visible;
+        break-inside: avoid;
+    }
+
+    .projects-showcase .project-showcase-card + .project-showcase-card {
+        margin-top: 12px;
     }
 
     /* Cards use generous screen padding; tighten it on paper so listing
@@ -166,21 +230,20 @@
     .project-card,
     .install-card,
     .rss-feed-card,
-    .project-showcase-card,
-    .about-profile-card {
-        padding: 14px !important;
+    .project-showcase-card {
+        padding: 14px;
     }
 
     .section-articles,
     .blog-bento-feed {
-        gap: 10px !important;
+        gap: 10px;
     }
 
     .article,
     .article table,
     table {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 100%;
+        max-width: 100%;
     }
 
     .article table,
@@ -209,7 +272,6 @@
     .highlight,
     .chroma,
     .code-block-wrapper,
-    .code-block-simple,
     .code-tabs,
     .content-tabs,
     .tabs-content,
@@ -220,20 +282,20 @@
     .listing-table-wrap,
     .katex-display,
     .mermaid {
-        overflow: visible !important;
-        max-width: 100% !important;
-        height: auto !important;
+        overflow: visible;
+        max-width: 100%;
+        height: auto;
     }
 
     .table-scroll-wrapper {
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
     }
 
     pre,
     code {
-        white-space: pre-wrap !important;
+        white-space: pre-wrap;
         overflow-wrap: anywhere;
         word-break: break-word;
     }
@@ -244,37 +306,35 @@
 
     /* Code blocks stay attached to their language header and tab container
        styling is flattened so short blocks never leave an empty box behind. */
-    .code-block-wrapper,
-    .code-block-simple {
-        background: #fafafa !important;
-        border: 1px solid #ccc !important;
+    .code-block-wrapper {
+        background: #fafafa;
+        border: 1px solid #ccc;
     }
 
-    /* Chroma: print always uses the light, high-contrast token palette even
-       when html[data-theme="dark"] is active. Values mirror the light theme
-       block in chroma.css; both themes drive the same custom properties. */
+    /* Chroma: print always uses the light, high-contrast --chroma-light-*
+       token palette even when html[data-theme="dark"] is active. */
     .article .chroma,
     :root .article .chroma,
     html[data-theme] .article .chroma {
-        --chroma-fg: #24292e;
-        --chroma-lineno: #57606a;
-        --chroma-hl-bg: color-mix(in srgb, var(--accent-primary) 8%, transparent);
-        --chroma-err: #cf222e;
-        --chroma-deleted: #cf222e;
-        --chroma-added: #116329;
-        --chroma-gu: #0550ae;
-        --chroma-k: #b31d28;
-        --chroma-name: #6f42c1;
-        --chroma-type: #005cc5;
-        --chroma-string: #032f62;
-        --chroma-number: #005cc5;
-        --chroma-op: #b31d28;
-        --chroma-comment: #57606a;
-        --chroma-da-addr: #57606a;
-        --chroma-da-qual: #6f42c1;
-        --chroma-da-muted: #57606a;
-        color: #24292e !important;
-        background-color: transparent !important;
+        --chroma-fg: var(--chroma-light-fg);
+        --chroma-lineno: var(--chroma-light-lineno);
+        --chroma-hl-bg: var(--chroma-light-hl-bg);
+        --chroma-err: var(--chroma-light-err);
+        --chroma-deleted: var(--chroma-light-deleted);
+        --chroma-added: var(--chroma-light-added);
+        --chroma-gu: var(--chroma-light-gu);
+        --chroma-k: var(--chroma-light-k);
+        --chroma-name: var(--chroma-light-name);
+        --chroma-type: var(--chroma-light-type);
+        --chroma-string: var(--chroma-light-string);
+        --chroma-number: var(--chroma-light-number);
+        --chroma-op: var(--chroma-light-op);
+        --chroma-comment: var(--chroma-light-comment);
+        --chroma-da-addr: var(--chroma-light-da-addr);
+        --chroma-da-qual: var(--chroma-light-da-qual);
+        --chroma-da-muted: var(--chroma-light-da-muted);
+        color: var(--chroma-light-fg);
+        background-color: transparent;
     }
 
     .code-block-header,
@@ -286,11 +346,11 @@
     .code-tabs,
     .content-tabs,
     .tabs-content {
-        background: transparent !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        margin: 0 !important;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
     }
 
     .mermaid svg {
@@ -302,11 +362,11 @@
 
     /* SSR Mermaid embeds light and dark SVG copies; print always uses light. */
     .mermaid-svg-light {
-        display: block !important;
+        display: block;
     }
 
     .mermaid-svg-dark {
-        display: none !important;
+        display: none;
     }
 
     /* Client-rendered diagrams from the dark theme are inverted to a light,
@@ -330,15 +390,15 @@
     }
 
     .mermaid[data-rendered="true"] + .mermaid-print-source {
-        display: none !important;
+        display: none;
     }
 
     .mermaid:not([data-rendered="true"]) + .mermaid-print-source {
-        display: block !important;
+        display: block;
         margin: 0 0 12px;
         padding: 12px 14px;
         border: 1px solid #ccc;
-        border-radius: 4px;
+        border-radius: var(--radius-sm);
         background: #fafafa;
         color: #111;
         font-size: 9.5pt;
@@ -353,7 +413,7 @@
         content: attr(data-print-label);
         display: block;
         margin-bottom: 6px;
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-family: var(--font-sans);
         font-size: 8.5pt;
         font-weight: 600;
         letter-spacing: 0.04em;
@@ -364,14 +424,14 @@
     /* Glossary terms: keep the dotted marker, show inline definitions and
        print modal definitions as compact asides materialized by print.js. */
     .define-trigger {
-        border-bottom: 1px dotted #777 !important;
-        cursor: default !important;
+        border-bottom: 1px dotted #777;
+        cursor: default;
     }
 
     .define-inline-content {
-        display: inline !important;
-        color: #333 !important;
-        font-weight: 400 !important;
+        display: inline;
+        color: #333;
+        font-weight: 400;
     }
 
     .define-inline-content .define-glue,
@@ -379,9 +439,9 @@
     .define-inline-content .define-text *:not(a),
     .define-print-content .define-text,
     .define-print-content .define-text *:not(a) {
-        color: #333 !important;
-        font-weight: 400 !important;
-        text-decoration: none !important;
+        color: #333;
+        font-weight: 400;
+        text-decoration: none;
     }
 
     .define-print-content {
@@ -417,24 +477,20 @@
     /* Reveal every tab and collapsed section group. Named tab panels keep a
        printable label; unnamed panels get a fallback label from tabs.html. */
     .tabs-header {
-        display: none !important;
+        display: none;
     }
 
     .section-group-content,
     .tab-panel {
-        display: block !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
+        display: block;
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        break-inside: auto;
     }
 
-    /* Expanded section groups carry padding plus equal negative margins to
-       leave room for card hover shadows on screen. Drop both on paper so the
-       cards stay inside the page content box. */
-    .section-group-content,
-    .section-group-items {
-        margin: 0 !important;
-        padding: 0 !important;
+    .project-academic {
+        display: flex;
     }
 
     .tab-panel + .tab-panel {
@@ -452,44 +508,51 @@
         color: #111;
     }
 
-    /* Flatten <details> disclosure chrome in print (the JS opens them). */
-    details,
-    .section-group-items {
-        overflow: visible !important;
+    /* Flatten content-spoiler disclosure chrome in print (the JS opens them).
+       Sidebar groups and the inline TOC keep their own plain layout. */
+    .section-group-items,
+    .article details:not(.toc-inline),
+    .landing-faq-item {
+        overflow: visible;
     }
 
-    details {
-        background: transparent !important;
-        border: 1px solid #ccc !important;
-        box-shadow: none !important;
-        padding: 0 14px 12px !important;
-        border-radius: 4px !important;
+    .article details:not(.toc-inline),
+    .landing-faq-item {
+        background: transparent;
+        border: 1px solid #ccc;
+        box-shadow: none;
+        padding: 0 14px 12px;
+        border-radius: var(--radius-sm);
     }
 
-    details summary {
-        margin: 0 !important;
-        padding: 10px 0 !important;
-        background: transparent !important;
-        border: 0 !important;
+    .article details:not(.toc-inline) > summary,
+    .landing-faq-item > summary {
+        margin: 0;
+        padding: 10px 0;
+        background: transparent;
+        border: 0;
         break-after: avoid;
     }
 
-    details summary::before {
-        display: none !important;
+    .article details:not(.toc-inline) > summary::before,
+    .article details:not(.toc-inline) > summary::after,
+    .landing-faq-item > summary::before,
+    .landing-faq-item > summary::after {
+        display: none;
     }
 
-    details[open] summary {
-        margin-bottom: 10px !important;
-        border-bottom: 1px solid #ddd !important;
+    .article details:not(.toc-inline)[open] > summary,
+    .landing-faq-item[open] > summary {
+        margin-bottom: 10px;
+        border-bottom: 1px solid #ddd;
     }
 
     .section-group-block,
     .section-group-content,
-    .tab-panel,
-    details > *:not(summary),
+    .article details > *:not(summary),
+    .landing-faq-item > *:not(summary),
     pre,
     .code-block-wrapper,
-    .code-block-simple,
     .highlight,
     .chroma,
     .code-compare,
@@ -498,7 +561,8 @@
     .project-meta,
     .project-infobox,
     .project-showcase-card,
-    .about-profile-card,
+    .about-identity,
+    .about-meta-rows,
     .project-card,
     .install-card,
     .article-card,
@@ -524,45 +588,45 @@
        specificity outranks the dark-theme rules in typography.css. */
     :root .main-content .img-dark-only,
     :root[data-theme] .main-content .img-dark-only {
-        display: none !important;
+        display: none;
     }
 
     :root .main-content .img-light-only,
     :root[data-theme] .main-content .img-light-only {
-        display: block !important;
+        display: block;
     }
 
     /* Landing page: terminal, buttons and cards must print on white paper
        without clipped containers, dark fills or unreadable text. The global
-       link colour rule above has !important, so button-like anchors need an
+       link colour rule above has, so button-like anchors need an
        equally strong foreground colour to stay readable. */
     .landing-btn,
     .landing-btn.primary,
     .landing-btn.secondary,
     .landing-btn.link {
-        padding: 6px 10px !important;
-        min-height: 0 !important;
-        background: transparent !important;
-        border: 1px solid #cfcfcf !important;
-        color: #0645ad !important;
-        box-shadow: none !important;
-        transform: none !important;
+        padding: 6px 10px;
+        min-height: 0;
+        background: transparent;
+        border: 1px solid #cfcfcf;
+        color: #0645ad;
+        box-shadow: none;
+        transform: none;
     }
 
     .landing-btn-arrow {
-        color: inherit !important;
+        color: inherit;
     }
 
     .landing-final {
-        background: transparent !important;
-        border-color: #bdbdbd !important;
+        background: transparent;
+        border-color: #bdbdbd;
     }
 
     .landing-terminal,
     .landing-hero-image-wrap,
     .project-card,
     .landing-stats {
-        overflow: visible !important;
+        overflow: visible;
     }
 
     .landing-terminal,
@@ -572,52 +636,52 @@
     }
 
     .landing-terminal {
-        background: #ffffff !important;
-        border: 1px solid #ccc !important;
-        box-shadow: none !important;
+        background: #ffffff;
+        border: 1px solid #ccc;
+        box-shadow: none;
     }
 
     .terminal-bar {
-        background: #f3f3f3 !important;
-        border-bottom: 1px solid #ccc !important;
+        background: #f3f3f3;
+        border-bottom: 1px solid #ccc;
     }
 
     .terminal-body {
-        background: #fafafa !important;
-        border: 0 !important;
-        color: #111 !important;
+        background: #fafafa;
+        border: 0;
+        color: #111;
     }
 
     .terminal-prompt {
-        color: #166534 !important;
+        color: #166534;
     }
 
     .terminal-host {
-        color: #0645ad !important;
+        color: #0645ad;
     }
 
     .terminal-command,
     .terminal-title {
-        color: #111 !important;
+        color: #111;
     }
 
     .terminal-title {
-        overflow: visible !important;
-        text-overflow: clip !important;
-        white-space: normal !important;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: normal;
     }
 
     .terminal-body code {
-        color: inherit !important;
+        color: inherit;
     }
 
     .terminal-cursor {
-        animation: none !important;
-        background: #166534 !important;
+        animation: none;
+        background: #166534;
     }
 
     .rss-url-text code {
-        white-space: pre-wrap !important;
+        white-space: pre-wrap;
         word-break: break-all;
         overflow-wrap: anywhere;
     }
@@ -625,18 +689,18 @@
     /* 404 page: the "Go Back" button depends on browsing history and is
        meaningless on paper; render the primary link as readable link text. */
     .error-actions button {
-        display: none !important;
+        display: none;
     }
 
     .error-btn,
     .error-btn.btn-primary {
-        padding: 6px 12px !important;
-        min-height: 0 !important;
-        background: transparent !important;
-        border: 1px solid #cfcfcf !important;
-        color: #0645ad !important;
-        box-shadow: none !important;
-        transform: none !important;
+        padding: 6px 12px;
+        min-height: 0;
+        background: transparent;
+        border: 1px solid #cfcfcf;
+        color: #0645ad;
+        box-shadow: none;
+        transform: none;
     }
 
     h1,
@@ -645,7 +709,7 @@
     h4,
     h5,
     h6 {
-        color: #111 !important;
+        color: #111;
         break-after: avoid;
     }
 
@@ -657,7 +721,7 @@
     }
 
     a {
-        color: #0645ad !important;
+        color: #0645ad;
         text-decoration: underline;
     }
 
@@ -691,9 +755,9 @@
     *,
     *::before,
     *::after {
-        animation: none !important;
-        transition: none !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
+        animation: none;
+        transition: none;
+        box-shadow: none;
+        text-shadow: none;
     }
 }

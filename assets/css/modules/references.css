@@ -1,0 +1,427 @@
+/*
+ * Reference zone: Notes (footnotes) and References (sources) share one calm
+ * layout on article pages and inside define modals.
+ */
+
+/* Inline reference markers stay light so they never break the text rhythm. */
+.article sup:has(> .footnote-ref),
+.define-modal-body sup:has(> .footnote-ref) {
+    font-size: inherit;
+    line-height: 0;
+    vertical-align: baseline;
+}
+
+.article a.footnote-ref,
+.define-modal-body a.footnote-ref {
+    position: relative;
+    display: inline;
+    margin-left: 0.08em;
+    padding: 0;
+    font-size: 0.72em;
+    font-weight: 600;
+    line-height: 0;
+    color: var(--accent-primary);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    vertical-align: super;
+    transition: color var(--transition);
+}
+
+.article a.citation-ref,
+.define-modal-body a.citation-ref,
+.citation-ref {
+    position: relative;
+    display: inline;
+    margin-left: 0.08em;
+    padding: 0;
+    font-size: 0.72em;
+    font-weight: 500;
+    line-height: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    touch-action: manipulation;
+    vertical-align: super;
+    transition: color var(--transition);
+}
+
+/* Adjacent reference markers need a tiny breathing space so a citation and a
+   footnote (for example package name.[1]1) never glue into one glyph cluster.
+   Markdown footnotes are wrapped in <sup>, so cover both plain and wrapped
+   neighbours. */
+.article :is(
+    .citation-ref + .footnote-ref,
+    .footnote-ref + .citation-ref,
+    .citation-ref + .citation-ref,
+    .footnote-ref + .footnote-ref,
+    .citation-ref + sup > .footnote-ref,
+    sup:has(> .footnote-ref) + .citation-ref,
+    sup:has(> .footnote-ref) + sup > .footnote-ref
+),
+.define-modal-body :is(
+    .citation-ref + .footnote-ref,
+    .footnote-ref + .citation-ref,
+    .citation-ref + .citation-ref,
+    .footnote-ref + .footnote-ref,
+    .citation-ref + sup > .footnote-ref,
+    sup:has(> .footnote-ref) + .citation-ref,
+    sup:has(> .footnote-ref) + sup > .footnote-ref
+),
+:is(
+    .citation-ref + .footnote-ref,
+    .footnote-ref + .citation-ref,
+    .citation-ref + .citation-ref,
+    .footnote-ref + .footnote-ref
+) {
+    margin-left: 0.2em;
+}
+
+@media (hover: hover) {
+    .article a.footnote-ref:hover,
+    .define-modal-body a.footnote-ref:hover {
+        color: var(--accent-secondary);
+    }
+
+    .article a.citation-ref:hover,
+    .define-modal-body a.citation-ref:hover {
+        color: var(--accent-primary);
+    }
+}
+
+.article a.footnote-ref:focus-visible,
+.define-modal-body a.footnote-ref:focus-visible,
+.article a.citation-ref:focus-visible,
+.define-modal-body a.citation-ref:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.article a.footnote-ref:target,
+.article sup:target > a.footnote-ref,
+.define-modal-body a.footnote-ref:target,
+.define-modal-body sup:target > a.footnote-ref {
+    color: var(--accent-primary);
+}
+
+.citation-ref--missing,
+.article a.citation-ref--missing,
+.define-modal-body a.citation-ref--missing {
+    color: var(--accent-danger);
+}
+
+/* A transparent larger hit area on touch-capable layouts without changing
+   the visual size of the superscript marker. */
+@media (max-width: 1024px) {
+    .article a.footnote-ref::after,
+    .define-modal-body a.footnote-ref::after,
+    .article a.citation-ref::after,
+    .define-modal-body a.citation-ref::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: -2px;
+        right: -2px;
+        width: auto;
+        height: 44px;
+        transform: translateY(-50%);
+    }
+}
+
+/* Shared blocks: one quiet reference zone, one soft top divider. */
+.article .footnotes,
+.define-modal-body .footnotes,
+.article-sources {
+    margin: 0;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-primary);
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+    line-height: 1.6;
+}
+
+.article .footnotes + .article-sources,
+.define-modal-body .footnotes + .article-sources {
+    border-top: 0;
+    padding-top: var(--spacing-lg);
+}
+
+.define-modal-body .define-modal-references {
+    margin: var(--spacing-lg) 0 0;
+    padding-top: var(--spacing-lg);
+    border-top: 1px solid var(--border-primary);
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+    line-height: 1.6;
+}
+
+.define-modal-body .define-modal-references > .footnotes,
+.define-modal-body .define-modal-references > .article-sources {
+    margin: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.define-modal-body .define-modal-references > .footnotes + .article-sources {
+    margin-top: var(--spacing-lg);
+}
+
+.article .footnotes > hr,
+.define-modal-body .footnotes > hr {
+    display: none;
+    margin: 0;
+    border: 0;
+}
+
+.article .sources-title,
+.define-modal-body .sources-title,
+.sources-title {
+    margin: 0 0 var(--spacing-sm);
+    padding: 0;
+    border: 0;
+    font-size: var(--font-size-2xs);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    scroll-margin-top: var(--anchor-scroll-offset);
+}
+
+.article .footnotes > ol,
+.define-modal-body .footnotes > ol {
+    display: grid;
+    gap: var(--spacing-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: footnote;
+}
+
+.article .footnotes > ol > li,
+.define-modal-body .footnotes > ol > li {
+    display: grid;
+    grid-template-columns: 2em minmax(0, 1fr);
+    column-gap: 0.45em;
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    counter-increment: footnote;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+    line-height: 1.6;
+}
+
+.article .footnotes > ol > li::before,
+.define-modal-body .footnotes > ol > li::before {
+    content: counter(footnote);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.article .footnotes > ol > li > *,
+.define-modal-body .footnotes > ol > li > * {
+    grid-column: 2;
+    min-width: 0;
+}
+
+.article .footnotes li > p,
+.define-modal-body .footnotes li > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.sources-list,
+.define-modal-body .sources-list {
+    display: grid;
+    gap: var(--spacing-sm);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.article .source-item,
+.define-modal-body .source-item,
+.source-item {
+    display: grid;
+    grid-template-columns: 2em minmax(0, 1fr);
+    column-gap: 0.45em;
+    align-items: start;
+    margin: 0;
+    padding: 0;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+    line-height: 1.6;
+    scroll-margin-top: var(--anchor-scroll-offset);
+}
+
+.source-number {
+    display: block;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    height: auto;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: var(--font-size-sub);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.source-content {
+    min-width: 0;
+    color: var(--text-tertiary);
+    font-size: var(--font-size-sub);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.source-content > p {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.source-author {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.source-title {
+    color: var(--text-primary);
+    font-style: italic;
+}
+
+.define-modal-body .source-title,
+.article .source-title {
+    text-decoration: none;
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.source-title[href] {
+    color: var(--text-primary);
+    font-style: normal;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    padding-bottom: 1px;
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.source-title[href]:hover {
+    color: var(--accent-primary);
+    border-bottom-color: currentColor;
+}
+
+.source-meta,
+.source-note {
+    color: var(--text-muted);
+}
+
+.source-url,
+.define-modal-body .source-url {
+    color: var(--accent-primary);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.source-url:hover {
+    color: var(--accent-secondary);
+    border-bottom-color: currentColor;
+}
+
+.source-note {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+}
+
+/* Back to reference / back to citation controls. */
+.article a.footnote-backref,
+.article a.source-backlink,
+.define-modal-body a.footnote-backref,
+.define-modal-body a.source-backlink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.55em;
+    height: 1.55em;
+    margin-left: 0.25em;
+    padding: 0;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-sm);
+    font-size: inherit;
+    line-height: 1;
+    text-decoration: none;
+    vertical-align: top;
+    transition: color var(--transition), background-color var(--transition);
+}
+
+.article a.footnote-backref .backlink-icon,
+.article a.source-backlink .backlink-icon,
+.define-modal-body a.footnote-backref .backlink-icon,
+.define-modal-body a.source-backlink .backlink-icon {
+    display: block;
+    width: 0.95em;
+    height: 0.95em;
+}
+
+@media (hover: hover) {
+    .article a.footnote-backref:hover,
+    .article a.source-backlink:hover,
+    .define-modal-body a.footnote-backref:hover,
+    .define-modal-body a.source-backlink:hover {
+        color: var(--accent-primary);
+        background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    }
+}
+
+.article a.footnote-backref:focus-visible,
+.article a.source-backlink:focus-visible,
+.define-modal-body a.footnote-backref:focus-visible,
+.define-modal-body a.source-backlink:focus-visible {
+    color: var(--accent-primary);
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+.define-modal-body {
+    scroll-behavior: smooth;
+}
+
+@media (max-width: 768px) {
+    .article a.footnote-backref,
+    .article a.source-backlink,
+    .define-modal-body a.footnote-backref,
+    .define-modal-body a.source-backlink {
+        min-width: 32px;
+        min-height: 32px;
+        font-size: var(--font-size-sub);
+    }
+}
+
+.define-modal-body .source-item,
+.define-modal-body .footnotes,
+.define-modal-body .article-sources,
+.define-modal-body sup[id] {
+    scroll-margin-top: var(--spacing-md);
+}

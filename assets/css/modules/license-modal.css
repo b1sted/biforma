@@ -1,135 +1,44 @@
-.modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-}
-
-.modal-backdrop.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
+/* Module: License modal — license-specific layout, permissions and text view.
+ * Shared dialog chrome and body typography come from modal.css. */
 
 .modal-container {
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius-lg);
-    width: 90%;
     max-width: 800px;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: var(--shadow-lg);
-    transform: scale(0.95);
-    transition: transform 0.2s ease;
-    overflow: hidden;
-}
-
-.modal-backdrop.visible .modal-container {
-    transform: scale(1);
-}
-
-.modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--spacing-md) var(--spacing-lg);
-    border-bottom: 1px solid var(--border-primary);
-    background: var(--bg-tertiary);
-}
-
-.modal-title {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.modal-close {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 4px;
-    min-width: 44px;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    display: flex;
-    border-radius: var(--radius-sm);
-    transition: all 0.2s ease;
-}
-
-.modal-close:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
 }
 
 .modal-tabs-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--spacing-sm);
+    padding-right: var(--card-padding);
     border-bottom: 1px solid var(--border-primary);
     background: var(--bg-tertiary);
-    padding-right: var(--spacing-lg);
 }
 
 .modal-tabs {
-    display: flex;
-    padding: 0 var(--spacing-lg);
-    border-bottom: none;
-}
-
-.modal-tab {
-    background: transparent;
-    border: none;
-    padding: 12px 16px;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    cursor: pointer;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s ease;
-}
-
-.modal-tab:hover {
-    color: var(--text-primary);
-}
-
-.modal-tab.active {
-    color: var(--text-primary);
-    border-bottom-color: var(--accent-primary);
+    padding: 0 var(--card-padding);
 }
 
 .modal-view-toggle {
     display: flex;
     gap: 2px;
-    background: var(--bg-primary);
     padding: 3px;
-    border-radius: var(--radius-sm);
+    background: var(--bg-primary);
     border: 1px solid var(--border-primary);
+    border-radius: var(--radius-sm);
 }
 
 .modal-view-btn {
-    background: transparent;
-    border: none;
     padding: 4px 12px;
-    font-size: 13px;
+    border: none;
     border-radius: var(--radius-sm);
+    background: transparent;
     color: var(--text-secondary);
-    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 500;
-    transition: all 0.2s ease;
+    cursor: pointer;
+    transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
 }
 
 .modal-view-btn:hover {
@@ -142,142 +51,23 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-.modal-body {
-    padding: var(--spacing-lg);
-    overflow-y: auto;
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--text-secondary);
-}
-
-.modal-body > :first-child {
-    margin-top: 0;
-}
-
-.modal-body > :last-child {
-    margin-bottom: 0;
-}
-
-.modal-body h2,
-.modal-body h3,
-.modal-body h4 {
-    margin-top: 1.5em;
-    margin-bottom: 0.5em;
-    color: var(--text-primary);
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.modal-body h2 {
-    font-size: 1.35em;
-}
-
-.modal-body h3 {
-    font-size: 1.15em;
-}
-
-.modal-body h4 {
-    margin-top: 1.35em;
-    font-size: 1em;
-}
-
-.modal-body h2:first-child,
-.modal-body h3:first-child,
-.modal-body h4:first-child {
-    margin-top: 0;
-}
-
-.modal-body p {
-    margin-bottom: 1em;
-}
-
-.modal-body strong {
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.modal-body .heading-anchor-link {
-    display: none;
-}
-
-.modal-body hr {
-    border: 0;
-    border-top: 1px solid var(--border-primary);
-    margin: 1.5em 0;
-}
-
-.modal-body ul,
-.modal-body ol {
-    margin-bottom: 1em;
-    padding-left: 1.5em;
-}
-
-.modal-body li {
-    margin-bottom: 0.5em;
-}
-
-.modal-body blockquote {
-    border-left: 3px solid var(--accent-primary);
-    background: var(--bg-tertiary);
-    margin: 1em 0;
-    padding: 0.5em 1em;
-    font-style: italic;
-}
-
-.modal-body blockquote p {
-    margin: 0 0 0.8em 0;
-}
-
-.modal-body blockquote > :first-child {
-    margin-top: 0;
-}
-
-.modal-body blockquote > :last-child {
-    margin-bottom: 0;
-}
-
-.modal-body a {
-    color: var(--accent-primary);
-    text-decoration: none;
-}
-
-.modal-body a:hover {
-    text-decoration: underline;
+.modal-view-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
 }
 
 .modal-body .license-notice {
+    margin: 0;
+    padding: 0.75em 1em;
     border: 1px solid var(--border-primary);
     border-left: 3px solid var(--accent-primary);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--bg-tertiary);
     color: var(--text-primary);
-    margin: 0 0 1.25em;
-    padding: 0.75em 1em;
-}
-
-.modal-body .license-notice-after {
-    margin: 1.25em 0 0;
-}
-
-.modal-body .license-notice > :first-child {
-    margin-top: 0;
-}
-
-.modal-body .license-notice > :last-child {
-    margin-bottom: 0;
 }
 
 .modal-body .license-notice p {
-    margin-bottom: 0.5em;
-}
-
-.modal-body code {
-    background: var(--bg-tertiary);
-    padding: 2px 5px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 0.9em;
-    border: 1px solid var(--border-primary);
+    margin: 0;
 }
 
 .permissions-grid {
@@ -285,27 +75,20 @@
     gap: 24px;
 }
 
-@media (min-width: 640px) {
-    .permissions-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
-    }
-}
-
 .permission-column h3 {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
     margin-bottom: 12px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--border-primary);
+    font-size: 16px;
 }
 
 .permission-column ul {
     list-style: none;
-    padding: 0;
     margin: 0;
+    padding: 0;
 }
 
 .permission-column li {
@@ -313,9 +96,9 @@
     align-items: flex-start;
     gap: 10px;
     margin-bottom: 8px;
+    color: var(--text-secondary);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--text-secondary);
 }
 
 .permission-column li::before {
@@ -323,8 +106,8 @@
     display: block;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
     margin-top: 8px;
+    border-radius: 50%;
     flex-shrink: 0;
 }
 
@@ -352,6 +135,13 @@
     background: var(--accent-warning);
 }
 
+@media (min-width: 769px) {
+    .permissions-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+}
+
 @media (max-width: 1024px) {
     .modal-tab,
     .modal-view-btn {
@@ -363,11 +153,11 @@
     }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 768px) {
     .modal-tabs-container {
         flex-wrap: wrap;
         gap: 8px;
-        padding: 6px var(--spacing-md);
+        padding: 6px var(--card-padding);
     }
 
     .modal-tabs {

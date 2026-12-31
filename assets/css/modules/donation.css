@@ -1,6 +1,13 @@
+/* Module: Donation block, modal and crypto wallet UI. */
+
+/* Donation triggers become role=button anchors once the modal script runs. */
+html.js-enabled [data-donation-open][role="button"] {
+    cursor: pointer;
+}
+
 .donation-block {
-    margin: var(--spacing-xl) 0;
-    padding: 20px 24px;
+    margin: 0;
+    padding: var(--card-padding-lg);
     background: var(--bg-tertiary);
     border: 1px dashed var(--border-secondary);
     border-radius: var(--radius-md);
@@ -23,13 +30,21 @@
 }
 
 .donation-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
     font-size: 24px;
     line-height: 1;
-    padding-top: 2px;
 }
 
 .donation-text {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .donation-title {
@@ -69,7 +84,7 @@
     font-size: 14px;
     font-weight: 500;
     line-height: 1.2;
-    text-decoration: none !important;
+    text-decoration: none;
     transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     white-space: nowrap;
     flex-shrink: 0;
@@ -86,7 +101,6 @@
     border-color: var(--accent-primary);
     color: var(--text-primary);
     transform: translateY(-1px);
-    text-decoration: none !important;
 }
 
 .donation-button:focus-visible {
@@ -108,17 +122,6 @@ body.donation-modal-open {
     max-height: min(88vh, 780px);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius-lg);
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    overflow: hidden;
-}
-
-.donation-modal::backdrop {
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(3px);
 }
 
 .donation-modal[open] {
@@ -143,16 +146,6 @@ body.donation-modal-open {
     max-height: inherit;
 }
 
-.donation-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 20px 14px;
-    border-bottom: 1px solid var(--border-primary);
-    background: var(--bg-tertiary);
-}
-
 .donation-modal-eyebrow {
     margin-bottom: 2px;
     font-size: var(--font-size-3xs);
@@ -161,81 +154,24 @@ body.donation-modal-open {
     color: var(--text-muted);
 }
 
-.donation-modal-header h2 {
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--text-primary);
-}
-
-.donation-modal-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background var(--transition), color var(--transition);
-}
-
-.donation-modal-close:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
 .donation-tabs {
-    display: flex;
-    gap: 22px;
-    margin: 0;
-    padding: 0 20px 1px;
+    padding: 0 var(--card-padding);
     border-bottom: 1px solid var(--border-primary);
-    overflow-x: auto;
-    overflow-y: hidden;
 }
 
 .donation-tabs[hidden] {
     display: none;
 }
 
-.donation-tabs button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    flex: 0 0 auto;
-    margin-bottom: -1px;
-    padding: 10px 0 9px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color var(--transition), border-color var(--transition);
-}
-
-.donation-tabs button:hover {
-    color: var(--text-secondary);
-}
-
-.donation-tabs button[aria-selected="true"] {
-    color: var(--text-primary);
-    border-bottom-color: var(--accent-primary);
+.donation-tabs > button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
 }
 
 .donation-modal-body {
     min-height: 0;
-    padding: 18px 20px 20px;
+    padding: var(--card-padding);
     overflow-y: auto;
 }
 
@@ -252,7 +188,7 @@ body.donation-modal-open {
     width: 40px;
     height: 40px;
     border: 1px solid var(--border-primary);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--bg-tertiary);
     color: var(--accent-primary);
 }
@@ -285,10 +221,10 @@ body.donation-modal-open {
     border: 1px solid var(--accent-primary);
     border-radius: var(--radius-sm);
     background: var(--accent-primary);
-    color: #fff !important;
+    color: var(--bg-primary);
     font-size: var(--font-size-sm);
     font-weight: 600;
-    text-decoration: none !important;
+    text-decoration: none;
     transition: background var(--transition), border-color var(--transition);
 }
 
@@ -299,7 +235,6 @@ body.donation-modal-open {
 
 .donation-card-note {
     grid-column: 1 / -1;
-    margin-top: -4px;
     font-size: var(--font-size-xs);
     line-height: 1.5;
     color: var(--text-tertiary);
@@ -323,7 +258,7 @@ body.donation-modal-open {
     border-radius: var(--radius-sm);
     background: var(--bg-tertiary);
     color: var(--text-secondary);
-    text-decoration: none !important;
+    text-decoration: none;
     transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
 
@@ -331,7 +266,6 @@ body.donation-modal-open {
     border-color: var(--accent-primary);
     background: var(--bg-hover);
     color: var(--text-primary);
-    text-decoration: none !important;
 }
 
 .donation-card-option-copy {
@@ -471,7 +405,7 @@ body.donation-modal-open {
     padding: 5px;
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-sm);
-    background: #fff;
+    background: #ffffff;
 }
 
 .donation-qr img {
@@ -525,12 +459,14 @@ body.donation-modal-open {
 .donation-address {
     flex: 1;
     min-width: 0;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
     font-size: var(--font-size-xs);
     line-height: 1.5;
     color: var(--text-primary);
     word-break: break-all;
-    background: transparent;
 }
 
 .donation-copy {
@@ -581,31 +517,23 @@ body.donation-modal-open {
 }
 
 @media (max-width: 1024px) {
-    .donation-modal-close {
-        width: 44px;
-        height: 44px;
-    }
-
     .donation-copy {
         min-height: 44px;
         padding: 6px 12px;
     }
 
-    .donation-tabs button,
     .donation-wallet-tabs button,
     .donation-networks button {
         min-height: 44px;
     }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
     .donation-block {
         flex-direction: column;
         align-items: stretch;
         text-align: center;
         gap: 16px;
-        padding: 20px;
-        margin: var(--spacing-lg) 0;
     }
 
     .donation-content {
@@ -625,24 +553,15 @@ body.donation-modal-open {
     }
 
     .donation-modal {
-        width: 100%;
-        max-width: none;
-        max-height: 92vh;
-        max-height: 92dvh;
         margin: auto 0 0;
-        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    }
-
-    .donation-modal-header {
-        padding: 14px 16px 12px;
     }
 
     .donation-tabs {
-        padding: 0 16px 1px;
+        padding: 0 var(--card-padding);
     }
 
     .donation-modal-body {
-        padding: 16px;
+        padding: var(--card-padding) var(--card-padding) calc(var(--card-padding) + env(safe-area-inset-bottom, 0px));
     }
 
     .donation-wallet-tabs {

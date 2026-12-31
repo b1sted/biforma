@@ -16,15 +16,11 @@
 -}}
 {{- $countKey := cond $isCategory "category_notes_count" "tag_notes_count" -}}
 {{- $titleKey := cond $isCategory "category_articles_title" "tag_articles_title" -}}
-{{- $iconName := cond $isCategory "folder" "tag" -}}
 
-<header class="page-header">
-    <h1 class="page-title">
-        <span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $iconName "size" 24) }}</span>
-        {{- .Title -}}
-    </h1>
-    <p class="page-subtitle">{{ printf (i18n $countKey $count) $count }}</p>
-</header>
+{{ partial "page-header.html" (dict
+    "page" .
+    "subtitle" (printf (i18n $countKey $count) $count)
+) }}
 
 <article class="article">
     {{ partial "render-content.html" . }}

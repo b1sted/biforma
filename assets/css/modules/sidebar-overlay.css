@@ -1,13 +1,15 @@
+/* Module: Sidebar overlay, mobile drawer and shell layout. */
+
 .overlay {
     display: none;
     position: fixed;
     inset: 0;
+    z-index: var(--z-overlay);
     background: rgba(0, 0, 0, 0.6);
-    z-index: 80;
     opacity: 0;
     transition: opacity 0.2s ease;
-    backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
 }
 
 .overlay.show {
@@ -15,23 +17,9 @@
     opacity: 1;
 }
 
-@media (max-width: 1319px) {
-    .toc-sidebar {
-        display: none;
-    }
-
-    .main-content {
-        border-right: none;
-    }
-}
-
 @media (max-width: 1024px) {
-    :root {
-        --sidebar-width: 260px;
-    }
-
     .overlay {
-        z-index: 110;
+        z-index: var(--z-overlay);
     }
 
     html {
@@ -49,8 +37,8 @@
     .docs-wrapper {
         height: auto;
         overflow: visible;
-        padding: var(--spacing-lg);
-        padding-top: calc(var(--header-height) + var(--spacing-lg));
+        padding: var(--shell-inset-x);
+        padding-top: calc(var(--header-height) + var(--shell-top-offset));
     }
 
     .docs-container {
@@ -59,9 +47,9 @@
         width: 100%;
         box-sizing: border-box;
         flex-direction: column;
-        border-radius: var(--radius-md);
-        min-height: calc(100vh - var(--header-height) - (var(--spacing-lg) * 2));
-        min-height: calc(100dvh - var(--header-height) - (var(--spacing-lg) * 2));
+        border-radius: var(--radius-lg);
+        min-height: calc(100vh - var(--header-height) - var(--shell-top-offset) - var(--shell-inset-x));
+        min-height: calc(100dvh - var(--header-height) - var(--shell-top-offset) - var(--shell-inset-x));
     }
 
     .sidebar {
@@ -71,7 +59,7 @@
         transform: translateX(-100%);
         transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         background: var(--bg-secondary);
-        z-index: 120;
+        z-index: var(--z-drawer);
         box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45);
         height: 100vh;
         height: 100dvh;
@@ -94,7 +82,7 @@
     .sidebar-drawer-header {
         position: sticky;
         top: 0;
-        z-index: 2;
+        z-index: var(--z-sticky);
         height: var(--header-height);
         min-height: var(--header-height);
         padding: 0 var(--spacing-md) 0 var(--spacing-lg);
@@ -154,14 +142,21 @@
         padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     }
 
-    .sidebar[data-theme-mode="docs"] .nav-link {
-        padding: 10px var(--spacing-sm) 10px 10px;
+    .sidebar .sidebar-link,
+    .sidebar .sidebar-group-toggle {
         min-height: 44px;
+        padding-block: 10px;
+        padding-inline: 12px;
     }
 
-    .sidebar[data-theme-mode="docs"] .nav-group-summary {
+    .sidebar .sidebar-group-toggle {
+        padding-right: 14px;
+    }
+
+    .sidebar .sidebar-toggle {
+        flex-basis: 44px;
+        width: 44px;
         min-height: 44px;
-        padding: 10px var(--spacing-sm);
     }
 
     .sidebar-drawer-footer {
@@ -198,11 +193,6 @@
         color: var(--text-primary);
     }
 
-    /*
-     * Current section/page in the drawer. Uses the same accent pairing as the
-     * desktop header menu; the tinted surface and border keep the row clearly
-     * active while text contrast stays above WCAG AA in both themes.
-     */
     .sidebar-drawer-link.active {
         color: var(--accent-primary);
         background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
@@ -231,10 +221,37 @@
         transform: translateX(0);
     }
 
+    /* Progressive enhancement: without JS the navigation is a normal
+       in-flow block instead of an off-canvas drawer. */
+    html:not(.js-enabled) .sidebar {
+        position: static;
+        inset: auto;
+        transform: none;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        z-index: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-primary);
+        box-shadow: none;
+        overflow: visible;
+        transition: none;
+    }
+
+    html:not(.js-enabled) .sidebar.open {
+        transform: none;
+    }
+
+    html:not(.js-enabled) .sidebar-drawer-header,
+    html:not(.js-enabled) .sidebar-close,
+    html:not(.js-enabled) .overlay,
+    html:not(.js-enabled) .menu-toggle {
+        display: none;
+    }
+
     .main-content {
         height: auto;
         overflow: visible;
-        padding: 0 !important;
         border-left: none;
         border-right: none;
         max-height: none;
@@ -242,267 +259,23 @@
     }
 
     .main-content-body {
-        padding: 20px 20px;
-    }
-
-    .footer {
-        padding: var(--spacing-xl) 20px;
-        padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
-    }
-
-    .footer-content {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        text-align: left;
-        gap: var(--spacing-md);
-    }
-
-    .footer-license {
-        flex-wrap: wrap;
-        row-gap: 2px;
-    }
-
-    .footer-links {
-        flex-shrink: 0;
-    }
-
-    .scroll-top-btn {
-        bottom: max(14px, env(safe-area-inset-bottom, 14px));
-        right: 14px;
-    }
-}
-
-/*
- * Touch target sizing.
- *
- * Interactive controls in the drawer and in content chrome must stay at
- * least 44x44 CSS pixels on touch-sized viewports, per WCAG 2.5.5 and the
- * Apple HIG / Material Design guidance. Inline links inside prose are
- * intentionally excluded: enlarging them would break text flow.
- */
-@media (max-width: 1024px) {
-    .sidebar[data-theme-mode="docs"] .nav-section-link {
-        min-height: 44px;
-        padding: 10px 0;
-    }
-
-    .blog-sidebar-wrapper .category-link,
-    .blog-sidebar-wrapper .featured-link {
-        min-height: 44px;
-        padding: 10px;
-        align-items: center;
-    }
-
-    .profile-social-link {
-        width: 44px;
-        height: 44px;
-    }
-
-    .profile-socials {
-        margin: -4px 0 0 -10px;
-        gap: 2px;
-        row-gap: 4px;
-    }
-
-    .about-profile-link,
-    .project-showcase-links .project-action-link {
-        min-height: 44px;
-    }
-
-    .suggestion-card {
-        min-height: 44px;
-    }
-
-    .section-navbox-toggle {
-        min-width: 44px;
-        min-height: 44px;
-    }
-
-    .section-navbox-links a {
-        min-height: 44px;
-    }
-
-    .copy-code-button {
-        min-height: 44px;
-    }
-
-    .section-group-header {
-        min-height: 44px;
-    }
-
-    .blog-pagination .blog-pagination-btn {
-        min-height: 44px;
-    }
-
-    a.article-action {
-        min-height: 44px;
-        padding: 8px 10px;
-    }
-
-    .breadcrumb {
-        min-height: 44px;
-        padding: 4px 2px;
-    }
-
-    .project-infobox-btn {
-        min-height: 44px;
-    }
-
-    .footer-license a {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 2px;
-    }
-
-    .heading-anchor-link {
-        min-width: 44px;
-        min-height: 44px;
-        margin: -10px -6px -10px 0.15em;
-        vertical-align: middle;
+        padding: var(--content-top-offset) var(--content-inset-x) var(--spacing-xl);
     }
 }
 
 @media (max-width: 768px) {
+    /* Edge-to-edge shell on phones: keep only the content gutter so code,
+       tables, formulas and text get the full viewport width. */
     .docs-wrapper {
-        padding: 14px 16px;
-        padding-top: calc(var(--header-height) + 14px);
+        padding-left: 0;
+        padding-right: 0;
     }
 
     .docs-container {
-        min-height: calc(100vh - var(--header-height) - 28px);
-        min-height: calc(100dvh - var(--header-height) - 28px);
-    }
-
-    .header-container {
         width: 100%;
-        padding-left: 16px;
-        padding-right: 16px;
-        box-sizing: border-box;
-    }
-
-    .main-content-body {
-        padding: 20px 16px;
-    }
-
-    .footer {
-        padding: var(--spacing-xl) 16px;
-        padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
-    }
-
-    .footer-links {
-        gap: 10px;
-    }
-
-    .header-logo-text {
-        font-size: 15px;
-    }
-
-    .sections-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 768px) {
-    .footer {
-        padding: var(--spacing-lg) 16px;
-        padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
-    }
-
-    .footer-content {
-        flex-direction: column-reverse;
-        align-items: center;
-        text-align: center;
-        gap: var(--spacing-md);
-    }
-
-    .footer-info {
-        align-items: center;
-    }
-
-    .footer-license {
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-    }
-
-    .footer-separator {
-        display: none;
-    }
-}
-
-@media (max-width: 400px) {
-    .docs-wrapper {
-        padding: 10px 12px;
-        padding-top: calc(var(--header-height) + 10px);
-    }
-
-    .docs-container {
-        min-height: calc(100vh - var(--header-height) - 20px);
-        min-height: calc(100dvh - var(--header-height) - 20px);
-    }
-
-    .header-container {
-        padding-left: 12px;
-        padding-right: 12px;
-        gap: 8px;
-    }
-
-    .main-content-body {
-        padding: 16px 12px;
-    }
-
-    .footer {
-        padding: var(--spacing-lg) 12px;
-        padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
-    }
-
-    .header-logo-text {
-        font-size: 14px;
-    }
-
-    .header-logo-icon {
-        font-size: 20px;
-    }
-
-    .menu-toggle {
-        padding: 6px;
-        height: 44px;
-        width: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .header-link {
-        padding: 6px;
-        min-height: 44px;
-    }
-
-    .theme-toggle {
-        padding: 6px;
-        height: 44px;
-        width: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .header-logo {
-        height: 44px;
-        display: flex;
-        align-items: center;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        border-left: 0;
+        border-right: 0;
+        border-radius: 0;
+        min-height: calc(100dvh - var(--header-height) - var(--shell-top-offset));
     }
 }

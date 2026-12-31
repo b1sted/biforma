@@ -2,7 +2,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 16px;
-    margin: var(--spacing-xl, 24px) 0;
+    margin: var(--spacing-xl) 0;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -14,7 +14,7 @@
 .code-compare-right {
     background: var(--bg-tertiary);
     border: 1px solid var(--border-primary);
-    border-radius: var(--radius-lg, 8px);
+    border-radius: var(--radius-md);
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -31,8 +31,8 @@
 }
 
 .code-compare-header {
-    padding: 10px 16px;
-    font-size: var(--font-size-sub, 14px);
+    padding: var(--panel-padding-y) var(--panel-padding-x);
+    font-size: var(--font-size-sub);
     font-weight: 600;
     color: var(--text-primary);
     border-bottom: 1px solid var(--border-primary);
@@ -63,31 +63,8 @@
     white-space: nowrap;
 }
 
-.code-compare-header .copy-code-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius-sm, 4px);
-    color: var(--text-secondary);
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all var(--transition);
-    flex-shrink: 0;
-    height: 24px;
-}
-
-.code-compare-header .copy-code-button:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-    border-color: var(--accent-primary);
-}
-
 .code-compare-content {
-    padding: 16px 18px;
+    padding: var(--panel-padding-y) var(--panel-padding-x);
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
@@ -121,12 +98,7 @@
     color: var(--text-muted);
     padding-bottom: 4px;
     border-bottom: 1px solid var(--border-primary);
-    margin-top: 8px;
-    margin-bottom: 2px;
-}
-
-.code-compare-content > p:first-child:has(strong:only-child) {
-    margin-top: 0;
+    margin: 0;
 }
 
 .code-compare-content ul {
@@ -192,6 +164,7 @@
     margin: 0;
     padding: 0;
     overflow-x: auto;
+    overflow-y: hidden;
     width: 100%;
     box-sizing: border-box;
 }
@@ -211,7 +184,7 @@
     font-size: 13px;
     line-height: 1.55;
     background: transparent;
-    font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    font-family: var(--font-mono);
     color: var(--text-secondary);
 }
 
@@ -220,91 +193,10 @@
     background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-tertiary));
     color: var(--text-primary);
     padding: 2px 5px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     font-size: 12.5px;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     border: 1px solid color-mix(in srgb, var(--accent-primary) 18%, var(--border-primary));
-}
-
-/* Elegant Compact Callout Cards (Admonitions) */
-.code-compare-content .admonition {
-    margin: 6px 0;
-    padding: 10px 14px;
-    border-radius: var(--radius-md, 6px);
-    border: 1px solid var(--border-primary);
-    border-left: 3px solid var(--accent-info, #60a5fa);
-    background: color-mix(in srgb, var(--accent-info, #60a5fa) 8%, var(--bg-secondary));
-    box-sizing: border-box;
-}
-
-.code-compare-content .admonition.note {
-    border-left-color: var(--accent-info, #60a5fa);
-    background: color-mix(in srgb, var(--accent-info, #60a5fa) 8%, var(--bg-secondary));
-}
-
-.code-compare-content .admonition.tip {
-    border-left-color: var(--accent-success, #4ade80);
-    background: color-mix(in srgb, var(--accent-success, #4ade80) 8%, var(--bg-secondary));
-}
-
-.code-compare-content .admonition.warning {
-    border-left-color: var(--accent-warning, #facc15);
-    background: color-mix(in srgb, var(--accent-warning, #facc15) 8%, var(--bg-secondary));
-}
-
-.code-compare-content .admonition.danger {
-    border-left-color: var(--accent-danger, #ff6b6b);
-    background: color-mix(in srgb, var(--accent-danger, #ff6b6b) 8%, var(--bg-secondary));
-}
-
-.code-compare-content .admonition-title {
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.code-compare-content .admonition-title span:first-child {
-    font-size: 14px;
-    line-height: 1;
-}
-
-.code-compare-content .admonition-content {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--text-secondary);
-}
-
-.code-compare-content .admonition-content p {
-    margin: 0;
-}
-
-.code-compare-content blockquote {
-    background: var(--bg-secondary);
-    border-left: 3px solid var(--border-secondary);
-    padding: 8px 12px;
-    margin: 6px 0;
-    border-radius: var(--radius-sm, 4px);
-    font-style: italic;
-    font-size: 13.5px;
-    line-height: 1.55;
-}
-
-.code-compare-content blockquote p {
-    margin: 0;
-    color: var(--text-tertiary);
-}
-
-@media (max-width: 1024px) {
-    .code-compare-header .copy-code-button {
-        height: auto;
-        min-height: 44px;
-        min-width: 44px;
-        padding: 8px 10px;
-        font-size: 12px;
-    }
 }
 
 @media (max-width: 768px) {
@@ -314,7 +206,7 @@
     }
 
     .code-compare-content {
-        padding: 14px 16px;
+        padding: var(--panel-padding-y) var(--panel-padding-x);
         gap: 8px;
     }
 }

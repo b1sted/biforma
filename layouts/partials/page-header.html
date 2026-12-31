@@ -1,0 +1,60 @@
+{{- /*
+ * Shared page header block.
+ *
+ * Accepts a page or a dict:
+ *   page                - page context (default: current context)
+ *   title               - override for the heading
+ *   class               - extra class(es) on <header>
+ *   description         - Markdown string rendered inline
+ *   subtitle            - plain subtitle string (not Markdown-rendered)
+ *   descriptionFallback - plain fallback used when the page has no description
+ *   showDescription     - set false to hide the description completely
+ *   showMeta            - include the shared page-meta-row
+ *   showDate / showReading / showUpdated - forwarded to page-meta-row
+ */ -}}
+{{- $page := . -}}
+{{- $opts := dict -}}
+{{- if reflect.IsMap . -}}
+    {{- $opts = . -}}
+    {{- with .page -}}{{- $page = . -}}{{- end -}}
+{{- end -}}
+{{- $title := $page.Title -}}
+{{- if isset $opts "title" -}}{{- $title = $opts.title -}}{{- end -}}
+{{- $class := $opts.class | default "" -}}
+{{- $showDescription := true -}}
+{{- if isset $opts "showDescription" -}}{{- $showDescription = $opts.showDescription -}}{{- end -}}
+{{- $description := "" -}}
+{{- $isMarkdown := false -}}
+{{- if isset $opts "subtitle" -}}
+    {{- $description = $opts.subtitle -}}
+{{- else if isset $opts "description" -}}
+    {{- $description = $opts.description -}}
+    {{- $isMarkdown = true -}}
+{{- else if and $showDescription $page.Description -}}
+    {{- $description = $page.Description -}}
+    {{- $isMarkdown = true -}}
+{{- end -}}
+{{- if and (not $description) $opts.descriptionFallback -}}
+    {{- $description = $opts.descriptionFallback -}}
+    {{- $isMarkdown = false -}}
+{{- end -}}
+{{- if not $showDescription -}}{{- $description = "" -}}{{- end -}}
+<header class="page-header{{ with $class }} {{ . }}{{ end }}">
+    <h1 class="page-title">{{- $title -}}</h1>
+    {{- if $description }}
+        {{- if $isMarkdown }}
+            {{- $inline := partial "inline-markdown.html" (printf "%v" $description) -}}
+            <p class="page-subtitle">{{ $inline | safeHTML }}</p>
+        {{- else }}
+            <p class="page-subtitle">{{ $description }}</p>
+        {{- end }}
+    {{- end }}
+    {{- if $opts.showMeta }}
+        {{ partial "page-meta-row.html" (dict
+            "page" $page
+            "showDate" ($opts.showDate | default false)
+            "showReading" ($opts.showReading | default false)
+            "showUpdated" (cond (isset $opts "showUpdated") $opts.showUpdated true)
+        ) }}
+    {{- end }}
+</header>

@@ -1,11 +1,5 @@
-{{ define "breadcrumbs" }}
-    {{ partial "breadcrumbs.html" . }}
-{{ end }}
-
 {{ define "main" }}
-<header class="page-header">
-    <h1 class="page-title">{{ .Title }}</h1>
-</header>
+{{ partial "page-header.html" (dict "page" . "showDescription" false) }}
 
 <article class="article">
     {{ partial "render-content.html" . }}

@@ -1,0 +1,679 @@
+/*
+ * Vertical rhythm and stack spacing.
+ *
+ * This module owns outer vertical spacing between stacked blocks and the
+ * margins/gaps of flex stacks. It lives in its own cascade layer after
+ * `components`, so component modules own surfaces, borders and padding
+ * without their `margin: 0` resets silently cancelling page rhythm.
+ */
+
+.article > :first-child {
+    margin-top: 0;
+}
+
+.article > :last-child {
+    margin-bottom: 0;
+}
+
+/*
+ * Vertical flow rhythm.
+ *
+ * One token set in variables.css governs the gap between stacked blocks
+ * everywhere in the theme. Components own their surface, borders and internal
+ * padding; they never define ad-hoc outer vertical margins. Page-level stacks
+ * use one symmetric gap; the article prose flow below overrides its direct
+ * children with a proximity-based scale.
+ */
+.article > *,
+.main-content-body > *,
+.about-page > *,
+.listing-index > *,
+.blog-home-wrapper > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Center the 404 block vertically inside .main-content-body--centered.
+   Auto block margins collapse to 0 when the content is taller than the
+   shell, so the top never scrolls out of reach (unlike justify-content). */
+.main-content-body--centered > .error-page-wrapper {
+    margin-top: auto;
+    margin-bottom: auto;
+}
+
+.article > * + *,
+.main-content-body > * + *,
+.about-page > * + *,
+.listing-index > * + *,
+.blog-home-wrapper > * + * {
+    margin-top: var(--flow-gap);
+}
+
+/* Without a dedicated tabs heading, the tabs sit just below the intro
+   divider (the tab buttons carry their own top padding). A heading, when
+   present, keeps the larger page rhythm from .about-page > * + *. */
+.about-page > .about-intro + :is(.about-tabs-section, .about-projects):not(:has(> .about-tabs-heading)) {
+    margin-top: 10px;
+}
+
+/* A visually hidden heading (e.g. the home page h1) is out of flow and must
+   not push the first visible block down by a flow gap. */
+.main-content-body > .visually-hidden + *,
+.blog-home-wrapper > .visually-hidden + * {
+    margin-top: 0;
+}
+
+/* When the visually hidden heading follows an intro article (blog
+   category/section bento pages with page copy), it must not cancel the gap
+   between that visible block and the feed that comes after it. */
+.main-content-body > .article + .visually-hidden + * {
+    margin-top: var(--flow-gap);
+}
+
+/* The first visible block after the header divider shares one compact gap:
+   article prose, the blog bento feed (directly or inside its wrapper), or the
+   catalog grid. A visually hidden heading in between is out of flow. */
+.main-content-body > .page-header + *,
+.main-content-body > .page-header + .visually-hidden + *,
+.main-content-body > .article {
+    margin-top: 1.25rem;
+}
+
+/* Blog home feed sits flush inside its wrapper; the wrapper owns outer spacing,
+   so the blog home without a .page-header keeps its first card on the top line. */
+.blog-home-wrapper > .blog-bento-feed {
+    margin-top: 0;
+}
+
+/* Breadcrumbs belong to the page heading below them: trim their box to the
+   text line and keep a compact gap that still gives the h1 breathing room
+   comparable to the page-header divider padding below. */
+.main-content-body > .breadcrumbs + * {
+    margin-top: var(--spacing-sm);
+}
+
+/*
+ * Article prose rhythm.
+ *
+ * Margins are declared on both sides of each block type as requested by the
+ * typographic scale. Because .article is a normal block formatting context,
+ * adjacent block margins collapse to the larger value; the adjacency rules
+ * below lower the following sibling's margin when the heading/list promises a
+ * tighter gap. This keeps "air above, closeness below" for headings without
+ * ever summing two margins together.
+ */
+/* Markdown-bearing containers reset their outer edges first; the element
+   rules below then apply the same proximity rhythm inside them. */
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > *,
+.article :where(details) > :where(:not(summary)) {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.article > p,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > p,
+.article :where(details) > p {
+    margin-block: var(--prose-gap);
+}
+
+.article > h2,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h2,
+.article :where(details) > h2 {
+    margin-top: var(--prose-heading-2-top);
+    margin-bottom: var(--prose-heading-2-bottom);
+}
+
+.article > h3,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h3,
+.article :where(details) > h3 {
+    margin-top: var(--prose-heading-3-top);
+    margin-bottom: var(--prose-heading-3-bottom);
+}
+
+.article > h4,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h4,
+.article :where(details) > h4 {
+    margin-top: var(--prose-heading-4-top);
+    margin-bottom: var(--prose-heading-4-bottom);
+}
+
+.article > h5,
+.article > h6,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :is(h5, h6),
+.article :where(details) > :is(h5, h6) {
+    margin-top: var(--prose-heading-4-top);
+    margin-bottom: var(--prose-heading-4-bottom);
+}
+
+/* Nested headings stay visually attached to the heading above them. */
+.article > h2 + h3,
+.article > h3 + h4,
+.article > h4 + h5,
+.article > h5 + h6,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :is(h2 + h3, h3 + h4, h4 + h5, h5 + h6),
+.article :where(details) > :is(h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
+    margin-top: var(--prose-heading-stack-gap);
+}
+
+/* Whatever follows a heading keeps the compact gap promised by its
+   margin-bottom, so a paragraph, list or callout never detaches from it. */
+.article > h2 + *,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h2 + *,
+.article :where(details) > h2 + * {
+    margin-top: var(--prose-heading-2-bottom);
+}
+
+.article > h3 + *,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h3 + *,
+.article :where(details) > h3 + * {
+    margin-top: var(--prose-heading-3-bottom);
+}
+
+.article > h4 + *,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > h4 + *,
+.article :where(details) > h4 + * {
+    margin-top: var(--prose-heading-4-bottom);
+}
+
+.article > :is(h5, h6) + *,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :is(h5, h6) + *,
+.article :where(details) > :is(h5, h6) + * {
+    margin-top: var(--prose-heading-4-bottom);
+}
+
+/* Lists: block margin, compact gap after an introductory paragraph, and
+   tight item-to-item spacing. */
+.article > ul,
+.article > ol,
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :is(ul, ol),
+.article :where(details) > :is(ul, ol) {
+    margin-block: var(--prose-gap);
+}
+
+.article > p + :is(ul, ol),
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > p + :is(ul, ol),
+.article :where(details) > p + :is(ul, ol) {
+    margin-top: var(--prose-list-intro-gap);
+}
+
+.article > p:has(+ ul, + ol),
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > p:has(+ ul, + ol),
+.article :where(details) > p:has(+ ul, + ol) {
+    margin-bottom: var(--prose-list-intro-gap);
+}
+
+/* Standalone blocks sit slightly further apart than paragraphs, but still
+   stay inside the 20-24px band. */
+.article > :where(
+    .admonition,
+    details,
+    pre,
+    .code-block-wrapper,
+    .highlight,
+    .chroma,
+    .table-scroll-wrapper,
+    table,
+    blockquote,
+    .quote-block,
+    figure,
+    .article-figure,
+    .mermaid-wrapper,
+    .article-image,
+    img,
+    .code-tabs,
+    .content-tabs,
+    .code-tabs--rich,
+    .code-compare,
+    .katex-display,
+    .equation,
+    hr
+),
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :where(
+    .admonition,
+    details,
+    pre,
+    .code-block-wrapper,
+    .highlight,
+    .chroma,
+    .table-scroll-wrapper,
+    table,
+    blockquote,
+    .quote-block,
+    figure,
+    .article-figure,
+    .mermaid-wrapper,
+    .article-image,
+    img,
+    .code-tabs,
+    .content-tabs,
+    .code-tabs--rich,
+    .code-compare,
+    .katex-display,
+    .equation,
+    hr
+),
+.article :where(details) > :where(
+    .admonition,
+    details,
+    pre,
+    .code-block-wrapper,
+    .highlight,
+    .chroma,
+    .table-scroll-wrapper,
+    table,
+    blockquote,
+    .quote-block,
+    figure,
+    .article-figure,
+    .mermaid-wrapper,
+    .article-image,
+    img,
+    .code-tabs,
+    .content-tabs,
+    .code-tabs--rich,
+    .code-compare,
+    .katex-display,
+    .equation,
+    hr
+) {
+    margin-block: var(--prose-block-gap);
+}
+
+/* Display formulas and numbered equations keep a compact gap instead of the
+   wider standalone block rhythm. A where-list immediately after an equation
+   clings closer to the formula it explains. */
+.article > :where(.katex-display, .equation),
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :where(.katex-display, .equation),
+.article :where(details) > :where(.katex-display, .equation) {
+    margin-block: var(--prose-math-gap);
+}
+
+.article > p:has(> .katex-display) {
+    margin-block: var(--prose-math-gap);
+}
+
+.article > p:has(> .katex-display) > .katex-display {
+    margin-block: 0;
+}
+
+.article > .equation:has(+ .equation-where) {
+    margin-bottom: var(--prose-math-where-gap);
+}
+
+.article > .equation + .equation-where {
+    margin-top: 0;
+}
+
+/* Inside callouts/details the first and last child never add outer padding. */
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :first-child,
+.article :where(details) > summary + * {
+    margin-top: 0;
+}
+
+.article :where(
+    .admonition-content,
+    blockquote,
+    .quote-block .quote-block-body,
+    .quote-block-translation-text,
+    .tab-panel
+) > :last-child,
+.article :where(details) > :last-child {
+    margin-bottom: 0;
+}
+
+/* List items own only the gap between themselves; block children inside an
+   item stay flush and nested lists inherit the compact item rhythm. */
+.article li > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.article li > * + * {
+    margin-top: var(--prose-list-item-gap);
+}
+
+.article li > p:last-child {
+    margin-bottom: 0;
+}
+
+/* Major page sections use the section-scale token. */
+.landing-showcase > *,
+.landing-highlights > *,
+.landing-channels > *,
+.landing-faq-section > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.landing-showcase > * + *,
+.landing-highlights > * + *,
+.landing-channels > * + *,
+.landing-faq-section > * + * {
+    margin-top: var(--flow-gap-section);
+}
+
+/* About intro mirrors the compact .page-header stack: identity -> bio group
+   -> meta rows, with the same tight step inside the bio group. */
+.about-intro > *,
+.about-bio-group > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.about-intro > * + *,
+.about-bio-group > * + * {
+    margin-top: var(--flow-gap-tight);
+}
+
+/* Compact section stacks. */
+.landing-stats-section > *,
+.landing-final > *,
+.project-meta > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.landing-stats-section > * + *,
+.landing-final > * + *,
+.project-meta > * + * {
+    margin-top: var(--flow-gap-compact);
+}
+
+/* Tight stacks (card bodies, compact copy). */
+.landing-section-head > *,
+.landing-split-copy > *,
+.why-card > *,
+.about-tabs-heading > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.landing-section-head > * + *,
+.landing-split-copy > * + *,
+.why-card > * + *,
+.about-tabs-heading > * + * {
+    margin-top: var(--flow-gap-tight);
+}
+
+/* Page header stack: plain cascade without overrides. */
+.page-header > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.page-header > * + * {
+    margin-top: var(--flow-gap-tight);
+}
+
+/* Optical header spacing.
+ *
+ * Inter's line box adds descender space below the h1 and cap-height space
+ * above the subtitle. Pulling the subtitle up by 4px makes the visible gap
+ * from the h1 glyphs match the subtitle -> metadata gap at ~13-14px, instead
+ * of leaving 20+px above the subtitle and only ~14px below it. The metadata
+ * row uses a compact line-height (1.3); a 6px top offset plus that leading
+ * gives the same ~14px optical gap between the subtitle and the date row as
+ * the 10px bottom padding below the row (6px on phones, where the metadata
+ * row stacks and the last line owns extra leading). */
+.page-header > .page-title + .page-subtitle,
+.page-header > .page-title + .single-meta-row,
+.page-header > .page-subtitle + * {
+    margin-top: var(--spacing-xs);
+}
+
+/* Markdown rendered outside the main article body (bio, tabs, cards, FAQ). */
+:is(
+    .about-bio-text,
+    .about-lead,
+    .about-tabs-description,
+    .about-tab-description,
+    .project-showcase-desc,
+    .landing-faq-body,
+    .define-modal-body,
+    .modal-body
+) > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+:is(
+    .about-bio-text,
+    .about-lead,
+    .about-tabs-description,
+    .about-tab-description,
+    .project-showcase-desc,
+    .landing-faq-body,
+    .define-modal-body,
+    .modal-body
+) > * + * {
+    margin-top: var(--flow-gap-tight);
+}
+
+.article ul > li:first-child,
+.article ol > li:first-child,
+.article dl > dt:first-child,
+.article dl > dd:first-child {
+    margin-top: 0;
+}
+
+/* Vertical flex stacks: children have no outer margins; the stack gap owns
+   all spacing. Footer rows keep their auto push to the card bottom. */
+:is(
+    .profile-block,
+    .about-identity-text,
+    .project-showcase-card,
+    .project-showcase-body,
+    .project-card,
+    .install-card,
+    .landing-hero-copy,
+    .landing-split-code,
+    .article-card,
+    .blog-bento-card,
+    .blog-bento-wide,
+    .blog-bento-hero,
+    .blog-series-card
+) > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.landing-hero-copy {
+    gap: var(--flow-gap-compact);
+}
+
+:is(
+    .profile-block,
+    .project-showcase-card,
+    .project-showcase-body,
+    .project-card,
+    .install-card,
+    .landing-split-code
+) {
+    gap: var(--flow-gap-tight);
+}
+
+:is(
+    .article-card,
+    .blog-bento-card,
+    .blog-bento-wide,
+    .blog-bento-hero,
+    .blog-series-card
+) {
+    gap: var(--flow-gap-list);
+}
+
+:is(
+    .project-showcase-card > .project-showcase-footer,
+    .project-card > .project-footer,
+    .install-card > .install-links,
+    .article-card > .card-footer,
+    .blog-bento-card > .card-footer,
+    .blog-bento-wide > .card-footer,
+    .blog-bento-hero > .card-footer,
+    .blog-series-card > .card-footer
+) {
+    margin-top: auto;
+}
+
+/* Compare cards already use gap for their vertical rhythm; neutralize the
+   per-child margins so every pair of blocks inside a card is spaced equally. */
+.article .code-compare-content > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.article li + li {
+    margin-top: var(--prose-list-item-gap);
+}
+
+.article ol > li:has(ul),
+.article ol > li:has(ol),
+.article ul > li:has(ul),
+.article ul > li:has(ol) {
+    margin-bottom: var(--prose-list-item-gap);
+}
+
+.article li:last-child {
+    margin-bottom: 0;
+}
+
+/* About meta rows and plain contact links own their internal spacing through
+   grid/flex gaps; reset outer margins on their cells. */
+.about-meta-rows > *,
+.about-contacts > .contact-link {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Footnotes and References sit close together instead of stacking two full
+   section gaps. */
+.article > .footnotes + .article-sources,
+.define-modal-body > .footnotes + .article-sources {
+    margin-top: var(--spacing-md);
+}
+
+/* The define modal reference zone keeps its slightly wider separation from
+   the definition body than ordinary paragraphs. */
+.define-modal-body > .define-modal-references {
+    margin-top: var(--spacing-lg);
+}
+
+/* Reference lists own their rhythm through their own grid gap; generic
+   article list-item spacing must not leak into footnote/source rows or
+   their grid children (the source number and source text columns). */
+.article .source-item,
+.article .footnotes > ol > li,
+.define-modal-body .source-item,
+.define-modal-body .footnotes > ol > li {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.article .source-item > * + *,
+.article .footnotes > ol > li > * + *,
+.define-modal-body .source-item > * + *,
+.define-modal-body .footnotes > ol > li > * + * {
+    margin-top: 0;
+}

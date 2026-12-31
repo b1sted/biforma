@@ -10,19 +10,17 @@
  * the admonition shortcode.
  *
  * The .Content evaluation in page-features.html runs before head.html asks for
- * the CSS bundle, so this Store flag is what guarantees the admonition module
- * is shipped for native alerts used without the shortcode.
+ * the CSS bundle, so rendering the alert through admonition.html shares the
+ * exact markup and styles of the admonition shortcode.
  */ -}}
 {{- $alertType := .AlertType -}}
 {{- if $alertType -}}
     {{- $type := lower (printf "%v" $alertType) -}}
     {{- $allowed := slice "note" "tip" "important" "warning" "caution" -}}
     {{- if in $allowed $type -}}
-        {{- .Page.Store.Set "hasAdmonition" true -}}
         {{- partial "admonition.html" (dict "type" $type "title" .AlertTitle "content" .Text "page" .Page) -}}
     {{- else -}}
         {{- warnf "render-blockquote-alert: unknown alert type %q on %s; falling back to note" $alertType .Page.RelPermalink -}}
-        {{- .Page.Store.Set "hasAdmonition" true -}}
         {{- partial "admonition.html" (dict "type" "note" "title" .AlertTitle "content" .Text "page" .Page) -}}
     {{- end -}}
 {{- else -}}

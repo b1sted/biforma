@@ -26,13 +26,13 @@
             {{- end -}}
         {{- end -}}
         {{- if $hasStatic -}}
-            {{- $resolved = $u.Path | relURL -}}
+            {{- $resolved = $cleanPath | relURL -}}
         {{- else if $hasContent -}}
             {{- with $page.File -}}
                 {{- $resolved = path.Join .Dir $cleanPath | relURL -}}
             {{- end -}}
         {{- else -}}
-            {{- $resolved = $u.Path | relURL -}}
+            {{- $resolved = $cleanPath | relURL -}}
         {{- end -}}
     {{- end -}}
 

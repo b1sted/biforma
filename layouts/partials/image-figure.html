@@ -1,0 +1,36 @@
+{{- /*
+ * Shared <figure>/<div> wrapper for Markdown images and the img shortcode.
+ *
+ * Params:
+ *   image        - prepared <img> markup (one or more images)
+ *   caption      - raw Markdown caption
+ *   page         - page context for footnote-aware caption rendering
+ *   class        - figure class (default "article-figure")
+ *   align        - optional alignment: when there is no caption the image is
+ *                  wrapped in <div class="article-image article-image-<align>">
+ *   alwaysFigure - wrap in <figure> even without a caption
+ */ -}}
+{{- $image := .image | default "" -}}
+{{- $caption := .caption | default "" -}}
+{{- $page := .page | default false -}}
+{{- $class := .class | default "article-figure" -}}
+{{- $align := .align | default "" -}}
+{{- $alwaysFigure := .alwaysFigure | default false -}}
+{{- $captionHTML := "" -}}
+{{- with $caption -}}
+    {{- $captionHTML = partial "inline-markdown.html" (dict "content" . "page" $page) -}}
+{{- end -}}
+{{- if or $captionHTML $alwaysFigure -}}
+<figure class="{{ $class }}{{ if $align }} align-{{ $align }}{{ end }}">
+    {{ $image | safeHTML }}
+    {{- with $captionHTML }}
+    <figcaption class="figure-caption">{{ . | safeHTML }}</figcaption>
+    {{- end }}
+</figure>
+{{- else if $align -}}
+<div class="article-image article-image-{{ $align }}">
+    {{ $image | safeHTML }}
+</div>
+{{- else -}}
+{{ $image | safeHTML }}
+{{- end -}}

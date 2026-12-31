@@ -87,20 +87,33 @@
         <div class="offline-icon" aria-hidden="true">📵</div>
         <h1 data-offline-title>You are offline</h1>
         <p data-offline-text>Check your internet connection and try again.</p>
-        <a class="offline-button" href="./" data-offline-link>Back to home</a>
+        <a class="offline-button" href="/" data-offline-link>Back to home</a>
     </main>
     <script>
         (function () {
             var lastPage = '';
-            try { lastPage = sessionStorage.getItem('last_valid_page') || ''; } catch (e) {}
+            var basePath = '/';
+            try {
+                lastPage = sessionStorage.getItem('last_valid_page') || '';
+                basePath = sessionStorage.getItem('biforma_base_path') || '/';
+            } catch (e) {}
             var path = lastPage ? new URL(lastPage, window.location.href).pathname : (window.location.pathname || '/');
             var isRussian = /^\/ru(?:\/|$)/i.test(path) || (!/^\/en(?:\/|$)/i.test(path) && /^ru\b/i.test(navigator.language || ''));
+
+            if (basePath.charAt(0) !== '/') basePath = '/' + basePath;
+            if (basePath.charAt(basePath.length - 1) !== '/') basePath += '/';
+            var relative = path.indexOf(basePath) === 0 ? path.slice(basePath.length) : path.replace(/^\//, '');
+            var localeMatch = relative.match(/^([a-z]{2}(?:-[a-z0-9]+)?)(?:\/|$)/i);
+            var homePath = localeMatch ? basePath + localeMatch[1].toLowerCase() + '/' : basePath;
+            var homeLink = document.querySelector('[data-offline-link]');
+            if (homeLink) homeLink.setAttribute('href', homePath);
+
             if (!isRussian) return;
             document.documentElement.lang = 'ru';
             document.title = 'Офлайн';
             document.querySelector('[data-offline-title]').textContent = 'Вы офлайн';
             document.querySelector('[data-offline-text]').textContent = 'Проверьте подключение к интернету и попробуйте снова.';
-            document.querySelector('[data-offline-link]').textContent = 'Вернуться на главную';
+            if (homeLink) homeLink.textContent = 'Вернуться на главную';
             document.querySelector('meta[name="description"]').setAttribute('content', 'Вы офлайн. Проверьте подключение к интернету и попробуйте снова.');
         })();
     </script>

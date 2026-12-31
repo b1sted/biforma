@@ -31,7 +31,6 @@ html,
  * plain heading anchors.
  */
 :target,
-.footnote-item,
 .footnotes,
 .katex-display,
 .math,
@@ -65,11 +64,6 @@ html,
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html,
-    .main-content {
-        scroll-behavior: auto;
-    }
-
     :target {
         animation: none;
         background-color: color-mix(in srgb, var(--accent-primary) 10%, transparent);

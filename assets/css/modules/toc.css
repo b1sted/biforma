@@ -1,7 +1,7 @@
 /* Mobile Collapsible TOC */
-.toc-mobile {
+.toc-inline {
     display: none;
-    margin-bottom: var(--spacing-xl);
+    margin: 0;
     background: var(--bg-tertiary);
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-md);
@@ -9,18 +9,32 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-@media (max-width: 1319px) {
-    .toc-mobile {
+@media (max-width: 1320px) {
+    .toc-sidebar {
+        display: none;
+    }
+
+    .main-content {
+        border-right: none;
+    }
+
+    .toc-inline {
         display: block;
     }
 }
 
-.toc-mobile[open] {
+/* Explicit inline position: show the collapsible block on every screen,
+   including desktop, without rendering the third TOC column. */
+.toc-inline.toc-inline--always {
+    display: block;
+}
+
+.toc-inline[open] {
     border-color: var(--border-secondary);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 
-.toc-mobile-toggle {
+.toc-inline-toggle {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -36,65 +50,71 @@
     transition: background-color var(--transition);
 }
 
-.toc-mobile-toggle::-webkit-details-marker,
-.toc-mobile-toggle::marker {
+.toc-inline-toggle::-webkit-details-marker,
+.toc-inline-toggle::marker {
     display: none;
 }
 
-.toc-mobile-toggle::before {
-    display: none !important;
-    content: none !important;
+.toc-inline-toggle::before {
+    display: none;
+    content: none;
 }
 
-.toc-mobile-toggle:hover {
+.toc-inline-toggle:hover {
     background: var(--bg-hover);
 }
 
-.toc-mobile-icon {
+.toc-inline-toggle:focus-visible,
+.toc-inline-nav a:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+}
+
+.toc-inline-icon {
     color: var(--accent-primary);
     flex-shrink: 0;
 }
 
-.toc-mobile-title {
+.toc-inline-title {
     flex: 1;
     min-width: 0;
 }
 
-.toc-mobile-chevron {
+.toc-inline-chevron {
     color: var(--text-muted);
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     flex-shrink: 0;
 }
 
-.toc-mobile[open] .toc-mobile-chevron {
+.toc-inline[open] .toc-inline-chevron {
     transform: rotate(180deg);
     color: var(--accent-primary);
 }
 
-.toc-mobile-nav {
+.toc-inline-nav {
     padding: 4px 6px 10px 6px;
     border-top: 1px solid var(--border-primary);
 }
 
-.toc-mobile-nav #TableOfContents,
-.toc-mobile-nav #TableOfContentsMobile,
-.toc-mobile-nav nav {
+.toc-inline-nav #TableOfContents,
+.toc-inline-nav #TableOfContentsInline,
+.toc-inline-nav nav {
     border-left: none;
     margin: 0;
     padding: 0;
 }
 
-.toc-mobile-nav ul {
+.toc-inline-nav ul {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.toc-mobile-nav li {
+.toc-inline-nav li {
     margin: 2px 0;
 }
 
-.toc-mobile-nav a {
+.toc-inline-nav a {
     display: flex;
     align-items: center;
     padding: 6px 10px;
@@ -105,24 +125,24 @@
     border-radius: var(--radius-sm);
     border-left: 3px solid transparent;
     min-height: 36px;
-    transition: all var(--transition);
+    transition: color var(--transition), background-color var(--transition), border-color var(--transition);
     word-break: break-word;
     overflow-wrap: break-word;
     font-weight: 500;
 }
 
-.toc-mobile-nav a:hover {
+.toc-inline-nav a:hover {
     color: var(--text-primary);
     background: var(--bg-hover);
 }
 
-.toc-mobile-nav a.active {
-    color: var(--accent-primary) !important;
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent) !important;
-    border-left: 3px solid var(--accent-primary) !important;
+.toc-inline-nav a.active {
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    border-left: 3px solid var(--accent-primary);
 }
 
-.toc-mobile-nav ul ul {
+.toc-inline-nav ul ul {
     margin-left: 14px;
     padding-left: 6px;
     border-left: 1px solid var(--border-primary);
@@ -130,7 +150,7 @@
     margin-bottom: 4px;
 }
 
-.toc-mobile-nav ul ul a {
+.toc-inline-nav ul ul a {
     font-size: var(--font-size-2xs);
     padding: 5px 8px;
     min-height: 32px;
@@ -142,23 +162,16 @@
     width: var(--toc-width);
     flex-shrink: 0;
     overflow-y: auto;
-    padding: var(--spacing-xl) var(--spacing-lg);
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    /* Share the sidebar and main content top line; .toc-title carries only
+       its own optical trim. */
+    padding: var(--content-top-offset) var(--spacing-lg) var(--spacing-xl);
     height: 100%;
 }
 
 .toc-sidebar::-webkit-scrollbar {
-    width: 4px;
-}
-
-.toc-sidebar::-webkit-scrollbar-thumb {
-    background: var(--border-secondary);
-    border-radius: 2px;
-}
-
-.toc-sidebar::-webkit-scrollbar-button {
     display: none;
-    width: 0;
-    height: 0;
 }
 
 .toc-title {
@@ -167,9 +180,16 @@
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.1em;
-    margin-bottom: var(--spacing-md);
+    line-height: 1;
+    margin: 0 0 var(--spacing-md);
+    padding: 0;
     display: flex;
     align-items: center;
+}
+
+.toc-nav {
+    margin: 0;
+    padding: 0;
 }
 
 #TableOfContents {
@@ -190,7 +210,7 @@
     text-decoration: none;
     font-size: var(--font-size-2xs);
     line-height: 1.4;
-    transition: all var(--transition);
+    transition: color var(--transition), background-color var(--transition), border-color var(--transition);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     border-left: 3px solid transparent;
     margin-left: -1px;
@@ -206,9 +226,9 @@
 }
 
 #TableOfContents a.active {
-    color: var(--accent-primary) !important;
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent) !important;
-    border-left: 3px solid var(--accent-primary) !important;
+    color: var(--accent-primary);
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    border-left: 3px solid var(--accent-primary);
 }
 
 #TableOfContents ul {
@@ -231,12 +251,12 @@
 }
 
 @media (max-width: 1024px) {
-    .toc-mobile-nav a {
+    .toc-inline-nav a {
         min-height: 44px;
         font-size: var(--font-size-xs);
     }
 
-    .toc-mobile-nav ul ul a {
+    .toc-inline-nav ul ul a {
         min-height: 44px;
         font-size: var(--font-size-2xs);
     }

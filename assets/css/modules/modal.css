@@ -1,0 +1,433 @@
+/*
+ * Shared modal foundation.
+ *
+ * License, define, donation and search dialogs all share the same backdrop
+ * treatment, header bar, close button and body typography. Feature modules
+ * only add their own layout and content styles; on phones the centered
+ * dialogs turn into a bottom sheet with safe-area padding.
+ */
+
+.modal-backdrop,
+.define-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-md);
+    box-sizing: border-box;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+/* One backdrop treatment for every dialog, including the native dialog
+   ::backdrop and the search overlay's inner panel. */
+.modal-backdrop,
+.define-modal-backdrop,
+.search-modal-backdrop,
+.donation-modal::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.modal-backdrop,
+.donation-modal {
+    z-index: var(--z-modal);
+}
+
+.define-modal-backdrop {
+    z-index: var(--z-modal-nested);
+}
+
+.modal-backdrop.visible,
+.define-modal-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-container,
+.define-modal-container,
+.search-modal-content,
+.donation-modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-lg);
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.modal-container,
+.define-modal-container,
+.search-modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+    max-height: 90dvh;
+}
+
+.modal-container,
+.define-modal-container {
+    width: 90%;
+    transform: scale(0.96);
+    transition: transform 0.2s ease;
+}
+
+.modal-backdrop.visible .modal-container,
+.define-modal-backdrop.visible .define-modal-container {
+    transform: scale(1);
+}
+
+.modal-header,
+.define-modal-header,
+.donation-modal-header,
+.search-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+    padding: 10px var(--card-padding);
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--bg-tertiary);
+    box-sizing: border-box;
+}
+
+.modal-title,
+.define-modal-title,
+.donation-modal-header h2 {
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.modal-close,
+.define-modal-close,
+.donation-modal-close,
+.search-modal-close {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+/* Keep the compact visual button while preserving a 44x44 touch target. */
+.modal-close::after,
+.define-modal-close::after,
+.donation-modal-close::after,
+.search-modal-close::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.search-modal-close {
+    width: auto;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding-inline: 6px;
+    position: relative;
+}
+
+
+.modal-close:hover,
+.define-modal-close:hover,
+.donation-modal-close:hover,
+.search-modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.modal-close:focus-visible,
+.define-modal-close:focus-visible,
+.donation-modal-close:focus-visible,
+.search-modal-close:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+
+/* Shared prose typography for dialog bodies. */
+.modal-body,
+.define-modal-body {
+    padding: var(--card-padding);
+    overflow-y: auto;
+    font-size: var(--font-size-base);
+    line-height: 1.65;
+    color: var(--text-secondary);
+}
+
+.modal-body > *,
+.define-modal-body > * {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.modal-body > * + *,
+.define-modal-body > * + * {
+    margin-top: var(--flow-gap-tight);
+}
+
+.modal-body h2,
+.modal-body h3,
+.modal-body h4,
+.define-modal-body h2,
+.define-modal-body h3,
+.define-modal-body h4 {
+    margin: 0;
+    color: var(--text-primary);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.modal-body h2,
+.define-modal-body h2 {
+    font-size: 1.35em;
+}
+
+.modal-body h3,
+.define-modal-body h3 {
+    font-size: 1.15em;
+}
+
+.modal-body h4,
+.define-modal-body h4 {
+    font-size: 1em;
+}
+
+.modal-body p,
+.define-modal-body p {
+    margin: 0;
+    padding-left: 0;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.modal-body strong,
+.define-modal-body strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.modal-body .heading-anchor-link,
+.define-modal-body .heading-anchor-link {
+    display: none;
+}
+
+.modal-body hr,
+.define-modal-body hr {
+    border: 0;
+    border-top: 1px solid var(--border-primary);
+    margin: 0;
+}
+
+.modal-body ul,
+.modal-body ol,
+.define-modal-body ul,
+.define-modal-body ol {
+    margin: 0;
+    padding-left: 1.5em;
+}
+
+.modal-body li,
+.define-modal-body li {
+    margin-bottom: 0.5em;
+}
+
+.modal-body li:last-child,
+.define-modal-body li:last-child {
+    margin-bottom: 0;
+}
+
+.modal-body a,
+.define-modal-body a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: color var(--transition);
+}
+
+.modal-body a:hover,
+.define-modal-body a:hover {
+    color: var(--accent-secondary);
+}
+
+.modal-body blockquote,
+.define-modal-body blockquote {
+    margin: 0;
+    padding: 12px 16px;
+    border-left: 3px solid color-mix(in srgb, var(--accent-primary) 60%, var(--border-secondary));
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    font-style: italic;
+}
+
+.modal-body blockquote p,
+.define-modal-body blockquote p {
+    margin: 0;
+}
+
+.modal-body code:not(pre code),
+.define-modal-body code:not(pre code) {
+    padding: 2px 6px;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-sm);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+}
+
+.modal-body pre,
+.define-modal-body pre {
+    margin: 0;
+    padding: var(--panel-padding-y) var(--panel-padding-x);
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid var(--border-code);
+    border-radius: var(--radius-md);
+    background: var(--bg-code);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.modal-body pre code,
+.define-modal-body pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.modal-body .table-scroll-wrapper,
+.define-modal-body .table-scroll-wrapper {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    margin: 0;
+    max-width: 100%;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+}
+
+.modal-body table,
+.define-modal-body table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    border: 1px solid var(--border-primary);
+    border-radius: var(--radius-md);
+    background: var(--bg-tertiary);
+    font-size: var(--font-size-sub);
+}
+
+.modal-body .table-scroll-wrapper table,
+.define-modal-body .table-scroll-wrapper table {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+.modal-body th,
+.modal-body td,
+.define-modal-body th,
+.define-modal-body td {
+    padding: 10px var(--panel-padding-x);
+    border-bottom: 1px solid var(--border-primary);
+    vertical-align: middle;
+}
+
+.modal-body th,
+.define-modal-body th {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+}
+
+.modal-body td,
+.define-modal-body td {
+    color: var(--text-secondary);
+    font-size: var(--font-size-sub);
+    line-height: 1.5;
+    text-align: left;
+}
+
+.modal-body tr:last-child td,
+.define-modal-body tr:last-child td {
+    border-bottom: none;
+}
+
+.modal-body tr:hover,
+.define-modal-body tr:hover {
+    background: var(--bg-hover);
+}
+
+@media (max-width: 768px) {
+    .modal-backdrop,
+    .define-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-backdrop .modal-container,
+    .define-modal-backdrop .define-modal-container,
+    dialog.donation-modal {
+        width: 100%;
+        max-width: none;
+        max-height: 92vh;
+        max-height: 92dvh;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .modal-backdrop .modal-container,
+    .define-modal-backdrop .define-modal-container {
+        transform: translateY(24px);
+    }
+
+    .modal-backdrop.visible .modal-container,
+    .define-modal-backdrop.visible .define-modal-container {
+        transform: translateY(0);
+    }
+
+    .modal-body,
+    .define-modal-body {
+        padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .search-modal-close {
+        width: 32px;
+        padding-inline: 0;
+    }
+
+}

@@ -1,0 +1,43 @@
+/*
+ * Text alignment utilities for Markdown content. Kept in the utilities layer
+ * so alignment wins over prose defaults without `!important`.
+ */
+
+.text-left {
+    text-align: left;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.text-justify {
+    text-align: justify;
+    hyphens: auto;
+    text-align-last: left;
+}
+
+/* Code blocks always keep their natural left alignment, even when a wrapper
+   or parent paragraph is centered/right-aligned. */
+.article :is(pre, .code-block-wrapper) {
+    text-align: left;
+}
+
+/* A centered caption directly below a code block belongs to the block, so
+   pull it closer than the regular flow gap. The negative bottom margin
+   combines with the following stack margin to leave a compact --spacing-sm
+   gap. */
+.article :is(.code-block-wrapper, pre):has(+ .text-center) {
+    margin-bottom: calc(var(--flow-gap) * -1 + var(--spacing-sm));
+}
+
+@media (max-width: 640px) {
+    .text-justify {
+        text-align: left;
+        hyphens: manual;
+    }
+}

@@ -1,11 +1,11 @@
 /* Module: Project Infobox — Project detail card */
 
 .project-infobox {
-    padding: var(--spacing-lg);
+    padding: var(--card-padding);
     margin: var(--spacing-2xl) 0;
     background: var(--bg-tertiary);
     border: 1px solid var(--border-primary);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-lg);
 }
 
 .project-infobox-header {
@@ -61,7 +61,7 @@
     margin: 0 auto;
     background: var(--bg-secondary);
     border: 1px solid var(--border-primary);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     object-fit: contain;
     transition: border-color var(--transition);
 }
@@ -78,7 +78,7 @@
     align-items: center;
     justify-content: center;
     background: rgba(0, 0, 0, 0.7);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     opacity: 0;
     transition: opacity var(--transition);
 }
@@ -191,9 +191,15 @@
     color: var(--accent-primary);
 }
 
+@media (max-width: 1024px) {
+    .project-infobox-btn {
+        min-height: 44px;
+    }
+}
+
 @media (max-width: 768px) {
     .project-infobox {
-        padding: var(--spacing-md);
+        padding: var(--card-padding);
     }
 
     .project-infobox-body {

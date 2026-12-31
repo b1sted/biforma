@@ -1,29 +1,19 @@
 .blog-home-wrapper a,
-.blog-sidebar-wrapper a,
 .blog-bento-hero a,
 .blog-bento-wide a,
-.blog-bento-card a,
-.blog-stream-item a {
+.blog-bento-card a {
     text-decoration: none;
-}
-
-.blog-stream-item .blog-item-title a,
-.blog-stream-item .blog-item-title a:hover {
-    border-bottom: none !important;
-    padding-bottom: 0 !important;
-    text-decoration: none !important;
 }
 
 .blog-sidebar-wrapper {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-sm);
 }
 
 .profile-block {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--flow-gap-tight);
 }
 
 .profile-header {
@@ -37,10 +27,10 @@
     color: inherit;
     cursor: pointer;
     background: var(--bg-tertiary);
-    border: 1px solid var(--border-primary);
+    border: var(--profile-link-border-width) solid var(--border-primary);
     border-radius: var(--radius-md);
-    padding: 10px 12px;
-    margin: 0;
+    padding: var(--profile-link-padding-top) var(--profile-link-padding-inline);
+    margin: var(--profile-link-margin-top) 0 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -132,13 +122,20 @@
 }
 
 .profile-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 18px;
     font-weight: 400;
     color: var(--text-muted);
     transition: transform var(--transition), color var(--transition);
     flex-shrink: 0;
     line-height: 1;
-    padding-right: 2px;
+    padding-right: 0;
+}
+
+.profile-arrow .ui-icon {
+    display: block;
 }
 
 .profile-header-link:hover .profile-arrow {
@@ -158,7 +155,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin: 2px 0 0 -6px;
+    margin: 0 0 0 calc(-1 * ((var(--control-size-sm) - var(--icon-size-sm)) / 2));
 }
 
 .profile-social-link {
@@ -170,8 +167,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: var(--control-size-sm);
+    height: var(--control-size-sm);
     border-radius: var(--radius-sm);
     transition: background-color var(--transition), color var(--transition);
     -webkit-tap-highlight-color: transparent;
@@ -183,105 +180,52 @@
     color: var(--accent-primary);
 }
 
-.sidebar-divider {
-    border: none;
-    height: 1px;
-    background: var(--border-primary);
-    margin: 2px 0;
-}
-
-.sidebar-block-title {
-    font-size: var(--font-size-3xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    margin: 0 0 10px 0;
-}
-
-.category-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.blog-sidebar-wrapper .category-link {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: 7px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: var(--font-size-sub);
-    font-weight: 500;
-    line-height: 1.35;
-    transition: background-color var(--transition), color var(--transition);
-}
-
-.blog-sidebar-wrapper .category-link:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
-.blog-sidebar-wrapper .category-link.active {
-    background: var(--bg-tertiary);
-    color: var(--accent-primary);
-    font-weight: 600;
-}
-
-.category-name {
-    flex: 1;
+.category-name,
+.series-name,
+.featured-title {
     min-width: 0;
     white-space: normal;
     word-break: break-word;
-    padding-right: 8px;
 }
 
-.category-count {
+.category-count,
+.series-count {
     font-size: 12px;
     color: var(--text-tertiary);
     font-weight: 500;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    line-height: inherit;
+    text-align: right;
+    white-space: nowrap;
 }
 
-.category-link.active .category-count {
+.category-link.active .category-count,
+.series-link.active .series-count {
     color: var(--accent-primary);
     font-weight: 600;
 }
 
-.featured-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.blog-sidebar-wrapper .featured-link {
-    display: block;
-    padding: 7px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: var(--font-size-sub);
-    line-height: 1.4;
-    transition: background-color var(--transition), color var(--transition);
-}
-
-.blog-sidebar-wrapper .featured-link:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-}
-
-.blog-sidebar-wrapper .featured-link.active {
-    background: var(--bg-tertiary);
+/* Courses / article series and featured lists reuse the shared sidebar-link
+   row geometry; only their semantic modifiers live here. */
+.blog-sidebar-wrapper .category-link-more,
+.blog-sidebar-wrapper .series-link-more {
     color: var(--accent-primary);
     font-weight: 600;
+}
+
+.blog-sidebar-wrapper .category-link-more {
+    align-items: baseline;
+}
+
+.blog-sidebar-wrapper .category-link-more:hover,
+.blog-sidebar-wrapper .series-link-more:hover {
+    background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+    color: var(--accent-primary);
+}
+
+.blog-sidebar-wrapper .category-link-more.active {
+    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
 }
 
 .blog-home-wrapper {
@@ -299,8 +243,11 @@
     box-sizing: border-box;
 }
 
-/* Bento feed spans come from the template's data-bento-size attribute, so the
-   grid stays balanced for 1, 2, 3, 4, 5 and arbitrarily many posts. */
+/* Bento feed spans come exclusively from the template's data-bento-size
+   attribute plus the tablet 2-column orphan guard below. Generic
+   .section-articles quantity/cycle rules in section-page.css are scoped with
+   :not(.blog-bento-feed), so this block is the single source of truth for
+   bento geometry. */
 .section-articles.blog-bento-feed {
     grid-template-columns: 1fr;
 }
@@ -309,7 +256,22 @@
     grid-column: span 1;
 }
 
-@media (min-width: 768px) {
+/* Tablet: a true 2-column grid. The desktop 6-card cycle ends in three thirds
+   (6 | 3+3 | 2+2+2); on tablet the first two thirds share a row and the third
+   fills its own row so no orphan half-row is left before the next hero card. */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .section-articles.blog-bento-feed {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .section-articles.blog-bento-feed > [data-bento-size="full"],
+    .section-articles.blog-bento-feed > :nth-child(6n) {
+        grid-column: span 2;
+    }
+}
+
+/* Desktop: 6-column grid with 6 / 3 / 2 column spans. */
+@media (min-width: 1025px) {
     .section-articles.blog-bento-feed {
         grid-template-columns: repeat(6, minmax(0, 1fr));
     }
@@ -318,92 +280,46 @@
         grid-column: span 6;
     }
 
-    .section-articles.blog-bento-feed > [data-bento-size="half"],
-    .section-articles.blog-bento-feed > [data-bento-size="third"] {
-        grid-column: span 3;
-    }
-}
-
-@media (min-width: 1024px) {
-    .section-articles.blog-bento-feed > [data-bento-size="third"] {
-        grid-column: span 2;
-    }
-
     .section-articles.blog-bento-feed > [data-bento-size="half"] {
         grid-column: span 3;
     }
 
-    .section-articles.blog-bento-feed > [data-bento-size="full"] {
-        grid-column: span 6;
+    .section-articles.blog-bento-feed > [data-bento-size="third"] {
+        grid-column: span 2;
     }
-}
-
-/* Vertical stack used by tag (term) pages in blog mode. */
-.blog-stream-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 100%;
-}
-
-.blog-stream-item {
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius-lg);
-    padding: var(--spacing-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-    text-decoration: none;
-    position: relative;
-    box-sizing: border-box;
-    cursor: pointer;
-    min-width: 0;
-}
-
-.blog-stream-item:hover {
-    background: var(--bg-hover);
-    border-color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-/* Items in a vertical stream size to their content. */
-.blog-stream-list .blog-stream-item {
-    height: auto;
 }
 
 /* Bento/feed cards share their surface, spacing and focus ring with
    .article-card; only the title-markup variants are mapped here. */
 .blog-bento-card:hover .card-title a,
 .blog-bento-wide:hover .card-title a,
-.blog-bento-hero:hover .blog-hero-title a,
-.blog-stream-item:hover .blog-item-title a {
+.blog-bento-hero:hover .blog-hero-title a {
     color: var(--accent-primary);
 }
 
-.blog-item-title a:focus-visible {
-    outline: none;
-}
-
-.blog-stream-item:has(.blog-item-title a:focus-visible) {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: 2px;
+/* Thin accent rail marks the single featured/latest card in the hierarchy.
+   It is a pseudo-element so the card border stays uniform for every variant. */
+.blog-bento-hero:not(.blog-series-card)::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    background: var(--accent-primary);
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: var(--z-base);
 }
 
 .blog-hero-top-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    gap: 12px;
-    margin-bottom: 3px;
-}
-
-/* Hero titles have a taller line box than compact card/series titles. */
-.blog-bento-hero:not(.blog-series-card) > .blog-hero-top-row {
-    margin-bottom: 1px;
+    gap: 6px 12px;
 }
 
 .blog-hero-badge {
@@ -426,12 +342,12 @@
     color: var(--text-muted);
     font-weight: 500;
     margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .blog-hero-title,
-.blog-card-title,
-.card-title,
-.blog-item-title {
+.card-title {
     margin: 0;
     padding: 0;
     border: none;
@@ -446,65 +362,40 @@
 }
 
 .blog-hero-title a,
-.blog-card-title a,
-.card-title a,
-.blog-item-title a {
+.card-title a {
     color: var(--text-primary);
     text-decoration: none;
-    border-bottom: none !important;
-    padding-bottom: 0 !important;
+    border-bottom: none;
+    padding-bottom: 0;
     transition: color 0.2s ease;
 }
 
 /* Stretched link overlay */
 .blog-hero-title a::after,
-.blog-card-title a::after,
-.card-title a::after,
-.blog-item-title a::after {
+.card-title a::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: calc(var(--z-base) + 1);
 }
 
 .blog-hero-title a:hover,
-.blog-card-title a:hover,
-.card-title a:hover,
-.blog-item-title a:hover {
+.card-title a:hover {
     color: var(--accent-primary);
     text-decoration: none;
 }
 
 .blog-hero-desc,
-.blog-card-desc,
-.card-desc,
-.blog-item-desc {
+.card-desc {
     font-size: 14px;
     color: var(--text-tertiary);
     line-height: 1.55;
     margin: 0;
-    padding-bottom: 2px;
-    flex-grow: 1;
+    /* The footer's margin-top:auto absorbs spare height so every description
+       keeps its natural line box and tags stay bottom-aligned across a row. */
+    flex-grow: 0;
     word-break: break-word;
     overflow-wrap: break-word;
-}
-
-.blog-hero-desc {
-    padding-bottom: 4px;
-}
-
-.blog-item-meta-top {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--font-size-2xs);
-    color: var(--text-muted);
-    font-weight: 500;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
 }
 
 .card-meta-info {
@@ -512,11 +403,29 @@
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .card-date,
 .card-reading-time {
     white-space: nowrap;
+}
+
+/* Upper metadata row of bento cards: date/reading time on the left and the
+   difficulty badge on the right, so the footer only has to carry tags. */
+.card-meta-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.card-meta-line .difficulty-badge {
+    margin-left: auto;
 }
 
 .card-reading-time {
@@ -525,22 +434,6 @@
     gap: 4px;
 }
 
-.blog-series-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 7px;
-    border: 1px solid color-mix(in srgb, var(--accent-primary) 28%, transparent);
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-    color: var(--accent-primary);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.meta-sep,
 .card-meta-sep {
     color: var(--text-muted);
 }
@@ -552,17 +445,13 @@
     overflow: hidden;
 }
 
-.blog-home-wrapper .blog-meta-category,
-.blog-home-wrapper .meta-category-link,
 .blog-home-wrapper .card-category,
-.blog-stream-list .meta-category-link,
-.blog-stream-list .card-category,
 .card-category {
     color: var(--text-tertiary);
     text-decoration: none;
     transition: color var(--transition);
     position: relative;
-    z-index: 2;
+    z-index: calc(var(--z-base) + 2);
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -576,28 +465,35 @@
     flex-shrink: 0;
 }
 
-.blog-home-wrapper .blog-meta-category:hover,
-.blog-home-wrapper .meta-category-link:hover,
 .blog-home-wrapper .card-category:hover,
-.blog-stream-list .meta-category-link:hover,
-.blog-stream-list .card-category:hover {
+.card-category:hover {
     color: var(--accent-primary);
 }
 
-.blog-card-title,
 .card-title {
     font-size: 18px;
     font-weight: 600;
     line-height: 1.35;
 }
 
-.card-meta-left,
-.blog-hero-meta {
+/* Keep third-width cards balanced while fitting a full ~140-160 character
+   SEO-length description: clamp to four lines, five on narrow cards. */
+.blog-bento-card .card-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+}
+
+/* Upper metadata row of hero cards. */
+.card-meta-left {
     display: flex;
     align-items: center;
     gap: 10px;
     font-size: var(--font-size-2xs);
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .card-footer-tags {
@@ -610,60 +506,39 @@
 }
 
 @media (max-width: 480px) {
-    .card-tags,
-    .blog-tag-list {
+    .card-tags {
         gap: 5px;
     }
 
     .card-footer-tags {
         width: 100%;
+        flex-wrap: wrap;
+        align-items: flex-start;
     }
 
     .tag-chip,
-    .blog-tag-link,
     .difficulty-badge {
         padding: 2px 7px;
     }
-}
 
-.article-footer-tags {
-    margin-top: 36px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-primary);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
+    .blog-hero-top-row {
+        align-items: center;
+        gap: 6px 10px;
+    }
 
-.article-tags-label {
-    font-size: var(--font-size-3xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-}
+    .blog-hero-date {
+        margin-left: 0;
+    }
 
-.single-meta-tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
+    .blog-bento-hero .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
 
-.single-meta-tags .tag-chip {
-    font-size: 12px;
-    padding: 3px 10px;
-    background: var(--bg-tertiary);
-    border: 1px solid var(--border-primary);
-    color: var(--text-tertiary);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-    transition: border-color var(--transition), color var(--transition);
-}
-
-.single-meta-tags .tag-chip:hover {
-    color: var(--accent-primary) !important;
-    border-color: var(--accent-primary);
+    .blog-bento-hero .card-footer-tags .difficulty-badge {
+        margin-left: 0;
+    }
 }
 
 .blog-pagination {
@@ -671,7 +546,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-md);
-    margin-top: var(--spacing-2xl);
+    margin: 0;
     padding-top: var(--spacing-xl);
     border-top: 1px solid var(--border-primary);
 }
@@ -687,6 +562,7 @@
     color: var(--text-primary);
     font-size: 14px;
     font-weight: 600;
+    line-height: 1.3;
     text-decoration: none;
     transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
     min-width: 100px;
@@ -709,55 +585,42 @@
     font-size: var(--font-size-sub);
     color: var(--text-muted);
     font-weight: 600;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 @media (max-width: 768px) {
-    .blog-stream-list {
-        gap: 12px;
-    }
-
-    .blog-stream-item {
-        padding: 16px;
-    }
-
-    .blog-bento-hero,
-    .blog-bento-wide,
-    .blog-bento-card {
-        padding: 16px;
-    }
-
     .blog-hero-title {
         font-size: 19px;
     }
 
-    .blog-card-title,
     .card-title {
         font-size: 17px;
     }
 
     .card-meta-top,
-    .blog-card-meta-top,
-    .blog-item-meta-top,
     .card-meta-left {
         flex-wrap: wrap;
         gap: 4px 8px;
     }
+}
 
+@media (max-width: 1024px) {
     .profile-social-link {
-        width: 44px;
-        height: 44px;
+        width: var(--control-size-touch);
+        height: var(--control-size-touch);
     }
-}
 
-/* Series footers are plain text/CTA rows, so their line-height already
-   supplies the visual gap below the description. */
-.blog-series-card .card-desc,
-.blog-series-card .blog-hero-desc {
-    padding-bottom: 0;
-}
+    .profile-socials {
+        margin: -4px 0 0 calc(-1 * ((var(--control-size-touch) - var(--icon-size-sm)) / 2));
+        gap: 2px;
+        row-gap: 4px;
+    }
 
-.blog-series-card .card-footer {
-    padding-top: 0;
+    .blog-pagination .blog-pagination-btn {
+        min-height: 44px;
+    }
 }
 
 .blog-series-cta {
@@ -769,58 +632,22 @@
 
 /* Section pages rendered in blog mode (the /blog/ root, categories, series). */
 .blog-section-intro {
-    margin-bottom: 24px;
-}
-
-.blog-section-intro > :last-child {
-    margin-bottom: 0 !important;
-}
-
-.blog-section-feed {
-    margin-top: 0;
-}
-
-.blog-stream-body {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-}
-
-.blog-item-title {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.35;
-}
-
-@media (max-width: 768px) {
-    .blog-item-title {
-        font-size: 17px;
-    }
-}
-
-/* All-sections link in the limited blog sidebar list. */
-.blog-sidebar-wrapper .category-link-more {
-    align-items: center;
-    color: var(--accent-primary);
-    font-weight: 600;
-}
-
-.blog-sidebar-wrapper .category-link-more:hover {
-    background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
-    color: var(--accent-primary);
-}
-
-.blog-sidebar-wrapper .category-link-more.active {
-    background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+    margin: 0;
 }
 
 /* Catalog of every blog section/series, rendered inside .main-content-body. */
 .blog-sections-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 12px;
-    margin-top: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--flow-gap-tight);
+    margin: 0;
+}
+
+.blog-sections-grid > :last-child:nth-child(odd),
+.blog-catalog-grid > :last-child:nth-child(odd),
+.blog-categories-grid > :last-child:nth-child(odd),
+.blog-courses-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 .article a.blog-section-card,
@@ -877,16 +704,67 @@
 .blog-section-card-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     margin: 2px 0 0;
     color: var(--text-muted);
     font-size: var(--font-size-xs);
     line-height: 1.4;
+    font-variant-numeric: tabular-nums;
 }
 
 .blog-section-card-sep {
     color: var(--text-muted);
+}
+
+/* Catalog cards share one three-row grid (heading, description, meta) through
+   subgrid. A title wrapping to two or more lines therefore pushes the whole
+   row's descriptions down together instead of shifting only its own card;
+   cards without a description still keep their meta on the third track. */
+@supports (grid-template-rows: subgrid) {
+    .blog-sections-grid {
+        grid-auto-rows: auto;
+    }
+
+    .blog-sections-grid a.section-card.blog-section-card {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 3;
+        align-items: stretch;
+        row-gap: 6px;
+    }
+
+    .blog-sections-grid .blog-section-card > .section-info {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: 1 / -1;
+        min-width: 0;
+    }
+
+    .blog-sections-grid .blog-section-card-heading {
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .blog-sections-grid .blog-section-card-desc {
+        grid-row: 2;
+        min-width: 0;
+    }
+
+    .blog-sections-grid .blog-section-card-meta {
+        grid-row: 3;
+        min-width: 0;
+    }
+}
+
+.blog-catalog-empty {
+    margin: 0;
+    padding: var(--spacing-xl);
+    border: 1px dashed var(--border-primary);
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-size: var(--font-size-sub);
+    text-align: center;
 }
 
 @media (max-width: 768px) {
@@ -896,6 +774,6 @@
     }
 
     .blog-section-card {
-        padding: 16px;
+        padding: var(--card-padding);
     }
 }

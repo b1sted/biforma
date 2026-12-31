@@ -1,10 +1,16 @@
 {{- /* Inline tokens come from the single source variables.css so critical CSS
-       never duplicates design tokens. */ -}}
+       never duplicates design tokens. Both files join the same layer order as
+       main.css so the deferred bundle cannot reorder the critical skeleton. */ -}}
 {{- $tokens := resources.Get "css/modules/variables.css" -}}
 {{- $critical := resources.Get "css/critical.css" -}}
 {{- $files := slice -}}
-{{- with $tokens -}}{{- $files = $files | append . -}}{{- end -}}
-{{- with $critical -}}{{- $files = $files | append . -}}{{- end -}}
+{{- $files = $files | append (resources.FromString "css/critical-order.css" "@layer tokens, base, prose, components, rhythm, utilities;\n") -}}
+{{- with $tokens -}}
+    {{- $files = $files | append (resources.FromString "css/critical-tokens.css" (printf "@layer tokens {\n%s\n}\n" .Content)) -}}
+{{- end -}}
+{{- with $critical -}}
+    {{- $files = $files | append (resources.FromString "css/critical-base.css" (printf "@layer base {\n%s\n}\n" .Content)) -}}
+{{- end -}}
 {{- with $files -}}
     {{- $inline := . | resources.Concat "css/critical.inline.css" | minify -}}
     <style>{{ $inline.Content | safeCSS }}</style>

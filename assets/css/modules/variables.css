@@ -1,4 +1,5 @@
 :root {
+    color-scheme: dark;
     --bg-primary: #0d0d0d;
     --bg-secondary: #141414;
     --bg-tertiary: #1a1a1a;
@@ -20,6 +21,8 @@
 
     --accent-primary: #5ca1f1;
     --accent-secondary: #4a90e2;
+    --accent-donate: #e91e63;
+    --accent-rss: #f26522;
 
     --accent-info: #60a5fa;
     --accent-success: #4ade80;
@@ -31,6 +34,27 @@
     --sidebar-width: 260px;
     --toc-width: 220px;
     --header-height: 60px;
+    --header-logo-height: 36px;
+    --header-logo-height-mobile: 30px;
+    --header-logo-max-width: min(220px, 100%);
+
+    /* Shell/content alignment.
+       Desktop: .docs-wrapper top gap, .sidebar padding-top, .main-content-body
+       padding-top and .toc-sidebar padding-top all use the same content line.
+       Mobile/tablet: the outer card gap and inner content padding are split so
+       the content starts a consistent distance below the fixed header. */
+    --content-top-offset: var(--spacing-xl);
+    --content-inset-x: clamp(20px, 5vw, 40px);
+    --shell-top-offset: var(--spacing-xl);
+    --shell-inset-x: var(--spacing-xl);
+
+    /* Profile card geometry. Sidebar list rows mirror the same border and
+       inline padding so labels and counters align with the card's content box
+       while both share one outer width. */
+    --profile-link-margin-top: 0px;
+    --profile-link-border-width: 1px;
+    --profile-link-padding-top: 10px;
+    --profile-link-padding-inline: 12px;
 
     --spacing-xs: 6px;
     --spacing-sm: 12px;
@@ -40,11 +64,64 @@
     --spacing-2xl: 32px;
     --spacing-3xl: 48px;
 
+    /* Vertical flow rhythm for page-level stacks. Components set their own
+       surfaces and internal padding; the denser article prose scale lives in
+       the --prose-* tokens below. */
+    --flow-gap: var(--spacing-xl);
+    --flow-gap-section: var(--spacing-2xl);
+    --flow-gap-compact: var(--spacing-md);
+    --flow-gap-tight: var(--spacing-sm);
+    --flow-gap-list: var(--spacing-xs);
+
+    /* Prose rhythm inside .article (paragraphs, headings, lists and blocks).
+       Spacing follows proximity: related lines sit closer than standalone
+       blocks, and headings keep a tighter gap below than above. */
+    --prose-gap: 0.9375rem;              /* 15px between paragraphs */
+    --prose-list-item-gap: 0.4375rem;    /* 7px between list items */
+    --prose-list-intro-gap: 0.6875rem;   /* 11px after an intro paragraph */
+    --prose-block-gap: 1.375rem;         /* 22px around standalone blocks */
+    --prose-heading-2-top: 2.125rem;     /* 34px */
+    --prose-heading-2-bottom: 0.75rem;   /* 12px */
+    --prose-heading-3-top: 1.625rem;     /* 26px */
+    --prose-heading-3-bottom: 0.625rem;  /* 10px */
+    --prose-heading-4-top: 1.25rem;      /* 20px */
+    --prose-heading-4-bottom: 0.4375rem; /* 7px */
+    --prose-heading-stack-gap: 0.6875rem;/* 11px between nested headings */
+    --prose-math-gap: 1.125rem;          /* 18px around display formulas */
+    --prose-math-where-gap: 0.75rem;     /* 12px between equation and where */
+
+    /* Three-level radius scale: tags/badges/small buttons -> panels/inputs/
+       code/tables/callouts -> cards and outer containers/modals. */
     --radius-sm: 4px;
     --radius-md: 6px;
     --radius-lg: 8px;
+
+    /* Shared component spacing. Cards use --card-padding (hero/CTA cards use
+       --card-padding-lg); code blocks, tables, details and compare panels use
+       the panel padding pair. Both card paddings collapse to 16px on phones. */
+    --card-padding: 20px;
+    --card-padding-lg: 24px;
+    --panel-padding-y: 14px;
+    --panel-padding-x: 16px;
+
+    /* One stacking scale for the shell and overlays. The lightbox is above
+       nested modals so a diagram opened inside a define modal stays on top. */
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-header: 100;
+    --z-overlay: 110;
+    --z-drawer: 120;
+    --z-modal: 1000;
+    --z-modal-nested: 1100;
+    --z-lightbox: 2000;
+
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
 
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    --icon-size-sm: 18px;
+    --control-size-sm: 32px;
+    --control-size-touch: 44px;
     --font-size-3xs: 0.75rem;
     --font-size-2xs: 0.75rem;
     --font-size-xs:  0.8125rem;
@@ -61,6 +138,7 @@
 }
 
 [data-theme="light"] {
+    color-scheme: light;
     --bg-primary: #f8f8f8;
     --bg-secondary: #ffffff;
     --bg-tertiary: #fafafa;
@@ -90,4 +168,34 @@
     --accent-danger: #b91c1c;
 
     --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 1024px) {
+    :root {
+        --content-top-offset: 16px;
+        --content-inset-x: 16px;
+        --shell-top-offset: 12px;
+        --shell-inset-x: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        /* Edge-to-edge shell: only the content column keeps a compact inner
+           gutter so text, code, tables and formulas get the full phone width. */
+        --shell-inset-x: 0px;
+        --shell-top-offset: 12px;
+        --content-top-offset: 16px;
+        --content-inset-x: 16px;
+        --card-padding: 16px;
+        --card-padding-lg: 16px;
+        --flow-gap: var(--spacing-lg);
+        --flow-gap-compact: var(--spacing-sm);
+    }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --content-inset-x: 14px;
+    }
 }

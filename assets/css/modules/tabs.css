@@ -1,3 +1,5 @@
+/* Module: Tabs — code tabs, rich content tabs and shared .tab-strip navigation */
+
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) {
     position: relative;
     margin: var(--spacing-xl) 0;
@@ -21,7 +23,7 @@
     min-height: 40px;
     box-sizing: border-box;
     padding-left: 4px;
-    padding-right: 16px;
+    padding-right: var(--panel-padding-x);
 }
 
 .tabs-nav {
@@ -30,6 +32,11 @@
     padding: 0;
     overflow-x: auto;
     overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.tabs-nav::-webkit-scrollbar {
+    display: none;
 }
 
 .tab-btn {
@@ -37,7 +44,7 @@
     align-items: center;
     justify-content: center;
     padding: 0 12px;
-    font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
     line-height: 1;
@@ -45,13 +52,11 @@
     appearance: none;
     background: transparent;
     outline: none;
-    border-left: none;
-    border-right: none;
-    border-top: 2px solid transparent;
+    border: 0;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
     min-width: 44px;
     height: 44px;
@@ -62,8 +67,9 @@
 }
 
 .tab-btn:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--accent-primary);
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+    box-shadow: none;
 }
 
 .tab-btn:hover {
@@ -75,39 +81,7 @@
     color: var(--accent-primary);
     border-bottom-color: var(--accent-primary);
     background: transparent;
-    z-index: 3;
-}
-
-.tab-copy-btn {
-    align-self: center;
-    margin-left: auto;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    padding: 5px 10px;
-    cursor: pointer;
-    font-size: 11px;
-    color: var(--text-tertiary);
-    font-family: inherit;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: 500;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    height: auto;
-    flex-shrink: 0;
-}
-
-.tab-copy-btn:hover {
-    background: var(--bg-hover);
-    color: var(--text-secondary);
-    border-color: var(--border-secondary);
-}
-
-.tab-copy-btn.copied {
-    background: color-mix(in srgb, var(--accent-success) 20%, transparent);
-    color: var(--accent-success);
-    border-color: var(--accent-success);
+    z-index: var(--z-sticky);
 }
 
 .tabs-content {
@@ -116,16 +90,59 @@
 }
 
 .tab-panel {
+    display: block;
+}
+
+html.js-enabled .tab-panel {
     display: none;
     animation: fadeIn 0.15s ease-out;
 }
 
-.tab-panel.active {
+html.js-enabled .tab-panel.active {
     display: block;
 }
 
+/* Without JS every tab panel is rendered in sequence with its visible label. */
+html:not(.js-enabled) .tabs-header {
+    display: none;
+}
+
+html:not(.js-enabled) .tab-panel[data-tab-label]::before {
+    content: attr(data-tab-label);
+    display: block;
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+html:not(.js-enabled) .tab-panel + .tab-panel {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--border-primary);
+}
+
+/* Text/rich panels in code-style tabs have no inner <pre><code> to carry the
+   panel padding, so give the panel itself the shared surface padding. */
+.code-tabs:not(.code-tabs--rich):not(.content-tabs) .tab-panel:not(:has(pre)) {
+    padding: var(--panel-padding-y) var(--panel-padding-x);
+    background: var(--bg-code);
+    color: var(--text-secondary);
+    font-size: var(--font-size-base);
+    line-height: 1.65;
+}
+
+.code-tabs:not(.code-tabs--rich):not(.content-tabs) .tab-panel:not(:has(pre)) > :first-child {
+    margin-top: 0;
+}
+
+.code-tabs:not(.code-tabs--rich):not(.content-tabs) .tab-panel:not(:has(pre)) > :last-child {
+    margin-bottom: 0;
+}
+
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) .code-block-wrapper,
-.code-tabs:not(.code-tabs--rich):not(.content-tabs) .code-block-simple,
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) .highlight,
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) .chroma,
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) pre {
@@ -143,10 +160,81 @@
 
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) .tab-panel pre code,
 .code-tabs:not(.code-tabs--rich):not(.content-tabs) .tab-panel .chroma code {
-    padding: 14px 16px;
+    padding: var(--panel-padding-y) var(--panel-padding-x);
     font-size: 13px;
     line-height: 1.6;
     background: transparent;
+}
+
+/* Shared underlined navigation tabs: About tabs, donation tabs, license
+   language tabs and rich content tabs all use this one primitive. */
+.tab-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    box-sizing: border-box;
+}
+
+.tab-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.tab-strip > button,
+.tab-strip > .tab-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: auto;
+    min-height: 44px;
+    padding: 10px 12px;
+    margin: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sub);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color var(--transition), border-color var(--transition);
+}
+
+.tab-strip > button:hover,
+.tab-strip > .tab-btn:hover {
+    color: var(--text-primary);
+    background: transparent;
+    box-shadow: none;
+}
+
+.tab-strip > button.active,
+.tab-strip > button[aria-selected="true"],
+.tab-strip > .tab-btn.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-primary);
+    background: transparent;
+    box-shadow: none;
+    font-weight: 600;
+}
+
+.tab-strip > button:focus-visible,
+.tab-strip > .tab-btn:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+    box-shadow: none;
 }
 
 .code-tabs--rich,
@@ -163,32 +251,6 @@
     background: transparent;
     border-bottom: 1px solid var(--border-primary);
     padding: 0;
-}
-
-.code-tabs--rich > .tabs-header > .tabs-nav > .tab-btn,
-.content-tabs > .tabs-header > .tabs-nav > .tab-btn {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    padding: 12px 16px;
-    color: var(--text-muted);
-    border-bottom: 2px solid transparent;
-    background: transparent;
-    height: auto;
-    margin-bottom: -1px;
-}
-
-.code-tabs--rich > .tabs-header > .tabs-nav > .tab-btn:hover,
-.content-tabs > .tabs-header > .tabs-nav > .tab-btn:hover {
-    color: var(--text-primary);
-    background: transparent;
-}
-
-.code-tabs--rich > .tabs-header > .tabs-nav > .tab-btn.active,
-.content-tabs > .tabs-header > .tabs-nav > .tab-btn.active {
-    color: var(--text-primary);
-    border-bottom-color: var(--accent-primary);
-    font-weight: 600;
 }
 
 .code-tabs--rich > .tabs-content > .tab-panel,
@@ -222,18 +284,5 @@
 
     .tab-btn {
         min-height: 44px;
-    }
-
-    .tab-copy-btn {
-        min-width: 44px;
-        min-height: 44px;
-        padding: 8px 10px;
-        font-size: 12px;
-    }
-}
-
-@media (max-width: 480px) {
-    .tab-copy-btn > span + span {
-        display: none;
     }
 }

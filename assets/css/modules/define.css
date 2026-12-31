@@ -1,3 +1,10 @@
+/* Module: Define — inline glossary terms and triggers.
+ *
+ * Dialog chrome and body typography live in modal.css; this module only
+ * styles the inline trigger and expanded definition. It sits in the
+ * components layer so it can override article link/typography rules cleanly
+ * without !important.
+ */
 .define-wrapper {
     display: inline;
     vertical-align: baseline;
@@ -88,7 +95,7 @@
 .katex .define-math-trigger.define-trigger:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 1px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .katex .enclosing.define-math-trigger:focus:not(:focus-visible),
@@ -99,7 +106,7 @@
 .define-trigger:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
 }
 
 .define-trigger:focus:not(:focus-visible) {
@@ -107,31 +114,36 @@
 }
 
 .define-inline-content {
-    display: none;
-    color: var(--text-secondary) !important;
-    font-weight: 400 !important;
-    font-style: normal !important;
-    text-decoration: none !important;
+    display: inline;
+    color: var(--text-secondary);
+    font-weight: 400;
+    font-style: normal;
+    text-decoration: none;
+    border-bottom: none;
 }
 
-.define-inline-content.is-open {
-    display: inline !important;
+html.js-enabled .define-inline-content {
+    display: none;
+}
+
+html.js-enabled .define-inline-content.is-open {
+    display: inline;
 }
 
 .define-inline-content .define-glue,
 .define-inline-content .define-text,
 .define-inline-content .define-text *:not(a) {
-    color: var(--text-secondary) !important;
-    font-weight: 400 !important;
-    font-style: normal !important;
-    text-decoration: none !important;
+    color: var(--text-secondary);
+    font-weight: 400;
+    font-style: normal;
+    text-decoration: none;
 }
 
 .define-inline-content .define-text a {
-    color: var(--accent-primary) !important;
-    font-weight: 400 !important;
-    font-style: normal !important;
-    text-decoration: none !important;
+    color: var(--accent-primary);
+    font-weight: 400;
+    font-style: normal;
+    text-decoration: none;
     border-bottom: 1px solid currentColor;
     padding-bottom: 2px;
     box-decoration-break: clone;
@@ -141,7 +153,7 @@
 }
 
 .define-inline-content .define-text a:hover {
-    color: var(--accent-secondary) !important;
+    color: var(--accent-secondary);
 }
 
 /*
@@ -157,8 +169,10 @@
 /* Prevent styling leakage when define-wrapper is inside or wrapping an anchor link */
 .article a:has(.define-wrapper),
 a:has(.define-wrapper) {
-    text-decoration: none !important;
+    text-decoration: none;
     color: inherit;
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
 .article a:has(.define-wrapper):focus:not(:focus-visible),
@@ -168,7 +182,7 @@ a:has(.define-wrapper):focus:not(:focus-visible) {
 
 a .define-trigger {
     color: var(--accent-primary);
-    text-decoration: none !important;
+    text-decoration: none;
     border-bottom: 1.5px dotted var(--accent-primary);
 }
 
@@ -179,9 +193,9 @@ a .define-trigger[aria-expanded="true"] {
 }
 
 a .define-inline-content.is-open {
-    display: inline !important;
-    color: var(--text-secondary) !important;
-    text-decoration: none !important;
+    display: inline;
+    color: var(--text-secondary);
+    text-decoration: none;
     cursor: text;
 }
 
@@ -194,11 +208,11 @@ a .define-inline-content.is-open {
 .heading-with-anchor .define-inline-content,
 .heading-with-anchor .define-inline-content .define-glue,
 .heading-with-anchor .define-inline-content .define-text {
-    font: inherit !important;
-    font-size: inherit !important;
-    font-weight: inherit !important;
-    font-style: inherit !important;
-    color: var(--text-secondary) !important;
+    font: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    font-style: inherit;
+    color: var(--text-secondary);
 }
 
 table .define-trigger {
@@ -210,242 +224,16 @@ table .define-inline-content,
 table .define-inline-content .define-glue,
 table .define-inline-content .define-text,
 table .define-inline-content .define-text *:not(a) {
-    font: inherit !important;
-    font-size: inherit !important;
-    line-height: inherit !important;
-    color: var(--text-tertiary) !important;
+    font: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--text-tertiary);
 }
 
 table .define-inline-content .define-text a {
-    font-size: inherit !important;
-}
-
-.define-modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 10050;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-    padding: var(--spacing-md);
-    box-sizing: border-box;
-}
-
-.define-modal-backdrop.visible {
-    opacity: 1;
-    pointer-events: auto;
+    font-size: inherit;
 }
 
 .define-modal-container {
-    --define-modal-padding-x: var(--spacing-lg);
-
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-primary);
-    border-radius: var(--radius-lg);
-    width: 90%;
     max-width: 580px;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: var(--shadow-lg);
-    transform: scale(0.95);
-    transition: transform 0.2s ease;
-    overflow: hidden;
-}
-
-.define-modal-backdrop.visible .define-modal-container {
-    transform: scale(1);
-}
-
-.define-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px var(--define-modal-padding-x);
-    border-bottom: 1px solid var(--border-primary);
-    background: var(--bg-tertiary);
-}
-
-.define-modal-title {
-    margin: 0;
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--text-primary);
-}
-
-.define-modal-close {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    min-width: 44px;
-    min-height: 44px;
-    margin: -8px -8px -8px 0;
-    cursor: pointer;
-    padding: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-sm);
-    transition: all var(--transition);
-}
-
-.define-modal-close:hover {
-    color: var(--text-primary);
-    background: var(--bg-hover);
-}
-
-.define-modal-body {
-    padding: 20px var(--define-modal-padding-x);
-    overflow-y: auto;
-    font-size: var(--font-size-base);
-    line-height: 1.65;
-    color: var(--text-secondary);
-}
-
-.define-modal-body > :first-child {
-    margin-top: 0;
-}
-
-.define-modal-body > :last-child {
-    margin-bottom: 0;
-}
-
-.define-modal-body p {
-    margin-bottom: 12px;
-    padding-left: 0;
-}
-
-.define-modal-body p:last-child {
-    margin-bottom: 0;
-}
-
-.define-modal-body ul,
-.define-modal-body ol {
-    margin: 8px 0 12px;
-    padding-left: 22px;
-}
-
-.define-modal-body li {
-    margin-bottom: 6px;
-}
-
-.define-modal-body code:not(pre code) {
-    background: var(--bg-tertiary);
-    padding: 2px 6px;
-    border-radius: var(--radius-sm, 4px);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.88em;
-    border: 1px solid var(--border-primary);
-    color: var(--text-primary);
-}
-
-.define-modal-body .table-scroll-wrapper {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    margin: 16px 0;
-    border-radius: var(--radius-sm, 4px);
-    border: 1px solid var(--border-primary);
-    background: var(--bg-tertiary);
-    max-width: 100%;
-}
-
-.define-modal-body .table-scroll-wrapper table {
-    margin: 0;
-    border: none;
-    background: transparent;
-}
-
-.define-modal-body table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 16px 0;
-    font-size: var(--font-size-sub, 13.5px);
-    background: var(--bg-tertiary);
-    border-radius: var(--radius-sm, 4px);
-    overflow: hidden;
-    border: 1px solid var(--border-primary);
-}
-
-.define-modal-body th {
-    padding: 10px 14px;
-    text-align: center !important;
-    vertical-align: middle !important;
-    font-weight: 600;
-    color: var(--text-primary);
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-primary);
-    font-size: var(--font-size-xs, 12px);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.define-modal-body thead th,
-.define-modal-body thead td {
-    text-align: center !important;
-    vertical-align: middle !important;
-}
-
-.define-modal-body thead th > *,
-.define-modal-body thead td > * {
-    margin-left: auto !important;
-    margin-right: auto !important;
-    justify-content: center !important;
-    align-items: center !important;
-}
-
-.define-modal-body td {
-    padding: 10px 14px;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--border-primary);
-    font-size: var(--font-size-sub, 13.5px);
-    line-height: 1.5;
-}
-
-.define-modal-body tr:last-child td {
-    border-bottom: none;
-}
-
-.define-modal-body tr:hover {
-    background: var(--bg-hover);
-}
-
-.define-modal-body .code-block-wrapper {
-    margin: 16px 0;
-    border-radius: var(--radius-md);
-    background: var(--bg-code, #0f0f0f);
-    border: 1px solid var(--border-code, #1f1f1f);
-    overflow: hidden;
-}
-
-.define-modal-body .code-block-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
-    background: var(--bg-code-header, #0a0a0a);
-    border-bottom: 1px solid var(--border-code, #1f1f1f);
-    min-height: 40px;
-    box-sizing: border-box;
-    padding-left: 4px;
-    padding-right: 16px;
-    font-size: 12px;
-}
-
-.define-modal-body pre {
-    margin: 0;
-    padding: 12px 16px;
-    background: transparent;
-    overflow-x: auto;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    line-height: 1.6;
 }

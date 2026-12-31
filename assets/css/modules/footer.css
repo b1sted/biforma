@@ -2,7 +2,7 @@
     flex-shrink: 0;
     margin-top: auto;
     border-top: 1px solid var(--border-primary);
-    padding: var(--spacing-xl) clamp(20px, 5vw, 40px);
+    padding: var(--spacing-xl) var(--content-inset-x);
     background: var(--bg-secondary);
 }
 
@@ -72,6 +72,7 @@
     display: flex;
     align-items: center;
     gap: var(--spacing-sm);
+    margin-right: 0;
 }
 
 .footer-link {
@@ -113,8 +114,8 @@
 }
 
 .footer-link-rss:hover {
-    color: #f26522;
-    background: rgba(242, 101, 34, 0.1);
+    color: var(--accent-rss);
+    background: color-mix(in srgb, var(--accent-rss) 10%, transparent);
 }
 
 .footer-link-llms:hover {
@@ -123,16 +124,16 @@
 }
 
 .footer-link-heart:hover {
-    color: #e91e63;
-    background: rgba(233, 30, 99, 0.1);
+    color: var(--accent-donate);
+    background: color-mix(in srgb, var(--accent-donate) 10%, transparent);
 }
 
 @media (max-width: 1024px) {
     .footer {
-        padding: var(--spacing-xl) 20px;
+        padding: var(--spacing-xl) var(--content-inset-x);
         padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
-        border-bottom-left-radius: calc(var(--radius-md) - 1px);
-        border-bottom-right-radius: calc(var(--radius-md) - 1px);
+        border-bottom-left-radius: calc(var(--radius-lg) - 1px);
+        border-bottom-right-radius: calc(var(--radius-lg) - 1px);
     }
 
     .footer-content {
@@ -149,8 +150,10 @@
     }
 
     .footer-license a {
-        display: inline;
-        padding: 2px 0;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 2px;
     }
 
     .footer-links {
@@ -165,7 +168,9 @@
 
 @media (max-width: 768px) {
     .footer {
-        padding: var(--spacing-lg) 16px;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        padding: var(--spacing-lg) var(--content-inset-x);
         padding-bottom: calc(var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
     }
 
@@ -195,5 +200,6 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
+        margin-right: 0;
     }
 }

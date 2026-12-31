@@ -3,9 +3,8 @@
  *
  * The module mirrors the monospace directory index used by
  * packages.basted.ru/repos/. It is intentionally self-contained: a listing
- * page does not need the section/list modules, and the table also has to
- * survive a Markdown table in the page intro loading `tables.css` (whose
- * global `thead th` rule centres every header with `!important`).
+ * page does not need the section/list modules, and the table keeps its own
+ * column alignment independently of `tables.css`.
  */
 
 .listing-index {
@@ -14,15 +13,7 @@
 }
 
 .listing-intro {
-    margin-bottom: var(--spacing-xl);
-}
-
-.listing-intro > :first-child {
-    margin-top: 0;
-}
-
-.listing-intro > :last-child {
-    margin-bottom: 0;
+    margin: 0;
 }
 
 /* Path plate ---------------------------------------------------------------- */
@@ -32,13 +23,13 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.45em;
-    margin: 0 0 20px;
+    margin: 0;
     padding: 12px 16px;
     border: 1px solid var(--border-primary);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    font-family: var(--font-mono);
     font-size: clamp(15px, 2vw, 17px);
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -64,6 +55,7 @@
 .listing-table-wrap {
     width: 100%;
     overflow-x: auto;
+    overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -72,7 +64,7 @@
     margin: 0;
     border-collapse: collapse;
     table-layout: auto;
-    font-family: 'JetBrains Mono', 'SF Mono', 'Consolas', monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
 }
 
@@ -97,15 +89,13 @@
     white-space: nowrap;
 }
 
-/* Beat the global `table thead th { text-align: center !important }` rule from
-   tables.css even when the Markdown intro pulls that module in. */
 .listing-table thead th:first-child {
-    text-align: left !important;
+    text-align: left;
 }
 
 .listing-table thead th:nth-child(2),
 .listing-table thead th:nth-child(3) {
-    text-align: right !important;
+    text-align: right;
 }
 
 .listing-table th:nth-child(2),
@@ -146,7 +136,7 @@
     gap: 8px;
     padding: 2px 4px;
     margin: -2px -4px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-weight: 400;
     text-decoration: none;
@@ -174,12 +164,13 @@
 .listing-entry-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: 6px 8px;
     margin-top: 4px;
     color: var(--text-muted);
     font-size: 11px;
     line-height: 1.4;
+    font-variant-numeric: tabular-nums;
 }
 
 .listing-entry-badge {
@@ -255,7 +246,15 @@
 
 /* Keep the name column readable on narrow screens: drop metadata columns
    before the table starts to scroll horizontally. */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+    .listing-table-wrap {
+        background-image: linear-gradient(to left, color-mix(in srgb, var(--text-primary) 14%, transparent), transparent);
+        background-repeat: no-repeat;
+        background-position: right center;
+        background-size: 18px 100%;
+        background-attachment: scroll;
+    }
+
     .listing-table th,
     .listing-table td {
         padding-right: 9px;
@@ -273,7 +272,7 @@
     }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
     .listing-table thead th:nth-child(2),
     .listing-size-cell {
         display: none;

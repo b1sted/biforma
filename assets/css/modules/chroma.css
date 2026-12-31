@@ -1,6 +1,26 @@
-/* Dracula tokens (dark theme defaults). Both the light theme block below and
-   the print block in print.css override these custom properties, so the
-   palettes never drift apart. */
+/* Dracula tokens (dark theme defaults). The light palette lives in
+   --chroma-light-* tokens; both the light theme block below and the print
+   block in print.css alias --chroma-* to those tokens. */
+:root {
+    --chroma-light-fg: #24292e;
+    --chroma-light-lineno: #57606a;
+    --chroma-light-hl-bg: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+    --chroma-light-err: #cf222e;
+    --chroma-light-deleted: #cf222e;
+    --chroma-light-added: #116329;
+    --chroma-light-gu: #0550ae;
+    --chroma-light-k: #b31d28;
+    --chroma-light-name: #6f42c1;
+    --chroma-light-type: #005cc5;
+    --chroma-light-string: #032f62;
+    --chroma-light-number: #005cc5;
+    --chroma-light-op: #b31d28;
+    --chroma-light-comment: #57606a;
+    --chroma-light-da-addr: #57606a;
+    --chroma-light-da-qual: #6f42c1;
+    --chroma-light-da-muted: #57606a;
+}
+
 .article .chroma {
     --chroma-fg: #f8f8f2;
     --chroma-lineno: var(--text-code-muted);
@@ -68,8 +88,8 @@
     background-color: var(--chroma-hl-bg);
     display: block;
     width: 100%;
-    margin: 0 -16px;
-    padding: 0 16px;
+    margin: 0 calc(-1 * var(--panel-padding-x));
+    padding: 0 var(--panel-padding-x);
 }
 
 .article .chroma .err { color: var(--chroma-err); }
@@ -97,21 +117,21 @@
 .article .chroma .da-muted { color: var(--chroma-da-muted); }
 
 [data-theme="light"] .article .chroma {
-    --chroma-fg: #24292e;
-    --chroma-lineno: #57606a;
-    --chroma-hl-bg: color-mix(in srgb, var(--accent-primary) 8%, transparent);
-    --chroma-err: #cf222e;
-    --chroma-deleted: #cf222e;
-    --chroma-added: #116329;
-    --chroma-gu: #0550ae;
-    --chroma-k: #b31d28;
-    --chroma-name: #6f42c1;
-    --chroma-type: #005cc5;
-    --chroma-string: #032f62;
-    --chroma-number: #005cc5;
-    --chroma-op: #b31d28;
-    --chroma-comment: #57606a;
-    --chroma-da-addr: #57606a;
-    --chroma-da-qual: #6f42c1;
-    --chroma-da-muted: #57606a;
+    --chroma-fg: var(--chroma-light-fg);
+    --chroma-lineno: var(--chroma-light-lineno);
+    --chroma-hl-bg: var(--chroma-light-hl-bg);
+    --chroma-err: var(--chroma-light-err);
+    --chroma-deleted: var(--chroma-light-deleted);
+    --chroma-added: var(--chroma-light-added);
+    --chroma-gu: var(--chroma-light-gu);
+    --chroma-k: var(--chroma-light-k);
+    --chroma-name: var(--chroma-light-name);
+    --chroma-type: var(--chroma-light-type);
+    --chroma-string: var(--chroma-light-string);
+    --chroma-number: var(--chroma-light-number);
+    --chroma-op: var(--chroma-light-op);
+    --chroma-comment: var(--chroma-light-comment);
+    --chroma-da-addr: var(--chroma-light-da-addr);
+    --chroma-da-qual: var(--chroma-light-da-qual);
+    --chroma-da-muted: var(--chroma-light-da-muted);
 }

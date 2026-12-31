@@ -703,6 +703,18 @@ other = "Tags"
 [taxonomy_categories]
 other = "Categories"
 
+[landing_terminal_label]
+other = "Terminal"
+
+[landing_preview_alt]
+other = "Landing page preview"
+
+[landing_project_fallback]
+other = "Project"
+
+[landing_stats_label]
+other = "Key metrics"
+
 [donate_wallet_default]
 other = "Wallet %d"
 

@@ -61,4 +61,12 @@
 {{- end -}}
 
 {{- if not (reflect.IsMap $data) -}}{{- $data = dict -}}{{- end -}}
+{{- range $key, $_ := $data -}}
+    {{- if not (in $sections $key) -}}
+        {{- if not (site.Store.Get "landingSectionWarned") -}}
+            {{- warnf "landing-data: unknown landing section %q on %s; supported sections are hero, stats, showcase, highlights, channels, split, faq, cta." $key $page.RelPermalink -}}
+            {{- site.Store.Set "landingSectionWarned" true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
 {{- return $data -}}

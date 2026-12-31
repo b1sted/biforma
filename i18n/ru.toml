@@ -713,6 +713,18 @@ other = "Теги"
 [taxonomy_categories]
 other = "Категории"
 
+[landing_terminal_label]
+other = "Терминал"
+
+[landing_preview_alt]
+other = "Превью страницы"
+
+[landing_project_fallback]
+other = "Проект"
+
+[landing_stats_label]
+other = "Ключевые метрики"
+
 [donate_wallet_default]
 other = "Кошелёк %d"
 

@@ -9,8 +9,8 @@
  * Map resolution order:
  *   1. the explicit "lang" argument (or the current language),
  *   2. site.Language.Lang,
- *   3. "en",
- *   4. hugo.Sites.Default.Language.Lang,
+ *   3. hugo.Sites.Default.Language.Lang,
+ *   4. "en",
  *   5. the first non-empty value in the map.
  *
  * This keeps a single data/landing.yaml usable across languages while still
@@ -28,7 +28,7 @@
 {{- if reflect.IsMap $value -}}
     {{- $candidates := slice -}}
     {{- with $lang -}}{{- $candidates = $candidates | append . -}}{{- end -}}
-    {{- $candidates = $candidates | append site.Language.Lang "en" hugo.Sites.Default.Language.Lang -}}
+    {{- $candidates = $candidates | append site.Language.Lang hugo.Sites.Default.Language.Lang "en" -}}
     {{- $resolved := "" -}}
     {{- range $candidates -}}
         {{- if not $resolved -}}

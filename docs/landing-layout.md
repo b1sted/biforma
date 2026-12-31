@@ -11,7 +11,8 @@ layout: "landing"
 
 `layouts/_default/landing.html` delegates to
 `layouts/partials/landing-main.html`. The same partial also renders the home page
-when `params.themeMode = "landing"`.
+when `params.themeMode = "landing"`. The `.landing` wrapper carries
+`data-pagefind-body` so Pagefind indexes the landing copy without the shell.
 
 ## Where the content comes from
 

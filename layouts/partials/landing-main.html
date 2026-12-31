@@ -11,7 +11,7 @@
 {{- $lang := site.Language.Lang -}}
 {{- $data := partialCached "landing-data.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 
-<div class="landing">
+<div class="landing" data-pagefind-body>
     {{- with $data.hero -}}
     {{- $hero := . -}}
     {{- $eyebrow := partial "landing-text.html" (dict "value" $hero.eyebrow "lang" $lang) -}}
@@ -95,9 +95,7 @@
             {{- end }}
 
             {{- with $tagline }}
-            {{- $taglineHTML := . | markdownify | strings.TrimSpace -}}
-            {{- $taglineHTML = replaceRE "^<p>" "" $taglineHTML -}}
-            {{- $taglineHTML = replaceRE "</p>$" "" $taglineHTML -}}
+            {{- $taglineHTML := partial "inline-markdown.html" (.) -}}
             <p class="landing-tagline">{{ $taglineHTML | safeHTML }}</p>
             {{- end }}
 
@@ -145,9 +143,7 @@
             {{- end }}
 
             {{- with $note }}
-            {{- $noteHTML := . | markdownify | strings.TrimSpace -}}
-            {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
-            {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+            {{- $noteHTML := partial "inline-markdown.html" (.) -}}
             <p class="landing-note">{{ $noteHTML | safeHTML }}</p>
             {{- end }}
         </div>
@@ -158,7 +154,7 @@
         {{- $directory := partial "landing-text.html" (dict "value" $terminal.directory "lang" $lang) | default "~" -}}
         {{- $terminalTitle := partial "landing-text.html" (dict "value" $terminal.title "lang" $lang) -}}
         {{- $caption := partial "landing-text.html" (dict "value" $terminal.caption "lang" $lang) -}}
-        {{- $ariaLabel := partial "landing-text.html" (dict "value" $terminal.aria_label "lang" $lang) | default $terminalTitle | default "Terminal" -}}
+        {{- $ariaLabel := partial "landing-text.html" (dict "value" $terminal.aria_label "lang" $lang) | default $terminalTitle | default (i18n "landing_terminal_label" | default "Terminal") -}}
         {{- $sessions := $terminal.sessions | default slice -}}
         {{- if not (reflect.IsSlice $sessions) -}}{{- $sessions = slice -}}{{- end -}}
         {{- $cursor := true -}}
@@ -192,7 +188,7 @@
         {{- if $src -}}
             {{- $imageURL := partial "image-url.html" (dict "src" $src "page" $page) -}}
             {{- $dims := partial "image-dimensions.html" (dict "src" $src "page" $page) -}}
-            {{- $alt = $alt | default $caption | default "Landing page preview" -}}
+            {{- $alt = $alt | default $caption | default (i18n "landing_preview_alt" | default "Landing page preview") -}}
             {{- $caption = $caption | default $alt -}}
             {{- $lightbox := true -}}
             {{- if reflect.IsMap $image -}}
@@ -222,7 +218,7 @@
     {{- end -}}
     {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
     {{- if $items }}
-    <section class="landing-stats-section"{{ if reflect.IsMap $stats }}{{ with $stats.id }} id="{{ . }}"{{ end }}{{ end }} aria-label="{{ $statsLabel | default "Key metrics" }}">
+    <section class="landing-stats-section"{{ if reflect.IsMap $stats }}{{ with $stats.id }} id="{{ . }}"{{ end }}{{ end }} aria-label="{{ $statsLabel | default (i18n "landing_stats_label" | default "Key metrics") }}">
         {{- with $statsLabel }}<p class="landing-stats-label">{{ . }}</p>{{ end }}
         <div class="landing-stats" style="--landing-stats-cols: {{ len $items }}">
             {{- range $items -}}
@@ -251,9 +247,7 @@
     {{- $kicker := partial "landing-text.html" (dict "value" $showcase.kicker "lang" $lang) -}}
     {{- $title := partial "landing-text.html" (dict "value" $showcase.title "lang" $lang) -}}
     {{- $description := partial "landing-text.html" (dict "value" $showcase.description "lang" $lang) -}}
-    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
-    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
-    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $descriptionHTML := partial "inline-markdown.html" ($description) -}}
     <section class="landing-showcase"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
@@ -263,18 +257,14 @@
         <div class="landing-projects">
             {{- range $items -}}
             {{- $project := . -}}
-            {{- $name := partial "landing-text.html" (dict "value" $project.name "lang" $lang) | default $project.id | default "Project" -}}
+            {{- $name := partial "landing-text.html" (dict "value" $project.name "lang" $lang) | default $project.id | default (i18n "landing_project_fallback" | default "Project") -}}
             {{- $icon := partial "landing-text.html" (dict "value" $project.icon "lang" $lang) | default "package" -}}
             {{- $version := partial "landing-text.html" (dict "value" $project.version "lang" $lang) -}}
             {{- $tagline := partial "landing-text.html" (dict "value" $project.tagline "lang" $lang) -}}
-            {{- $taglineHTML := $tagline | markdownify | strings.TrimSpace -}}
-            {{- $taglineHTML = replaceRE "^<p>" "" $taglineHTML -}}
-            {{- $taglineHTML = replaceRE "</p>$" "" $taglineHTML -}}
+            {{- $taglineHTML := partial "inline-markdown.html" ($tagline) -}}
             {{- $descriptionText := partial "landing-text.html" (dict "value" $project.description "lang" $lang) -}}
             {{- $descriptionText = $descriptionText | default (partial "landing-text.html" (dict "value" $project.desc "lang" $lang)) -}}
-            {{- $descriptionHTML := $descriptionText | markdownify | strings.TrimSpace -}}
-            {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
-            {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+            {{- $descriptionHTML := partial "inline-markdown.html" ($descriptionText) -}}
             {{- $screenshot := $project.screenshot -}}
             {{- $shotSrc := "" -}}
             {{- $shotAlt := "" -}}
@@ -374,9 +364,7 @@
     {{- $kicker := partial "landing-text.html" (dict "value" $highlights.kicker "lang" $lang) -}}
     {{- $title := partial "landing-text.html" (dict "value" $highlights.title "lang" $lang) -}}
     {{- $description := partial "landing-text.html" (dict "value" $highlights.description "lang" $lang) -}}
-    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
-    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
-    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $descriptionHTML := partial "inline-markdown.html" ($description) -}}
     <section class="landing-highlights"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-section-head">
             {{- with $kicker }}<p class="landing-kicker">{{ . }}</p>{{ end }}
@@ -391,9 +379,7 @@
             {{- $text := partial "landing-text.html" (dict "value" $card.text "lang" $lang) -}}
             {{- $textHTML := "" -}}
             {{- with $text -}}
-                {{- $textHTML = $page.RenderString . | strings.TrimSpace -}}
-                {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
-                {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+                {{- $textHTML = partial "inline-markdown.html" (dict "page" $page "content" .) -}}
             {{- end }}
             <article class="why-card">
                 <div class="why-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 22 "fallback" "package") }}</div>
@@ -415,13 +401,9 @@
     {{- $kicker := partial "landing-text.html" (dict "value" $channels.kicker "lang" $lang) -}}
     {{- $title := partial "landing-text.html" (dict "value" $channels.title "lang" $lang) -}}
     {{- $description := partial "landing-text.html" (dict "value" $channels.description "lang" $lang) -}}
-    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
-    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
-    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $descriptionHTML := partial "inline-markdown.html" ($description) -}}
     {{- $endpointsNote := partial "landing-text.html" (dict "value" $channels.endpoints_note "lang" $lang) -}}
-    {{- $endpointsNoteHTML := $endpointsNote | markdownify | strings.TrimSpace -}}
-    {{- $endpointsNoteHTML = replaceRE "^<p>" "" $endpointsNoteHTML -}}
-    {{- $endpointsNoteHTML = replaceRE "</p>$" "" $endpointsNoteHTML -}}
+    {{- $endpointsNoteHTML := partial "inline-markdown.html" ($endpointsNote) -}}
     {{- $endpointsLink := $channels.endpoints_link -}}
     {{- $callout := $channels.callout -}}
     {{- if or $items $endpoints $endpointsNote $endpointsLink $callout }}
@@ -474,9 +456,7 @@
             {{- $cardTitle := partial "landing-text.html" (dict "value" $card.title "lang" $lang) -}}
             {{- $subtitle := partial "landing-text.html" (dict "value" $card.subtitle "lang" $lang) -}}
             {{- $note := partial "landing-text.html" (dict "value" $card.note "lang" $lang) -}}
-            {{- $noteHTML := $note | markdownify | strings.TrimSpace -}}
-            {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
-            {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+            {{- $noteHTML := partial "inline-markdown.html" ($note) -}}
             {{- $steps := $card.steps | default slice -}}
             {{- if not (reflect.IsSlice $steps) -}}{{- $steps = slice -}}{{- end -}}
             {{- $links := $card.links | default slice -}}
@@ -532,9 +512,7 @@
         {{- with $callout -}}
         {{- $icon := partial "landing-text.html" (dict "value" .icon "lang" $lang) | default "tip" -}}
         {{- $text := partial "landing-text.html" (dict "value" .text "lang" $lang) -}}
-        {{- $textHTML := $text | markdownify | strings.TrimSpace -}}
-        {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
-        {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+        {{- $textHTML := partial "inline-markdown.html" ($text) -}}
         <div class="landing-callout">
             <span class="landing-callout-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" $icon "size" 18 "fallback" "tip") }}</span>
             <div class="landing-callout-text">{{ $textHTML | safeHTML }}</div>
@@ -551,13 +529,9 @@
     {{- $kicker := partial "landing-text.html" (dict "value" $split.kicker "lang" $lang) -}}
     {{- $title := partial "landing-text.html" (dict "value" $split.title "lang" $lang) -}}
     {{- $description := partial "landing-text.html" (dict "value" $split.description "lang" $lang) -}}
-    {{- $descriptionHTML := $description | markdownify | strings.TrimSpace -}}
-    {{- $descriptionHTML = replaceRE "^<p>" "" $descriptionHTML -}}
-    {{- $descriptionHTML = replaceRE "</p>$" "" $descriptionHTML -}}
+    {{- $descriptionHTML := partial "inline-markdown.html" ($description) -}}
     {{- $note := partial "landing-text.html" (dict "value" $split.note "lang" $lang) -}}
-    {{- $noteHTML := $note | markdownify | strings.TrimSpace -}}
-    {{- $noteHTML = replaceRE "^<p>" "" $noteHTML -}}
-    {{- $noteHTML = replaceRE "</p>$" "" $noteHTML -}}
+    {{- $noteHTML := partial "inline-markdown.html" ($note) -}}
     {{- if or $title $description $blocks }}
     <section class="landing-split"{{ with .id }} id="{{ . }}"{{ end }}>
         <div class="landing-split-copy">
@@ -638,9 +612,7 @@
     {{- $cta := . -}}
     {{- $title := partial "landing-text.html" (dict "value" $cta.title "lang" $lang) -}}
     {{- $text := partial "landing-text.html" (dict "value" $cta.text "lang" $lang) -}}
-    {{- $textHTML := $text | markdownify | strings.TrimSpace -}}
-    {{- $textHTML = replaceRE "^<p>" "" $textHTML -}}
-    {{- $textHTML = replaceRE "</p>$" "" $textHTML -}}
+    {{- $textHTML := partial "inline-markdown.html" ($text) -}}
     {{- $actions := $cta.actions -}}
     {{- if reflect.IsMap $actions -}}
         {{- if not (or (isset $actions "primary") (isset $actions "secondary") (isset $actions "link") (isset $actions "buttons")) -}}

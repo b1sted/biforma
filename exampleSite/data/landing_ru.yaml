@@ -9,7 +9,7 @@ hero:
     content-addressed хранилище и даёт каждому участнику команды одинаковый
     тулчейн на Linux, macOS и Windows. Один статический бинарник, без демона.
   badges:
-    - "v2.4.1 stable"
+    - "v2.4.1 стабильная"
     - "Один статический бинарник"
     - "Герметично по умолчанию"
   actions:
@@ -33,13 +33,13 @@ hero:
     sessions:
       - command: "kestrel init --name demo-app"
         output:
-          - "Created kestrel.toml"
-          - "Pinned index snapshot 2026-12-01"
+          - "Создан kestrel.toml"
+          - "Зафиксирован снимок индекса 2026-12-01"
       - command: "kestrel install"
         output:
-          - "Resolving 148 packages in 0.42s"
-          - "Fetched 12 artifacts · 18.4 MB from cache"
-          - "Environment ready in ./kestrel-env"
+          - "Решение 148 пакетов за 0.42s"
+          - "Загружено 12 артефактов · 18,4 MB из кеша"
+          - "Окружение готово в ./kestrel-env"
       - command: "kestrel run -- python -V"
         output:
           - "Python 3.12.7"
@@ -88,7 +88,7 @@ showcase:
         - label: "Установить Kestrel"
           url: "/docs/getting-started/install/"
     - id: "store"
-      name: "Content-addressed хранилище"
+      name: "Хранилище с адресацией по содержимому"
       icon: "📦"
       tagline: "Установите один раз на машине и переиспользуйте без демона."
       description: >-
@@ -179,7 +179,7 @@ channels:
     - path: "/blog/"
       url: "/blog/"
       title: "Блог"
-      meta: "release notes и гайды по миграции"
+      meta: "заметки о релизах и руководства по миграции"
     - path: "/ru/rss/"
       url: "/ru/rss/"
       title: "RSS"
@@ -192,7 +192,7 @@ channels:
       title: "Скачать CLI"
       code: "curl -fsSL https://get.kestrel.dev/install.sh | sh"
       lang: "bash"
-      code_title: "terminal"
+      code_title: "терминал"
       note: "Linux и macOS. PowerShell для Windows и сборка из исходников описаны в гайде."
       links:
         - label: "Руководство по установке"
@@ -203,12 +203,12 @@ channels:
         - label: "1. Создайте kestrel.toml"
           code: "kestrel init --name demo-app && cd demo-app"
           lang: "bash"
-          title: "terminal"
+          title: "терминал"
           highlight: true
         - label: "2. Решите и материализуйте"
           code: "kestrel install && kestrel verify --lockfile kestrel.lock"
           lang: "bash"
-          title: "terminal"
+          title: "терминал"
       note: "Загрузки сверяются с SHA-256, записанными в lockfile."
       links:
         - label: "Скачать релизы"
@@ -274,7 +274,7 @@ faq:
         Плагины — версионированные пакеты `.kpkg` из каталога. Каждый плагин
         объявляет совместимость с веткой Kestrel и проверяется как любой
         другой артефакт.
-    - q: "Lockfile удобно смотреть на code review?"
+    - q: "Lockfile удобно проверять на ревью?"
       a: >-
         Lockfile v3 детерминирован: пакеты отсортированы, хеши явные,
         машинно-зависимого состояния нет. Diff показывает только изменения

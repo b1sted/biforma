@@ -1,0 +1,29 @@
+{{- $avatarRaw := site.Params.avatar | default "" -}}
+{{- $avatarImage := partial "avatar-image-url.html" $avatarRaw -}}
+{{- $avatarEmoji := site.Params.avatarEmoji | default site.Params.authorEmoji -}}
+<div class="profile-avatar">
+    {{- if $avatarImage -}}
+        <img src="{{ $avatarImage }}" alt="{{ site.Params.author | default site.Title }}" width="42" height="42" loading="lazy" decoding="async">
+    {{- else if $avatarEmoji -}}
+        <span class="profile-avatar-emoji">{{ $avatarEmoji }}</span>
+    {{- else if $avatarRaw -}}
+        <span class="profile-avatar-emoji">{{ $avatarRaw }}</span>
+    {{- else -}}
+        <div class="profile-avatar-initials">
+            {{- $author := site.Params.author | default (i18n "author_default" | default "Author") -}}
+            {{- $words := split $author " " -}}
+            {{- if ge (len $words) 2 -}}
+                {{- printf "%s%s" (substr (index $words 0) 0 1) (substr (index $words 1) 0 1) | upper -}}
+            {{- else -}}
+                {{- substr $author 0 2 | upper -}}
+            {{- end -}}
+        </div>
+    {{- end -}}
+</div>
+
+<div class="profile-meta">
+    <p class="profile-name">{{ site.Params.author }}</p>
+    {{ with site.Params.role | default site.Params.authorRole }}
+        <span class="profile-role">{{ . }}</span>
+    {{ end }}
+</div>

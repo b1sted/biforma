@@ -34,66 +34,16 @@
                 {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
                 {{ $hasAbout := and $showAbout $aboutPage }}
 
-                <div class="profile-block">
+                <div class="profile-block sidebar-block">
                     {{ if $hasAbout }}
                         <a href="{{ $aboutPage.RelPermalink }}" class="profile-header profile-header-link" aria-label="{{ i18n "nav_about" | default "About" }}">
-                            <div class="profile-avatar">
-                                {{ with site.Params.avatarEmoji | default site.Params.authorEmoji }}
-                                    <span class="profile-avatar-emoji">{{ . }}</span>
-                                {{ else }}
-                                    {{ with site.Params.avatar }}
-                                        <img src="{{ . | relURL }}" alt="{{ site.Params.author }}" width="48" height="48" loading="lazy" decoding="async">
-                                    {{ else }}
-                                        <div class="profile-avatar-initials">
-                                            {{- $author := site.Params.author | default "Author" -}}
-                                            {{- $words := split $author " " -}}
-                                            {{- if ge (len $words) 2 -}}
-                                                {{- printf "%s%s" (substr (index $words 0) 0 1) (substr (index $words 1) 0 1) | upper -}}
-                                            {{- else -}}
-                                                {{- substr $author 0 2 | upper -}}
-                                            {{- end -}}
-                                        </div>
-                                    {{ end }}
-                                {{ end }}
-                            </div>
+                            {{ partial "profile-identity.html" . }}
 
-                            <div class="profile-meta">
-                                <p class="profile-name">{{ site.Params.author }}</p>
-                                {{ with site.Params.role | default site.Params.authorRole }}
-                                    <span class="profile-role">{{ . }}</span>
-                                {{ end }}
-                            </div>
-
-                            <span class="profile-arrow" aria-hidden="true">›</span>
+                            <span class="profile-arrow" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "chevron-right" "size" 16) }}</span>
                         </a>
                     {{ else }}
                         <div class="profile-header">
-                            <div class="profile-avatar">
-                                {{ with site.Params.avatarEmoji | default site.Params.authorEmoji }}
-                                    <span class="profile-avatar-emoji">{{ . }}</span>
-                                {{ else }}
-                                    {{ with site.Params.avatar }}
-                                        <img src="{{ . | relURL }}" alt="{{ site.Params.author }}" width="48" height="48" loading="lazy" decoding="async">
-                                    {{ else }}
-                                        <div class="profile-avatar-initials">
-                                            {{- $author := site.Params.author | default "Author" -}}
-                                            {{- $words := split $author " " -}}
-                                            {{- if ge (len $words) 2 -}}
-                                                {{- printf "%s%s" (substr (index $words 0) 0 1) (substr (index $words 1) 0 1) | upper -}}
-                                            {{- else -}}
-                                                {{- substr $author 0 2 | upper -}}
-                                            {{- end -}}
-                                        </div>
-                                    {{ end }}
-                                {{ end }}
-                            </div>
-
-                            <div class="profile-meta">
-                                <p class="profile-name">{{ site.Params.author }}</p>
-                                {{ with site.Params.role | default site.Params.authorRole }}
-                                    <span class="profile-role">{{ . }}</span>
-                                {{ end }}
-                            </div>
+                            {{ partial "profile-identity.html" . }}
                         </div>
                     {{ end }}
 

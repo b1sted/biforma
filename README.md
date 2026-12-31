@@ -76,8 +76,9 @@ pipeline, and a comprehensive set of technical-writing components.
   `print.css` last), per-layout `landing.css`/`listing.css`, `katex.min.css`
   only on math pages, a shared `app.bundle.js`, and lazy feature bundles
   (`define`, `lightbox`, `license`, `donation`).
-- **Site plumbing**: About layout, project metadata and `project-infobox`,
-  structured data, CSP defaults, RSS feeds, sitemap, and theme/language toggles.
+- **Site plumbing**: About layout with configurable contribution and vulnerability
+  showcase tabs, project metadata and `project-infobox`, structured data, CSP
+  defaults, RSS feeds, sitemap, and theme/language toggles.
 
 ## Quick Start
 

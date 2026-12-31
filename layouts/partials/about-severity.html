@@ -1,0 +1,18 @@
+{{- /*
+ * Normalize a vulnerability severity value.
+
+ * Accepts critical, high, medium (or moderate), low in any case/whitespace.
+ * Returns the canonical key or an empty string for unknown/missing values.
+ */ -}}
+{{- $raw := lower (strings.TrimSpace (printf "%v" (. | default ""))) -}}
+{{- $severity := "" -}}
+{{- if eq $raw "critical" -}}
+    {{- $severity = "critical" -}}
+{{- else if eq $raw "high" -}}
+    {{- $severity = "high" -}}
+{{- else if or (eq $raw "medium") (eq $raw "moderate") -}}
+    {{- $severity = "medium" -}}
+{{- else if eq $raw "low" -}}
+    {{- $severity = "low" -}}
+{{- end -}}
+{{- return $severity -}}

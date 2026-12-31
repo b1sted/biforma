@@ -111,8 +111,8 @@
     {{ end }}
 
     <div class="about-tabs">
-        <div class="tabs-header">
-            <nav class="tabs-nav" role="tablist" aria-label="{{ $tabsTitle | default (i18n "about_tabs_label" | default "About sections") }}">
+        <div class="tabs-header about-tabs-header">
+            <nav class="tabs-nav tab-strip" role="tablist" aria-label="{{ $tabsTitle | default (i18n "about_tabs_label" | default "About sections") }}">
                 {{ range $prepared }}
                 <button class="tab-btn about-tab-btn{{ if .isProjects }} about-tab-project-btn{{ end }}{{ if eq .index 0 }} active{{ end }}" type="button" role="tab"
                         id="{{ .buttonId }}" aria-controls="{{ .panelId }}"

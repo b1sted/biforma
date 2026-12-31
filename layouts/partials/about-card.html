@@ -14,6 +14,15 @@
 {{- $badgeIcon := .badgeIcon | default "" -}}
 {{- $academic := .academic | default false -}}
 {{- $reason := .reason | default "" -}}
+{{- $severity := partial "about-severity.html" ($item.severity | default $item.level | default "") -}}
+{{- $severityBadge := false -}}
+{{- if and (not $badge) $severity -}}
+    {{- $badge = i18n (printf "vulnerability_severity_%s" $severity) | default (title $severity) -}}
+    {{- $showBadge = true -}}
+    {{- $severityBadge = true -}}
+{{- end -}}
+{{- $affected := $item.affected | default $item.affected_versions | default $item.affectedVersions | default "" -}}
+{{- $fixed := $item.fixed | default $item.fixed_in | default $item.fixedIn | default "" -}}
 <div class="project-showcase-card{{ if $academic }} project-academic{{ end }}"{{ if $academic }} data-academic="true"{{ end }}>
     <div class="project-showcase-header">
         <div class="project-showcase-header-left">
@@ -24,20 +33,39 @@
         </div>
 
         {{ if $showBadge }}
-            <span class="academic-badge project-showcase-badge">{{ with $badgeIcon }}{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}{{ end }}{{ with $badge }}{{ if $badgeIcon }} {{ end }}{{ . }}{{ end }}</span>
+            <span class="project-showcase-badge"{{ if $severityBadge }}{{ with $severity }} data-severity="{{ . }}"{{ end }}{{ end }}>{{ with $badgeIcon }}{{ partial "ui-icon.html" (dict "icon" . "size" 14) }}{{ end }}{{ with $badge }}{{ if $badgeIcon }} {{ end }}{{ . }}{{ end }}</span>
         {{ end }}
     </div>
 
-    {{ with $item.description }}
-    <div class="project-showcase-desc">{{ . | markdownify }}</div>
-    {{ end }}
+    <div class="project-showcase-body">
+        {{ with $item.description }}
+        <div class="project-showcase-desc">{{ . | markdownify }}</div>
+        {{ end }}
 
-    {{ with $reason }}
-    <div class="project-showcase-reason">
-        <span class="project-showcase-reason-label">{{ i18n "about_reason_label" | default "Reason" }}:</span>
-        <span class="project-showcase-reason-text">{{ . }}</span>
+        {{ if or $affected $fixed }}
+        <div class="project-showcase-vuln-meta">
+            {{ with $affected }}
+            <div class="project-showcase-vuln-row">
+                <span class="project-showcase-vuln-label">{{ i18n "vulnerability_affected" | default "Affected" }}:</span>
+                <span class="project-showcase-vuln-value">{{ . }}</span>
+            </div>
+            {{ end }}
+            {{ with $fixed }}
+            <div class="project-showcase-vuln-row">
+                <span class="project-showcase-vuln-label">{{ i18n "vulnerability_fixed" | default "Fixed in" }}:</span>
+                <span class="project-showcase-vuln-value">{{ . }}</span>
+            </div>
+            {{ end }}
+        </div>
+        {{ end }}
+
+        {{ with $reason }}
+        <div class="project-showcase-reason">
+            <span class="project-showcase-reason-label">{{ i18n "about_reason_label" | default "Reason" }}:</span>
+            <span class="project-showcase-reason-text">{{ . | markdownify }}</span>
+        </div>
+        {{ end }}
     </div>
-    {{ end }}
 
     <div class="project-showcase-footer">
         <div class="project-showcase-tech">{{ $meta }}</div>
@@ -53,12 +81,12 @@
                 {{ end }}
             {{ end }}
 
-            {{- /* Explicit `icon` wins. Without one, keep the original
-                   text-based fallbacks so existing front matter is
-                   unchanged. */ -}}
+            {{- /* Explicit `icon` wins. Without one, detect GitHub from the URL
+                   and fall back to the external-link icon. */ -}}
             {{- $linkIcon := .icon | default "" -}}
             {{- if not $linkIcon -}}
-                {{- if eq .text "GitHub" -}}
+                {{- $urlLower := lower (printf "%v" ($linkUrl | default "")) -}}
+                {{- if or (strings.Contains $urlLower "github.com") (strings.Contains $urlLower "github.io") -}}
                     {{- $linkIcon = "github" -}}
                 {{- else -}}
                     {{- $linkIcon = "external" -}}

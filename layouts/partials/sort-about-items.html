@@ -1,36 +1,63 @@
 {{- /*
  * Sort About showcase items.
 
- * Context: dict with `items` and optional `sort`. `sort: "status"` orders
- * cards as completed (merged, or closed without a reason), then open, then
- * closed with a reason (not planned/duplicated), then unknown states. Items
- * are alphabetical by name/title inside each group. Any other value keeps the
- * default manual `weight` ordering.
+ * Context: dict with `items` and optional `sort`.
+ * `sort: "status"` orders cards as completed (merged, fixed, patched,
+ * resolved, or closed without a reason), then open, then closed with a reason
+ * (not planned/duplicated), then unknown states.
+ * `sort: "severity"` orders vulnerability cards critical -> high -> medium ->
+ * low -> unknown; inside each severity open/unfixed items come first, then
+ * resolved/fixed/closed items, then reasoned closed items, then unknown
+ * states. Names are alphabetical inside each group.
+ * Any other value keeps the default manual `weight` ordering.
  */ -}}
 {{- $items := .items | default slice -}}
 {{- if not (reflect.IsSlice $items) -}}{{- $items = slice -}}{{- end -}}
 {{- $sortMode := lower (printf "%v" (.sort | default "")) -}}
 {{- $result := slice -}}
-{{- if eq $sortMode "status" -}}
+{{- if or (eq $sortMode "status") (eq $sortMode "severity") -}}
     {{- $decorated := slice -}}
     {{- range $index, $item := $items -}}
         {{- $state := "" -}}
         {{- $reason := "" -}}
         {{- $name := "" -}}
+        {{- $severity := "" -}}
         {{- if reflect.IsMap $item -}}
-            {{- $state = lower (printf "%v" ($item.state | default "")) -}}
+            {{- $state = lower (strings.TrimSpace (printf "%v" ($item.state | default ""))) -}}
             {{- $reason = strings.TrimSpace (printf "%v" ($item.reason | default "")) -}}
             {{- $name = lower (printf "%v" ($item.name | default $item.title | default "")) -}}
+            {{- $severity = partial "about-severity.html" ($item.severity | default $item.level | default "") -}}
         {{- end -}}
-        {{- $priority := 3 -}}
-        {{- if or (eq $state "merged") (and (eq $state "closed") (not $reason)) -}}
-            {{- $priority = 0 -}}
-        {{- else if eq $state "open" -}}
-            {{- $priority = 1 -}}
-        {{- else if eq $state "closed" -}}
-            {{- $priority = 2 -}}
+        {{- $resolved := or (eq $state "merged") (eq $state "fixed") (eq $state "patched") (eq $state "resolved") (and (eq $state "closed") (not $reason)) -}}
+        {{- $open := or (eq $state "open") (eq $state "active") (eq $state "unfixed") -}}
+        {{- $sortKey := "" -}}
+        {{- if eq $sortMode "severity" -}}
+            {{- $severityRank := 4 -}}
+            {{- if eq $severity "critical" -}}{{- $severityRank = 0 -}}
+            {{- else if eq $severity "high" -}}{{- $severityRank = 1 -}}
+            {{- else if eq $severity "medium" -}}{{- $severityRank = 2 -}}
+            {{- else if eq $severity "low" -}}{{- $severityRank = 3 -}}
+            {{- end -}}
+            {{- $stateRank := 3 -}}
+            {{- if $open -}}
+                {{- $stateRank = 0 -}}
+            {{- else if $resolved -}}
+                {{- $stateRank = 1 -}}
+            {{- else if and (eq $state "closed") $reason -}}
+                {{- $stateRank = 2 -}}
+            {{- end -}}
+            {{- $sortKey = printf "%d-%d-%s-%06d" $severityRank $stateRank $name $index -}}
+        {{- else -}}
+            {{- $priority := 3 -}}
+            {{- if $resolved -}}
+                {{- $priority = 0 -}}
+            {{- else if $open -}}
+                {{- $priority = 1 -}}
+            {{- else if eq $state "closed" -}}
+                {{- $priority = 2 -}}
+            {{- end -}}
+            {{- $sortKey = printf "%d-%s-%06d" $priority $name $index -}}
         {{- end -}}
-        {{- $sortKey := printf "%d-%s-%06d" $priority $name $index -}}
         {{- $decorated = $decorated | append (dict "sortKey" $sortKey "item" $item) -}}
     {{- end -}}
     {{- $decorated = sort $decorated "sortKey" "asc" -}}

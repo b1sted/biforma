@@ -1,0 +1,22 @@
+{{- /*
+ * Resolve an avatar value to an image URL, or "" when the value is not an
+ * image reference (for example an emoji).
+ *
+ * Accepts a root-relative path ("/avatar.png"), a full URL, or a filename
+ * with a known image extension ("avatar.webp").
+ */ -}}
+{{- $raw := strings.TrimSpace (printf "%v" (. | default "")) -}}
+{{- $url := "" -}}
+{{- if $raw -}}
+    {{- $imageExts := slice ".png" ".jpg" ".jpeg" ".gif" ".webp" ".avif" ".svg" ".bmp" ".ico" ".tif" ".tiff" -}}
+    {{- $isRemote := or (strings.HasPrefix $raw "http://") (strings.HasPrefix $raw "https://") -}}
+    {{- $isImage := or $isRemote (strings.HasPrefix $raw "/") (in $imageExts (lower (path.Ext $raw))) -}}
+    {{- if $isImage -}}
+        {{- if $isRemote -}}
+            {{- $url = $raw -}}
+        {{- else -}}
+            {{- $url = $raw | relURL -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $url -}}

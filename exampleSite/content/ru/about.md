@@ -46,7 +46,7 @@ bio:
 tech_stack: ["Rust", "TOML", "Ed25519", "GitHub Actions", "Linux ELF", "WebAssembly"]
 tabs:
   title: "Kestrel на GitHub"
-  description: "Репозитории команды, а также заметные issues и pull requests из последних релизов."
+  description: "Репозитории команды, а также заметные issues, pull requests и уязвимости из последних релизов."
   items:
     - id: "repositories"
       title: "Репозитории"
@@ -214,6 +214,58 @@ tabs:
             - text: "Pull request"
               icon: "github"
               url: "https://github.com/kestrel-pm/kestrel/pull/287"
+    - id: "vulnerabilities"
+      title: "Уязвимости"
+      icon: "shield"
+      sort: "severity"
+      items:
+        - name: "Подмена кеша через символические ссылки в хранилище"
+          icon: "bug"
+          severity: "critical"
+          state: "fixed"
+          affected: "kestrel < 2.4.1"
+          fixed: "2.4.1"
+          description: "Специально собранный lockfile мог направить запись кеша по произвольному пути и подменить проверенное содержимое архива."
+          meta: "GHSA-7q2v-kestrel-cache • 2026"
+          links:
+            - text: "Рекомендация"
+              icon: "shield-check"
+              url: "https://github.com/kestrel-pm/kestrel/security/advisories/GHSA-7q2v"
+        - name: "Неподписанные callback-и в ABI плагинов"
+          icon: "bug"
+          severity: "high"
+          state: "open"
+          affected: "kestrel-verify <= 0.9.2"
+          description: "Хостовые callback-и из ABI плагинов загружаются до проверки манифеста подписей."
+          meta: "GHSA-3m8x-kestrel-abi • 2026"
+          links:
+            - text: "Рекомендация"
+              icon: "shield-alert"
+              url: "https://github.com/kestrel-pm/kestrel-verify/security/advisories/GHSA-3m8x"
+        - name: "Отказ в обслуживании при разборе манифеста"
+          icon: "bug"
+          severity: "medium"
+          state: "fixed"
+          affected: "kestrel-manifest < 1.6.0"
+          fixed: "1.6.0"
+          description: "Глубокая вложенность таблиц зависимостей могла переполнить стек парсера при чтении манифеста."
+          meta: "GHSA-9f4k-kestrel-manifest • 2026"
+          links:
+            - text: "Рекомендация"
+              icon: "shield-check"
+              url: "https://github.com/kestrel-pm/kestrel/security/advisories/GHSA-9f4k"
+        - name: "Предсказуемые имена временных каталогов"
+          icon: "bug"
+          severity: "low"
+          state: "fixed"
+          affected: "kestrel < 2.3.0"
+          fixed: "2.3.0"
+          description: "Временные каталоги распаковки использовали суффикс на основе времени вместо случайных байтов."
+          meta: "kestrel #341 • 2026"
+          links:
+            - text: "Issue"
+              icon: "github"
+              url: "https://github.com/kestrel-pm/kestrel/issues/341"
 ---
 
 Kestrel начинался как внутренний инструмент для закрепления Python- и

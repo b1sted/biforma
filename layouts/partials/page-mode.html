@@ -13,7 +13,7 @@
  */ -}}
 {{- $page := . -}}
 {{- $key := printf "%s|%s" .RelPermalink site.Language.Lang -}}
-{{- $validModes := slice "docs" "blog" "landing" -}}
+{{- $validModes := slice "docs" "blog" "landing" "listing" -}}
 {{- $resolved := "" -}}
 {{- $invalid := "" -}}
 
@@ -42,7 +42,7 @@
     {{- end -}}
 {{- end -}}
 {{- if and $invalid (not (.Store.Get "themeModeWarned")) -}}
-    {{- warnf "page-context: invalid themeMode %q on %s; expected docs, blog or landing. Falling back to parent or site default." $invalid .RelPermalink -}}
+    {{- warnf "page-context: invalid themeMode %q on %s; expected docs, blog, landing or listing. Falling back to parent or site default." $invalid .RelPermalink -}}
     {{- .Store.Set "themeModeWarned" true -}}
 {{- end -}}
 
@@ -111,7 +111,7 @@
         {{- $resolved = $siteMode -}}
     {{- else -}}
         {{- if not (site.Store.Get "themeModeWarned") -}}
-            {{- warnf "page-context: invalid site params.themeMode %q; expected docs, blog or landing. Falling back to docs." $siteMode -}}
+            {{- warnf "page-context: invalid site params.themeMode %q; expected docs, blog, landing or listing. Falling back to docs." $siteMode -}}
             {{- site.Store.Set "themeModeWarned" true -}}
         {{- end -}}
         {{- $resolved = "docs" -}}
@@ -140,7 +140,7 @@
     {{- $kind = "landing" -}}
 {{- else if .IsHome -}}
     {{- $kind = "home" -}}
-{{- else if or (eq .Section "rss") (in .RelPermalink "/rss/") -}}
+{{- else if or (eq .Layout "rss") (eq .Layout "feeds") (eq .Section "rss") (in .RelPermalink "/rss/") (and (or .IsPage .IsSection) (.HasShortcode "rss-feeds")) -}}
     {{- $kind = "feeds" -}}
 {{- else if or (eq .Kind "section") (eq .Kind "taxonomy") (eq .Kind "term") -}}
     {{- $kind = "list" -}}
@@ -157,6 +157,8 @@
     {{- $mode = "listing" -}}
 {{- else if eq $kind "landing" -}}
     {{- $mode = "landing" -}}
+{{- else if eq $effectiveTheme "listing" -}}
+    {{- $mode = "listing" -}}
 {{- else if eq $effectiveTheme "blog" -}}
     {{- $mode = "blog" -}}
 {{- end -}}

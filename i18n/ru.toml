@@ -421,6 +421,9 @@ other = "Страница не найдена"
 [error_404_desc]
 other = "Возможно, она была удалена, перемещена<br>или вы ввели неверный адрес."
 
+[error_sections_title]
+other = "Разделы сайта"
+
 [btn_go_home]
 other = "На главную"
 
@@ -638,6 +641,18 @@ other = "Эта директория пуста."
 
 # Taxonomy labels
 
+[taxonomy_tags]
+other = "Теги"
+
+[taxonomy_categories]
+other = "Категории"
+
 [donate_wallet_default]
 other = "Кошелёк %d"
+
+[llms_general_title]
+other = "Общее"
+
+[llms_general_description]
+other = "Страницы верхнего уровня"
 

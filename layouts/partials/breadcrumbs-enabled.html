@@ -1,0 +1,25 @@
+{{- /*
+ * Resolve whether breadcrumbs are shown for a page.
+ * Priority: front matter `breadcrumbs` -> params.breadcrumbs -> built-in default.
+ * Built-in default: about pages and 404 are false, everything else true.
+ */ -}}
+{{- $page := . -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page | default . -}}
+{{- end -}}
+{{- $enabled := true -}}
+{{- $ctx := partialCached "page-context.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
+{{- $isAbout := or (eq $ctx.mode "about") (eq $ctx.kind "about") (eq $page.Type "about") (eq $page.Layout "about") -}}
+{{- if or $isAbout (eq $page.Kind "404") -}}
+    {{- $enabled = false -}}
+{{- end -}}
+{{- if and $page.IsHome (in (slice "blog" "landing" "listing") $ctx.mode) -}}
+    {{- $enabled = false -}}
+{{- end -}}
+{{- if ne site.Params.breadcrumbs nil -}}
+    {{- $enabled = site.Params.breadcrumbs -}}
+{{- end -}}
+{{- if isset $page.Params "breadcrumbs" -}}
+    {{- $enabled = $page.Params.breadcrumbs -}}
+{{- end -}}
+{{- return (not (not $enabled)) -}}

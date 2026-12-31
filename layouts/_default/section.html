@@ -1,7 +1,3 @@
-{{ define "breadcrumbs" }}
-    {{ partial "breadcrumbs.html" . }}
-{{ end }}
-
 {{ define "main" }}
 {{- $pageCtx := partialCached "page-context.html" . (printf "%s|%s" .RelPermalink site.Language.Lang) -}}
 {{- $pageMode := $pageCtx.mode -}}

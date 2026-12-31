@@ -1,7 +1,3 @@
-{{ define "breadcrumbs" }}
-    {{ partial "breadcrumbs.html" . }}
-{{ end }}
-
 {{ define "main" }}
 {{ $profile := .Params.profile }}
 {{ $hasProfile := and $profile (or $profile.name $profile.avatar $profile.role) }}

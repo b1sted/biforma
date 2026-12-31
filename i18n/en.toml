@@ -411,6 +411,9 @@ other = "Page Not Found"
 [error_404_desc]
 other = "It might have been removed, renamed,<br>or you typed the wrong address."
 
+[error_sections_title]
+other = "Site sections"
+
 [btn_go_home]
 other = "Go Home"
 
@@ -628,6 +631,18 @@ other = "This directory is empty."
 
 # Taxonomy labels
 
+[taxonomy_tags]
+other = "Tags"
+
+[taxonomy_categories]
+other = "Categories"
+
 [donate_wallet_default]
 other = "Wallet %d"
+
+[llms_general_title]
+other = "General"
+
+[llms_general_description]
+other = "Top-level pages"
 

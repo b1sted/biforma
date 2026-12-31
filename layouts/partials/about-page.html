@@ -1,0 +1,17 @@
+{{- /* Locate the site's About page without assuming it lives at /about/.
+       The conventional pageRef is preferred, then any page resolved to the
+       about kind (type/layout/section/content filename) is used. */ -}}
+{{- $about := false -}}
+{{- with site.GetPage "about" -}}
+    {{- $about = . -}}
+{{- end -}}
+{{- if not $about -}}
+    {{- range where site.Pages "Kind" "in" (slice "page" "section") -}}
+        {{- if not $about -}}
+            {{- $page := . -}}
+            {{- $ctx := partialCached "page-mode.html" $page (printf "%s|%s" $page.RelPermalink site.Language.Lang) -}}
+            {{- if eq $ctx.kind "about" -}}{{- $about = $page -}}{{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $about -}}

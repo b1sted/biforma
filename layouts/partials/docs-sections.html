@@ -7,11 +7,15 @@
     returned in `weight` order. The result is always a slice of page objects.
 */ -}}
 {{- $lang := site.Language.Lang -}}
-{{- $allRoots := where (where site.Sections.ByWeight "Section" "ne" "rss") "Section" "ne" "about" -}}
+{{- $catalogLayouts := slice "blog-sections" "blog-categories" "blog-catalog" -}}
 {{- $docsRoots := slice -}}
-{{- range $allRoots -}}
-    {{- if eq (partialCached "page-context.html" . (printf "%s|%s" .RelPermalink $lang)).mode "docs" -}}
-        {{- $docsRoots = $docsRoots | append . -}}
+{{- range site.Sections.ByWeight -}}
+    {{- $section := . -}}
+    {{- if not (in $catalogLayouts $section.Layout) -}}
+        {{- $ctx := partialCached "page-context.html" $section (printf "%s|%s" $section.RelPermalink $lang) -}}
+        {{- if and (eq $ctx.mode "docs") (eq $ctx.kind "list") -}}
+            {{- $docsRoots = $docsRoots | append $section -}}
+        {{- end -}}
     {{- end -}}
 {{- end -}}
 

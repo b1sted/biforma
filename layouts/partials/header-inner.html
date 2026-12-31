@@ -108,7 +108,7 @@
                 </a>
             {{- end -}}
 
-            {{ $aboutPage := site.GetPage "about" }}
+            {{ $aboutPage := partialCached "about-page.html" . site.Language.Lang }}
             {{- $showAbout := true -}}
             {{- if ne site.Params.showAbout nil -}}{{- $showAbout = site.Params.showAbout -}}{{- end -}}
             {{- $showHeaderAbout := not $isBlog -}}

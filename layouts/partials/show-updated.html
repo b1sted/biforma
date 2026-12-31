@@ -1,0 +1,21 @@
+{{- /*
+ * Decide whether a page metadata row should show the "Last updated" hint.
+ * Accepts a page or a dict with `page` and optional `showUpdated` (bool).
+ */ -}}
+{{- $page := . -}}
+{{- $showUpdatedOption := true -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page | default . -}}
+    {{- if isset . "showUpdated" -}}{{- $showUpdatedOption = .showUpdated -}}{{- end -}}
+{{- end -}}
+{{- $showUpdated := false -}}
+{{- if $showUpdatedOption -}}
+    {{- if not $page.Lastmod.IsZero -}}
+        {{- if $page.Date.IsZero -}}
+            {{- $showUpdated = true -}}
+        {{- else if ne ($page.Lastmod.Format "2006-01-02") ($page.Date.Format "2006-01-02") -}}
+            {{- $showUpdated = true -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- return $showUpdated -}}

@@ -113,6 +113,8 @@ other = "Вкладка %d"
 [about_reason_label]
 other = "Причина"
 
+# Vulnerabilities & Advisories
+
 # Code Blocks & Copy Buttons
 
 [copy_code]
@@ -152,6 +154,9 @@ other = "Ошибка"
 
 [mermaid_print_source]
 other = "Исходник диаграммы Mermaid"
+
+[mermaid_diagram_label]
+other = "Диаграмма"
 
 # Sources & Citations
 
@@ -376,10 +381,19 @@ other = "Не удалось загрузить данные лицензии. �
 [license_text_unavailable]
 other = "Текст лицензии недоступен."
 
+[license_no_permissions]
+other = "Данные о разрешениях недоступны."
+
 # Lightbox (Image Viewer)
 
 [lightbox_title]
 other = "Просмотр изображения"
+
+[lightbox_open_image]
+other = "Открыть изображение в просмотрщике"
+
+[lightbox_open_diagram]
+other = "Открыть диаграмму в просмотрщике"
 
 [lightbox_zoom_in]
 other = "Увеличить"
@@ -621,3 +635,6 @@ other = "Родительская директория"
 
 [listing_empty]
 other = "Эта директория пуста."
+
+# Taxonomy labels
+

@@ -1,0 +1,17 @@
+{{- /*
+ * Allocate a page-unique HTML id using a per-page registry in Scratch.
+ * Params: page, id (desired base id)
+ */ -}}
+{{- $page := .page -}}
+{{- $base := printf "%v" (.id | default "id") -}}
+{{- $used := $page.Scratch.Get "biforma-used-ids" | default (slice) -}}
+{{- $candidate := $base -}}
+{{- range $i := seq 1 10000 -}}
+    {{- if not (in $used $candidate) -}}
+        {{- $used = $used | append $candidate -}}
+        {{- $page.Scratch.Set "biforma-used-ids" $used -}}
+        {{- break -}}
+    {{- end -}}
+    {{- $candidate = printf "%s-%d" $base $i -}}
+{{- end -}}
+{{- return $candidate -}}

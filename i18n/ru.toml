@@ -205,6 +205,9 @@ other = "Источник не найден"
 [source_backlink]
 other = "Вернуться к цитате"
 
+[footnote_backlink]
+other = "Вернуться к сноске"
+
 # Equations & Notation
 
 [equation_where]

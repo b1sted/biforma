@@ -1,9 +1,11 @@
 {{- $_ := .Page.Store.Set "hasMath" true -}}
 {{- $label := .Get "label" | default (.Get 0) -}}
 {{- $number := $.Page.Scratch.Get (printf "equation-label-%s" $label) -}}
+{{- $anchors := $.Page.Scratch.Get "equation-label-anchors" | default dict -}}
+{{- $anchor := index $anchors $label | default (printf "eq-%s" ($label | anchorize)) -}}
 
 {{- if $number -}}
-<a class="equation-ref" href="#eq-{{ $label | anchorize }}">({{ $number }})</a>
+<a class="equation-ref" href="#{{ $anchor }}">({{ $number }})</a>
 {{- else -}}
-<a class="equation-ref" href="#eq-{{ $label | anchorize }}" data-eqref-pending="{{ $label | htmlEscape }}">({{ $label | htmlEscape }})</a>
+<a class="equation-ref" href="#{{ $anchor }}" data-eqref-pending="{{ $label | htmlEscape }}">({{ $label | htmlEscape }})</a>
 {{- end -}}

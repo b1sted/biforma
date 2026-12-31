@@ -9,7 +9,7 @@
 {{- end -}}
 {{- $captionHTML := "" -}}
 {{- with $caption -}}
-    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $captionHTML = partial "inline-markdown.html" (dict "page" $.Page "content" .) -}}
 {{- end -}}
 
 <figure class="article-figure mermaid-wrapper" data-pagefind-ignore>

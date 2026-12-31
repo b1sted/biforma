@@ -5,11 +5,11 @@
 {{- if or (gt (len (findRE $mathDollarRE $rawTerm)) 0) (gt (len (findRE $mathDollarRE $rawInnerForMath)) 0) -}}
     {{- $_ := .Page.Store.Set "hasDefineMath" true -}}
 {{- end -}}
-{{- $termHtml := $rawTerm | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+{{- $termHtml := partial "inline-markdown.html" (dict "page" $.Page "content" $rawTerm) -}}
 {{- $titleParam := .Get "title" -}}
 {{- $titleHtml := "" -}}
 {{- if $titleParam -}}
-    {{- $titleHtml = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $titleHtml = partial "inline-markdown.html" (dict "page" $.Page "content" $titleParam) -}}
     {{- if gt (len (findRE $mathDollarRE $titleParam)) 0 -}}
         {{- $_ := .Page.Store.Set "hasDefineMath" true -}}
     {{- end -}}
@@ -29,11 +29,11 @@
     {{- $mathId := printf "mdef-%d" $number -}}
     {{- $modalTitle := "" -}}
     {{- if $titleParam -}}
-        {{- $modalTitle = $titleParam | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $modalTitle = partial "inline-markdown.html" (dict "page" $.Page "content" $titleParam) -}}
     {{- else -}}
         {{- $modalTitle = printf "$%s$" $rawTerm -}}
     {{- end -}}
-    {{- $renderedModal := $rawInner | $.Page.RenderString -}}
+    {{- $renderedModal := partial "render-fragment.html" (dict "page" $.Page "content" $rawInner "scope" "modal") -}}
     {{- $encodedContent := $renderedModal | base64Encode -}}
     {{- $templates := .Page.Scratch.Get "defineMathTemplates" | default (slice) -}}
     {{- $templates = $templates | append (dict "id" $mathId "title" ($modalTitle | htmlEscape) "content" $encodedContent) -}}
@@ -56,11 +56,11 @@
         {{- else if in (slice "—" "–" "-" "(" "[" "{" "«" "\"") $firstChar -}}
             {{- $glue = " " -}}
         {{- end -}}
-        {{- $cleanHtml := $rawInner | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+        {{- $cleanHtml := partial "inline-markdown.html" (dict "page" $.Page "content" $rawInner) -}}
         {{- $cleanHtml = replace (replace $cleanHtml "\r" "") "\n" " " -}}
-        {{- $res = printf `<span class="define-wrapper define-mode-inline"><span role="button" tabindex="0" class="define-trigger" data-define-mode="inline" aria-expanded="false">%s</span><span class="define-inline-content" aria-hidden="true"><span class="define-glue">%s</span><span class="define-text">%s</span></span></span>` $termHtml $glue $cleanHtml -}}
+        {{- $res = printf `<span class="define-wrapper define-mode-inline"><span role="button" tabindex="0" class="define-trigger" data-define-mode="inline" aria-expanded="false">%s</span><span class="define-inline-content"><span class="define-glue">%s</span><span class="define-text">%s</span></span></span>` $termHtml $glue $cleanHtml -}}
     {{- else -}}
-        {{- $renderedModal := $rawInner | $.Page.RenderString -}}
+        {{- $renderedModal := partial "render-fragment.html" (dict "page" $.Page "content" $rawInner "scope" "modal") -}}
         {{- $encodedContent := $renderedModal | base64Encode -}}
         {{- $res = printf `<span class="define-wrapper define-mode-modal"><span role="button" tabindex="0" class="define-trigger" data-define-mode="modal" aria-haspopup="dialog">%s</span><template class="define-modal-template" data-title="%s" data-content="%s"></template></span>` $termHtml ($titleHtml | htmlEscape) $encodedContent -}}
     {{- end -}}

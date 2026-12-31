@@ -1,0 +1,141 @@
+{{- /*
+ * Merge footnotes from page content and shortcode fragments, renumber them in
+ * document order, and emit a single `.footnotes` block at the end of content.
+ */ -}}
+{{- $page := .page -}}
+{{- $original := printf "%v" .content -}}
+{{- $content := $original -}}
+{{- $nativeItems := "" -}}
+{{- $marker := `<div class="footnotes"` -}}
+
+{{- if strings.Contains $original $marker -}}
+    {{- $parts := split $original $marker -}}
+    {{- $content = index $parts 0 -}}
+    {{- $rest := index $parts 1 -}}
+    {{- $nativeItems = replaceRE `(?s)^.*?<ol>\s*` "" $rest -}}
+    {{- $nativeItems = replaceRE `(?s)\s*</ol>\s*</div>\s*$` "" $nativeItems -}}
+{{- end -}}
+
+{{- $fragmentItems := $page.Scratch.Get "biforma-footnote-items" | default "" -}}
+{{- $newContent := $original -}}
+
+{{- if not (and (eq $nativeItems "") (eq $fragmentItems "")) -}}
+    {{- $nativeRaw := dict -}}
+    {{- range $i, $part := split $nativeItems `<li id="` -}}
+        {{- if gt $i 0 -}}
+            {{- $id := index (split $part "\"") 0 -}}
+            {{- if $id -}}
+                {{- $nativeRaw = merge $nativeRaw (dict $id (printf `<li id="%s` $part)) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $fragmentRaw := dict -}}
+    {{- range $i, $part := split $fragmentItems `<li id="` -}}
+        {{- if gt $i 0 -}}
+            {{- $id := index (split $part "\"") 0 -}}
+            {{- if $id -}}
+                {{- $fragmentRaw = merge $fragmentRaw (dict $id (printf `<li id="%s` $part)) -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $pageFootnotes := partial "page-footnotes.html" $page -}}
+    {{- $mainLabels := $pageFootnotes.labels -}}
+
+    {{- $items := dict -}}
+    {{- range $id, $item := $nativeRaw -}}
+        {{- $key := $id -}}
+        {{- if hasPrefix $id "fn:" -}}
+            {{- $n := strings.TrimPrefix "fn:" $id -}}
+            {{- $idx := sub (int $n) 1 -}}
+            {{- if and (ge $idx 0) (lt $idx (len $mainLabels)) -}}
+                {{- $key = printf "bif-%s-fn" (md5 (index $mainLabels $idx)) -}}
+                {{- $item = replace $item (printf `<li id="%s"` $id) (printf `<li id="%s"` $key) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $items = merge $items (dict $key $item) -}}
+    {{- end -}}
+    {{- range $id, $item := $fragmentRaw -}}
+        {{- if not (isset $items $id) -}}
+            {{- $items = merge $items (dict $id $item) -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- $refPattern := `<sup id="([^"]+)">\s*<a href="#([^"]+)" class="footnote-ref"[^>]*>[^<]*</a>\s*</sup>` -}}
+    {{- $matches := findRESubmatch $refPattern $content -}}
+    {{- $defNumbers := dict -}}
+    {{- $defRefs := dict -}}
+    {{- $refCounts := dict -}}
+    {{- $defOrder := slice -}}
+    {{- $newContent = $content -}}
+    {{- $replacements := slice -}}
+
+    {{- range $i, $m := $matches -}}
+        {{- $full := index $m 0 -}}
+        {{- $oldRef := index $m 1 -}}
+        {{- $rawDef := index $m 2 -}}
+        {{- $key := $rawDef -}}
+        {{- if hasPrefix $rawDef "fn:" -}}
+            {{- $n := strings.TrimPrefix "fn:" $rawDef -}}
+            {{- $idx := sub (int $n) 1 -}}
+            {{- if and (ge $idx 0) (lt $idx (len $mainLabels)) -}}
+                {{- $key = printf "bif-%s-fn" (md5 (index $mainLabels $idx)) -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $num := index $defNumbers $key | default 0 -}}
+        {{- if eq $num 0 -}}
+            {{- $num = add (len $defOrder) 1 -}}
+            {{- $defNumbers = merge $defNumbers (dict $key $num) -}}
+            {{- $defOrder = $defOrder | append $key -}}
+        {{- end -}}
+        {{- $count := add (index $refCounts $key | default 0) 1 -}}
+        {{- $refCounts = merge $refCounts (dict $key $count) -}}
+        {{- $newRef := printf "fnref:%d" $num -}}
+        {{- if gt $count 1 -}}
+            {{- $newRef = printf "fnref%d:%d" (sub $count 1) $num -}}
+        {{- end -}}
+        {{- $newDef := printf "fn:%d" $num -}}
+        {{- $newFull := printf `<sup id="%s"><a href="#%s" class="footnote-ref" role="doc-noteref">%d</a></sup>` $newRef $newDef $num -}}
+        {{- $token := printf "@@BIFNOTE-%d@@" $i -}}
+        {{- $newContent = replace $newContent $full $token -}}
+        {{- $replacements = $replacements | append (dict "token" $token "html" $newFull) -}}
+        {{- $refs := index $defRefs $key | default slice -}}
+        {{- $refs = $refs | append (dict "old" $oldRef "new" $newRef) -}}
+        {{- $defRefs = merge $defRefs (dict $key $refs) -}}
+    {{- end -}}
+
+    {{- range $r := $replacements -}}
+        {{- $newContent = replace $newContent $r.token $r.html -}}
+    {{- end -}}
+
+    {{- if gt (len $defOrder) 0 -}}
+        {{- $finalItems := "" -}}
+        {{- range $key := $defOrder -}}
+            {{- $num := index $defNumbers $key -}}
+            {{- $item := index $items $key | default "" -}}
+            {{- if $item -}}
+                {{- $item = replace $item (printf `<li id="%s"` $key) (printf `<li id="fn:%d"` $num) -}}
+                {{- $backlinks := "" -}}
+                {{- $backlinkIcon := partial "backlink-icon.html" (dict "size" 14) -}}
+                {{- $backlinkLabel := i18n "footnote_backlink" | default "Back to reference" -}}
+                {{- range $pair := (index $defRefs $key) -}}
+                    {{- $backlinks = printf `%s&#160;<a href="#%s" class="footnote-backref" role="doc-backlink" aria-label="%s">%s</a>` $backlinks $pair.new (htmlEscape $backlinkLabel) $backlinkIcon -}}
+                {{- end -}}
+                {{- $item = replaceRE `(?s)(?:&#160;|&nbsp;)?<a\b[^>]*class="footnote-backref"[^>]*>.*?</a>` "" $item -}}
+                {{- $withBacklinks := replaceRE `(?s)^(.*)(</p>\s*</li>\s*)$` (printf `${1}%s${2}` $backlinks) $item -}}
+                {{- if eq $withBacklinks $item -}}
+                    {{- $withBacklinks = replaceRE `(?s)(</li>\s*)$` (printf `%s${1}` $backlinks) $item -}}
+                {{- end -}}
+                {{- $finalItems = printf "%s%s\n" $finalItems $withBacklinks -}}
+            {{- else -}}
+                {{- warnf "footnotes: definition %q was not found on %s" $key $page.RelPermalink -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $notesHeading := i18n "footnotes_title" | default "Notes" -}}
+        {{- $footnotes := printf "<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>\n<h2 class=\"sources-title footnotes-title\">%s</h2>\n<ol>\n%s</ol>\n</div>\n" (htmlEscape $notesHeading) $finalItems -}}
+        {{- $newContent = printf "%s\n%s" (strings.TrimRight "\n" $newContent) $footnotes -}}
+    {{- end -}}
+{{- end -}}
+
+{{- return $newContent -}}

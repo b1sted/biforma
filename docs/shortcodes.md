@@ -1,5 +1,12 @@
 # Shortcodes
 
+All Markdown-bearing shortcodes — including admonitions, tables, tabs,
+details, quotes, definitions, and captions — support the full page Markdown
+feature set: Markdown footnotes (`[^label]` with definitions anywhere on the
+page), `cite` citations, math, links, and nested shortcodes. Footnote
+references are renumbered in document order and merged with the article's
+footnote block.
+
 - **Admonitions (`admonition.html`)**:
   `{{< admonition type="note" title="Note" >}}Content{{< /admonition >}}`
   *(Types: `note`, `tip`, `important`, `warning`, `caution`; `danger` and
@@ -65,7 +72,7 @@
     A[Start] --> B[End]
   ```
   ````
-  *(Optional attributes: `scale="1.5"` to resize, `caption="..."` / `title="..."` for a figure caption. By default the Mermaid runtime is lazy-loaded when a diagram approaches the viewport, re-renders on theme switch, and has a zoom & pan lightbox. When the optional `scripts/render-mermaid.js` build step runs, both themes are pre-rendered to static SVG and no client Mermaid runtime is needed.)*
+  *(Optional attributes: `scale="1.5"` to resize, `caption="..."` / `title="..."` for a figure caption. By default the Mermaid runtime is lazy-loaded when a diagram approaches the viewport, re-renders on theme switch, and has a zoom & pan lightbox. When the optional `scripts/render-mermaid.ts` build step runs, both themes are pre-rendered to static SVG and no client Mermaid runtime is needed.)*
 
   The shortcode form is equivalent and is useful when attributes are easier to
   pass explicitly:
@@ -103,6 +110,9 @@
     {{< compare-right title="New Way" lang="c" >}}new code{{< /compare-right >}}
   {{< /compare >}}
   ```
+  Panels without `lang` render Markdown through the shared fragment pipeline, so
+  footnotes, `cite` references, `eqref`, nested shortcodes and math work there
+  exactly as in the article body.
 
 - **Tabs (`tabs.html`)**:  
   ```markdown
@@ -135,8 +145,32 @@
   - `kind` — optional semantic label (defaults to `term`).
 
   Inline definitions toggle on click, `Enter`, or `Space`. Modal definitions
-  open a focus-trapped dialog with `Escape` to close. Math inside both forms is
-  pre-rendered at build time when `scripts/render-math.js` is used.
+  open a focus-trapped dialog with `Escape` to close. Modal definitions are
+  self-contained: footnotes and `{{< cite >}}` references inside a modal render
+  a compact local **Notes** / **References** block at the bottom of the dialog,
+  without polluting or creating backlinks on the main page. Math and Mermaid
+  diagrams inside both forms are pre-rendered at build time when
+  `scripts/render-math.ts` and `scripts/render-mermaid.ts` are used.
+
+- **Text alignment (`align.html`)**:
+  ```markdown
+  {{< align "center" >}}
+  Centered paragraph with a [link](https://example.com) and footnote[^note].
+  {{< /align >}}
+
+  {{< align justify >}}Justified paragraph.{{< /align >}}
+  ```
+  Accepts a positional or named (`align="..."`) value: `left`, `center`,
+  `right`, or `justify`. Aliases `full` and `justified` map to `justify`;
+  values are case-insensitive (`CENTER` works). Invalid values log a build
+  warning and fall back to `left`. The body is rendered through
+  `render-fragment.html`, so Markdown links, math, citations, footnotes and
+  nested shortcodes work inside. Empty bodies render nothing. The matching
+  `.text-left`, `.text-center`, `.text-right`, and `.text-justify` utilities
+  live in the `utilities` CSS layer; code blocks inside aligned wrappers stay
+  left-aligned, and `.text-justify` falls back to left alignment below 640px.
+  Plain fenced `text` code blocks use a tighter line height (1.4) so ASCII
+  diagrams keep their box-drawing rows connected.
 
 - **Dividers (`divider.html`)**:  
   `{{< divider type="dots" >}}` *(Types: `dots`, `decorated`, `section`, `thin`)*

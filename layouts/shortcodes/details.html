@@ -2,9 +2,9 @@
 {{- $isOpen := eq (printf "%v" (.Get "open")) "true" -}}
 {{- $summaryHTML := "" -}}
 {{- with $summary -}}
-    {{- $summaryHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
+    {{- $summaryHTML = partial "inline-markdown.html" (dict "page" $.Page "content" .) -}}
 {{- end -}}
-{{- $innerHTML := .Inner | $.Page.RenderString -}}
+{{- $innerHTML := partial "render-fragment.html" (dict "page" $.Page "content" .Inner) -}}
 
 <details{{ if $isOpen }} open{{ end }}>
     <summary>{{ $summaryHTML | safeHTML }}</summary>

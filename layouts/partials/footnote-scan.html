@@ -1,0 +1,105 @@
+{{- /*
+ * Scan Markdown for footnote definitions and reference labels in one pass.
+ *
+ * Params:
+ *   content         — raw Markdown string
+ *   stripShortcodes — remove shortcode bodies/tags first (for page-level
+ *                     analysis, which follows the outer Goldmark pass where
+ *                     shortcode bodies are placeholders)
+ *
+ * Returns a dict:
+ *   defs   — map of footnote label -> raw definition block
+ *   labels — ordered unique referenced labels
+ */ -}}
+{{- $content := printf "%v" (.content | default "") -}}
+
+{{- if .stripShortcodes -}}
+    {{- $paired := slice "admonition" "code" "compare" "compare-left" "compare-right" "define" "details" "equation" "img" "mermaid" "project-infobox" "quote" "tabs" "where" -}}
+    {{- range $pass := seq 1 2 -}}
+        {{- range $name := $paired -}}
+            {{- $pattern := printf `(?s)\{\{[<%%]\s*%s\b.*?[>%%]\}\}.*?\{\{[<%%]\s*/\s*%s\s*[>%%]\}\}` $name $name -}}
+            {{- $content = replaceRE $pattern "" $content -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $content = replaceRE `(?s)\{\{[<%].*?[>%]\}\}` "" $content -}}
+{{- end -}}
+
+{{- $lines := split (replace $content "\r\n" "\n") "\n" -}}
+{{- $defs := dict -}}
+{{- $labels := slice -}}
+{{- $seen := dict -}}
+{{- $curLabel := "" -}}
+{{- $curLines := slice -}}
+{{- $pendingLines := slice -}}
+{{- $fenceChar := "" -}}
+{{- $fenceLen := 0 -}}
+{{- $tick := printf "%c" 96 -}}
+{{- $inlineCodeRE := printf "%s[^%s\\n]+%s" $tick $tick $tick -}}
+
+{{- range $line := $lines -}}
+    {{- $skip := false -}}
+    {{- $fenceMatch := findRE "[ \\t]{0,3}(`{3,}|~{3,})" $line -}}
+    {{- if $fenceChar -}}
+        {{- $skip = true -}}
+        {{- with $fenceMatch -}}
+            {{- $f := trim (index . 0) " \t" -}}
+            {{- $ch := substr $f 0 1 -}}
+            {{- if and (eq $ch $fenceChar) (ge (len $f) $fenceLen) -}}
+                {{- $fenceChar = "" -}}
+                {{- $fenceLen = 0 -}}
+            {{- end -}}
+        {{- end -}}
+    {{- else if $fenceMatch -}}
+        {{- $skip = true -}}
+        {{- $f := trim (index $fenceMatch 0) " \t" -}}
+        {{- $fenceChar = substr $f 0 1 -}}
+        {{- $fenceLen = len $f -}}
+    {{- end -}}
+
+    {{- if not $skip -}}
+        {{- $clean := replaceRE $inlineCodeRE "" $line -}}
+        {{- range findRESubmatch `(^|[^\\])\[\^([^\]\r\n]+)\](:?)` $clean -}}
+            {{- $label := index . 2 -}}
+            {{- if and (ne (index . 3) ":") $label (not (isset $seen $label)) -}}
+                {{- $seen = merge $seen (dict $label true) -}}
+                {{- $labels = $labels | append $label -}}
+            {{- end -}}
+        {{- end -}}
+
+        {{- $defMatch := findRESubmatch `^[ \t]{0,3}\[\^([^\]\r\n]+)\]:[ \t]*(.*)$` $line 1 -}}
+        {{- if $defMatch -}}
+            {{- if $curLabel -}}
+                {{- $defs = merge $defs (dict $curLabel (delimit $curLines "\n")) -}}
+            {{- end -}}
+            {{- $curLabel = index (index $defMatch 0) 1 -}}
+            {{- $curLines = slice $line -}}
+            {{- $pendingLines = slice -}}
+        {{- else if $curLabel -}}
+            {{- if eq (trim $line " \t\r") "" -}}
+                {{- $pendingLines = $pendingLines | append $line -}}
+            {{- else -}}
+                {{- $isIndented := or (hasPrefix $line "\t") (hasPrefix $line "    ") -}}
+                {{- if $isIndented -}}
+                    {{- range $pendingLines -}}
+                        {{- $curLines = $curLines | append . -}}
+                    {{- end -}}
+                    {{- $pendingLines = slice -}}
+                    {{- $curLines = $curLines | append $line -}}
+                {{- else if eq (len $pendingLines) 0 -}}
+                    {{- $curLines = $curLines | append $line -}}
+                {{- else -}}
+                    {{- $defs = merge $defs (dict $curLabel (delimit $curLines "\n")) -}}
+                    {{- $curLabel = "" -}}
+                    {{- $curLines = slice -}}
+                    {{- $pendingLines = slice -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if $curLabel -}}
+    {{- $defs = merge $defs (dict $curLabel (delimit $curLines "\n")) -}}
+{{- end -}}
+
+{{- return (dict "defs" $defs "labels" $labels) -}}

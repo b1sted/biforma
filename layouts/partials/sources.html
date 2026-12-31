@@ -1,39 +1,91 @@
+{{- $isParams := reflect.IsMap . -}}
 {{- $page := . -}}
-{{- with .Params.sources -}}
-<section class="article-sources" aria-labelledby="sources">
-    <h2 class="sources-title" id="sources">{{ i18n "sources_title" }}</h2>
+{{- $prefix := "" -}}
+{{- $headingId := "sources" -}}
+{{- $sectionClass := "article-sources" -}}
+{{- $items := slice -}}
+{{- $backlinks := dict -}}
+
+{{- if $isParams -}}
+    {{- $page = .page -}}
+    {{- $prefix = .prefix | default "" -}}
+    {{- $headingId = .headingId | default (printf "%ssources" $prefix) -}}
+    {{- $sectionClass = .class | default "article-sources" -}}
+    {{- $backlinks = .backlinks | default dict -}}
+    {{- if .items -}}
+        {{- $items = .items -}}
+    {{- else -}}
+        {{- $sourceList := .sources | default $page.Params.sources | default (slice) -}}
+        {{- range $i, $source := $sourceList -}}
+            {{- $items = $items | append (dict "source" $source "number" (add $i 1)) -}}
+        {{- end -}}
+    {{- end -}}
+{{- else -}}
+    {{- range $i, $source := (.Params.sources | default (slice)) -}}
+        {{- $items = $items | append (dict "source" $source "number" (add $i 1)) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if gt (len $items) 0 -}}
+<section class="{{ $sectionClass }}" aria-labelledby="{{ $headingId }}">
+    <h2 class="sources-title" id="{{ $headingId }}">{{ i18n "sources_title" }}</h2>
     <ol class="sources-list">
-        {{- range $i, $source := . -}}
-        {{- $number := add $i 1 -}}
+        {{- range $item := $items -}}
+        {{- $source := $item.source -}}
+        {{- $number := $item.number -}}
         {{- $id := $source.id | default (printf "source-%d" $number) -}}
         {{- $anchor := $id | anchorize -}}
-        <li class="source-item" id="source-{{ $anchor }}">
+        {{- $citeIds := slice -}}
+        {{- if isset $backlinks $anchor -}}
+            {{- $citeIds = index $backlinks $anchor -}}
+        {{- else if not $isParams -}}
+            {{- $count := $page.Scratch.Get (printf "cite-%s" $id) | default 0 -}}
+            {{- range $n := seq $count -}}
+                {{- $citeIds = $citeIds | append (printf "cite-%s-%d" $anchor $n) -}}
+            {{- end -}}
+        {{- end -}}
+        <li class="source-item" id="{{ $prefix }}source-{{ $anchor }}">
             <span class="source-number">{{ $number }}</span>
             <div class="source-content">
                 {{- if $source.text -}}
                     {{ $source.text | markdownify }}
                 {{- else -}}
-                    {{- with $source.author }}<span class="source-author">{{ . }}.</span> {{ end -}}
-                    {{- with $source.title -}}
-                        {{- if $source.url -}}
-                            <a class="source-title" href="{{ $source.url }}" target="_blank" rel="noopener noreferrer">{{ . }}.</a>
-                        {{- else -}}
-                            <cite class="source-title">{{ . }}.</cite>
-                        {{- end -}}
-                    {{ end -}}
-                    {{- if or $source.publisher $source.year -}}
-                        <span class="source-meta"> — {{ with $source.publisher }}{{ . }}{{ end }}{{ if and $source.publisher $source.year }}, {{ end }}{{ with $source.year }}{{ . }}{{ end }}.</span>
+                    {{- $author := printf "%v" ($source.author | default "") -}}
+                    {{- $authorCheck := strings.TrimRight " \t\r\n" $author -}}
+                    {{- $title := printf "%v" ($source.title | default "") -}}
+                    {{- $titleCheck := strings.TrimRight " \t\r\n" $title -}}
+                    {{- $pub := printf "%v" ($source.publisher | default "") -}}
+                    {{- $year := printf "%v" ($source.year | default "") -}}
+                    {{- $metaText := "" -}}
+                    {{- if and $pub $year -}}{{- $metaText = printf "%s, %s" $pub $year -}}
+                    {{- else if $pub -}}{{- $metaText = $pub -}}
+                    {{- else if $year -}}{{- $metaText = $year -}}{{- end -}}
+                    {{- if and $metaText (not (findRE `[.!?…]$` (strings.TrimRight " \t\r\n" $metaText))) -}}
+                        {{- $metaText = printf "%s." $metaText -}}
                     {{- end -}}
-                    {{- if and $source.url (not $source.title) -}}
+                    {{- with $author -}}
+                        <span class="source-author">{{ . }}{{- if and (not (findRE `[.!?…]$` $authorCheck)) -}}.{{- end -}}</span>{{ " " }}
+                    {{- end -}}
+                    {{- with $title -}}
+                        {{- $titlePunct := cond (findRE `[.!?…]$` $titleCheck) "" "." -}}
+                        {{- if $source.url -}}
+                            <a class="source-title" href="{{ $source.url }}" target="_blank" rel="noopener noreferrer">{{ . }}{{ $titlePunct }}</a>{{ " " }}
+                        {{- else -}}
+                            <cite class="source-title">{{ . }}{{ $titlePunct }}</cite>{{ " " }}
+                        {{- end -}}
+                    {{- end -}}
+                    {{- with $metaText -}}
+                        <span class="source-meta"> — {{ . }}</span>
+                    {{- end -}}
+                    {{- if and $source.url (not $title) -}}
                         <a class="source-url" href="{{ $source.url }}" target="_blank" rel="noopener noreferrer">{{ $source.url }}</a>
                     {{- end -}}
                     {{- with $source.note }}<span class="source-note">{{ . }}</span>{{ end -}}
                 {{- end -}}
-                {{- $count := $page.Scratch.Get (printf "cite-%s" $id) | default 0 -}}
-                {{- if gt $count 0 -}}
+                {{- if gt (len $citeIds) 0 -}}
                 <span class="source-backlinks">
-                    {{- range seq $count -}}
-                    <a class="source-backlink" href="#cite-{{ $anchor }}-{{ . }}" aria-label="{{ i18n "source_backlink" | default "Back to reference" }}">↩︎</a>
+                    {{- range $citeId := $citeIds -}}
+                    <a class="source-backlink" href="#{{ $citeId }}" aria-label="{{ i18n "source_backlink" | default "Back to citation" }}">{{ partial "backlink-icon.html" (dict "size" 14) }}</a>
                     {{- end -}}
                 </span>
                 {{- end -}}

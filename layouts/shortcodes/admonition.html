@@ -1,4 +1,4 @@
 {{- $type := .Get "type" | default "note" -}}
 {{- $title := .Get "title" -}}
-{{- $content := .Inner | .Page.RenderString -}}
+{{- $content := partial "render-fragment.html" (dict "page" .Page "content" .Inner) -}}
 {{- partial "admonition.html" (dict "type" $type "title" $title "content" $content "page" .Page) -}}

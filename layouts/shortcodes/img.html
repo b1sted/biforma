@@ -7,19 +7,9 @@
 {{- $loading := .Get "loading" | default "lazy" -}}
 {{- $fetchpriority := .Get "fetchpriority" | default "" -}}
 {{- $sizes := .Get "sizes" | default "(max-width: 820px) 100vw, 820px" -}}
-{{- $captionHTML := "" -}}
-{{- with $caption -}}
-    {{- $captionHTML = . | $.Page.RenderString | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-{{- end -}}
 {{- if not $caption -}}
     {{- $inner := trim .Inner " \n\r\t" -}}
-    {{- if $inner -}}
-        {{- $caption = $inner -}}
-        {{- $captionHTML = $inner | $.Page.RenderString | strings.TrimSpace -}}
-        {{- if and (hasPrefix $captionHTML "<p>") (hasSuffix $captionHTML "</p>") (eq (len (findRE "<p>" $captionHTML)) 1) -}}
-            {{- $captionHTML = replaceRE "^<p>|</p>$" "" $captionHTML -}}
-        {{- end -}}
-    {{- end -}}
+    {{- if $inner -}}{{- $caption = $inner -}}{{- end -}}
 {{- end -}}
 
 {{- if and $srcLight $srcDark -}}
@@ -41,13 +31,8 @@
         "fetchpriority" $fetchpriority
         "sizes" $sizes
     ) -}}
-    <figure class="article-figure article-figure-adaptive">
-        {{ $imgLight }}
-        {{ $imgDark }}
-        {{- with $caption -}}
-        <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
-        {{- end -}}
-    </figure>
+    {{- $images := printf "%s\n%s" $imgLight $imgDark -}}
+    {{ partial "image-figure.html" (dict "image" $images "caption" $caption "page" $.Page "class" "article-figure article-figure-adaptive" "alwaysFigure" true) }}
 {{- else -}}
     {{- $img := partial "image-tag.html" (dict
         "src" $src
@@ -57,12 +42,5 @@
         "fetchpriority" $fetchpriority
         "sizes" $sizes
     ) -}}
-    {{- if $caption -}}
-    <figure class="article-figure">
-        {{ $img }}
-        <figcaption class="figure-caption">{{ $captionHTML | safeHTML }}</figcaption>
-    </figure>
-    {{- else -}}
-    {{ $img }}
-    {{- end -}}
+    {{ partial "image-figure.html" (dict "image" $img "caption" $caption "page" $.Page) }}
 {{- end -}}

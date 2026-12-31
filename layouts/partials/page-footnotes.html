@@ -1,0 +1,21 @@
+{{- /*
+ * Page-level footnote metadata (definitions and referenced label order),
+ * cached in page Store because shortcode fragments and the final footnote
+ * pass all need the same values.
+ */ -}}
+{{- $page := . -}}
+{{- $meta := $page.Store.Get "biforma-page-footnotes" -}}
+{{- if not ($page.Store.Get "biforma-page-footnotes-ready") -}}
+    {{- $scanned := partial "footnote-scan.html" (dict "content" $page.RawContent "stripShortcodes" true) -}}
+    {{- $defs := $scanned.defs -}}
+    {{- $labels := slice -}}
+    {{- range $label := $scanned.labels -}}
+        {{- if isset $defs $label -}}
+            {{- $labels = $labels | append $label -}}
+        {{- end -}}
+    {{- end -}}
+    {{- $meta = dict "defs" $defs "labels" $labels -}}
+    {{- $page.Store.Set "biforma-page-footnotes" $meta -}}
+    {{- $page.Store.Set "biforma-page-footnotes-ready" true -}}
+{{- end -}}
+{{- return $meta -}}

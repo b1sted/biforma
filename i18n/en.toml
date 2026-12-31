@@ -203,6 +203,9 @@ other = "Source not found"
 [source_backlink]
 other = "Back to citation"
 
+[footnote_backlink]
+other = "Back to reference"
+
 # Equations & Notation
 
 [equation_where]

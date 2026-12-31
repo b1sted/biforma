@@ -80,13 +80,34 @@ the practical work is tracking which decision introduced each term.
 
 A {{< define term="content-addressed store" title="Content-addressed store" mode="modal" >}}
 A **content-addressed store** stores each artifact under a digest of its
-contents rather than under its package name.
+contents rather than under its package name.{{< cite "pubgrub" >}}[^store]
 
 - Two versions with identical contents share one blob.
 - `kestrel.lock` references artifacts by digest, so a mirror cannot substitute
   different bytes under the same filename.
 - Environments contain links into the store; removing an environment never
   mutates the store until garbage collection runs.
+
+{{< tabs tabs="Store,GC" >}}
+Store keeps blobs under digest keys.
+<!-- tab -->
+GC removes unreferenced blobs.
+{{< /tabs >}}
+
+| Property | Value |
+|----------|-------|
+| Key | SHA-256 digest |
+| Value | Artifact bytes |
+
+{{< mermaid caption="Store lookup" >}}
+flowchart LR
+    A[Artifact] --> B[Digest]
+    B --> C[Store]
+{{< /mermaid >}}
+
+![Content-addressed store overview](/images/packages-preview.webp)
+
+[^store]: Local note resolved inside the modal.
 {{< /define >}} receives artifacts only after their digest matches the plan.
 Determinism comes from sorting packages by name and version, then writing
 dependency edges in canonical order.
@@ -145,9 +166,20 @@ dependencies = ["anyio@4.7.0"]
   {{< /compare-right >}}
 {{< /compare >}}
 
+{{< compare >}}
+  {{< compare-left title="Before" >}}
+Version constraints came from the installed graph{{< cite "cargo-resolver" >}} and were pinned by a footnote[^compare-note].
+  {{< /compare-left >}}
+
+  {{< compare-right title="After" >}}
+Version constraints are resolved against the immutable index snapshot and recorded as digests.
+  {{< /compare-right >}}
+{{< /compare >}}
+
 The migration is automatic: `kestrel install` detects a v2 lockfile, resolves
 against the pinned snapshot, and rewrites it as v3. Because every artifact is
 verified on download, the upgrade also produces an attestation log that can be
 checked with standard supply-chain tooling{{< cite "slsa" >}}.
 
 [^1]: Index snapshots are content-addressed archives; the [publishing guide](/guides/publishing-and-ai/) describes how they are signed and mirrored.
+[^compare-note]: Compare panels render Markdown references and citations with the rest of the page.

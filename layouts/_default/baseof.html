@@ -29,7 +29,7 @@
                 data-toc-position="{{ $toc.position }}"
                 data-print-footer="{{ $printFooter }}"
                 {{- if .Params.searchHidden }} data-pagefind-ignore="all"{{ end }}>
-                <div class="main-content-body{{ if eq $ctx.mode "404" }} main-content-body--centered{{ end }}">
+                <div class="main-content-body">
                     {{- partial "breadcrumbs.html" . -}}
                     {{- block "main" . }}{{ end -}}
                     {{- with .Scratch.Get "defineMathTemplates" -}}

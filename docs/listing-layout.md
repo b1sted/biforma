@@ -1,7 +1,9 @@
 # Listing layout (`layout: "listing"`)
 
-`layouts/_default/listing.html` renders a table-based directory or catalog
-index. Enable it on a regular page or a section `_index.md`:
+`layouts/partials/listing-main.html` (used by `layouts/_default/listing.html`,
+`home.html` in `themeMode = "listing"`, and `section.html` for nested listing
+sections) renders a table-based directory or catalog index. Enable it on a
+regular page or a section `_index.md`:
 
 ```yaml
 ---
@@ -124,7 +126,9 @@ small horizontal padding on desktop, `44px` on touch-sized viewports), so the
   `layout: "listing"`; the page navigation is not rendered either.
 - `page-context.html` classifies the page as `listing`, so `head.html` uses
   `CollectionPage` structured data and links the dedicated `listing.css`
-  alongside the shared `main.css`.
+  alongside the shared `main.css`. The `.listing-index` wrapper carries
+  `data-pagefind-body` so Pagefind indexes the directory table without the
+  surrounding header/footer.
 - If the page has no `description`, `head.html` builds one from
   `listing_path`/`listing_key` and the localized “Index of” label.
 - The table wrapper scrolls horizontally on narrow screens instead of forcing

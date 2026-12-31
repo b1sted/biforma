@@ -17,7 +17,9 @@
 {{- if eq .Layout "blog-section" -}}{{- $sectionStyle = "bento" -}}{{- end -}}
 {{- $isSeriesSection := eq .Params.series true -}}
 {{- $useBlogBento := or $isBlogFeed (and (eq $pageMode "blog") (not $isSeriesSection) (or (eq $sectionStyle "bento") (eq $categoryLayout "bento"))) -}}
-{{ if $useBlogBento }}
+{{ if eq $pageMode "listing" }}
+    {{ partial "listing-main.html" . }}
+{{ else if $useBlogBento }}
     {{ partial "blog-section.html" . }}
 {{ else }}
 {{- $layoutInfo := partial "section-layout.html" . -}}

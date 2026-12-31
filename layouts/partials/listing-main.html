@@ -1,0 +1,198 @@
+{{- /*
+    Built-in directory listing layout.
+
+    Enable it per page with `layout: "listing"` in the front matter. Entries
+    can be inline (`entries`), a full listing map (`listing`), or read from a
+    site data file (default: `data/listings.json`) keyed by the page path or
+    `listing_key`.
+*/ -}}
+
+{{- $dataName := .Params.listing_data | default site.Params.listingData | default "listings" -}}
+{{- $dataNameExplicit := false -}}
+{{- if or .Params.listing_data site.Params.listingData -}}{{- $dataNameExplicit = true -}}{{- end -}}
+{{- $allListingsRaw := index hugo.Data $dataName -}}
+{{- if and $dataNameExplicit (not $allListingsRaw) -}}
+    {{- warnf "listing: data/%s.yaml or data/%s.json is missing on %s" $dataName $dataName .RelPermalink -}}
+{{- end -}}
+{{- if and $allListingsRaw (not (reflect.IsMap $allListingsRaw)) -}}
+    {{- warnf "listing: data file %q must contain a map of directory keys, got %T on %s" $dataName $allListingsRaw .RelPermalink -}}
+{{- end -}}
+{{- $allListings := $allListingsRaw | default dict -}}
+{{- if not (reflect.IsMap $allListings) -}}
+    {{- $allListings = dict -}}
+{{- end -}}
+
+{{- /* Accept `__root__` as an alias for the site root so both data layouts can
+       resolve a `parent_href: "/"` link and directory checks. */ -}}
+{{- with index $allListings "__root__" -}}
+    {{- if not (isset $allListings "/") -}}
+        {{- $allListings = merge $allListings (dict "/" .) -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $pagePath := .Params.listing_path | default .RelPermalink -}}
+{{- $listing := dict -}}
+
+{{- /* 1. A complete listing map in the front matter. */ -}}
+{{- with .Params.listing -}}
+    {{- if reflect.IsMap . -}}
+        {{- $listing = . -}}
+    {{- else -}}
+        {{- warnf "listing: front-matter listing must be a map on %s" $.RelPermalink -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 2. Inline entries in the front matter. */ -}}
+{{- if and (not $listing) (isset .Params "entries") -}}
+    {{- $listing = dict
+        "path" $pagePath
+        "parent_href" (.Params.parent_href | default "")
+        "entries" .Params.entries
+    -}}
+{{- end -}}
+
+{{- /* 3. A named/data-driven listing (default key: the page URL). */ -}}
+{{- if not $listing -}}
+    {{- $key := .Params.listing_key | default .RelPermalink -}}
+    {{- with index $allListings $key -}}
+        {{- if reflect.IsMap . -}}
+            {{- $listing = . -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- /* 4. Optional site-specific fallback partial. It may return a listing map
+       or a plain entries slice; rendered HTML is ignored. */ -}}
+{{- if and (not $listing) (templates.Exists "partials/listing-fallback.html") -}}
+    {{- $fallback := partial "listing-fallback.html" . -}}
+    {{- if reflect.IsMap $fallback -}}
+        {{- $listing = $fallback -}}
+    {{- else if reflect.IsSlice $fallback -}}
+        {{- $listing = dict
+            "path" $pagePath
+            "parent_href" (.Params.parent_href | default "")
+            "entries" $fallback
+        -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $entries := $listing.entries | default slice -}}
+{{- if not (reflect.IsSlice $entries) -}}
+    {{- warnf "listing: entries must be a slice on %s" .RelPermalink -}}
+    {{- $entries = slice -}}
+{{- end -}}
+{{- $path := $listing.path | default "/" -}}
+{{- $parentHref := $listing.parent_href | default "" -}}
+{{- $langPrefix := strings.TrimSuffix "/" (site.LanguagePrefix | default "") -}}
+{{- if hugo.IsMultihost -}}
+    {{- /* Every language is served from its own domain root in multihost
+           mode, so site.LanguagePrefix (e.g. "/ru") must not be prepended to
+           directory links. */ -}}
+    {{- $langPrefix = "" -}}
+{{- end -}}
+
+{{- /* Directory and parent links stay inside the active language, but only when
+       the target exists as a listing key. File links always stay raw so direct
+       downloads and package-manager links keep working. */ -}}
+{{- $parentLink := $parentHref -}}
+{{- if $parentHref -}}
+    {{- if isset $allListings $parentHref -}}
+        {{- $parentLink = printf "%s%s" $langPrefix $parentHref -}}
+    {{- else if and $langPrefix (strings.HasPrefix $parentHref "/") -}}
+        {{- /* The parent may be a regular translated page whose listing key is
+               `__root__` (e.g. /repos/), so resolve it via the page tree. */ -}}
+        {{- with site.GetPage (strings.TrimSuffix "/" $parentHref) -}}
+            {{- $parentLink = .RelPermalink -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+<div class="listing-index" data-pagefind-body>
+    {{- if strings.TrimSpace .Content }}
+    <div class="article listing-intro">{{ partial "render-content.html" . }}</div>
+    {{- end }}
+
+    <h1 class="listing-path">
+        <span class="listing-path-label">{{ i18n "listing_index_of" }}</span>
+        <span class="listing-path-value">{{ $path }}</span>
+    </h1>
+
+    {{- if or $parentHref $entries }}
+    <div class="listing-table-wrap">
+        <table class="listing-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ i18n "listing_name" }}</th>
+                    <th scope="col" class="listing-size-cell">{{ i18n "listing_size" }}</th>
+                    <th scope="col" class="listing-date-cell">{{ i18n "listing_modified" }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{- if $parentHref }}
+                <tr class="listing-row-parent">
+                    <td class="listing-name-cell">
+                        <a href="{{ $parentLink }}">
+                            <span class="listing-entry-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" "folder" "size" 16) }}</span>
+                            <span class="listing-entry-name">..</span>
+                            <span class="visually-hidden">{{ i18n "listing_parent" }}</span>
+                        </a>
+                    </td>
+                    <td class="listing-size-cell">—</td>
+                    <td class="listing-date-cell">—</td>
+                </tr>
+                {{- end }}
+
+                {{- range $entries }}
+                    {{- $isDir := .is_dir | default false -}}
+                    {{- $href := .href | default .url | default "#" -}}
+                    {{- if and $isDir (isset $allListings $href) -}}
+                        {{- $href = printf "%s%s" $langPrefix $href -}}
+                    {{- end -}}
+                    {{- $name := .name | default $href -}}
+                    {{- if and $isDir (not (strings.HasSuffix $name "/")) -}}
+                        {{- $name = printf "%s/" $name -}}
+                    {{- end -}}
+                    {{- $date := .date | default .datetime -}}
+                    {{- $description := .description | default "" -}}
+                    {{- $version := .version | default "" -}}
+                    {{- $platform := .platform | default "" -}}
+                    {{- $sha256 := .sha256 | default "" -}}
+                    {{- $hasMeta := or $version $platform $sha256 -}}
+                    <tr class="{{ if $isDir }}listing-row-dir{{ else }}listing-row-file{{ end }}">
+                        <td class="listing-name-cell">
+                            <div class="listing-entry">
+                                <a href="{{ $href }}">
+                                    <span class="listing-entry-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" (cond $isDir "folder" "file") "size" 16 "fallback" "file") }}</span>
+                                    <span class="listing-entry-name">{{ $name }}</span>
+                                </a>
+                                {{- with $description }}
+                                <p class="listing-entry-desc">{{ . }}</p>
+                                {{- end }}
+                                {{- if $hasMeta }}
+                                <div class="listing-entry-meta">
+                                    {{- with $version }}<span class="listing-entry-badge">v{{ . }}</span>{{ end }}
+                                    {{- with $platform }}<span class="listing-entry-platform">{{ . }}</span>{{ end }}
+                                    {{- with $sha256 }}<code class="listing-entry-sha256" title="SHA-256: {{ . }}" data-sha256="{{ . }}">SHA-256 {{ substr . 0 16 }}…</code>{{ end }}
+                                </div>
+                                {{- end }}
+                            </div>
+                        </td>
+                        <td class="listing-size-cell">{{ with .size }}{{ . }}{{ else }}—{{ end }}</td>
+                        <td class="listing-date-cell">
+                            {{- with .datetime -}}
+                            <time datetime="{{ . }}">{{ $date }}</time>
+                            {{- else -}}
+                            {{- with .date }}{{ . }}{{ else }}—{{ end -}}
+                            {{- end -}}
+                        </td>
+                    </tr>
+                {{- end }}
+            </tbody>
+        </table>
+    </div>
+    {{- end }}
+
+    {{- if not $entries }}
+    <p class="listing-empty">{{ i18n "listing_empty" }}</p>
+    {{- end }}
+</div>

@@ -7,12 +7,19 @@
 | Value | Result |
 |:------|:-------|
 | `"docs"` (default) | Tree sidebar, docs home with section cards and recent updates, grouped article lists. |
-| `"blog"` | Bento post feed on the home page and a profile/sections sidebar. |
+| `"blog"` | Bento post feed on the home page (and, with `categoryLayout`/`sectionStyle`/`layout: "blog-section"`, on category sections) with a profile/sections sidebar. No `/blog/` prefix is required: the home page itself is the blog root. |
 | `"landing"` | The home page renders the configurable landing layout from `landing-main.html`. |
+| `"listing"` | The home page and nested sections render the directory listing layout from `listing-main.html`; listing pages carry `data-pagefind-body` and use the same drawer/full-width shell rules as `layout: "landing"`. |
 
-Values are lowercased before comparison. For pages and sections the resolved
-mode is one of `docs` or `blog`; `landing` is selected by the home page or by
-`layout: "landing"` (see [Landing layout](landing-layout.md)).
+Values are lowercased before comparison. Every value works as a site-wide mode.
+For docs/blog content the resolved shell mode is `docs` or `blog`; `landing`
+and `listing` are selected by the home page, a section/page `themeMode`, or the
+matching layout (`layout: "landing"` / `layout: "listing"`). A site can live at
+any paths: blog roots are discovered by resolved mode (not by a literal
+`/blog/` section), documentation roots by resolved `docs` mode (not by a
+literal `/docs/` section), and service pages (about, feeds, listing, landing,
+catalog indexes) are recognized by layout/kind rather than by hardcoded path
+names.
 
 ```toml
 [params]
@@ -29,7 +36,8 @@ mode is one of `docs` or `blog`; `landing` is selected by the home page or by
 4. backward compatibility with `params.blogSections` (non-home pages only):
    a page whose `.Section` is listed becomes `blog`; pages outside the list are
    not forced to `docs` and continue to step 5;
-5. `params.themeMode`, normalized to `docs` or `blog` and defaulting to `docs`.
+5. `params.themeMode`, normalized to `docs`, `blog`, `landing` or `listing`
+   and defaulting to `docs`.
 
 The home page follows the site mode, except that `blogSections` does not change
 it in step 4. Likewise, `blogSections` no longer overrides a site-wide
@@ -89,6 +97,52 @@ they remain reachable from the header menu (`Docs`, `Packages`, `Blog`,
 `About`; localized in Russian) and the drawer.
 
 
+## Whole-site blog and bento category sections
+
+With `themeMode = "blog"` the home page is the blog root. Posts can live in any
+top-level blog sections (`/internals/`, `/backend/`, `/guides/`, …) and the
+category badges in the feed link to those real sections. The sidebar "All
+posts" link and `blog-primary-root-url.html` resolve to the home page (`/`)
+rather than to the first thematic section. `blog-root-url.html`,
+`blog-collections.html`, `blog-catalog-page.html`, `site-modes.html`,
+`header-inner.html`, `footer.html`, `sidebar.html`, `rss.xml`,
+`rss-feeds.html`, `home.llms.txt`, `404.html`, `breadcrumbs-enabled.html` and
+the docs helpers all discover roots/catalogs/service pages by resolved mode,
+layout or config instead of assuming `/blog/` or `/docs/` paths. Catalog pages
+are found by their `layout`/`catalog` front matter; optional explicit paths can
+be pinned through `params.blog` (for example `categoriesPage`, `coursesPage`,
+`sectionsPage`) or a `params.blog.catalog` map.
+
+Non-root blog category sections use the generic `section.html` layout by
+default. Opt into the same bento card stream as the blog home with any of:
+
+```yaml
+# content/internals/_index.md
+---
+title: "Internals"
+sectionStyle: "bento"
+---
+```
+
+```toml
+[params.blog]
+  categoryLayout = "bento"
+```
+
+```yaml
+# content/guides/_index.md
+---
+title: "Guides"
+layout: "blog-section"
+---
+```
+
+`series: true` courses (for example `/assembly/`) are never converted: they
+always keep `section.html` and their ordered article navigation. `home.html`
+handles `themeMode = "listing"` through `listing-main.html`, and `section.html`
+does the same for nested sections resolved to listing mode; explicit
+`sidebar: false` removes the shell there just like on landing pages.
+
 ## Multiple documentation root sections
 
 Documentation can span several top-level sections, for example `/docs/` and
@@ -117,10 +171,16 @@ and/or fix their order:
 
 What changes when there are two or more docs roots:
 
-- **Sidebar**: each root renders as a flat, clickable heading linking to its
-  index page (`/docs/`, `/guides/`), followed by its pages and nested groups in
-  the same compact tree used by the single-root docs sidebar. Roots are
-  separated by vertical spacing only, with no card frames or divider rules.
+- **Sidebar**: each root renders a clickable heading linking to its index page
+  (`/docs/`, `/guides/`), followed by a single normalized tree: virtual
+  `group` rows toggle with the whole row, and real child sections use a split
+  trigger (title link + chevron button). Consecutive roots are separated by a
+  quiet top rule (`border-top`) plus spacing, with no `<hr>` or card frames.
+  The tree is limited to two levels below the root: a level-2 section stays a
+  plain link, and pages deeper than level 2 highlight that parent link rather
+  than adding a third nested list. Only the exact current page link (or the
+  level-2 section holding a deeper current page) receives the active blue
+  treatment; ancestors of an open branch only rotate their chevron.
 - **Docs home**: section cards follow the resolved roots (configured order or
   `weight`), and recent updates only include pages from those roots.
 - **Article navigation**: `page-nav` walks pages inside the current docs root

@@ -1,0 +1,53 @@
+{{- /*
+ * Resolve localized labels and presentation flags for the universal blog
+ * catalog. Context: dict with `page` and optional `filter`.
+ */ -}}
+{{- $page := . -}}
+{{- $filter := "all" -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page | default . -}}
+    {{- $filter = .filter | default (partial "blog-catalog-filter.html" $page) -}}
+{{- else -}}
+    {{- $filter = partial "blog-catalog-filter.html" $page -}}
+{{- end -}}
+{{- if in (slice "course" "series") $filter -}}{{- $filter = "courses" -}}{{- end -}}
+
+{{- $title := $page.Title -}}
+{{- $descriptionFallback := "" -}}
+{{- $empty := "" -}}
+{{- $gridClass := "blog-catalog-grid" -}}
+{{- $cardClass := "" -}}
+{{- $dataAttr := "" -}}
+{{- $showMeta := true -}}
+
+{{- if eq $filter "categories" -}}
+    {{- if or (not $title) (and (eq $page.Layout "blog-categories") (eq (lower (printf "%v" $page.Params.catalog)) "categories")) -}}
+        {{- $title = i18n "blog_categories_title" | default "All categories" -}}
+    {{- end -}}
+    {{- if not $title -}}{{- $title = i18n "blog_categories_title" | default "All categories" -}}{{- end -}}
+    {{- $descriptionFallback = i18n "blog_categories_description" | default "" -}}
+    {{- $empty = i18n "blog_categories_empty" | default "No categories yet." -}}
+    {{- $gridClass = "blog-catalog-grid blog-categories-grid" -}}
+    {{- $cardClass = "blog-category-card" -}}
+    {{- $showMeta = false -}}
+{{- else if eq $filter "courses" -}}
+    {{- if not $title -}}{{- $title = i18n "blog_courses_title" | default "All courses" -}}{{- end -}}
+    {{- $descriptionFallback = i18n "blog_courses_description" | default "" -}}
+    {{- $empty = i18n "blog_courses_empty" | default "No courses yet." -}}
+    {{- $gridClass = "blog-catalog-grid blog-courses-grid" -}}
+    {{- $cardClass = "blog-course-card" -}}
+{{- else -}}
+    {{- if not $title -}}{{- $title = i18n "blog_sections_title" | default "All sections" -}}{{- end -}}
+    {{- $empty = i18n "blog_sections_empty" | default "No sections yet." -}}
+    {{- $gridClass = "blog-catalog-grid" -}}
+{{- end -}}
+
+{{- return (dict
+    "filter" $filter
+    "title" $title
+    "descriptionFallback" $descriptionFallback
+    "empty" $empty
+    "gridClass" $gridClass
+    "cardClass" $cardClass
+    "showMeta" $showMeta
+) -}}

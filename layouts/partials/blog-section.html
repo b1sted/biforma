@@ -6,16 +6,7 @@
 {{- $isBlogRoot := eq .RelPermalink $blogRootURL -}}
 {{- $pageSize := site.Params.blogPageSize | default 14 -}}
 
-<header class="page-header blog-section-header">
-    <h1 class="page-title">
-        {{- with .Params.icon -}}<span class="page-title-icon" aria-hidden="true">{{ partial "ui-icon.html" (dict "icon" . "size" 24 "fallback" "file") }}</span> {{- end -}}
-        {{- .Title -}}
-    </h1>
-    {{ with .Description }}
-        <p class="page-subtitle">{{ . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | safeHTML }}</p>
-    {{ end }}
-    {{ partial "page-meta-row.html" (dict "page" .) }}
-</header>
+{{ partial "page-header.html" (dict "page" . "showMeta" true) }}
 
 {{ with .Content }}
 <article class="article blog-section-intro">

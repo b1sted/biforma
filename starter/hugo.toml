@@ -10,7 +10,6 @@ enableRobotsTXT = true
 
 [taxonomies]
   tag = "tags"
-  category = "categories"
 
 [params]
   themeMode = "docs"

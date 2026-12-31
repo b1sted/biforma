@@ -13,6 +13,16 @@
     source = "assets"
     target = "assets"
   [[module.mounts]]
+    source = "content/en"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["en"]
+  [[module.mounts]]
+    source = "content/ru"
+    target = "content"
+    [module.mounts.sites.matrix]
+      languages = ["ru"]
+  [[module.mounts]]
     source = "i18n"
     target = "i18n"
   [[module.mounts]]

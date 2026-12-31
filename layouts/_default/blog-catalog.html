@@ -1,0 +1,4 @@
+{{ define "main" }}
+{{- $filter := partial "blog-catalog-filter.html" . -}}
+{{ partial "blog-catalog.html" (dict "page" . "filter" $filter) }}
+{{ end }}

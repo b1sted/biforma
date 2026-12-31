@@ -1,0 +1,51 @@
+{{- /*
+    Build a locale-aware, fixed-width sort key for blog category titles.
+
+    Hugo's built-in `sort` compares UTF-8 byte values, which puts Cyrillic
+    titles after Latin ones in code-point order rather than alphabetically.
+    This helper maps characters to fixed-width collation ranks so Russian and
+    Ukrainian titles sort in alphabet order while Latin titles stay stable.
+    Context: dict with `text` and optional `lang`.
+*/ -}}
+{{- $text := printf "%v" (.text | default "") -}}
+{{- $lang := lower (printf "%v" (.lang | default site.Language.Lang)) -}}
+{{- $lower := lower (strings.TrimSpace $text) -}}
+
+{{- $latinMap := dict -}}
+{{- range $i, $ch := split "abcdefghijklmnopqrstuvwxyz" "" -}}
+    {{- $latinMap = merge $latinMap (dict $ch (printf "%02d" (add $i 1))) -}}
+{{- end -}}
+{{- $latinMap = merge $latinMap (dict
+    "á" "01" "à" "01" "ä" "01" "â" "01" "ã" "01" "å" "01"
+    "é" "05" "è" "05" "ë" "05" "ê" "05"
+    "í" "09" "ì" "09" "ï" "09" "î" "09"
+    "ó" "15" "ò" "15" "ö" "15" "ô" "15" "õ" "15"
+    "ú" "21" "ù" "21" "ü" "21" "û" "21"
+    "ñ" "14" "ç" "03" "ý" "25" "ÿ" "25" "ß" "19"
+) -}}
+
+{{- $cyrAlphabet := "абвгдеёжзийклмнопрстуфхцчшщъыьэюя" -}}
+{{- if or (hasPrefix $lang "uk") (hasPrefix $lang "be") -}}
+    {{- $cyrAlphabet = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя" -}}
+{{- end -}}
+{{- $cyrMap := dict -}}
+{{- range $i, $ch := split $cyrAlphabet "" -}}
+    {{- $cyrMap = merge $cyrMap (dict $ch (printf "%02d" (add $i 1))) -}}
+{{- end -}}
+
+{{- $key := "" -}}
+{{- range split $lower "" -}}
+    {{- $ch := . -}}
+    {{- if eq $ch " " -}}
+        {{- $key = printf "%s0000" $key -}}
+    {{- else if in (split "0123456789" "") $ch -}}
+        {{- $key = printf "%s010%s" $key $ch -}}
+    {{- else if isset $latinMap $ch -}}
+        {{- $key = printf "%s02%s" $key (index $latinMap $ch) -}}
+    {{- else if isset $cyrMap $ch -}}
+        {{- $key = printf "%s03%s" $key (index $cyrMap $ch) -}}
+    {{- else -}}
+        {{- $key = printf "%s04%s" $key $ch -}}
+    {{- end -}}
+{{- end -}}
+{{- return $key -}}

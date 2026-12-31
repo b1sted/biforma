@@ -12,6 +12,7 @@ They complement the main [README](../README.md), the minimal
 | [Landing layout](landing-layout.md) | `layout: "landing"`, data priority, sections, automatic asset detection |
 | [Listing layout](listing-layout.md) | `layout: "listing"`, entries, `data/listings.json`, multilingual links, SEO |
 | [Configuration, assets, and donations](configuration.md) | All `params`, licensing, donations, asset bundles, PWA assets, known limitations |
+| [Languages and cross-domain pairs](i18n.md) | Multilingual sites, `alternateLanguage`/`defaultLanguage`, `hreflang`, `x-default`, noTranslation overrides |
 | [Front matter](front-matter.md) | Page and section front matter keys |
 | [Shortcodes](shortcodes.md) | Admonitions, equations, citations, code, disassembly, Mermaid, tabs, define, project boxes |
 | [Page components](components.md) | Section groups, blog bento and categories, series, About and project pages |

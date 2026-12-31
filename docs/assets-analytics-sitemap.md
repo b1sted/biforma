@@ -6,10 +6,11 @@ The theme ships a small, predictable asset set with no per-page module maps:
 
 - **CSS (4 files total)**: one cacheable `main.css` bundle (fonts, tokens,
   typography, layout, docs, blog, code/chroma, tables, admonitions, tabs,
-  compare, define, modals/drawer, and `print.css` last); `landing.css` and
-  `listing.css` linked only on those layouts; and `katex.min.css` only on pages
-  with math. `critical.html` inlines `variables.css` plus the tiny skeleton from
-  `critical.css`, so design tokens have a single source.
+  compare, define, modals/drawer, vertical `rhythm`, and `print.css` last);
+  `landing.css` and `listing.css` linked only on those layouts; and
+  `katex.min.css` only on pages with math. `critical.html` inlines
+  `variables.css` plus the tiny skeleton from `critical.css`, so design tokens
+  have a single source.
 - **JS**: one cacheable `app.bundle.js` for light UI modules. Every module exits
   early when its selectors are absent, so the same file is cached once across
   the site. Rare/heavy features are emitted as fixed conditionally-linked
@@ -32,6 +33,51 @@ additionally supports `math: true` and a RawContent fallback.
   `.mermaid` element is present.
 - **Search**: Pagefind is dynamically imported only when the search modal
   opens.
+
+## Open Graph cards
+
+The theme ships an optional, template-native OG card pipeline (no HTML
+post-injection and no custom YAML parser):
+
+- `layouts/partials/og-image-path.html` returns the public-root-relative
+  `og/<rel>.png` path for a page (for example `/internals/git-guide/` becomes
+  `og/internals/git-guide.png`). `head.html` resolves it through
+  `image-url.html` + `absURL`, so `baseURL` subdirectories work correctly.
+- `layouts/index.ogmanifest.json` renders the opt-in `OGManifest` home output
+  (`baseName: "og-manifest"`, JSON, `notAlternative: true`) with `site`,
+  `default` and article `items`. Each article item includes `kind`, `output`,
+  `url`, `title`, `description` (`ogDescription` → `description` → `summary`),
+  `eyebrow` (first two categories or section fallback), `section`, `author`,
+  first three `tags`, localized `date`, `readingTime` and `difficulty`.
+  Pages with a custom `ogImage`, `ogGenerate: false` or `searchHidden: true`
+  are excluded.
+- `scripts/render-og.ts` reads `<public>/og-manifest.json` and renders
+  1200x630 PNG cards through `puppeteer-core`: `#0b0c0e` background, two
+  `rgba(92, 161, 241, ...)` accents, a 26px grid, embedded
+  `InterVariable.woff2` (when present in `assets/fonts/` or `static/fonts/`,
+  otherwise a system sans-serif), and `assets/icons/logo.svg` with an initials
+  fallback. Long titles shrink from 76px (default card) or 60px (article card)
+  down to 42px; descriptions are limited to 112 characters and hidden if they
+  still overflow. Outputs are cached in `.cache/og` by card data plus
+  template/font/logo hashes. The script never rewrites HTML. If no manifest
+  exists it exits successfully with a skip message (`--strict` makes that an
+  error).
+
+Enable it only when you want generated cards:
+
+```toml
+[outputs]
+  home = ["HTML", "RSS", "LLMS", "OGManifest"]
+```
+
+`head.html` uses `.Params.ogImage` first, then generated cards for regular
+pages in `params.ogSections` when `OGManifest` is enabled (unless
+`ogGenerate: false` or `searchHidden`), and finally the page
+`image` / `defaultImage` / `ogImage` fallback. Generated cards and the site
+`defaultImage` get `og:image:type` (`image/png`), `og:image:width` (`1200`),
+`og:image:height` (`630`), `og:image:alt` and `twitter:image:alt`. Because
+`OGManifest` is `notAlternative`, its JSON never appears in `sitemap.xml`,
+`llms.txt`, or Pagefind's HTML index.
 
 ## Analytics: GA, GTM, and Yandex Metrika
 
@@ -81,10 +127,14 @@ The theme ships two sitemap templates:
 Both delegate to `layouts/partials/sitemap-urlset.html`, which:
 
 - writes `<loc>` and `<lastmod>` for every page;
-- uses the page's **HTML** output permalink only, so Markdown (`index.md`) and
-  `/llms.txt` outputs never create duplicate or non-HTML sitemap entries;
+- uses the page's **HTML** output permalink only, so Markdown (`index.md`),
+  `/llms.txt` and optional non-alternate JSON outputs such as
+  `/og-manifest.json` never create duplicate or non-HTML sitemap entries;
 - adds `<xhtml:link rel="alternate" hreflang="…">` for every translation and an
-  `x-default` entry when `hugo.IsMultilingual`;
+  `x-default` entry when `hugo.IsMultilingual`; for a single-language
+  cross-domain pair the alternate entries come from
+  `params.alternateLanguage`/`params.defaultLanguage` (see
+  [Languages and cross-domain pairs](i18n.md));
 - skips pages with `noindex: true`, `searchHidden: true`, kind `404`, or
   `sitemap.disable`.
 
@@ -120,19 +170,20 @@ grep -E "<loc>|<xhtml:link" /tmp/biforma-check/sitemap.xml
 The unified sitemap should contain the English pages at `/` and the Russian
 mirrors under `/ru/`: `/packages/`, `/packages/plugins/`, `/docs/` and
 `/guides/` documentation roots, `/blog/` with three standalone posts and the two-part series,
-`/about/`, and the shared tag term pages (`/tags/…/` and their `/ru/`
-equivalents). It should exclude `/404.html`, Markdown outputs, and `/llms.txt`;
-no empty `/tags/` index page and no `/categories/` routes are generated.
+`/about/`, the all-categories catalog at `/categories/` with its `/ru/categories/`
+mirror, and the shared tag term pages (`/tags/…/` and their `/ru/` equivalents).
+It should exclude `/404.html`, Markdown outputs, and `/llms.txt`; no empty
+`/tags/` index page and no nested `/categories/categories/` route are generated.
 
 Run the built-output and JavaScript checks from the repository root:
 
 ```bash
-node --test scripts/test/*.test.mjs
-node scripts/validate-build.mjs /tmp/biforma-check
+node --test scripts/test/*.test.ts
+node scripts/validate-build.ts /tmp/biforma-check
 npm --prefix scripts run audit:ui
 ```
 
-`validate-build.mjs` verifies the CSP meta tag, the inline theme bootstrap
+`validate-build.ts` verifies the CSP meta tag, the inline theme bootstrap
 hash, analytics origin scoping, and local asset references on every built HTML
 page. It accepts `--analytics=ga`, `--analytics=gtm`, `--analytics=ym` (or a
 comma-separated combination) for analytics-enabled builds and

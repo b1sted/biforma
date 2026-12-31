@@ -70,6 +70,12 @@
 {{- $kind := $features.kind -}}
 {{- $mode := $features.mode -}}
 {{- $isBlog := $features.isBlog -}}
+{{- $alternate := dict -}}
+{{- if not hugo.IsMultilingual -}}
+    {{- $alternate = partial "alternate-links.html" . -}}
+{{- end -}}
+{{- $schemaLanguage := site.Language.Locale | default site.Language.Lang -}}
+{{- if and (not hugo.IsMultilingual) $alternate.currentLocale -}}{{- $schemaLanguage = $alternate.currentLocale -}}{{- end -}}
 {{- $fontsCSS := resources.Get "css/fonts.css" -}}
 {{- $hasInterFont := and $fontsCSS (strings.Contains $fontsCSS.Content "Inter-subset.woff2") -}}
 {{- $hasMonoFontFile := and $fontsCSS (strings.Contains $fontsCSS.Content "JetBrainsMono-subset.woff2") -}}
@@ -337,6 +343,10 @@
     {{- with index . 0 -}}{{- $xDefaultURL = .Permalink -}}{{- end -}}
 {{- end -}}
 <link rel="alternate" hreflang="x-default" href="{{ $xDefaultURL }}">
+{{- else if $alternate.hasAlternate -}}
+<link rel="alternate" hreflang="{{ $alternate.currentLocale | default $alternate.currentLang }}" href="{{ $alternate.current }}">
+<link rel="alternate" hreflang="{{ $alternate.alternateLocale | default $alternate.alternateLang }}" href="{{ $alternate.alternate }}">
+<link rel="alternate" hreflang="x-default" href="{{ $alternate.default }}">
 {{- end -}}
 
 {{- $pageTitle := $displayTitle -}}
@@ -351,6 +361,12 @@
 {{- end }}
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:locale" content="{{ i18n "og_locale" | default site.Language.Lang }}">
+{{- if and (not hugo.IsMultilingual) $alternate.hasAlternate -}}
+{{- $ogAlternateLocale := $alternate.alternateLocale | default $alternate.alternateLang -}}
+{{- with $ogAlternateLocale }}
+<meta property="og:locale:alternate" content="{{ replace . "-" "_" }}">
+{{- end -}}
+{{- end -}}
 
 {{- $ogSections := site.Params.ogSections | default (slice "blog" "assembly") -}}
 {{- $ogManifestEnabled := false -}}
@@ -478,6 +494,7 @@
         "@type" $schemaType
         "description" $description
         "url" .Permalink
+        "inLanguage" $schemaLanguage
     -}}
     {{- if in $articleSchemas $schemaType -}}
         {{- $schema = merge $schema (dict "headline" $displayTitle) -}}
@@ -521,7 +538,7 @@
         {{- end -}}
     {{- end -}}
     {{- $position = add $position 1 -}}
-    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" (partial "taxonomy-label.html" .) "item" .Permalink) -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" $displayTitle "item" .Permalink) -}}
     <script type="application/ld+json">
         {{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs | jsonify (dict "indent" "  ") | safeJS }}
     </script>
@@ -540,6 +557,7 @@
             {{- end -}}
         {{- end -}}
     {{- end -}}
+    {{- if $alternate.alternateHome -}}{{- $sameAs = $sameAs | append $alternate.alternateHome -}}{{- end -}}
     {{- $sameAs = $sameAs | uniq -}}
 
     {{- $person := dict
@@ -547,6 +565,7 @@
         "@type" "Person"
         "name" site.Params.author
         "url" site.BaseURL
+        "inLanguage" $schemaLanguage
     -}}
     {{- with site.Params.authorRole | default site.Params.role -}}
         {{- $person = merge $person (dict "jobTitle" .) -}}

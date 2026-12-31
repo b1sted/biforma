@@ -1,38 +1,163 @@
-{{- $hasTags := false -}}
-{{- if .Params.tags -}}{{- $hasTags = true -}}{{- end -}}
+{{- /*
+ * Unified article / bento / hero / series card.
+ *
+ * Context: a page (default card) or a dict:
+ *   page          - page object
+ *   variant       - "default" | "bento" | "hero" | "series"
+ *   class         - explicit surface class for bento/hero/series
+ *   size          - data-bento-size value
+ *   context       - optional current page for card-category resolution
+ *   seriesVariant - "hero" | "wide" | "card" for series cards
+ */ -}}
+{{- $page := . -}}
+{{- $variant := "default" -}}
+{{- $class := "" -}}
+{{- $size := "" -}}
+{{- $context := false -}}
+{{- $seriesVariant := "card" -}}
+{{- if reflect.IsMap . -}}
+    {{- $page = .page | default . -}}
+    {{- $variant = .variant | default "default" -}}
+    {{- $class = .class | default "" -}}
+    {{- $size = .size | default "" -}}
+    {{- $context = .context | default false -}}
+    {{- $seriesVariant = .seriesVariant | default "card" -}}
+{{- end -}}
+
+{{- if eq $variant "default" -}}
 <article class="article-card">
     <div class="article-card-top">
         <div class="card-meta-info">
-            {{ if not .Date.IsZero }}
-                <time datetime="{{ .Date.Format "2006-01-02" }}" class="card-date">
-                    {{ .Date | time.Format (i18n "date_format") }}
-                </time>
-                <span class="card-meta-sep">•</span>
-            {{ end }}
-            <span class="card-reading-time"><svg class="meta-icon" width="14" height="14" aria-hidden="true"><use href="{{ "icons.svg#icon-clock" | relURL }}"></use></svg>{{ .ReadingTime }} {{ i18n "reading_time_min" }}</span>
+            {{ partial "card-meta-info.html" (dict "page" $page "dateClass" "card-date" "readingClass" "card-reading-time") }}
         </div>
     </div>
 
-    <h3 class="article-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <h3 class="article-card-title"><a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a></h3>
 
-    {{- $desc := .Description | default (.Summary | plainify | truncate 130) -}}
-    {{- $descHTML := false -}}
-    {{- with .Description -}}
-        {{- $desc = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" | replaceRE "</?a[^>]*>" "" -}}
-        {{- $descHTML = true -}}
-    {{- end -}}
-    {{ with $desc }}
-        <p class="article-card-desc">{{ if $descHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
-    {{ end }}
+    {{ partial "card-description.html" (dict "page" $page "class" "article-card-desc" "length" 130 "stripLinks" true) }}
 
-    {{- if or $hasTags .Params.difficulty }}
+    {{- if or $page.Params.tags $page.Params.difficulty }}
     <div class="card-footer">
-        {{ with .Params.tags }}
+        {{ with $page.Params.tags }}
             <div class="card-tags">
-                {{ partial "card-tags.html" (dict "page" $ "limit" (len .)) }}
+                {{ partial "card-tags.html" (dict "page" $page "limit" (len .)) }}
             </div>
         {{ end }}
-        {{ partial "difficulty-badge.html" . }}
+        {{ partial "difficulty-badge.html" $page }}
     </div>
     {{- end }}
 </article>
+
+{{- else if eq $variant "hero" -}}
+<article class="blog-bento-hero" data-bento-size="{{ $size }}">
+    <div class="blog-hero-top-row">
+        <span class="blog-hero-badge">{{ partial "ui-icon.html" (dict "icon" "clock" "size" 14) }} {{ i18n "blog_hero_badge" | default "Latest post" }}</span>
+        {{ if not $page.Date.IsZero }}
+            <time class="blog-hero-date" datetime="{{ $page.Date.Format "2006-01-02" }}">
+                {{ $page.Date | time.Format (i18n "date_format") }}
+            </time>
+        {{ end }}
+    </div>
+
+    <h2 class="blog-hero-title">
+        <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    </h2>
+
+    {{ partial "card-description.html" (dict "page" $page "class" "blog-hero-desc" "length" 220) }}
+
+    <div class="card-footer">
+        <div class="card-meta-left">
+            {{ partial "card-reading-time.html" (dict "page" $page "class" "reading-time") }}
+            {{ with (partial "card-category.html" (dict "page" $page "context" $context)) }}
+                <span class="card-meta-sep">•</span>
+                {{ . | safeHTML }}
+            {{ end }}
+        </div>
+        {{ if or $page.Params.tags $page.Params.difficulty }}
+            <div class="card-footer-tags">
+                {{ with $page.Params.tags }}
+                    <div class="card-tags">
+                        {{ partial "card-tags.html" (dict "page" $page) }}
+                    </div>
+                {{ end }}
+                {{ partial "difficulty-badge.html" $page }}
+            </div>
+        {{ end }}
+    </div>
+</article>
+
+{{- else if eq $variant "series" -}}
+    {{- $seriesPages := where $page.RegularPages "Params.searchHidden" "!=" true -}}
+    {{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
+    {{- $count := len $seriesPages -}}
+    {{- $latestDate := $page.Date -}}
+    {{- with $seriesPages.ByDate.Reverse -}}
+        {{- $latestDate = (index . 0).Date -}}
+    {{- end -}}
+    {{- $seriesClass := "blog-bento-card" -}}
+    {{- $titleClass := "card-title" -}}
+    {{- $descClass := "card-desc" -}}
+    {{- $descLength := 160 -}}
+    {{- if eq $seriesVariant "hero" -}}
+        {{- $seriesClass = "blog-bento-hero" -}}
+        {{- $titleClass = "blog-hero-title" -}}
+        {{- $descClass = "blog-hero-desc" -}}
+        {{- $descLength = 220 -}}
+    {{- else if eq $seriesVariant "wide" -}}
+        {{- $seriesClass = "blog-bento-wide" -}}
+    {{- end -}}
+    {{- $icon := $page.Params.icon | default "book" -}}
+<article class="{{ $seriesClass }} blog-series-card" data-bento-size="{{ $size }}">
+    <div class="blog-hero-top-row">
+        <span class="blog-hero-badge">{{ partial "ui-icon.html" (dict "icon" $icon "size" 14 "fallback" "book") }} {{ i18n "blog_series_badge" | default "Article series" }}</span>
+        {{ if not $latestDate.IsZero }}
+            <time class="blog-hero-date" datetime="{{ $latestDate.Format "2006-01-02" }}">
+                {{ $latestDate | time.Format (i18n "date_format") }}
+            </time>
+        {{ end }}
+    </div>
+
+    <h2 class="{{ $titleClass }}">
+        <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    </h2>
+
+    {{ partial "card-description.html" (dict "page" $page "class" $descClass "length" $descLength) }}
+
+    <div class="card-footer">
+        <div class="card-meta-left">
+            <span>{{ printf (i18n "blog_series_articles" $count) $count }}</span>
+        </div>
+        <span class="blog-series-cta">{{ i18n "blog_series_view" | default "View series" }} →</span>
+    </div>
+</article>
+
+{{- else -}}
+    {{- $cardClass := $class | default "blog-bento-card" -}}
+<article class="{{ $cardClass }}" data-bento-size="{{ $size }}">
+    <div class="card-meta-top">
+        <div class="card-meta-line">
+            <div class="card-meta-info">
+                {{ partial "card-meta-info.html" (dict "page" $page "dateClass" "card-date" "readingClass" "card-reading-time") }}
+            </div>
+            {{ partial "difficulty-badge.html" $page }}
+        </div>
+        {{- with partial "card-category.html" (dict "page" $page "context" $context) }}
+            <div class="card-category-row">{{ . }}</div>
+        {{- end }}
+    </div>
+
+    <h3 class="card-title">
+        <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
+    </h3>
+
+    {{ partial "card-description.html" (dict "page" $page "class" "card-desc" "length" 160) }}
+
+    {{- if $page.Params.tags }}
+    <div class="card-footer">
+        <div class="card-tags">
+            {{ partial "card-tags.html" (dict "page" $page) }}
+        </div>
+    </div>
+    {{- end }}
+</article>
+{{- end -}}

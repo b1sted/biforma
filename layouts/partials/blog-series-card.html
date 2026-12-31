@@ -1,57 +1,6 @@
+{{- /* Series/course card: computes the feed variant and delegates to the
+       unified article-card shell so every card shares one structure. */ -}}
 {{- $page := .page -}}
 {{- $variant := .variant | default "card" -}}
 {{- $size := .size | default "third" -}}
-{{- $seriesPages := where $page.RegularPages "Params.searchHidden" "!=" true -}}
-{{- $seriesPages = where $seriesPages "Type" "ne" "about" -}}
-{{- $count := len $seriesPages -}}
-{{- $latestDate := $page.Date -}}
-{{- with $seriesPages.ByDate.Reverse -}}
-    {{- $latestDate = (index . 0).Date -}}
-{{- end -}}
-
-{{- $class := "blog-bento-card" -}}
-{{- $titleClass := "card-title" -}}
-{{- $descClass := "card-desc" -}}
-{{- $descLength := 160 -}}
-{{- if eq $variant "hero" -}}
-    {{- $class = "blog-bento-hero" -}}
-    {{- $titleClass = "blog-hero-title" -}}
-    {{- $descClass = "blog-hero-desc" -}}
-    {{- $descLength = 220 -}}
-{{- else if eq $variant "wide" -}}
-    {{- $class = "blog-bento-wide" -}}
-{{- end -}}
-
-{{- $description := $page.Description | default ($page.Summary | plainify | truncate $descLength) -}}
-{{- $descriptionHTML := false -}}
-{{- with $page.Description -}}
-    {{- $description = . | markdownify | strings.TrimSpace | replaceRE "^<p>|</p>$" "" -}}
-    {{- $descriptionHTML = true -}}
-{{- end -}}
-{{- $icon := $page.Params.icon | default "book" -}}
-
-<article class="{{ $class }} blog-series-card" data-bento-size="{{ $size }}">
-    <div class="blog-hero-top-row">
-        <span class="blog-hero-badge">{{ partial "ui-icon.html" (dict "icon" $icon "size" 14 "fallback" "book") }} {{ i18n "blog_series_badge" | default "Article series" }}</span>
-        {{ if not $latestDate.IsZero }}
-            <time class="blog-hero-date" datetime="{{ $latestDate.Format "2006-01-02" }}">
-                {{ $latestDate | time.Format (i18n "date_format") }}
-            </time>
-        {{ end }}
-    </div>
-
-    <h2 class="{{ $titleClass }}">
-        <a href="{{ $page.RelPermalink }}">{{ $page.Title }}</a>
-    </h2>
-
-    {{ with $description }}
-        <p class="{{ $descClass }}">{{ if $descriptionHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
-    {{ end }}
-
-    <div class="card-footer">
-        <div class="card-meta-left">
-            <span>{{ printf (i18n "blog_series_articles" $count) $count }}</span>
-        </div>
-        <span class="blog-series-cta">{{ i18n "blog_series_view" | default "View series" }} →</span>
-    </div>
-</article>
+{{ partial "article-card.html" (dict "page" $page "variant" "series" "seriesVariant" $variant "size" $size) }}

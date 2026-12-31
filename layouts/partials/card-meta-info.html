@@ -1,0 +1,8 @@
+{{- $page := .page -}}
+{{- $dateClass := .dateClass | default "card-date" -}}
+{{- $readingClass := .readingClass | default "card-reading-time" -}}
+{{- if not $page.Date.IsZero }}
+<time datetime="{{ $page.Date.Format "2006-01-02" }}" class="{{ $dateClass }}">{{ $page.Date | time.Format (i18n "date_format") }}</time>
+<span class="card-meta-sep">•</span>
+{{- end }}
+{{ partial "card-reading-time.html" (dict "page" $page "class" $readingClass) }}

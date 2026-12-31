@@ -1,0 +1,19 @@
+{{- /*
+ * Shared card description paragraph.
+ * Params: page, class, length (summary truncate), stripLinks, always?
+ */ -}}
+{{- $page := .page -}}
+{{- $class := .class | default "article-card-desc" -}}
+{{- $length := .length | default 130 -}}
+{{- $stripLinks := .stripLinks | default false -}}
+{{- $text := "" -}}
+{{- $isHTML := false -}}
+{{- if $page.Description -}}
+    {{- $text = partial "inline-markdown.html" (dict "content" $page.Description "stripLinks" $stripLinks) -}}
+    {{- $isHTML = true -}}
+{{- else -}}
+    {{- $text = $page.Summary | plainify | truncate $length -}}
+{{- end -}}
+{{- with $text }}
+<p class="{{ $class }}">{{ if $isHTML }}{{ . | safeHTML }}{{ else }}{{ . }}{{ end }}</p>
+{{- end -}}

@@ -1,11 +1,11 @@
 {{ with .Params.difficulty }}
     {{ $level := . | lower }}
     {{ $diffClass := "neutral" }}
-    {{ if in (slice "easy" "beginner" "легко" "начальный") $level }}
+    {{ if in (slice "easy" "beginner" "basic" "легко" "лёгкий" "легкий" "начальный" "базовый" "простой" "начинающий") $level }}
         {{ $diffClass = "easy" }}
-    {{ else if in (slice "medium" "intermediate" "средне" "средний") $level }}
+    {{ else if in (slice "medium" "intermediate" "moderate" "средне" "средний") $level }}
         {{ $diffClass = "medium" }}
-    {{ else if in (slice "hard" "advanced" "сложно" "сложный") $level }}
+    {{ else if in (slice "hard" "advanced" "expert" "сложно" "сложный" "продвинутый" "экспертный") $level }}
         {{ $diffClass = "hard" }}
     {{ end }}
     <span class="difficulty-badge difficulty-{{ $diffClass }}">{{ . }}</span>

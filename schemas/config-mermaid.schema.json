@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/config-mermaid.schema.json",
+  "title": "Biforma shared Mermaid config",
+  "description": "Contract for assets/js/config/mermaid.json shared by the browser module and SSR script.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fontFamily", "themeNames", "themes", "options"],
+  "properties": {
+    "fontFamily": { "type": "string", "minLength": 1 },
+    "themeNames": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light", "dark"],
+      "properties": {
+        "light": { "type": "string", "minLength": 1 },
+        "dark": { "type": "string", "minLength": 1 }
+      }
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["light", "dark"],
+      "properties": {
+        "light": { "$ref": "#/$defs/themeVariables" },
+        "dark": { "$ref": "#/$defs/themeVariables" }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["startOnLoad", "securityLevel", "look", "flowchart"],
+      "properties": {
+        "startOnLoad": { "type": "boolean" },
+        "securityLevel": { "enum": ["strict", "loose", "sandbox"] },
+        "look": { "enum": ["classic", "handDrawn"] },
+        "flowchart": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "htmlLabels": { "type": "boolean" },
+            "useMaxWidth": { "type": "boolean" },
+            "curve": { "type": "string" },
+            "wrappingWidth": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "state": { "type": "object", "additionalProperties": true },
+        "class": { "type": "object", "additionalProperties": true }
+      }
+    }
+  },
+  "$defs": {
+    "themeVariables": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "minProperties": 1
+    }
+  }
+}

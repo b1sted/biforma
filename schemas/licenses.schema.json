@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/licenses.schema.json",
+  "title": "Biforma license catalogue",
+  "description": "Contract for data/licenses.yaml consumed by layouts/partials/license-data.html.",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/license" },
+  "$defs": {
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(?:can|cannot|must)_[a-z]{2}(?:-[a-z0-9]+)*$": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      },
+      "patternProperties": {
+        "^(?:text|html)_[a-z]{2}(?:-[a-z0-9]+)*$": { "type": "string" },
+        "^title_[a-z]{2}(?:-[a-z0-9]+)*$": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -150,6 +150,9 @@ Chromium/Chrome binary. Client modules in `assets/js/**/*.ts` and scripts in
 `tsconfig.scripts.json`) via `npm --prefix scripts run typecheck`; scripts use
 native Node ESM TypeScript on Node >= 22.18.
 
+Data contracts are documented as JSON Schemas in `schemas/` and verified by
+`npm --prefix scripts test` (`scripts/test/schemas.test.ts`).
+
 ## Example Site
 
 `exampleSite/` is a compact bilingual (English + Russian) site for the fictional

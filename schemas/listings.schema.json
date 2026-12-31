@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/listings.schema.json",
+  "title": "Biforma listing catalog",
+  "description": "Contract for data/listings*.json consumed by layouts/_default/listing.html.",
+  "type": "object",
+  "additionalProperties": { "$ref": "#/$defs/listing" },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "href": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "minLength": 1 },
+        "is_dir": { "type": "boolean" },
+        "description": { "type": "string" },
+        "version": { "type": "string" },
+        "platform": { "type": "string" },
+        "size": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "datetime": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" }
+      },
+      "anyOf": [
+        { "required": ["href"] },
+        { "required": ["url"] }
+      ]
+    },
+    "listing": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["entries"],
+      "properties": {
+        "path": { "type": "string" },
+        "parent_href": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/entry" }
+        }
+      }
+    }
+  }
+}

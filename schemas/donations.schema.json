@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biforma.dev/schemas/donations.schema.json",
+  "title": "Biforma donation data",
+  "description": "Contract for data/donations.yaml consumed by layouts/partials/donation-data.html.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enabled": { "type": "boolean" },
+    "modal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "eyebrow": { "type": "string" }
+      }
+    },
+    "qr": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": { "enum": ["low", "medium", "quartile", "high"] },
+        "scale": { "type": "integer", "minimum": 1, "maximum": 64 }
+      }
+    },
+    "card": {
+      "oneOf": [
+        { "$ref": "#/$defs/cardMap" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cardItem" } },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "crypto": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "title": { "type": "string" },
+        "note": { "type": "string" },
+        "wallets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/wallet" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stringList": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      ]
+    },
+    "cardItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "href": { "type": "string", "minLength": 1 },
+        "link": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "label": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "button": { "type": "string" },
+        "cta": { "type": "string" }
+      },
+      "anyOf": [
+        { "required": ["url"] },
+        { "required": ["href"] },
+        { "required": ["link"] }
+      ]
+    },
+    "cardMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "href": { "type": "string", "minLength": 1 },
+        "link": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "button": { "type": "string" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/cardItem" }
+        },
+        "urls": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+          ]
+        }
+      },
+      "anyOf": [
+        { "required": ["url"] },
+        { "required": ["href"] },
+        { "required": ["link"] },
+        { "required": ["items"] },
+        { "required": ["urls"] }
+      ]
+    },
+    "network": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "title": { "type": "string", "minLength": 1 },
+            "short": { "type": "string" },
+            "warning": { "type": "string" },
+            "assets": { "$ref": "#/$defs/stringList" }
+          },
+          "anyOf": [
+            { "required": ["name"] },
+            { "required": ["title"] }
+          ]
+        }
+      ]
+    },
+    "wallet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "title": { "type": "string" },
+        "coin": { "type": "string" },
+        "address": { "type": "string", "minLength": 1 },
+        "uri": { "type": "string" },
+        "memo": { "type": "string" },
+        "warning": { "type": "string" },
+        "assets": { "$ref": "#/$defs/stringList" },
+        "network": { "type": "string", "minLength": 1 },
+        "networks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/network" }
+        }
+      }
+    }
+  }
+}

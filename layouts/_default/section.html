@@ -3,7 +3,21 @@
 {{- $pageMode := $pageCtx.mode -}}
 {{- $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang -}}
 {{- $isBlogFeed := and (eq $pageMode "blog") (eq .RelPermalink $blogRootURL) -}}
-{{ if $isBlogFeed }}
+{{- $categoryLayout := "" -}}
+{{- $blogCfg := site.Params.blog -}}
+{{- if reflect.IsMap $blogCfg -}}
+    {{- range $key, $value := $blogCfg -}}
+        {{- if in (slice "categorylayout" "sectionstyle") (lower (printf "%v" $key)) -}}
+            {{- $categoryLayout = lower (printf "%v" $value) -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+{{- $sectionStyle := "" -}}
+{{- if isset .Params "sectionstyle" -}}{{- $sectionStyle = lower (printf "%v" .Params.sectionStyle) -}}{{- end -}}
+{{- if eq .Layout "blog-section" -}}{{- $sectionStyle = "bento" -}}{{- end -}}
+{{- $isSeriesSection := eq .Params.series true -}}
+{{- $useBlogBento := or $isBlogFeed (and (eq $pageMode "blog") (not $isSeriesSection) (or (eq $sectionStyle "bento") (eq $categoryLayout "bento"))) -}}
+{{ if $useBlogBento }}
     {{ partial "blog-section.html" . }}
 {{ else }}
 {{- $layoutInfo := partial "section-layout.html" . -}}

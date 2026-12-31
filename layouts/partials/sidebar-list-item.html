@@ -1,0 +1,31 @@
+{{- /*
+ * Shared sidebar list row. Keeps semantic classes (category-link,
+ * series-link, featured-link, etc.) so existing styles and hooks stay
+ * compatible.
+ * Context: dict with href, label, kind ("category"|"series"|"featured"),
+ * active, count (optional), more (optional).
+ */ -}}
+{{- $kind := .kind | default "category" -}}
+{{- $href := .href | default "#" -}}
+{{- $label := .label | default "" -}}
+{{- $active := .active | default false -}}
+{{- $more := .more | default false -}}
+{{- $hasCount := isset . "count" -}}
+{{- $labelClass := printf "%s-name" $kind -}}
+{{- if eq $kind "featured" -}}{{- $labelClass = "featured-title" -}}{{- end -}}
+{{- $itemClass := printf "%s-item" $kind -}}
+{{- $linkClass := printf "%s-link" $kind -}}
+{{- if $more -}}
+    {{- $itemClass = printf "%s %s-item-more" $itemClass $kind -}}
+{{- end -}}
+{{- $linkClasses := printf "sidebar-link %s" $linkClass -}}
+{{- if $more -}}{{- $linkClasses = printf "%s %s-link-more" $linkClasses $kind -}}{{- end -}}
+{{- if $active -}}{{- $linkClasses = printf "%s active" $linkClasses -}}{{- end -}}
+<li class="{{ $itemClass }}">
+    <a href="{{ $href }}" class="{{ $linkClasses }}"{{ if $active }} aria-current="page"{{ end }}>
+        <span class="{{ $labelClass }} sidebar-link-label">{{ $label }}</span>
+        {{- if $hasCount }}
+        <span class="{{ $kind }}-count">{{ .count }}</span>
+        {{- end }}
+    </a>
+</li>

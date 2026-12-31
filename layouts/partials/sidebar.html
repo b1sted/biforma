@@ -131,78 +131,102 @@
                     {{ end }}
                 </div>
 
-                <hr class="sidebar-divider">
+                {{- $blogRootURL := partialCached "blog-root-url.html" $context site.Language.Lang -}}
+                {{- $blogConfig := partialCached "blog-config.html" $context site.Language.Lang -}}
+                {{- $categories := partialCached "blog-categories.html" $context site.Language.Lang -}}
+                {{- $seriesSections := partialCached "blog-series.html" $context site.Language.Lang -}}
+                {{- $categoryLimit := $blogConfig.sidebarCategoriesLimit -}}
+                {{- $visibleCategories := first $categoryLimit $categories -}}
+                {{- $totalCategories := len $categories -}}
+                {{- $categoriesPage := partialCached "blog-categories-page.html" $context site.Language.Lang -}}
 
-                {{- $blogSections := partialCached "blog-sections.html" . site.Language.Lang -}}
-                {{- $blogRootURL := partialCached "blog-root-url.html" . site.Language.Lang -}}
-                {{- $limit := 4 -}}
-                {{- with site.Params.blog -}}
-                    {{- if reflect.IsMap . -}}
-                        {{- if isset . "sidebarCategoriesLimit" -}}{{- $limit = int (index . "sidebarCategoriesLimit") -}}
-                        {{- else if isset . "sidebarcategorieslimit" -}}{{- $limit = int (index . "sidebarcategorieslimit") -}}{{- end -}}
-                    {{- end -}}
-                {{- end -}}
-                {{- $totalSections := len $blogSections -}}
-                {{- $visibleSections := $blogSections -}}
-                {{- $showMoreSections := false -}}
-                {{- if and (gt $limit 0) (gt $totalSections $limit) -}}
-                    {{- $showMoreSections = true -}}
-                    {{- $visibleSections = first $limit $blogSections -}}
-                    {{- $activeIndex := -1 -}}
-                    {{- range $i, $item := $blogSections -}}
-                        {{- if or (eq $currentPage.RelPermalink $item.section.RelPermalink) ($currentPage.IsDescendant $item.section) -}}
-                            {{- $activeIndex = $i -}}
-                        {{- end -}}
-                    {{- end -}}
-                    {{- if ge $activeIndex $limit -}}
-                        {{- $activeItem := index $blogSections $activeIndex -}}
-                        {{- if gt $limit 1 -}}
-                            {{- $visibleSections = first (sub $limit 1) $blogSections -}}
-                            {{- $visibleSections = $visibleSections | append $activeItem -}}
-                        {{- else -}}
-                            {{- $visibleSections = slice $activeItem -}}
-                        {{- end -}}
-                    {{- end -}}
-                {{- end -}}
-
-                <div class="sidebar-block">
+                <div class="sidebar-block sidebar-block-categories">
                     <p class="sidebar-block-title">{{ i18n "blog_categories" | default "CATEGORIES" }}</p>
-                    <ul class="category-list">
-                        {{ $validPosts := partialCached "blog-pages.html" . site.Language.Lang }}
+                    <ul class="sidebar-list category-list">
+                        {{ $validPosts := partialCached "blog-pages.html" $context site.Language.Lang }}
                         {{ $allCount := len $validPosts }}
 
                         {{ $allPostsActive := or
                             (eq $currentPage.RelPermalink $blogRootURL)
                             (and $currentPage.IsHome (partialCached "page-context.html" site.Home (printf "%s|%s" site.Home.RelPermalink site.Language.Lang)).isBlog)
                         }}
-                        <li class="category-item">
-                            <a href="{{ $blogRootURL }}" class="category-link{{ if $allPostsActive }} active{{ end }}">
-                                <span class="category-name">{{ i18n "blog_all_posts" | default "All posts" }}</span>
-                                <span class="category-count">{{ $allCount }}</span>
-                            </a>
-                        </li>
-                        {{ range $visibleSections }}
+                        {{ partial "sidebar-list-item.html" (dict
+                            "href" $blogRootURL
+                            "label" (i18n "blog_all_posts" | default "All posts")
+                            "kind" "category"
+                            "count" $allCount
+                            "active" $allPostsActive
+                        ) }}
+                        {{- $anyCategoryActive := false -}}
+                        {{- $visibleCategoryActive := false -}}
+                        {{- range $visibleCategories }}
                             {{ $section := .section }}
                             {{ $isActive := or (eq $currentPage.RelPermalink $section.RelPermalink) ($currentPage.IsDescendant $section) }}
-                            <li class="category-item">
-                                <a href="{{ $section.RelPermalink }}" class="category-link{{ if $isActive }} active{{ end }}">
-                                    <span class="category-name">{{ $section.Title }}</span>
-                                    <span class="category-count">{{ .count }}</span>
-                                </a>
-                            </li>
-                        {{ end }}
-                        {{ if $showMoreSections }}
-                            {{ $sectionsPage := partialCached "blog-sections-page.html" . site.Language.Lang }}
-                            {{ with $sectionsPage }}
-                            <li class="category-item category-item-more">
-                                <a href="{{ .RelPermalink }}" class="category-link category-link-more{{ if eq $currentPage.RelPermalink .RelPermalink }} active{{ end }}">
-                                    <span class="category-name">{{ printf (i18n "blog_all_sections" $totalSections) $totalSections }}</span>
-                                </a>
-                            </li>
+                            {{ if $isActive }}{{ $anyCategoryActive = true }}{{ $visibleCategoryActive = true }}{{ end }}
+                            {{ partial "sidebar-list-item.html" (dict
+                                "href" $section.RelPermalink
+                                "label" $section.Title
+                                "kind" "category"
+                                "count" .count
+                                "active" $isActive
+                            ) }}
+                        {{- end }}
+                        {{- range $categories }}
+                            {{ if or (eq $currentPage.RelPermalink .section.RelPermalink) ($currentPage.IsDescendant .section) }}
+                                {{ $anyCategoryActive = true }}
                             {{ end }}
-                        {{ end }}
+                        {{- end }}
+                        {{- $categoriesPageActive := and $categoriesPage (eq $currentPage.RelPermalink $categoriesPage.RelPermalink) -}}
+                        {{- $showAllCategories := and $categoriesPage (gt $totalCategories 0) -}}
+                        {{- if $showAllCategories }}
+                            {{- $moreActive := or $categoriesPageActive (and $anyCategoryActive (not $visibleCategoryActive)) -}}
+                            {{ partial "sidebar-list-item.html" (dict
+                                "href" $categoriesPage.RelPermalink
+                                "label" (i18n "blog_all_categories" | default "All categories →")
+                                "kind" "category"
+                                "more" true
+                                "active" $moreActive
+                            ) }}
+                        {{- end }}
                     </ul>
                 </div>
+
+                {{- if $seriesSections }}
+                    {{- $seriesLimit := $blogConfig.sidebarSeriesLimit -}}
+                    {{- $sectionsPage := partialCached "blog-catalog-page.html" "courses" (printf "%s|courses" site.Language.Lang) -}}
+                    {{- $visibleSeries := $seriesSections -}}
+                    {{- $showMoreSeries := false -}}
+                    {{- if and (gt $seriesLimit 0) (gt (len $seriesSections) $seriesLimit) $sectionsPage -}}
+                        {{- $showMoreSeries = true -}}
+                        {{- $visibleSeries = first $seriesLimit $seriesSections -}}
+                    {{- end -}}
+                    {{- $seriesTitle := $blogConfig.seriesTitle | default (i18n "blog_courses" | default "Courses") -}}
+                    <div class="sidebar-block sidebar-block-series">
+                        <p class="sidebar-block-title">{{ $seriesTitle }}</p>
+                        <ul class="sidebar-list series-list">
+                            {{- range $visibleSeries }}
+                                {{ $section := .section }}
+                                {{ $isActive := or (eq $currentPage.RelPermalink $section.RelPermalink) ($currentPage.IsDescendant $section) }}
+                                {{ partial "sidebar-list-item.html" (dict
+                                    "href" $section.RelPermalink
+                                    "label" $section.Title
+                                    "kind" "series"
+                                    "count" .count
+                                    "active" $isActive
+                                ) }}
+                            {{- end }}
+                            {{- if $showMoreSeries }}
+                                {{ partial "sidebar-list-item.html" (dict
+                                    "href" $sectionsPage.RelPermalink
+                                    "label" (i18n "blog_all_series" | default "All courses →")
+                                    "kind" "series"
+                                    "more" true
+                                    "active" (eq $currentPage.RelPermalink $sectionsPage.RelPermalink)
+                                ) }}
+                            {{- end }}
+                        </ul>
+                    </div>
+                {{- end }}
 
                 {{ $allRegular := slice }}
                 {{- with partialCached "blog-pages.html" . site.Language.Lang -}}
@@ -215,16 +239,16 @@
                 {{ end }}
 
                 {{ if $featuredCandidates }}
-                    <hr class="sidebar-divider">
                     <div class="sidebar-block">
                         <p class="sidebar-block-title">{{ i18n "blog_featured" | default "FEATURED" }}</p>
-                        <ul class="featured-list">
+                        <ul class="sidebar-list featured-list">
                             {{ range $featuredCandidates }}
-                                <li class="featured-item">
-                                    <a href="{{ .RelPermalink }}" class="featured-link{{ if $currentPage.Eq . }} active{{ end }}">
-                                        <span class="featured-title">{{ .Title }}</span>
-                                    </a>
-                                </li>
+                                {{ partial "sidebar-list-item.html" (dict
+                                    "href" .RelPermalink
+                                    "label" .Title
+                                    "kind" "featured"
+                                    "active" ($currentPage.Eq .)
+                                ) }}
                             {{ end }}
                         </ul>
                     </div>

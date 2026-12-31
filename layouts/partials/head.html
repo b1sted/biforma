@@ -256,12 +256,22 @@
         {{- $canonicalURL = .URL | absURL -}}
     {{- end -}}
 {{- end -}}
+{{- $displayTitle := .Title -}}
+{{- if eq .Kind "taxonomy" -}}
+    {{- $displayTitle = partial "taxonomy-label.html" . -}}
+{{- end -}}
+{{- if or (eq .Params.catalog "categories") (and (eq .Layout "blog-categories") (not $displayTitle)) -}}
+    {{- $displayTitle = i18n "blog_categories_title" | default "All categories" -}}
+{{- else if eq .Layout "blog-catalog" -}}
+    {{- $catalogMeta := partial "blog-catalog-meta.html" (dict "page" . "filter" (partial "blog-catalog-filter.html" .)) -}}
+    {{- if not $displayTitle -}}{{- $displayTitle = $catalogMeta.title -}}{{- end -}}
+{{- end -}}
 <title>
     {{- if .IsHome -}}
         {{ site.Title }}
         {{- if gt $pageNumber 1 }} ({{ i18n "page_abbr" }} {{ $pageNumber }}){{- end -}}
     {{- else -}}
-        {{ .Title }}
+        {{ $displayTitle }}
         {{- if gt $pageNumber 1 }} ({{ i18n "page_abbr" }} {{ $pageNumber }}){{- end }} — {{ site.Title -}}
     {{- end -}}
 </title>
@@ -269,6 +279,12 @@
 {{- $description := .Description -}}
 {{- if and (not $description) .IsPage -}}
     {{- $description = .Summary | plainify | truncate 160 -}}
+{{- end -}}
+{{- if and (not $description) (or (eq .Params.catalog "categories") (eq .Layout "blog-categories")) -}}
+    {{- $description = i18n "blog_categories_description" | default site.Params.description -}}
+{{- else if and (not $description) (eq .Layout "blog-catalog") -}}
+    {{- $catalogMeta := partial "blog-catalog-meta.html" (dict "page" . "filter" (partial "blog-catalog-filter.html" .)) -}}
+    {{- $description = $catalogMeta.descriptionFallback -}}
 {{- end -}}
 {{- if and (not $description) (eq $kind "listing") -}}
     {{- $listingPath := .Params.listing_path | default .Params.listing_key | default .RelPermalink -}}
@@ -322,7 +338,7 @@
 <link rel="alternate" hreflang="x-default" href="{{ $xDefaultURL }}">
 {{- end -}}
 
-{{- $pageTitle := .Title -}}
+{{- $pageTitle := $displayTitle -}}
 {{- if .IsHome -}}{{- $pageTitle = site.Title -}}{{- end -}}
 {{- if gt $pageNumber 1 -}}{{- $pageTitle = printf "%s (%s %d)" $pageTitle (i18n "page_abbr") $pageNumber -}}{{- end -}}
 
@@ -368,7 +384,7 @@
 {{- end -}}
 {{- end -}}
 {{- with .OutputFormats.Get "Markdown" }}
-<link rel="alternate" type="text/markdown" href="{{ .Permalink | safeURL }}" title="{{ $.Title }} (Markdown)">
+<link rel="alternate" type="text/markdown" href="{{ .Permalink | safeURL }}" title="{{ $displayTitle }} (Markdown)">
 {{- end }}
 {{- if ne site.Params.enableLlmsTxt false -}}
 {{- with site.Home.OutputFormats.Get "LLMS" }}
@@ -431,9 +447,9 @@
         "url" .Permalink
     -}}
     {{- if in $articleSchemas $schemaType -}}
-        {{- $schema = merge $schema (dict "headline" .Title) -}}
+        {{- $schema = merge $schema (dict "headline" $displayTitle) -}}
     {{- else -}}
-        {{- $schema = merge $schema (dict "name" .Title) -}}
+        {{- $schema = merge $schema (dict "name" $displayTitle) -}}
     {{- end -}}
     {{- if eq $schemaType "AboutPage" -}}
         {{- with site.Params.author -}}
@@ -468,11 +484,11 @@
     {{- range .Ancestors.Reverse -}}
         {{- if not .IsHome -}}
             {{- $position = add $position 1 -}}
-            {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" .Title "item" .Permalink) -}}
+            {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" (partial "taxonomy-label.html" .) "item" .Permalink) -}}
         {{- end -}}
     {{- end -}}
     {{- $position = add $position 1 -}}
-    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" .Title "item" .Permalink) -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" $position "name" (partial "taxonomy-label.html" .) "item" .Permalink) -}}
     <script type="application/ld+json">
         {{ dict "@context" "https://schema.org" "@type" "BreadcrumbList" "itemListElement" $crumbs | jsonify (dict "indent" "  ") | safeJS }}
     </script>

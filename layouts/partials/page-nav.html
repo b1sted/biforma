@@ -23,27 +23,66 @@
 {{- end -}}
 
 {{- if $isBlog -}}
-    {{- /* A blog series navigates only within itself; its articles must not
-           leak into the page navigation of the surrounding blog section. */ -}}
+    {{- $rawSeries := $currentPage.Params.series -}}
+    {{- $seriesName := "" -}}
+    {{- if and $rawSeries (not (reflect.IsMap $rawSeries)) (not (reflect.IsSlice $rawSeries)) (ne $rawSeries true) (ne $rawSeries false) -}}
+        {{- $seriesName = strings.TrimSpace (printf "%v" $rawSeries) -}}
+    {{- end -}}
     {{- $currentInSeries := false -}}
     {{- range $currentPage.Ancestors -}}
         {{- if eq .Params.series true -}}{{- $currentInSeries = true -}}{{- end -}}
     {{- end -}}
-    {{- if not $currentInSeries -}}
-        {{- $filtered := where $pages "Section" "eq" "__never__" -}}
-        {{- range $pages -}}
-            {{- $inSeries := false -}}
-            {{- range .Ancestors -}}
-                {{- if eq .Params.series true -}}{{- $inSeries = true -}}{{- end -}}
+    {{- if and $seriesName (not $currentInSeries) -}}
+        {{- /* Lightweight mini-series declared by a string `series: "name"` on
+               regular pages. The parts may live in different categories, so
+               collect every visible page on the site that shares the value and
+               order the chain chronologically. Course articles (sections with
+               `series: true`) never join a mini-series. */ -}}
+        {{- $seriesPages := slice -}}
+        {{- range site.RegularPages -}}
+            {{- $candidate := . -}}
+            {{- $skip := or (eq $candidate.Params.searchHidden true) (eq $candidate.Type "about") -}}
+            {{- if not $skip -}}
+                {{- $candidateRaw := $candidate.Params.series -}}
+                {{- $candidateName := "" -}}
+                {{- if and $candidateRaw (not (reflect.IsMap $candidateRaw)) (not (reflect.IsSlice $candidateRaw)) (ne $candidateRaw true) (ne $candidateRaw false) -}}
+                    {{- $candidateName = strings.TrimSpace (printf "%v" $candidateRaw) -}}
+                {{- end -}}
+                {{- if or (not $candidateName) (ne $candidateName $seriesName) -}}
+                    {{- $skip = true -}}
+                {{- end -}}
             {{- end -}}
-            {{- if not $inSeries -}}
-                {{- $filtered = $filtered | append . -}}
+            {{- if not $skip -}}
+                {{- $candidateInCourse := false -}}
+                {{- range $candidate.Ancestors -}}
+                    {{- if eq .Params.series true -}}{{- $candidateInCourse = true -}}{{- end -}}
+                {{- end -}}
+                {{- if $candidateInCourse -}}{{- $skip = true -}}{{- end -}}
+            {{- end -}}
+            {{- if not $skip -}}
+                {{- $seriesPages = $seriesPages | append $candidate -}}
             {{- end -}}
         {{- end -}}
-        {{- $pages = $filtered -}}
+        {{- $pages = sort $seriesPages "Date" "asc" -}}
+    {{- else -}}
+        {{- /* A blog series navigates only within itself; its articles must not
+               leak into the page navigation of the surrounding blog section. */ -}}
+        {{- if not $currentInSeries -}}
+            {{- $filtered := where $pages "Section" "eq" "__never__" -}}
+            {{- range $pages -}}
+                {{- $inSeries := false -}}
+                {{- range .Ancestors -}}
+                    {{- if eq .Params.series true -}}{{- $inSeries = true -}}{{- end -}}
+                {{- end -}}
+                {{- if not $inSeries -}}
+                    {{- $filtered = $filtered | append . -}}
+                {{- end -}}
+            {{- end -}}
+            {{- $pages = $filtered -}}
+        {{- end -}}
+        {{- $pages = where $pages "Type" "ne" "about" -}}
+        {{- $pages = $pages.ByDate -}}
     {{- end -}}
-    {{- $pages = where $pages "Type" "ne" "about" -}}
-    {{- $pages = $pages.ByDate -}}
 {{- end -}}
 
 {{- $currentIndex := -1 -}}

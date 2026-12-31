@@ -4,7 +4,7 @@ licenselink = "https://github.com/b1sted/biforma/blob/main/LICENSE"
 description = "Multi-mode Hugo theme for documentation, blogs, landing pages, and listings"
 homepage = "https://github.com/b1sted/biforma"
 
-min_version = "0.158.0"
+min_version = "0.170.1"
 
 tags = [
   "documentation",

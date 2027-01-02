@@ -126,13 +126,3 @@ details td,
     padding: var(--panel-padding-y) var(--panel-padding-x);
     border-bottom: 1px solid var(--border-primary);
 }
-
-@media (max-width: 768px) {
-    .table-scroll-wrapper {
-        background-image: linear-gradient(to left, color-mix(in srgb, var(--text-primary) 14%, transparent), transparent);
-        background-repeat: no-repeat;
-        background-position: right center;
-        background-size: 18px 100%;
-        background-attachment: scroll;
-    }
-}

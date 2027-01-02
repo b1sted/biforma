@@ -247,14 +247,6 @@
 /* Keep the name column readable on narrow screens: drop metadata columns
    before the table starts to scroll horizontally. */
 @media (max-width: 768px) {
-    .listing-table-wrap {
-        background-image: linear-gradient(to left, color-mix(in srgb, var(--text-primary) 14%, transparent), transparent);
-        background-repeat: no-repeat;
-        background-position: right center;
-        background-size: 18px 100%;
-        background-attachment: scroll;
-    }
-
     .listing-table th,
     .listing-table td {
         padding-right: 9px;

@@ -191,18 +191,6 @@
     }
 }
 
-@media (max-width: 768px) {
-    .article pre,
-    .code-block-wrapper,
-    .code-tabs:not(.code-tabs--rich):not(.content-tabs) {
-        background-image: linear-gradient(to left, color-mix(in srgb, var(--text-primary) 14%, transparent), transparent);
-        background-repeat: no-repeat;
-        background-position: right center;
-        background-size: 18px 100%;
-        background-attachment: scroll;
-    }
-}
-
 @media (max-width: 480px) {
     .copy-code-button > span + span,
     .tab-copy-btn > span + span {

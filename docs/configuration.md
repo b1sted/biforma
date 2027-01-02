@@ -324,10 +324,12 @@ only on sites that run the card renderer; leaving it out keeps the standard
 ```
 
 `layouts/index.ogmanifest.json` writes `<public>/og-manifest.json` with
-`site`, `default` card data and article cards (including `difficulty`,
-`date`, `readingTime`, `eyebrow` and first tags). `scripts/render-og.ts` reads
-that file and writes 1200x630 PNGs under `og/<page-path>.png`, caching results
-in `.cache/og`. `head.html` appends `?v=<md5-8>` to generated card URLs so
+`site` (`title`, `baseURL`, `lang` and an optional image `avatar` from
+`site.Params.avatar`), `default` card data and article cards (including
+`difficulty`, `date`, `readingTime`, `eyebrow` and first tags).
+`scripts/render-og.ts` reads that file and writes 1200x630 PNGs under
+`og/<page-path>.png`, caching results in `.cache/og`. The card footer uses the
+site avatar when available and falls back to the author's initials. `head.html` appends `?v=<md5-8>` to generated card URLs so
 cache-busting matches title/description/lastmod changes. The manifest itself is
 not an alternate output link, never appears in `sitemap.xml` or `llms.txt`, and
 is never indexed by Pagefind.

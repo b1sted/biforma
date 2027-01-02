@@ -52,16 +52,21 @@ post-injection and no custom YAML parser):
   Pages with a custom `ogImage`, `ogGenerate: false` or `searchHidden: true`
   are excluded.
 - `scripts/render-og.ts` reads `<public>/og-manifest.json` and renders
-  1200x630 PNG cards through `puppeteer-core`: `#0b0c0e` background, two
-  `rgba(92, 161, 241, ...)` accents, a 26px grid, embedded
-  `InterVariable.woff2` (when present in `assets/fonts/` or `static/fonts/`,
-  otherwise a system sans-serif), and `assets/icons/logo.svg` with an initials
-  fallback. Long titles shrink from 76px (default card) or 60px (article card)
-  down to 42px; descriptions are limited to 112 characters and hidden if they
-  still overflow. Outputs are cached in `.cache/og` by card data plus
-  template/font/logo hashes. The script never rewrites HTML. If no manifest
-  exists it exits successfully with a skip message (`--strict` makes that an
-  error).
+  1200x630 PNG cards through `puppeteer-core`: `#0b0c0e` background with two
+  soft `rgba(92, 161, 241, ...)` glows, a masked radial dot field, a 3px
+  gradient top accent, embedded `InterVariable.woff2` (when present in
+  `assets/fonts/` or `static/fonts/`, otherwise a system sans-serif), and
+  `assets/icons/logo.svg` with an initials fallback. The brand and footer
+  domain come from the manifest `baseURL` hostname; the header shows a section
+  pill, the body keeps a constrained 780px column with eyebrow, title,
+  description and tags, and the footer sits below a divider with the author,
+  site avatar (from `site.Params.avatar`, with an initials fallback), date,
+  reading time and difficulty. Long titles shrink from
+  76px (default card) or 60px (article card) down to 42px; descriptions are
+  limited to 112 characters and hidden if they still overflow. Outputs are
+  cached in `.cache/og` by card data plus template/font/logo/site hashes. The
+  script never rewrites HTML. If no manifest exists it exits successfully with
+  a skip message (`--strict` makes that an error).
 
 Enable it only when you want generated cards:
 

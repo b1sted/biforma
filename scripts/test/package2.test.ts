@@ -172,6 +172,7 @@ disableKinds = ["taxonomy", "term", "robotsTXT"]
   themeMode = "blog"
   description = "Site description for cards"
   author = "Ada Lovelace"
+  avatar = "avatar.svg"
   defaultImage = "/images/default.png"
   ogSections = ["blog", "assembly"]
   [params.ogDefault]
@@ -187,6 +188,10 @@ ${withOgOutput ? `
 [markup.goldmark.renderer]
   unsafe = true
 `,
+        },
+        {
+            path: 'static/avatar.svg',
+            content: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32" fill="#5ca1f1"/></svg>',
         },
         { path: 'content/_index.md', content: '---\ntitle: "Home"\n---\nHome body.\n' },
         {
@@ -308,6 +313,7 @@ test('OGManifest output, head.html social metadata and manifest schema agree', (
         assert.equal(site.title, 'OG Fixture');
         assert.equal(site.baseURL, 'https://og.example/sub/');
         assert.equal(site.lang, 'en');
+        assert.equal(site.avatar, 'avatar.svg');
 
         const defaultCard = manifestRaw.default;
         assert.ok(isRecord(defaultCard));

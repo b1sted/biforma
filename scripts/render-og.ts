@@ -21,7 +21,7 @@ import type { CliOptions } from "./lib/asset-locator.ts";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const CACHE_DIR = path.join(scriptDir, "..", ".cache/og");
 
-const OG_TEMPLATE_VERSION = "1";
+const OG_TEMPLATE_VERSION = "3";
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630;
 
@@ -45,6 +45,7 @@ export interface OgManifest {
     title?: unknown;
     baseURL?: unknown;
     lang?: unknown;
+    avatar?: unknown;
   };
   default?: OgManifestCard;
   items?: OgManifestCard[];
@@ -62,12 +63,19 @@ interface NormalizedCard {
   date: string;
   readingTime: string;
   difficulty: string;
-  metaLine: string;
 }
 
 interface CardAssets {
   fontBase64: string | null;
   logoMarkup: string | null;
+  avatarDataUri: string | null;
+}
+
+export interface SiteInfo {
+  title: string;
+  brand: string;
+  language: string;
+  avatar: string;
 }
 
 function toText(value: unknown): string {
@@ -82,6 +90,32 @@ export function truncateTo(value: string, max: number): string {
   if (chars.length <= max) return chars.join("");
   if (max <= 1) return chars.slice(0, max).join("");
   return `${chars.slice(0, max - 1).join("").trimEnd()}…`;
+}
+
+function truncateDescription(value: string, max: number): string {
+  const text = value.trim();
+  const chars = Array.from(text);
+  if (chars.length <= max) return text;
+  let cut = chars.slice(0, max).join("");
+  const lastSpace = cut.lastIndexOf(" ");
+  if (lastSpace > max * 0.55) cut = cut.slice(0, lastSpace);
+  return `${cut.replace(/[\s.,;:!?—–-]+$/, "")}…`;
+}
+
+export function siteInfoFromManifest(manifest: OgManifest): SiteInfo {
+  const title = toText(manifest.site?.title).trim() || "Site";
+  const baseURL = toText(manifest.site?.baseURL).trim();
+  let brand = title;
+  if (baseURL) {
+    try {
+      brand = new URL(baseURL).hostname || baseURL;
+    } catch {
+      brand = baseURL;
+    }
+  }
+  const language = toText(manifest.site?.lang).trim() || "en";
+  const avatar = toText(manifest.site?.avatar).trim();
+  return { title, brand, language, avatar };
 }
 
 export function initialsFor(name: string): string {
@@ -126,12 +160,11 @@ export function normalizeCard(card: OgManifestCard, fallbackAuthor: string): Nor
   const date = toText(card.date).trim();
   const readingTime = formatReadingTime(card.readingTime);
   const difficulty = toText(card.difficulty).trim();
-  const metaLine = [date, readingTime, difficulty].filter(Boolean).join(" · ");
 
   return {
     kind,
     title: toText(card.title).replace(/\s+/g, " ").trim() || "Untitled",
-    description: truncateTo(toText(card.description).replace(/\s+/g, " "), 112),
+    description: truncateDescription(toText(card.description).replace(/\s+/g, " "), 112),
     eyebrow: truncateTo(toText(card.eyebrow).replace(/\s+/g, " ").toUpperCase(), 64),
     section: truncateTo(toText(card.section).replace(/\s+/g, " "), 28),
     author,
@@ -140,7 +173,6 @@ export function normalizeCard(card: OgManifestCard, fallbackAuthor: string): Nor
     date,
     readingTime,
     difficulty,
-    metaLine,
   };
 }
 
@@ -167,7 +199,48 @@ function readOptionalAsset(cli: CliOptions, relativePath: string): Buffer | null
   }
 }
 
-function loadAssets(cli: CliOptions): CardAssets {
+function imageMimeType(filePath: string): string {
+  switch (path.extname(filePath).toLowerCase()) {
+    case ".svg":
+      return "image/svg+xml";
+    case ".jpg":
+    case ".jpeg":
+      return "image/jpeg";
+    case ".gif":
+      return "image/gif";
+    case ".webp":
+      return "image/webp";
+    case ".avif":
+      return "image/avif";
+    case ".bmp":
+      return "image/bmp";
+    case ".ico":
+      return "image/x-icon";
+    case ".tif":
+    case ".tiff":
+      return "image/tiff";
+    default:
+      return "image/png";
+  }
+}
+
+function resolveAvatar(cli: CliOptions, avatar: string): string | null {
+  const raw = avatar.trim();
+  if (!raw) return null;
+  if (/^(?:https?:\/\/|data:)/i.test(raw)) return raw;
+  const relative = raw.replace(/^\/+/, "");
+  if (!relative) return null;
+  const filePath = findOptionalAssetPath(cli, scriptDir, relative);
+  if (!filePath) return null;
+  try {
+    const data = fs.readFileSync(filePath);
+    return `data:${imageMimeType(filePath)};base64,${data.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+function loadAssets(cli: CliOptions, siteInfo: SiteInfo): CardAssets {
   // Font: assets/fonts/InterVariable.woff2 or static/fonts/InterVariable.woff2.
   const font = readOptionalAsset(cli, path.join("fonts", "InterVariable.woff2"));
   // Logo: assets/icons/logo.svg or static/icons/logo.svg; initials fallback.
@@ -182,14 +255,23 @@ function loadAssets(cli: CliOptions): CardAssets {
   return {
     fontBase64: font ? font.toString("base64") : null,
     logoMarkup,
+    avatarDataUri: resolveAvatar(cli, siteInfo.avatar),
   };
+}
+
+function renderAvatar(card: NormalizedCard, assets: CardAssets): string {
+  if (assets.avatarDataUri) {
+    const src = escapeHtml(assets.avatarDataUri);
+    return `<span class="og-avatar og-avatar-image"><img src="${src}" alt="" decoding="sync"></span>`;
+  }
+  return `<span class="og-avatar">${escapeHtml(card.initials)}</span>`;
 }
 
 function renderBrandMark(card: NormalizedCard, assets: CardAssets): string {
   if (assets.logoMarkup) {
-    return `<div class="og-logo">${assets.logoMarkup}</div>`;
+    return `<span class="og-brand-mark">${assets.logoMarkup}</span>`;
   }
-  return `<div class="og-logo og-logo-fallback" aria-hidden="true">${escapeHtml(card.initials)}</div>`;
+  return `<span class="og-brand-mark og-brand-mark-fallback" aria-hidden="true">${escapeHtml(card.initials)}</span>`;
 }
 
 function renderWatermark(card: NormalizedCard, assets: CardAssets): string {
@@ -201,9 +283,10 @@ function renderWatermark(card: NormalizedCard, assets: CardAssets): string {
 
 export function buildCardHtml(
   card: NormalizedCard,
-  siteTitle: string,
+  siteInfo: SiteInfo,
   assets: CardAssets,
 ): string {
+  const isDefault = card.kind === "default";
   const fontFace = assets.fontBase64
     ? `@font-face{font-family:'InterVariable';src:url(data:font/woff2;base64,${assets.fontBase64}) format('woff2');font-weight:100 900;font-style:normal;font-display:block;}`
     : "";
@@ -212,83 +295,290 @@ export function buildCardHtml(
   const eyebrow = card.eyebrow
     ? `<div class="og-eyebrow">${escapeHtml(card.eyebrow)}</div>`
     : "";
-  const section = card.section
-    ? `<span class="og-section">${escapeHtml(card.section)}</span>`
-    : "";
+  const sectionLabel = truncateTo(card.section || (isDefault ? siteInfo.brand : "Blog"), 28);
+  const section = `<span class="og-pill"><span class="og-pill-dot"></span>${escapeHtml(sectionLabel)}</span>`;
   const description = card.description
-    ? `<p class="og-description">${escapeHtml(card.description)}</p>`
+    ? `<p class="og-desc">${escapeHtml(card.description)}</p>`
     : "";
   const tags = card.tags.length
-    ? `<div class="og-tags">${card.tags
-        .map((tag) => `<span class="og-tag">#${escapeHtml(tag)}</span>`)
-        .join("")}</div>`
+    ? `<ul class="og-tags">${card.tags
+        .map((tag) => `<li>#${escapeHtml(tag)}</li>`)
+        .join("")}</ul>`
     : "";
-  const meta = card.metaLine
-    ? `<div class="og-meta">${escapeHtml(card.metaLine)}</div>`
-    : "";
-  const brandName = escapeHtml(truncateTo(siteTitle.trim() || "Site", 48));
+  const meta = [card.date, card.readingTime, isDefault ? "" : card.difficulty]
+    .filter(Boolean)
+    .map((part) => escapeHtml(part))
+    .join('<span class="og-sep">·</span>');
+  const brandName = escapeHtml(truncateTo(siteInfo.brand, 48));
   const author = escapeHtml(truncateTo(card.author, 42));
+  const avatar = renderAvatar(card, assets);
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${escapeHtml(siteInfo.language)}">
 <head>
 <meta charset="utf-8">
 <style>
-${fontFace}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;width:${CARD_WIDTH}px;height:${CARD_HEIGHT}px;overflow:hidden;background:#0b0c0e}
-body{font-family:'InterVariable',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#f8fafc;-webkit-font-smoothing:antialiased}
-.og-card{position:relative;width:${CARD_WIDTH}px;height:${CARD_HEIGHT}px;overflow:hidden;background-color:#0b0c0e;background-image:radial-gradient(circle at 88% 12%, rgba(92, 161, 241, 0.22), transparent 42%),radial-gradient(circle at 8% 92%, rgba(92, 161, 241, 0.14), transparent 40%)}
-.og-card::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);background-size:26px 26px}
-.og-topbar{position:absolute;top:0;left:0;right:0;height:8px;z-index:4;background:linear-gradient(90deg, #5ca1f1 0%, #8cc5ff 50%, #5ca1f1 100%)}
-.og-watermark{position:absolute;right:38px;bottom:18px;width:360px;height:360px;z-index:0;opacity:0.055;color:#5ca1f1;pointer-events:none;display:flex;align-items:center;justify-content:center}
-.og-watermark svg{width:100%;height:100%;display:block}
-.og-watermark-fallback{font-size:210px;font-weight:800;letter-spacing:-0.06em;line-height:1;color:#5ca1f1}
-.og-content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:54px 64px 44px}
-.og-header{display:flex;align-items:center;justify-content:space-between;gap:28px;min-height:48px;margin-bottom:30px}
-.og-brand{display:flex;align-items:center;gap:13px;min-width:0;color:#e8f1ff;font-size:20px;font-weight:700;letter-spacing:-0.01em}
-.og-logo{width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;color:#e8f1ff}
-.og-logo svg{width:100%;height:100%;display:block}
-.og-logo-fallback{width:42px;height:42px;border-radius:11px;border:1px solid rgba(92, 161, 241, 0.55);background:rgba(92, 161, 241, 0.18);color:#cfe4ff;font-size:15px;font-weight:800;letter-spacing:0.04em}
-.og-brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.og-kicker{display:flex;align-items:center;gap:12px;min-width:0;justify-content:flex-end}
-.og-section{font-size:15px;font-weight:600;color:#9ab4d4;padding:5px 10px;border:1px solid rgba(154, 180, 212, 0.28);border-radius:999px;white-space:nowrap}
-.og-eyebrow{font-size:17px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#7fb5f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:620px}
-.og-main{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.og-title{margin:0;font-size:76px;line-height:1.08;font-weight:800;letter-spacing:-0.035em;color:#f8fafc;overflow-wrap:anywhere;word-break:break-word}
-.og-card[data-kind="article"] .og-title{font-size:60px}
-.og-description{margin:22px 0 0;font-size:25px;line-height:1.42;color:#b9c5d4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
-.og-footer{margin-top:26px;display:flex;flex-direction:column;gap:16px}
-.og-tags{display:flex;flex-wrap:wrap;gap:10px}
-.og-tag{font-size:16px;font-weight:600;color:#b9d7fb;padding:6px 12px;border-radius:999px;background:rgba(92, 161, 241, 0.13);border:1px solid rgba(92, 161, 241, 0.28);white-space:nowrap}
-.og-meta-row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0}
-.og-author{display:flex;align-items:center;gap:10px;min-width:0;color:#dbe6f4;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.og-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(92, 161, 241, 0.2);border:1px solid rgba(92, 161, 241, 0.48);color:#cfe4ff;font-size:12px;font-weight:800;letter-spacing:0.03em}
-.og-meta{color:#8f9daf;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  ${fontFace}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: ${CARD_WIDTH}px; height: ${CARD_HEIGHT}px; overflow: hidden; }
+  body {
+    font-family: 'InterVariable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0b0c0e;
+    color: #f4f7fb;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+  .og-card {
+    position: relative;
+    width: ${CARD_WIDTH}px;
+    height: ${CARD_HEIGHT}px;
+    padding: 52px 72px 48px 76px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(820px 520px at 92% -12%, rgba(92, 161, 241, .24), transparent 64%),
+      radial-gradient(680px 460px at -12% 112%, rgba(92, 161, 241, .11), transparent 62%),
+      #0b0c0e;
+  }
+  .og-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 58% 68% at 68% 46%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(ellipse 58% 68% at 68% 46%, #000 0%, transparent 100%);
+    pointer-events: none;
+  }
+  .og-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #5ca1f1 0%, rgba(92, 161, 241, .45) 42%, transparent 88%);
+  }
+  .og-watermark {
+    position: absolute;
+    right: 20px;
+    top: 214px;
+    width: 384px;
+    color: #5ca1f1;
+    opacity: .10;
+    filter: drop-shadow(0 0 70px rgba(92, 161, 241, .40));
+    pointer-events: none;
+  }
+  .og-watermark svg { display: block; width: 100%; height: auto; }
+  .og-watermark-fallback {
+    font-size: 240px;
+    font-weight: 800;
+    letter-spacing: -.06em;
+    line-height: 1;
+    text-align: center;
+  }
+  .og-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 42px;
+    flex: none;
+  }
+  .og-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .og-brand-mark { width: 64px; height: 41px; color: #5ca1f1; flex: none; }
+  .og-brand-mark svg { display: block; width: 100%; height: 100%; }
+  .og-brand-mark-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    border: 1px solid rgba(92, 161, 241, .48);
+    background: rgba(92, 161, 241, .14);
+    color: #cfe4ff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .03em;
+  }
+  .og-brand-name {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    color: #eef3fa;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .og-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 17px;
+    border-radius: 999px;
+    border: 1px solid rgba(92, 161, 241, .28);
+    background: rgba(92, 161, 241, .10);
+    color: #a7cdf7;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .og-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5ca1f1;
+    box-shadow: 0 0 10px rgba(92, 161, 241, .9);
+  }
+  .og-main {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-height: 0;
+    max-width: 780px;
+    padding: 22px 0 18px;
+  }
+  .og-eyebrow {
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #6db1ff;
+    margin-bottom: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .og-title {
+    font-size: ${isDefault ? 76 : 60}px;
+    font-weight: 730;
+    line-height: 1.08;
+    letter-spacing: -.028em;
+    color: #f7f9fc;
+    max-height: ${isDefault ? 172 : 236}px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .og-desc {
+    margin-top: 20px;
+    font-size: 23px;
+    font-weight: 420;
+    line-height: 1.42;
+    letter-spacing: -.005em;
+    color: #9aa6b6;
+    max-width: 720px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .og-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    list-style: none;
+  }
+  .og-tags li {
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(92, 161, 241, .22);
+    background: rgba(92, 161, 241, .09);
+    color: #a6cbf4;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  .og-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex: none;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, .075);
+  }
+  .og-author { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .og-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 1px solid rgba(92, 161, 241, .32);
+    background: radial-gradient(circle at 35% 25%, rgba(92, 161, 241, .30), rgba(92, 161, 241, .07));
+    color: #7db8ff;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: .02em;
+  }
+  .og-avatar-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .og-author-text {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    flex-wrap: wrap;
+    font-size: 18px;
+    color: #8d99a9;
+    min-width: 0;
+  }
+  .og-author-name { font-size: 20px; font-weight: 600; color: #eaf0f8; letter-spacing: -.01em; }
+  .og-sep { color: #4d5866; padding: 0 2px; }
+  .og-domain {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    color: #5ca1f1;
+    white-space: nowrap;
+  }
 </style>
 </head>
-<body data-card-kind="${card.kind}">
-<div class="og-card" data-kind="${card.kind}">
-  <div class="og-topbar"></div>
-  ${watermark}
-  <div class="og-content">
-    <header class="og-header">
-      <div class="og-brand">${brandMark}<span class="og-brand-name">${brandName}</span></div>
-      <div class="og-kicker">${section}${eyebrow}</div>
+<body>
+  <div class="og-card" data-kind="${card.kind}">
+    ${watermark}
+
+    <header class="og-top">
+      <div class="og-brand">
+        ${brandMark}
+        <span class="og-brand-name">${brandName}</span>
+      </div>
+      ${section}
     </header>
+
     <main class="og-main">
+      ${eyebrow}
       <h1 class="og-title">${escapeHtml(card.title)}</h1>
       ${description}
-    </main>
-    <footer class="og-footer">
       ${tags}
-      <div class="og-meta-row">
-        <div class="og-author"><span class="og-avatar">${escapeHtml(card.initials)}</span><span>${author}</span></div>
-        ${meta}
+    </main>
+
+    <footer class="og-footer">
+      <div class="og-author">
+        ${avatar}
+        <span class="og-author-text">
+          <span class="og-author-name">${author}</span>
+          ${meta}
+        </span>
       </div>
+      <span class="og-domain">${brandName}</span>
     </footer>
   </div>
-</div>
 </body>
 </html>`;
 }
@@ -300,16 +590,18 @@ function hashAsset(data: Buffer | null): string {
 
 function cacheKeyFor(
   card: NormalizedCard,
-  siteTitle: string,
+  siteInfo: SiteInfo,
   outputPath: string,
   fontHash: string,
   logoHash: string,
+  avatarHash: string,
 ): string {
   const payload = JSON.stringify([
     OG_TEMPLATE_VERSION,
     fontHash,
     logoHash,
-    siteTitle,
+    avatarHash,
+    siteInfo,
     outputPath,
     card,
   ]);
@@ -318,7 +610,7 @@ function cacheKeyFor(
 
 async function renderWithBrowser(
   pending: Array<{ card: NormalizedCard; outPath: string; cachePath: string }>,
-  siteTitle: string,
+  siteInfo: SiteInfo,
   assets: CardAssets,
 ): Promise<void> {
   let browser: Browser | null = null;
@@ -332,49 +624,33 @@ async function renderWithBrowser(
     await page.setViewport({ width: CARD_WIDTH, height: CARD_HEIGHT, deviceScaleFactor: 1 });
 
     for (const entry of pending) {
-      const html = buildCardHtml(entry.card, siteTitle, assets);
+      const html = buildCardHtml(entry.card, siteInfo, assets);
       await page.setContent(html, { waitUntil: "domcontentloaded" });
       await page.evaluate(async () => {
         if (document.fonts && typeof document.fonts.ready?.then === "function") {
           await document.fonts.ready;
         }
+        await Promise.all(
+          Array.from(document.images).map((img) =>
+            img.decode ? img.decode().catch(() => undefined) : Promise.resolve(),
+          ),
+        );
 
-        function fitCard(): void {
-          const main = document.querySelector<HTMLElement>(".og-main");
-          const title = document.querySelector<HTMLElement>(".og-title");
-          const description = document.querySelector<HTMLElement>(".og-description");
-          if (!main || !title) return;
-
-          const kind = document.body.dataset.cardKind === "article" ? "article" : "default";
-          const fits = (): boolean => {
-            const mainRect = main.getBoundingClientRect();
-            const children = Array.from(main.children).filter(
-              (child): child is HTMLElement =>
-                child instanceof HTMLElement && getComputedStyle(child).display !== "none",
-            );
-            if (children.length === 0) return true;
-            let top = Number.POSITIVE_INFINITY;
-            let bottom = Number.NEGATIVE_INFINITY;
-            for (const child of children) {
-              const rect = child.getBoundingClientRect();
-              top = Math.min(top, rect.top);
-              bottom = Math.max(bottom, rect.bottom);
-            }
-            return top >= mainRect.top - 0.5 && bottom <= mainRect.bottom + 0.5;
-          };
-
-          let size = kind === "article" ? 60 : 76;
-          title.style.fontSize = `${size}px`;
-          while (!fits() && size > 42) {
+        const title = document.querySelector<HTMLElement>(".og-title");
+        if (title) {
+          let size = Number.parseFloat(getComputedStyle(title).fontSize) || 60;
+          const min = 42;
+          while (title.scrollHeight > title.clientHeight + 1 && size > min) {
             size -= 2;
             title.style.fontSize = `${size}px`;
           }
-          if (!fits() && description) {
-            description.style.display = "none";
-          }
         }
 
-        fitCard();
+        const main = document.querySelector<HTMLElement>(".og-main");
+        const description = document.querySelector<HTMLElement>(".og-desc");
+        if (main && description && main.scrollHeight > main.clientHeight + 1) {
+          description.style.display = "none";
+        }
       });
 
       const png = await page.screenshot({
@@ -414,8 +690,8 @@ async function main(): Promise<void> {
     throw new Error("og-manifest.json root must be a JSON object");
   }
   const manifest = raw as OgManifest;
-  const siteTitle = toText(manifest.site?.title).trim() || "Site";
-  const fallbackAuthor = toText(manifest.site?.title).trim() || "Author";
+  const siteInfo = siteInfoFromManifest(manifest);
+  const fallbackAuthor = siteInfo.title || "Author";
 
   const cards: OgManifestCard[] = [];
   if (manifest.default && typeof manifest.default === "object") cards.push(manifest.default);
@@ -429,9 +705,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  const assets = loadAssets(cli);
+  const assets = loadAssets(cli, siteInfo);
   const fontHash = hashAsset(assets.fontBase64 ? Buffer.from(assets.fontBase64, "base64") : null);
   const logoHash = hashAsset(assets.logoMarkup ? Buffer.from(assets.logoMarkup, "utf8") : null);
+  const avatarHash = hashAsset(assets.avatarDataUri ? Buffer.from(assets.avatarDataUri, "utf8") : null);
 
   const entries = cards.map((card) => {
     const normalized = normalizeCard(card, fallbackAuthor);
@@ -439,7 +716,7 @@ async function main(): Promise<void> {
     const outPath = path.join(publicDir, outputPath);
     const cachePath = path.join(
       CACHE_DIR,
-      `${cacheKeyFor(normalized, siteTitle, outputPath, fontHash, logoHash)}.png`,
+      `${cacheKeyFor(normalized, siteInfo, outputPath, fontHash, logoHash, avatarHash)}.png`,
     );
     return { card: normalized, outPath, cachePath };
   });
@@ -462,7 +739,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  await renderWithBrowser(pending, siteTitle, assets);
+  await renderWithBrowser(pending, siteInfo, assets);
   console.log(
     `✅ Open Graph cards: rendered ${pending.length} PNG${pending.length === 1 ? "" : "s"}` +
       (cached ? `, reused ${cached} from cache.` : "."),

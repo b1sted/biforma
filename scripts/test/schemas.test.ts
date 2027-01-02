@@ -270,7 +270,7 @@ title: "Home"
 test('og-manifest schema validates the Open Graph card contract', () => {
     const schema = readJson('schemas/og-manifest.schema.json');
     const valid = {
-        site: { title: 'Site', baseURL: 'https://example.org/', lang: 'en' },
+        site: { title: 'Site', baseURL: 'https://example.org/', lang: 'en', avatar: 'avatar.svg' },
         default: {
             kind: 'default',
             output: 'og/default.png',

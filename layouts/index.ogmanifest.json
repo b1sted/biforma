@@ -113,12 +113,25 @@
         ) -}}
     {{- end -}}
 {{- end -}}
+{{- $siteAvatar := "" -}}
+{{- with site.Params.avatar -}}
+    {{- $rawAvatar := strings.TrimSpace (printf "%v" .) -}}
+    {{- $imageExts := slice ".png" ".jpg" ".jpeg" ".gif" ".webp" ".avif" ".svg" ".bmp" ".ico" ".tif" ".tiff" -}}
+    {{- $isRemoteAvatar := or (strings.HasPrefix $rawAvatar "http://") (strings.HasPrefix $rawAvatar "https://") -}}
+    {{- if or $isRemoteAvatar (strings.HasPrefix $rawAvatar "/") (in $imageExts (lower (path.Ext $rawAvatar))) -}}
+        {{- $siteAvatar = $rawAvatar -}}
+    {{- end -}}
+{{- end -}}
+{{- $siteInfo := dict
+    "title" site.Title
+    "baseURL" site.BaseURL
+    "lang" site.Language.Lang
+-}}
+{{- if $siteAvatar -}}
+    {{- $siteInfo = merge $siteInfo (dict "avatar" $siteAvatar) -}}
+{{- end -}}
 {{- $manifest := dict
-    "site" (dict
-        "title" site.Title
-        "baseURL" site.BaseURL
-        "lang" site.Language.Lang
-    )
+    "site" $siteInfo
     "default" $default
     "items" $items
 -}}
